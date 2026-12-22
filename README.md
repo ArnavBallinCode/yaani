@@ -15,11 +15,13 @@ npm install
 npm run typecheck
 npm test
 npm run build
+npm run dev -w @yaani/web   # http://localhost:3000
 ```
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
+| `apps/yaani` | Landing page now; widget and API later |
 | `packages/core` | Pure functions: money parsing, grading, quote matching |
 | `docs` | Requirements, specification and prior art |
