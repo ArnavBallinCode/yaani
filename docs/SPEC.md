@@ -156,17 +156,18 @@ Pure functions in `packages/core`, with tests, built before any interface.
 
 1. **Read.** A spoken answer gives two texts, the original and the English. A typed English answer gives one. An answer over 1,000 characters is not read. Rupee amounts count. Months, instalments, days, percent and other counts never count as rupees.
 2. **Understand.** Code cuts each text into short statements. A statement is a known core, such as "3,600 short", "76,400 will come" or "500 each", plus any of the harmless extras known for that core, in any order: "still", "from my own pocket", "for two missed instalments". Fillers such as "I think" are skipped. One word outside these lists makes the statement *unknown*. A word for a person ("sir", "brother") is skipped only where it cannot be the subject: "sir, 1,000" but not "brother pays 1,000".
-3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan or denied, and the course fee as the need: ₹80,000 on the first try, ₹78,000 on the retry. ₹80,000 said to be arriving, it conflicts: alone it is `wrong`, beside a true amount the answer is `unclear`.
+3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan or denied, and the course fee as the need: ₹80,000 on the first try, ₹78,000 on the retry. "The course fee is 3,600" is therefore not understood. The gym's "full fee" or "fee for nine months" is the fee for those months, never the charge for leaving, and "the full amount is 6,750" could be either, so it is `unclear`. ₹80,000 said to be arriving, it conflicts: alone it is `wrong`, beside a true amount the answer is `unclear`.
+   Two amounts in one statement are read only when the words fix which one is the whole and which is the part: "3,600 cut from 80,000", "76,400 out of 80,000", "3,600 less than 80,000". Money is cut from, or arrives out of, the loan. It is short of the need. Swapped amounts are not understood.
 4. **Check working.** Sums may be shown if they use this document's figures, code gets the same result, and the answer follows from it: "500 + 500 = 1,000", "9 months left, 13,500, half is 6,750".
 
-An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. A wrong amount given as an answer beside a right one ("1,600 short but 3,600 short") leaves two. So does a correction between amounts ("500, no, 1,000"): code does not choose between them. Rules 3, 7, 12 and 13 pass only understood answers. Prism can stop a pass: a yes/no that differs from the expected one does. It can never make one by itself, or rescue an unknown word.
+An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. A wrong amount given as an answer beside a right one ("1,600 short but 3,600 short") leaves two. So does a correction between amounts ("500, no, 1,000"): code does not choose between them. A "no", "not really" or "I don't think so" after the answer takes it back, with or without a full stop: "3,600 short, not at all". Only a full true statement may follow, such as "3,600 short, it won't cover the fee". Rules 3, 7, 12 and 13 pass only understood answers. On a situation step Prism can stop a pass: a yes/no that differs from the expected one does. It can never make one by itself, or rescue an unknown word.
 
 A bare amount is always understood: digits or number words, with or without "rupees". So when an amount was said but not understood, Yaani asks for just that: "Please say just the amount, in rupees." (`just_amount`) With no amount in the answer, it repeats the question, or the follow-up if that was the question.
 
 **"No" at the start:**
 
 - Straight before an amount ("No 3,600 short") it answers the question. Speech-to-text often drops the pause. This holds only for one "no" that opens the answer. "No, no 3,600 short" and "no shortage of 3,600" are unknown.
-- Straight before a fee or money word ("No fee is cut", "no less money will come", "No 3,600 is cut") it denies the reason. The statement is unknown, whatever Prism says.
+- Straight before a fee or money word, or an amount that is cut, needed or added ("No fee is cut", "no less money will come", "No 3,600 is cut", "No 3,600 more is needed") it denies the reason. The statement is unknown, whatever Prism says.
 
 An answer that opens with "is", "will be" or "would be" is a question, so it does not pass.
 
@@ -203,7 +204,8 @@ On a retry, only the retry's own amount matches. A reason, or ₹76,400 on loan 
 type Verdict = "follow_up" | "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "question";
 ```
 
-- 2% accepts "about 76 thousand" for ₹76,400. It never accepts ₹80,000 for ₹76,400, or ₹500 for ₹1,000.
+- An amount matches within 2%, unless the question sets a smaller gap in rupees. It never accepts ₹500 for ₹1,000.
+- Loan check 1 sets a gap of ₹500 for the ₹76,400 that arrives, because 2% of a large number would hide a wrong shortfall. "About 76 thousand" matches. ₹75,000 and ₹77,900 do not: they are conflicting amounts.
 - For check 1, a bare "yes" means "it will cover the fee". That is `wrong`, not `ack_only`.
 - Check 1 accepts "no" with ₹3,600 short or ₹76,400 arriving. After a bare "no", ask "How much will be short?" That follow-up is an amount step with the truth ₹3,600. ₹76,400 there is `unclear`: ask again for the missing part.
 
