@@ -86,6 +86,35 @@ describe("examples from the spec", () => {
     expect(run(loan1.first, "80,000").verdict).toBe("wrong");
     expect(run(loan2.first, "500").verdict).toBe("wrong");
   });
+  test("the amount that arrives must be within 500 rupees", () => {
+    for (const near of ["75,900", "76,000", "76,900"]) {
+      expect(run(loan1.first, `No, ${near} will come`).verdict).toBe("correct");
+      expect(run(loan1.retry, `No, ${near} will come`, { version: "retry" }).verdict).toBe("follow_up");
+    }
+    for (const far of ["75,000", "75,899", "76,901", "77,900"]) {
+      expect(run(loan1.first, `No, ${far} will come`)).toMatchObject({ verdict: "wrong", rule: 11 });
+      expect(run(loan1.first, far)).toMatchObject({ verdict: "wrong", rule: 11 });
+    }
+  });
+  test("a differing yes/no from Prism stops a situation step, not a follow-up", () => {
+    const prism = { ...sure, yes: 0.99 };
+    expect(run(loan1.first, "3,600 short", { prism }).verdict).toBe("unclear");
+    expect(run(loan1.first.followUp, "3,600 short", { prism, isFollowUp: true }).verdict).toBe("correct");
+    expect(run(gym.first.followUp, "half of the remaining months", { prism: { ...sure, no: 0.99 }, isFollowUp: true }).verdict).toBe("correct");
+  });
+  test.each([
+    [loan1.first, "The course fee is 3,600"], [loan1.first, "कोर्स की फीस 3,600 है"], [loan1.first, "No 3,600 more is needed"],
+    [loan1.first, "No 3,600 have to be added"], [loan1.first, "फीस नहीं होगी, 3,600 कम पड़ेंगे"], [loan1.first, "They will cut brother 3,600"],
+    [loan2.first, "I will pay sir 1,000"], [gym.first, "The full fee is 6,750"], [gym.first, "The fee for the 9 remaining months is 6,750"],
+    [gym.first, "The full amount is 6,750"],
+  ])("a right number with another meaning is not understood", (question, text) => {
+    expect(run(question, text, { prism: sure }).verdict).toBe("unclear");
+  });
+  test('"I know" after "no" is not "I don\'t know"', () => {
+    for (const text of ["नहीं मुझे पता है नहीं भरेगी", "nahi mujhe pata hai fees kategi", "नहीं समझ गया पैसे कम आएंगे", "No, I know it won't"])
+      expect(run(loan1.first, text, { lang: "hi" }).verdict).toBe("follow_up");
+    for (const text of ["मुझे नहीं पता", "नहीं पता है", "nahi samajh aaya", "नहीं समझा"]) expect(run(loan1.first, text, { lang: "hi" }).verdict).toBe("dont_know");
+  });
   test.each([
     [loan1.first, "80,000", "loan.check1_mistake_full_amount"],
     [loan2.first, "500", "loan.check2_mistake_one_charge"],

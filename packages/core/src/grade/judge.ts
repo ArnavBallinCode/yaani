@@ -3,6 +3,12 @@ import type { AmountQuestion, Topic, YesNo } from "../types";
 import { understand, type Statement } from "./statements";
 import type { AnswerText } from "./text";
 
+/** Within 2%, or within the question's own gap for that amount. */
+export function matches(question: AmountQuestion, said: number, amount: number): boolean {
+  const gap = question.gaps?.find((entry) => entry.amount === amount);
+  return gap ? Math.abs(said - amount) <= gap.rupees : isCloseTo(said, amount);
+}
+
 /** What one text says, once code has understood it. */
 export interface Reading {
   /** Every statement is known, every role and sum is true, and they agree with each other. */
@@ -32,6 +38,9 @@ class Claims {
   /** The months that are left were named, so "half of that" has a meaning. */
   hasRemaining = false;
 
+  get hasContent(): boolean {
+    return this.answers.length > 0 || this.steps.length > 0 || this.hasReason;
+  }
   reject(): void {
     this.rejected = true;
   }
@@ -55,19 +64,24 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
   const parts = text.clauses.map((clause, i) => understand(topic.kind, clause, i === 0));
   if (text.corrected || parts.some((part) => part === null)) return { understood: false, answer: null, sides: new Set(), hasReason: false, saysCovered: false };
 
-  for (const statement of parts.flat() as Statement[]) {
+  const statements = parts.flat() as Statement[];
+  statements.forEach((statement, i) => {
+    // After the answer a denial takes it back. A plain "no" may still open a full one: "no, it will not cover the fee".
+    const next = statements[i + 1];
+    const opensNo = /^(?:no|नहीं)$/.test(statement.clause) && next?.role === "no" && !isDenial(next);
+    if (claims.hasContent && isDenial(statement) && !opensNo) return claims.reject();
     const amounts = statement.amounts.map((i) => text.amounts[i]!.value);
     const counts = statement.counts.map((i) => text.counts[i]!.value);
     if (statement.role === "sum") addSum(claims, topic, statement, text);
     else if (topic.kind === "course_fee") courseFee(claims, topic, question, statement, amounts);
     else if (topic.kind === "late_charge") lateCharge(claims, topic, question, statement, amounts, counts);
     else exitFee(claims, topic, question, statement, amounts, counts);
-  }
+  });
 
   const { answers, steps } = claims;
   if (answers.length > 1 || claims.owed !== null) claims.reject();
   // One conclusion. "1,600 short but 3,600 short" holds the right amount and takes it back.
-  const isAccepted = (amount: number) => [...question.acceptedAmounts, question.truth].some((right) => isCloseTo(amount, right));
+  const isAccepted = (amount: number) => [...question.acceptedAmounts, question.truth].some((right) => matches(question, amount, right));
   if (steps.length > 0 && !answers.every(isAccepted)) claims.reject();
   const truth = [...answers, ...steps].find((said) => isCloseTo(said, question.truth));
   // "1,000 for two and 500 for one" stops before the answer.
@@ -76,13 +90,27 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
   return { understood: !claims.rejected, answer, sides: claims.sides, hasReason: claims.hasReason, saysCovered: claims.saysCovered };
 }
 
+/** "No", "not at all", "it will not": a no that names nothing the loan fails to do. */
+const isDenial = ({ role, core }: Statement): boolean =>
+  role === "no" && !/(?:cover|enough|sufficient|complete|paid|short|less|कम|भरेगी|भर |पूरे|काफी)/.test(core);
+
+/** The amount that the clause takes from: "80,000 में से 3,600", "3,600 less than 80,000", "76,400 instead of 80,000". */
+const WHOLE = /(?:out of|from|than|instead of) #(\d+)|#(\d+) में से/;
+
 type Of<K extends Topic["kind"]> = Extract<Topic, { kind: K }>;
 
-function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQuestion, { role, clause }: Statement, amounts: readonly number[]): void {
-  const value = amounts[0]!;
+function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQuestion, { role, clause, amounts: indexes }: Statement, said: readonly number[]): void {
   const isWhole = (amount: number) => amount === topic.loan || amount === topic.needed;
-  /** The other amounts in "80,000 में से 3,600 कम" and "76,400 instead of 80,000" must be the whole it is taken from. */
-  const parts = amounts.filter((amount) => !isWhole(amount));
+  const index = WHOLE.exec(clause);
+  const whole = index ? said[indexes.indexOf(Number(index[1] ?? index[2]))]! : null;
+  if (role !== "denied" && whole !== null) {
+    // Money is short of what the course needs, and is cut from or paid out of the loan.
+    if (whole !== (role === "short" ? topic.needed : topic.loan)) return claims.reject();
+  }
+  const amounts = role === "denied" ? said : said.filter((_, i) => index === null || indexes[i] !== Number(index[1] ?? index[2]));
+  // Two amounts are read only when the words say which one is the whole.
+  if (amounts.length > 1 || (said.length > 0 && amounts.length === 0)) return claims.reject();
+  const value = amounts[0]!;
   switch (role) {
     case "amount":
       return claims.answer(value);
@@ -91,24 +119,21 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
       if (!/(?:needed|required|चाहिए|जरूरत)/.test(clause)) return claims.reject();
       return short(value);
     case "short":
-      return parts.length === 1 ? short(parts[0]!) : amounts.length === 1 ? claims.answer(value) : claims.reject();
-    case "arrives": {
-      if (parts.length !== 1) return amounts.length === 1 ? claims.answer(value) : claims.reject();
-      const arriving = parts[0]!;
-      if (isCloseTo(arriving, topic.arrives)) return claims.step(arriving);
+      return short(value);
+    case "arrives":
+      if (matches(question, value, topic.arrives)) return claims.step(value);
       // "Only 3,600 will come" is a right number with the wrong meaning.
-      return [question.truth, topic.fee].some((figure) => isCloseTo(arriving, figure)) ? claims.reject() : claims.answer(arriving);
-    }
+      return [question.truth, topic.fee].some((figure) => isCloseTo(value, figure)) ? claims.reject() : claims.answer(value);
     case "fee":
-      // The course has a fee too.
+      // The course has a fee too, and that one is the need.
       if (value === topic.needed && !clause.includes("processing")) return;
-      return cut(value);
+      return clause.includes("course") ? claims.reject() : cut(value);
     case "cut":
-      return parts.length === 1 ? cut(parts[0]!) : claims.reject();
+      return cut(value);
     case "loan":
       return value === topic.loan ? undefined : claims.reject();
     case "denied":
-      if (!isWhole(value)) return claims.reject();
+      if (clause.startsWith("out of") ? value !== topic.loan || value !== topic.needed : clause.includes("cover") ? value !== topic.needed : !isWhole(value)) return claims.reject();
       // "I won't get 80,000" says that less arrives. "It won't cover 80,000" only repeats the "no".
       claims.hasReason ||= /(?:get|receive|come|reach|less than|आएंगे|मिलेंगे)/.test(clause);
       return;
@@ -116,6 +141,8 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
       claims.hasReason = true;
       return;
     case "context":
+      // The rest that comes is what the cut leaves. After "76,400 will come" it would be the missing money.
+      if (/(?:come|receive|आएंगे|आ जाएंगे|मिलेंगे)/.test(clause) && (!claims.hasReason || claims.steps.some((step) => matches(question, step, topic.arrives)))) claims.reject();
       return;
     case "yes":
     case "no":
@@ -123,13 +150,13 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
       claims.saysCovered ||= role === "yes" && !clause.startsWith("yes");
       if (amounts.length === 0) return;
       // "76,400 is not enough"
-      return isCloseTo(value, topic.arrives) ? claims.step(value) : claims.reject();
+      return matches(question, value, topic.arrives) ? claims.step(value) : claims.reject();
     default:
       return claims.reject();
   }
 
   function short(amount: number): void {
-    if (isCloseTo(amount, topic.arrives)) return claims.reject();
+    if (matches(question, amount, topic.arrives)) return claims.reject();
     return isCloseTo(amount, question.truth) ? claims.step(amount) : claims.answer(amount);
   }
   function cut(amount: number): void {
@@ -191,7 +218,8 @@ function exitFee(claims: Claims, topic: Of<"exit_fee">, question: AmountQuestion
   claims.hasRemaining ||= /months/.test(clause) && months === topic.monthsLeft;
   switch (role) {
     case "amount":
-      if (amounts[0] === undefined) return claims.reject();
+      // "The fee for nine months" and "the full amount" are not the charge for leaving.
+      if (amounts[0] === undefined || /(?:full|total) (?:fee|amount)/.test(clause) || (clause.includes("fee") && counts.length > 0 && !isUsed)) return claims.reject();
       return claims.answer(amounts[0]);
     case "each":
       // "1,500 a month" leads to the full fee: "at 1,500 that is 13,500, half is 6,750".
@@ -200,7 +228,7 @@ function exitFee(claims: Claims, topic: Of<"exit_fee">, question: AmountQuestion
       if (amounts.length > 1) claims.answer(amounts[1]!);
       return;
     case "full":
-      return amounts[0] === full || isCloseTo(amounts[0]!, question.truth) ? claims.answer(amounts[0]!) : claims.reject();
+      return amounts[0] === full ? claims.answer(full) : claims.reject();
     case "halfOfThat":
       if (claims.answers.length === 1 && claims.answers[0] === full) {
         claims.answers = [];

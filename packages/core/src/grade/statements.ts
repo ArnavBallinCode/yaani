@@ -24,6 +24,8 @@ export interface Statement {
   readonly amounts: readonly number[];
   readonly counts: readonly number[];
   readonly clause: string;
+  /** The clause without its extras. */
+  readonly core: string;
 }
 
 type Row = readonly [role: Role, cores: readonly string[], extras?: readonly string[]];
@@ -74,7 +76,7 @@ const LATE_CHARGE: Row[] = [
   ["amount", SAY_AMOUNT, [
     "(?:on top of|apart from|along with|without|not counting|plus) (?:my |both |N |two )?(?:normal |usual |regular )?instalments(?: (?:which |that )?i still have to pay)?",
     ...NOW, ...TOTAL, ...MORE, ...TO_ME, "ज्यादा(?= (?:लगेंगे|देने))", "separate(?:ly)?", "अलग से", "to (?:bank|them|company)",
-    `(?:(?:for|in|on|if|when) (?:(?:i|we|you) )?(?:miss |being late )?|(?:(?:i|we|you) )?miss )(?:my )?${MISSED}`,
+    `(?:(?:for|on|if|when) (?:(?:i|we|you) )?(?:miss |being late )?|(?:(?:i|we|you) )?miss )(?:my )?${MISSED}`,
     `${MISSED} (?:होने )?(?:का|पर|में|होंगे)(?: लिए)?`, "N (?:late |miss )*(?:instalments|payments|of them)(?: miss)?",
     BOTH,
     `(?:as|in) (?:late )?${CHARGE}`, "late",
@@ -147,7 +149,8 @@ const ABOUT_CUT = [EARLY, `(?:as|for|in|towards) (?:processing )?${FEE}`, "for p
 const FULL_MONEY = any("(?:full|whole|all)(?: of it)?(?: (?:amount|पैसे|loan|loan amount))?", "पूरे(?: पैसे)?");
 const COVER = any("cover", "covered", "paid", "enough", "sufficient", "complete", "possible");
 const COURSE = any("(?:full |whole )?(?:course )?fee", "course", "full amount", "it", "all", "fully", "full");
-const LOAN = any("it", "that", "this", "which", "loan", "पैसे", "amount", "loan (?:पैसे|amount)", "they", "(?:full |whole )?(?:course )?fee", "that much", "this much");
+const LOAN = any("it", "that", "this", "which", "loan", "पैसे", "amount", "loan (?:पैसे|amount)", "they", "that much", "this much");
+const THE_FEE = "(?:full |whole )?(?:course )?fee";
 const SHORT = any("short", "shortage", "gap", "shortfall");
 const IT = "(?:(?:i|we|you|it|that|this|there|पैसे) )?";
 const ADD = any("add", "put", "arrange", "find", "bring", "manage");
@@ -193,14 +196,16 @@ const COURSE_FEE: Row[] = [
     "पूरे (?:पैसे )?नहीं (?:आएंगे|मिलेंगे)(?: है)?", "पैसे पूरे नहीं (?:आएंगे|मिलेंगे)(?: है)?", "कम पैसे (?:आएंगे|मिलेंगे)(?: है)?", "पैसे कम (?:आएंगे|मिलेंगे)(?: है)?",
   ], [...NOW, IN_HAND, AFTER_FEE, "than (?:full )?(?:loan|course|fee|amount)(?: fee| amount)?"]],
   ["no", [
-    `(?:${LOAN} )?(?:will|would|do|does|can|could) not(?: be)?(?: ${COVER})?(?: ${COURSE}){0,2}`, `(?:${LOAN} )?(?:(?:is|are) )?not (?:${COVER}|fully|full|all of it)`,
+    `(?:${LOAN} )?(?:will|would|do|does|can|could) not(?: be)?(?: ${COVER})?(?: ${COURSE}){0,2}`, `${THE_FEE} (?:will|would|do|does|can|could|is) not(?: be)? ${COVER}(?: ${COURSE}){0,2}`, `(?:${LOAN} )?(?:(?:is|are) )?not (?:${COVER}|fully|full|all of it)`,
     `# (?:(?:is|will be|would be) not|(?:will|would) not be) ${any("enough", "sufficient")}`, `# will not cover ${COURSE}`, `${COURSE} will not be covered (?:with|by|from) #`,
     "(?:i|we) (?:will|would|do) not have enough(?: पैसे)?", `${any(LOAN, "i", "we", "there")} (?:am|is|are|will be|would be|will fall|falls?|come) (?:short|shortage|less)`,
     `(?:पैसे |उतने |उतना )?कम ${any("पडेंगे", "पड जाएंगे", "होंगे")}`,
-    `(?:(?:loan|से|# से|# में|पूरे|course|fee|पैसे|का) ){0,4}नहीं (?:भरेगी|भर पाएगी|भर जाएंगे|होंगे|हो पाएगी|हो जाएंगे)`, "(?:# )?काफी नहीं(?: (?:है|होंगे))?",
+    "(?:(?:loan|से|# से|# में|पूरे|course|fee|पैसे|का) ){0,4}नहीं (?:भरेगी|भर पाएगी|भर जाएंगे)",
+    // "फीस नहीं होगी" says that there is no fee.
+    "(?:(?:loan|से|# से|# में|पूरे|पूरे fee|fee पूरे|पैसे) ){0,3}नहीं (?:होंगे|हो पाएगी|हो जाएंगे)", "(?:# )?काफी नहीं(?: (?:है|होंगे))?",
   ], [...NOW, FOR_FEE]],
   ["yes", [
-    `(?:${LOAN} )?(?:(?:will|would|does|is|be) )*${COVER}(?: ${COURSE}){0,2}`, "(?:(?:loan|से|पूरे|fee|पैसे) ){0,3}(?:भरेगी|भर जाएंगे|हो जाएंगे)", "(?:it|loan) (?:will|does)",
+    `(?:${any(LOAN, THE_FEE)} )?(?:(?:will|would|does|is|be) )*${COVER}(?: ${COURSE}){0,2}`, "(?:(?:loan|से|पूरे|fee|पैसे) ){0,3}(?:भरेगी|भर जाएंगे|हो जाएंगे)", "(?:it|loan) (?:will|does)",
   ], [...NOW, FOR_FEE, `even ${AFTER_FEE}`]],
   ["context", [`(?:(?:it|that) )?(?:is|of) (?:their |processing )*${FEE}`, "that is what they (?:cut|take)", `(?:i|we) ${MUST} (?:pay|${ADD}) (?:that much|rest|remaining|difference)`, "(?:rest|(?:what|whatever) is remaining) will (?:come|be receive)", "(?:फिर )?(?:जो )?remaining(?: (?:है|पैसे))?(?: वो)? (?:आ जाएंगे|आएंगे|मिलेंगे)"]],
   ["amount", ["(?:(?:it|that|which|answer|amount|वो) (?:is|will be|would be|means) |is )?#(?: (?:है|होंगे|हो जाएंगे))?"], [...NOW, ...TOTAL]],
@@ -235,14 +240,24 @@ const AFTER_NO = /^(?:i|we|it|they|that|this|there|still|not|मुझे|मे
 function match(topic: Topic["kind"], tokens: readonly string[]): Statement | null {
   // "है ना" is "isn't it".
   const clause = tokens.filter((token) => token !== "तो").join(" ").replace(/ है (?:ना|na)(?= |$)/g, " है");
-  const found = KNOWN[topic].find(({ core, extras }) => core.test(clause) || (extras && core.test(` ${clause} `.replace(extras, "").trim())));
+  let said = clause;
+  const found = KNOWN[topic].find(({ core, extras }) => {
+    said = clause;
+    if (core.test(said)) return true;
+    if (extras) said = ` ${clause} `.replace(extras, "").trim();
+    return extras !== null && core.test(said);
+  });
   if (!found) return null;
   const indexes = (letter: string) => tokens.filter((t) => t.startsWith(letter) && /^.\d+$/.test(t)).map((t) => Number(t.slice(1)));
-  return { role: found.role, amounts: indexes("#"), counts: indexes("N"), clause };
+  return { role: found.role, amounts: indexes("#"), counts: indexes("N"), clause, core: said };
 }
 
-/** "No 3,600 is cut" may deny the fee. "No 3,600 short" says no, then the amount. */
-const DENIABLE = /^(?:cut|fee|reason)$/;
+/**
+ * "No 3,600 short" says no, then the amount. "No 3,600 is cut" and "no 3,600 more is needed" may deny it, so only the
+ * plainest statements may follow a "no" without a pause.
+ */
+const isPlain = ({ role, clause }: Statement): boolean =>
+  role === "amount" || role === "arrives" || (role === "short" && !/(?:shortage|gap|shortfall|difference|needed|required|more|extra|और|have to|need to|must|should|पडेंगे$(?<!कम पडेंगे))/.test(clause));
 
 /** No statement is this long, so a longer clause is unknown without trying every way to cut it. */
 const MAX_CLAUSE = 40;
@@ -264,7 +279,7 @@ export function understand(topic: Topic["kind"], clause: readonly string[], open
     if (start === 0 && /^(?:no|नहीं)$/.test(clause[0]!)) {
       const isAmount = opens && clause[1]!.startsWith("#");
       const next = isAmount || AFTER_NO.test(clause[1]!) || clause.slice(1).some((word) => /^(?:not|नहीं)$/.test(word)) ? from(1) : null;
-      return isAmount && next && DENIABLE.test(next[0]!.role) ? null : prepend(match(topic, ["no"]), next);
+      return isAmount && next && !isPlain(next[0]!) ? null : prepend(match(topic, ["no"]), next);
     }
     if (JOINS.test(clause[start]!) && start + 1 < clause.length) return from(start + 1);
     for (let i = start + 1; i < clause.length; i++) {

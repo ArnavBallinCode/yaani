@@ -23,10 +23,10 @@ export interface AnswerText {
 const BREAKS = new Set(["|", "because", "so", "लेकिन", "यानी", "कि"]);
 /** After a person's name these start a new thought, so the person is only being spoken to. */
 const AFTER_ADDRESS = /^(?:#\d+|N\d+|i|we|it|loan|yes|no|नहीं|मुझे|मेरे)$/;
-const NEEDS_NOUN = /^(?:my|to|for|by|of|from|the|his|her|मेरे|का|and|और)$/;
+const NEEDS_NOUN = /^(?:my|to|for|by|of|from|the|his|her|मेरे|का|and|और|pay|charge|cut|take|give|send|owe|get|receive|cost|add|need)$/;
 const TAKE_BACK = "\\| (?:right )?(?:(?:oh|no|nope|नहीं|नही|nahi|nahin|sorry|सॉरी|wait|actually|rather) )+";
-/** "500, no, 1,000" and "500, sorry, 1,000", or a statement and then "no". "So no" gives the answer instead. */
-const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#|(?:#|[^ |]+ [^ |]+) [^]*${TAKE_BACK}$`);
+/** "500, no, 1,000" and "500, sorry, 1,000". */
+const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#`);
 const PERCENT = /^(?:%|percent|percentage|per|cent|pct|प्रतिशत|फीसदी|परसेंट|पर्सेंट|pratishat)$/;
 const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*": "x", "&": "and", "−": "minus", "=": "=", "-": "|" };
 
@@ -37,6 +37,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
   const raw = input
     // "पाँच-पाँच सौ" is five hundred each.
     .replace(/(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}]+|\d+)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
+    .replace(/!=/g, " ≠ ")
     .replace(/\btwice\b/gi, "two times").replace(/\bthrice\b/gi, "three times");
   const numbers = readAmounts(raw, lang);
   const isHindi = lang === "hi" || isHinglish(raw);

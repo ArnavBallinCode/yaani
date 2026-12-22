@@ -27,9 +27,9 @@ const DONT_KNOW = new RegExp(
     words("not (?:very |really |so |quite |too |at all )?(?:sure|certain|clear|understood|understand|able to understand)"),
     words("(?:never|have not|had not) (?:really )?(?:understood|understand|got it)|no (?:idea|clue)|understood nothing|unsure|dunno|idk|confused|confusing|i forgot|unable to understand|who knows|not .{0,20}think i (?:understood|understand)"),
     words("(?:पता|मालूम|याद|समझ|समझा|समझी|समझे|स्पष्ट|क्लियर|पक्का) (?:(?:ही|भी|में|मे|मुझे|मैं|ये|यह|कुछ|अभी) )*(?:नहीं|नही|नहि|ना)"),
-    words("(?:नहीं|नही|नहि) (?:(?:मुझे|मैं|कुछ|भी|ये|यह) )*(?:पता|मालूम|याद|समझ|समझा|समझी|समझे|जानता|जानती|आता)|भूल गया|भूल गई|क्या पता|कन्फ्यूज"),
+    words("(?:नहीं|नही|नहि) (?:(?!(?:मुझे|मैं) (?:पता|मालूम|याद) है)(?:मुझे|मैं|कुछ|भी|ये|यह) )*(?!समझ (?:गया|गई|गयी|आ गया|आ गई|चुका|चुकी)|(?:समझा|समझी) हूं)(?:पता|मालूम|याद|समझ|समझा|समझी|समझे|जानता|जानती|आता)|भूल गया|भूल गई|क्या पता|कन्फ्यूज"),
     words("(?:pata|patha|malum|maloom|yaad|samajh|samaj|samjh|samjha|samjhi|samjhe|samja|clear|sure|pakka) (?:(?:hi|bhi|me|mein|main|mujhe|ye|yeh|kuch|abhi) )*(?:nahi|nahin|nahee|nai|nhi|na)"),
-    words("(?:nahi|nahin|nahee|nai|nhi) (?:(?:mujhe|main|mein|kuch|bhi|ye|yeh) )*(?:pata|patha|malum|maloom|yaad|samajh|samaj|samjh|samjha|samjhi|samjhe|samja|janta|jaanta|jaanti|janti|aata)|bhool gaya|bhool gayi|kya pata"),
+    words("(?:nahi|nahin|nahee|nai|nhi) (?:(?!(?:mujhe|main) (?:pata|malum|maloom|yaad) hai)(?:mujhe|main|mein|kuch|bhi|ye|yeh) )*(?!(?:samajh|samaj|samjh) (?:gaya|gayi|aa gaya|aa gayi|chuka|chuki))(?:pata|patha|malum|maloom|yaad|samajh|samaj|samjh|samjha|samjhi|samjhe|samja|janta|jaanta|jaanti|janti|aata)|bhool gaya|bhool gayi|kya pata"),
   ]
     .map(({ source }) => source)
     .join("|"),

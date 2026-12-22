@@ -179,11 +179,15 @@ const scripts = {
 
 type Key = keyof typeof scripts;
 
+/** 2% of ₹76,400 would hide a wrong shortfall, so ₹75,000 is not close enough. "About 76 thousand" is. */
+const gaps = [{ amount: received, rupees: 500 }];
+
 const shortFirst: AmountQuestion<Key> = {
   question: "loan.check1_followup",
   topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: first.needed },
   truth: short.first,
   acceptedAmounts: [short.first],
+  gaps,
   quotedAmounts: [first.needed],
   nearMissAmounts: [received],
   nearMissReply: "loan.check1_near_miss",
@@ -196,6 +200,7 @@ const shortRetry: AmountQuestion<Key> = {
   topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: retry.needed },
   truth: short.retry,
   acceptedAmounts: [short.retry],
+  gaps,
   quotedAmounts: [retry.needed],
   nearMissAmounts: [received],
   nearMissReply: "loan.check1_retry_near_miss",

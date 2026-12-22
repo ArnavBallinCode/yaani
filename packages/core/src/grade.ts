@@ -1,7 +1,6 @@
 // Combines the evidence for one answer. The rule numbers are the rows of the table in docs/SPEC.md, section 4.
 import type { AmountLang } from "./amounts";
-import { isCloseTo } from "./fixtures/calc";
-import { readAnswer } from "./grade/judge";
+import { matches, readAnswer } from "./grade/judge";
 import { readPhrases } from "./grade/phrases";
 import { MAX_ANSWER_LENGTH, parseAnswer, type AnswerText } from "./grade/text";
 import type { AmountQuestion, CheckVersion, Verdict, YesNo } from "./types";
@@ -87,12 +86,12 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
 
   const answers = readings.map(({ answer }) => answer);
   // Both texts must reach the same kind of answer, not only hold the same numbers.
-  const matched = (amounts: readonly number[]) => answers.every((answer) => answer !== null && amounts.some((amount) => isCloseTo(answer, amount)));
+  const matched = (amounts: readonly number[]) => answers.every((answer) => answer !== null && amounts.some((amount) => matches(question, answer, amount)));
   const answer = understood ? answers[0]! : null;
   const isAccepted = answer !== null && matched(question.acceptedAmounts);
   const isNearMiss = answer !== null && !isAccepted && matched(question.nearMissAmounts);
   const isWrongAmount = answer !== null && !isAccepted && !isNearMiss && answers.every((other) => other !== null);
-  const mistake = question.knownMistakes.find((known) => answer !== null && isCloseTo(answer, known.amount))?.reply ?? null;
+  const mistake = question.knownMistakes.find((known) => answer !== null && matches(question, answer, known.amount))?.reply ?? null;
   const hasReason = !isQuestion && readings.every((reading) => reading.understood && reading.hasReason);
   // "Half of the remaining months, 1,500" gives another amount, so the reason cannot carry it.
   const reasonMatches = hasReason && answers.every((answer) => answer === null) && prism.has("reason_match") && !prism.has("off_topic") && version === "first";
@@ -108,7 +107,7 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
     if (isNearMiss) return give("unclear", 8, { reply: question.nearMissReply });
     if (isWrongAmount) return give("wrong", 9, { reply: mistake });
     // A follow-up whose fixture has a rubric takes the reason as well: "How much, or how is it worked out?"
-    if (!check && isFollowUp && question.rubric !== null && reasonMatches && !contradicts && side !== "both") return give("correct", 13);
+    if (!check && isFollowUp && question.rubric !== null && reasonMatches && !contradicts) return give("correct", 13);
     return give("unclear", 15, hasAmount ? askAmount : {});
   }
 

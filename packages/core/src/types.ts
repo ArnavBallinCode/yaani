@@ -81,6 +81,8 @@ export interface AmountQuestion<K extends string = string> {
   readonly truth: number;
   /** Amounts that match. Always includes `truth`. */
   readonly acceptedAmounts: readonly number[];
+  /** Where 2% is too wide: the largest gap allowed, in rupees. */
+  readonly gaps?: readonly { readonly amount: number; readonly rupees: number }[];
   /** Amounts the question itself says. Ignored when the answer has another amount. */
   readonly quotedAmounts: readonly number[];
   /**
