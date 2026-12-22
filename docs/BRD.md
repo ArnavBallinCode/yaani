@@ -6,7 +6,7 @@ Final version, 22 December 2026. This describes what we will build. Nothing in i
 
 ## 1. Summary
 
-People agree to terms they do not understand, and it costs them money. Yaani explains those terms aloud in the person's own language, then checks that they understood, at the moment they are about to agree. A website adds it with one script tag.
+People agree to terms they do not understand, and it costs them money. Yaani explains those terms aloud in the person's own language, then checks that they understood, at the moment they are about to agree. A website adds it with one script tag. If a website doesn't, a person can bring Yaani themselves with a browser extension.
 
 > Turnstile checks that you're human. Yaani checks that you understood.
 
@@ -37,7 +37,9 @@ A loan is advertised as ₹80,000. A ₹3,600 fee is deducted first, so ₹76,40
 
 **Second user: the website owner.** They want customers who understood, and a result their server can check. We expect fewer disputes and refunds, but have not tested that.
 
-When the two conflict, Ravi comes first. Website owners cannot hide a fee or edit a point.
+**Third user (P1): anyone facing long terms on a laptop.** They want the parts that matter, in their own language, on a site that has never heard of Yaani.
+
+When they conflict, the person agreeing comes first. Website owners cannot hide a fee or edit a point.
 
 ## 5. How it works, end to end
 
@@ -120,11 +122,26 @@ This shows that Yaani is not tied to loans or to one website.
 | Wrong twice on one point | The answer with its line, and an offer of human help. Agree stays locked. |
 | Sarvam is down or the daily budget is used | An honest notice. Prepared audio and typing continue, and code grades typed amounts. |
 
-### 5.6 Your own document (P1)
+### 5.6 The browser extension (P1)
 
-A person uploads a PDF or pastes text. Yaani finds up to five terms that affect their money or freedom to leave. Code drops any point whose quote is not in the document, or whose numbers it cannot confirm. The rest appear beside the highlighted line, followed by one or two questions.
+Most websites will not have Yaani installed. The extension lets a person bring it to any page with terms, without waiting for the website.
 
-It can miss things, and the screen says so. We build it only after P0 works, and remove it if more than two of ten test documents mislead.
+1. The person opens a page with terms and clicks the Yaani icon. Yaani reads that page only then.
+2. A side panel opens. They choose a language and one of two options.
+
+| Option | What it does | Good for |
+|---|---|---|
+| **Quick summary** | Speaks up to five terms that could cost them money or make it hard to leave, each with its line highlighted on the page | "Just tell me what matters" |
+| **Check I understood** | Does the same, then asks one or two questions and explains again if needed | Before agreeing to something that costs money |
+
+Yaani looks for fees, automatic renewal, cancellation charges, refunds, lock-ins and penalties. Code drops any point whose quote is not on the page, or whose numbers it cannot confirm.
+
+- A quick summary never counts as understanding, and never unlocks a website's Agree button.
+- The person can switch from a summary to a check at any time.
+- It can miss things, and the panel says so. It gives no legal or financial advice.
+- Chrome on phones does not support extensions. Phone users can paste the text on Yaani's website and get the same two options.
+
+We build it only after P0 works. We remove it from the submission if more than two of ten real pages give a misleading point.
 
 ## 6. Scope
 
@@ -132,13 +149,13 @@ It can miss things, and the screen says so. We build it only after P0 works, and
 |---|---|
 | P0 | Loan flow by voice and typing, in Hindi and English, with source highlighting and a result screen |
 | P0 | The same widget on the gym site, with server-side verification on both |
-| P1 | A person's own PDF or pasted text |
-| P1 | One more Indian language, checked by a native speaker |
-| P2 | QR or link version, insurance sample |
+| P1 | Browser extension for Chrome, with **Quick summary** and **Check I understood** |
+| P1 | The same two options for pasted text on Yaani's website |
+| P2 | PDF upload, one more Indian language, QR or link version, insurance sample |
 
 **Out of scope:** company dashboard, user accounts, billing, public API documentation site, mobile app, financial or legal advice, identity checks.
 
-If time runs short, cut the third language first, then own documents, then the receipt page. Never cut typing, tests or the second site.
+No new features are added to this list during the build. If time runs short, cut the P2 items first, then the receipt page, then the extension. Never cut typing, tests or the second site.
 
 ## 7. Requirements
 
@@ -158,6 +175,9 @@ If time runs short, cut the third language first, then own documents, then the r
 | R12 | Protect privacy | Section 9 holds in the running product |
 | R13 | Work on ordinary phones | The flow works at 360 px wide on Android Chrome and iPhone Safari |
 | R14 | Work for everyone | The flow works with a keyboard and a screen reader, with captions for all speech |
+| R15 | Bring Yaani to any page (P1) | On a page without Yaani, one click opens the panel, and both options work in Hindi and English |
+| R16 | Keep a summary separate from a check (P1) | A quick summary never produces a pass or a token |
+| R17 | Read only what the person asks for (P1) | The extension reads a page only after a click, and never in the background |
 
 ## 8. Goals and measures
 
@@ -178,7 +198,7 @@ Results come from a small informal test and will be described that way.
 |---|---|
 | Audio | Sent to Sarvam for processing. Not stored on our server. |
 | Transcripts and result | Deleted after 7 days, or sooner from the receipt page |
-| Uploaded files | Deleted after reading. Extracted text is deleted within 24 hours. |
+| Page or pasted text (P1) | Sent only after a click. Deleted within 24 hours. The panel warns people not to use it on pages showing personal details. |
 | Names, phone numbers, addresses, ID numbers | Never collected |
 
 We check Sarvam's own retention terms before saying anything about how long it keeps data. A result is "evidence of understanding", never legal proof.
@@ -191,12 +211,14 @@ We check Sarvam's own retention terms before saying anything about how long it k
 | Speaking | Sarvam Bulbul v4 Flash |
 | Judging meaning | Sarvam Prism |
 | Typed answers to English | Sarvam Translate |
-| Several amounts in one answer, and own documents | Sarvam 105B and Document AI |
+| Several amounts in one answer, and finding terms on a page | Sarvam 105B |
 | App and API | Next.js and TypeScript, with Postgres |
 | Address | `yaani.angarkar.tech` on Netlify. `angarkar.tech/yaani` redirects there. |
 | Sample sites | Separate `netlify.app` addresses |
 
 **Estimated cost: under ₹1 for each voice session, before GST.** This assumes five answers of ten seconds, each sent to Saaras twice at [₹0.49 a minute](https://docs.sarvam.ai/api/getting-started/pricing). That is about ₹0.82, and Prism adds about a paisa. Fixed lines are prepared once, so they cost nothing per session. This is a calculation, not a measurement. A daily spending cap protects the free ₹100 credit.
+
+**A summary of a new page costs more: roughly ₹3 to ₹4, before GST.** Its text is new, so nothing is prepared in advance. This assumes 750 characters translated and spoken at ₹2 per 1,000 each, plus about ₹0.30 for Sarvam 105B. We keep the result for a page that has already been read, and limit how many each visitor can request.
 
 ## 11. Delivery
 
@@ -206,12 +228,12 @@ We check Sarvam's own retention terms before saying anything about how long it k
 | 25 Dec | Speak an amount on a plain page and get the right verdict |
 | 26 Dec | A stranger can finish the loan flow on a phone |
 | 27 Dec | The same embed line works on both sites, and bad tokens fail |
-| 28 Dec | Tested with 5–10 people. Own documents only if P0 is solid. Feature freeze. |
+| 28 Dec | Tested with 5–10 people. Extension only if P0 is solid. Feature freeze. |
 | 29 Dec | README with real results, 90-second video, submission |
 
 Work lands in small pull requests, listed in the spec.
 
-**Done means** R1 to R14 are accepted, the live link works in a private window without a login, no key is in the repo or browser, and the repo, README, link and video are submitted.
+**Done means** R1 to R14 are accepted, R15 to R17 too if the extension ships, the live link works in a private window without a login, no key is in the repo or browser, and the repo, README, link and video are submitted.
 
 ## 12. Constraints
 
@@ -230,7 +252,9 @@ Work lands in small pull requests, listed in the spec.
 | Websites see it as an extra step | Keep it under 90 seconds. Do not claim a business benefit we have not measured. |
 | Sarvam is unavailable or credits run out | Prepared audio, typed amounts and a daily spending cap |
 | A host site blocks the microphone | Typing always works. Document the settings a site needs. |
-| Uploaded documents give wrong points | Test ten documents, and remove the feature if more than two mislead |
+| The extension gives wrong points on real pages | Test ten pages, and remove it if more than two mislead |
+| Chrome Web Store review takes too long | Review usually takes a few days and can take weeks. Judges can load it from the repo, and the video shows it. We do not promise a store listing. |
+| Extra features weaken the main flow | The extension starts only after both sample sites work |
 | A draft Hindi line is wrong or unnatural | A fluent speaker reviews every line before use |
 
 ## 14. Assumptions to test
@@ -246,6 +270,7 @@ Work lands in small pull requests, listed in the spec.
 | Sample loan of ₹80,000 with a ₹3,600 fee | A clear gap between the advertised and received amounts, with figures of our own |
 | Check 2 asks about two missed instalments | The answer is never spoken, so it cannot be repeated back |
 | Next.js, not FastAPI | Sarvam runs the models, and the widget must be JavaScript |
+| An extension with two options | People can use Yaani on sites that have not installed it, and both options share one engine |
 | A subdomain, not a path | GitHub Pages serves `angarkar.tech` and cannot forward a path to an app |
 
 **Still open:** whether the organisers allow earlier or reused code, a licence for this repo, the Postgres host, and whether the name "Yaani" is free to use.
