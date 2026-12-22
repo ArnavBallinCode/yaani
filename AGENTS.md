@@ -49,7 +49,6 @@ npm run build
 
 - One small change per PR, branched from `main`. Aim for something a person can review in ten minutes.
 - Say how you checked it. If something was not tested, say that.
-- Product code starts on 25 December 2026, unless the organisers confirm that earlier work is allowed.
 
 ## Secrets and privacy
 
