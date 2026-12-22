@@ -1,5 +1,25 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# yaani
+# Yaani
 
-Created in [T3 Code](https://t3.codes).
+Yaani ("in other words") explains the terms that cost people money, aloud and in their own language, then checks that they understood before they agree.
+
+**Status:** scaffold only. No product code yet. Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
+
+## Setup
+
+Needs Node 24.
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run build
+```
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `packages/core` | Pure functions: money parsing, grading, quote matching |
+| `docs` | Requirements, specification and prior art |
