@@ -22,7 +22,8 @@ export interface Amount {
 
 /**
  * Hindi in Devanagari is read in English text too, so a mixed answer cannot hide a second amount.
- * Hindi in Latin letters is not: there "do", "saath" and "sau" would be too easy to confuse.
+ * Hindi in Latin letters is read there only once a word shows that the text is Hindi, because "do" and
+ * "saath" are too easy to confuse in plain English.
  */
 const TABLES: Record<AmountLang, WordTable[]> = {
   en: [ENGLISH, HINDI],
@@ -109,8 +110,9 @@ function tokenise(text: string, tables: WordTable[]): Token[] {
       if (glued && ORDINAL.test(raw.toLowerCase())) before.word = {};
       else if (suffix && (glued || (name !== "l" && /^\s+$/.test(text.slice(before.end, start))))) word = suffix;
     }
-    // Speech recognition often writes सौ as सो, which is otherwise "so".
-    if (raw === "सो" && before && !before.digits && before.word.num !== undefined) word = { scale: 100 };
+    // Speech recognition often writes सौ as सो, and people type sau as "so". Both are otherwise "so".
+    const isSo = raw === "सो" || (tables.includes(HINDI_ROMAN) && raw.toLowerCase() === "so");
+    if (isSo && before && !before.digits && before.word.num !== undefined && !before.word.english && !before.word.weak) word = { scale: 100 };
     if (Object.keys(word).length === 0) {
       const fused = splitFused(raw, tables);
       if (fused) {
@@ -410,10 +412,20 @@ class Reader {
   }
 }
 
+/** Words of the Latin Hindi table that are also English, so they do not show that a text is Hindi. */
+const ALSO_ENGLISH = new Set("do to teen char das bees me ye fees charge miss pure din pone ban ten so sat nave".split(" "));
+
+/** True for Hindi typed in Latin letters: "ek hazaar rupaye". People type it under English too. */
+export function isHinglish(text: string): boolean {
+  return (text.toLowerCase().match(/[a-z]+/g) ?? []).some(
+    (word) => HINDI_ROMAN.words.has(HINDI_ROMAN.fold(word)) && !ENGLISH.words.has(normaliseWord(word)) && !ALSO_ENGLISH.has(word),
+  );
+}
+
 /**
  * Every number in the text, in order. Pure and deterministic: no model takes part.
  * When a phrase is ambiguous it returns more numbers rather than one guess, so grading asks again.
  */
 export function readAmounts(text: string, lang: AmountLang): Amount[] {
-  return new Reader(text, tokenise(text, TABLES[lang])).dropHelpers().read();
+  return new Reader(text, tokenise(text, TABLES[isHinglish(text) ? "hi" : lang])).dropHelpers().read();
 }

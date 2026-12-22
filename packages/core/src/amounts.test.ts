@@ -122,9 +122,19 @@ describe("Hindi in Latin letters", () => {
     ["500 aur", ["500"]],
   ])("%s", (text, want) => expect(read(text, "hi")).toEqual(want));
 
-  test("sau is not a number in English", () => {
-    expect(read("sau", "hi")).toEqual(["100"]);
-    expect(read("sau", "en")).toEqual([]);
+  test.each([
+    ["ek hazaar rupaye", ["1000 INR"]],
+    ["dedh hazaar", ["1500"]],
+    ["pandra so rupay", ["1500 INR"]],
+    ["teen hazaar chhe sau", ["3600"]],
+    ["sade char hazar", ["4500"]],
+  ])("%s reads the same under English", (text, want) => {
+    for (const lang of both) expect(read(text, lang)).toEqual(want);
+  });
+
+  test("a few English words that look Hindi do not make a text Hindi", () => {
+    expect(read("do pay the fees to me", "en")).toEqual([]);
+    expect(read("teen", "en")).toEqual([]);
   });
 });
 
@@ -280,6 +290,7 @@ test("a multiplier after an unknown word is reported as unreadable, never droppe
     { value: 0, unit: "none", start: 4, end: 23, text: "xyz hazaar char sau", unreadable: true },
   ]);
   expect(read("a few thousand", "en")).toEqual(["?few thousand"]);
+  expect(read("a couple of thousand", "en")).toEqual(["?of thousand"]);
   expect(read("कखग लाख रुपये", "hi")).toEqual(["?कखग लाख"]);
   expect(read("हज़ार हज़ार", "hi")).toEqual(["1000", "?हज़ार"]);
 });

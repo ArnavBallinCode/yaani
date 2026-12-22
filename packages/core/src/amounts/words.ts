@@ -99,7 +99,7 @@ export const ENGLISH = table(
     ["and", { and: true, lead: true }],
     ["or|minus|plus", { or: true, lead: true }],
     ["a|an", { a: true, lead: true }],
-    ["₹|rs|re|inr|rupee|rupees", { currency: true, lead: true }],
+    ["₹|rs|re|inr|rupee|rupees|rupess|rupes", { currency: true, lead: true }],
     ["month|months", { unit: "months", lead: true }],
     ["instalment|instalments|installment|installments|emi|emis", { unit: "instalments", lead: true }],
     ["day|days", { unit: "days", lead: true }],
@@ -109,7 +109,7 @@ export const ENGLISH = table(
     ["missed|unpaid|skipped|late|monthly|full|whole|remaining|other|such", { adjective: true }],
     ["more|extra|additional", { adjective: true, lead: true }],
     [
-      `the|is|was|be|about|around|approximately|roughly|nearly|almost|only|just|exactly|another|to|of|for|by
+      `the|is|was|be|about|around|approximately|roughly|nearly|almost|only|just|exactly|another|to|for|by
        |than|over|under|pay|cost|costs|charge|fee|total|yes|no|not|it|its|me|get|short|maybe|equals|means|so`.replace(/\s/g, ""),
       { lead: true },
     ],
@@ -183,7 +183,7 @@ export const HINDI_ROMAN = table(
     ["dedh|derh|dedha", { num: 1.5 }],
     ["dhai|adhai|arhai", { num: 2.5 }],
     ["sawa", { fraction: 0.25 }],
-    ["saadhe|saade|saarhe", { fraction: 0.5 }],
+    ["saadhe|saade|saarhe|sadhe|sade", { fraction: 0.5 }],
     ["paune|pone|paun", { fraction: -0.25 }],
     ["aadha|aadhe", { part: 0.5 }],
     ["sau|sou", { scale: 100 }],
