@@ -155,13 +155,20 @@ Pure functions in `packages/core`, with tests, built before any interface.
 **An answer passes only when code understands all of it.** Everything else ends in `unclear`, or in a rule below that is not a pass.
 
 1. **Read.** A spoken answer gives two texts, the original and the English. A typed English answer gives one. An answer over 1,000 characters is not read. Rupee amounts count. Months, instalments, days, percent and other counts never count as rupees.
-2. **Understand.** Code cuts each text into short statements and looks each one up in a small list of known statements for that question: "3,600 short", "76,400 will come", "500 each", "not 500". Fillers such as "sir" and "I think" are skipped. A statement that is not in the list, even by one word, is *unknown*.
-3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan, the need, or denied. Said to be arriving, it conflicts: alone it is `wrong`, beside a true amount the answer is `unclear`.
+2. **Understand.** Code cuts each text into short statements. A statement is a known core, such as "3,600 short", "76,400 will come" or "500 each", plus any of the harmless extras known for that core, in any order: "still", "from my own pocket", "for two missed instalments". Fillers such as "I think" are skipped. One word outside these lists makes the statement *unknown*. A word for a person ("sir", "brother") is skipped only where it cannot be the subject: "sir, 1,000" but not "brother pays 1,000".
+3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan or denied, and the course fee as the need: ₹80,000 on the first try, ₹78,000 on the retry. ₹80,000 said to be arriving, it conflicts: alone it is `wrong`, beside a true amount the answer is `unclear`.
 4. **Check working.** Sums may be shown if they use this document's figures, code gets the same result, and the answer follows from it: "500 + 500 = 1,000", "9 months left, 13,500, half is 6,750".
 
-An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. Rules 3, 7, 12 and 13 pass only understood answers. Prism can stop a pass: a yes/no that differs from the expected one does. It can never make one by itself, or rescue an unknown word.
+An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. A wrong amount given as an answer beside a right one ("1,600 short but 3,600 short") leaves two. So does a correction between amounts ("500, no, 1,000"): code does not choose between them. Rules 3, 7, 12 and 13 pass only understood answers. Prism can stop a pass: a yes/no that differs from the expected one does. It can never make one by itself, or rescue an unknown word.
 
-A bare amount is always understood: digits or number words, with or without "rupees". So when an amount was said but not understood, Yaani asks for just that: "Please say just the amount, in rupees." (`just_amount`)
+A bare amount is always understood: digits or number words, with or without "rupees". So when an amount was said but not understood, Yaani asks for just that: "Please say just the amount, in rupees." (`just_amount`) With no amount in the answer, it repeats the question, or the follow-up if that was the question.
+
+**"No" at the start:**
+
+- Straight before an amount ("No 3,600 short") it answers the question. Speech-to-text often drops the pause. This holds only for one "no" that opens the answer. "No, no 3,600 short" and "no shortage of 3,600" are unknown.
+- Straight before a fee or money word ("No fee is cut", "no less money will come", "No 3,600 is cut") it denies the reason. The statement is unknown, whatever Prism says.
+
+An answer that opens with "is", "will be" or "would be" is a question, so it does not pass.
 
 The guess step is recorded, never graded or counted. Before any rule runs, Prism labels below the threshold are thrown away.
 
@@ -170,8 +177,8 @@ The guess step is recorded, never graded or counted. Before any rule runs, Prism
 | # | Evidence | Verdict |
 |---|---|---|
 | 1 | Nothing said, nothing readable, a number that could not be read, or too long | `unclear` |
-| 2 | Two texts whose amounts differ, or an amount in only one of them | `unclear` |
-| 3 | Several amounts, and the answer is not understood | `unclear`. If it is a clear self-correction ("500, no, 1,000"), 105B may pick. The pick must be the last amount, and the words after the correction must be understood by themselves. |
+| 2 | Two texts whose amounts differ, or an amount in only one of them. Amounts that the question itself says are left out when another amount is present | `unclear` |
+| 3 | Several amounts, and the answer is not understood | `unclear` |
 | 4 | "I understood" or similar, with no amount, even with "yes" in front | `ack_only` |
 | 5 | "I don't know" or similar, with no amount | `dont_know` |
 | 6 | A question, with no amount | `question` |
@@ -179,7 +186,7 @@ The guess step is recorded, never graded or counted. Before any rule runs, Prism
 | 8 | **Amount step:** understood, but an amount the step lists as a near miss (₹76,400 for "how much short?") | `unclear` |
 | 9 | **Amount step:** understood, any other amount | `wrong` |
 | 10 | **Situation step:** wrong yes/no with a matching amount | `unclear` |
-| 11 | **Situation step:** understood with a conflicting amount, or a wrong yes/no with no amount | `wrong` |
+| 11 | **Situation step:** understood with a conflicting amount, or a wrong yes/no with no amount. The yes/no must stand alone or be in an understood answer: "Yes, there will be a shortage" is `unclear` | `wrong` |
 | 12 | **Situation step:** understood, right yes/no or none, with a matching amount | `correct` |
 | 13 | **Situation step, first version only** (and the gym's first follow-up): understood, right yes/no or none, code finds the reason in the words **and** Prism matches it | `correct` |
 | 14 | **Situation step:** right yes/no, or a reason code found, with no matching amount | `follow_up` |
