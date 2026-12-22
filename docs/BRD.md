@@ -48,7 +48,7 @@ When they conflict, the person agreeing comes first. Website owners cannot hide 
 | Step | On screen and aloud | Ravi | What Yaani decides |
 |---|---|---|---|
 | 1. Arrive | "Udaan Sample Finance": ₹80,000 over 18 months. Agree is locked. "Before you agree, take a minute with Yaani." | Taps the widget | Starts a session |
-| 2. Language | Hindi or English. A note says audio goes to Sarvam for processing. | Taps Hindi | Audio is unlocked on the phone |
+| 2. Language | Hindi, English or Marathi (P1). A note says audio goes to Sarvam for processing. | Taps Hindi | Audio is unlocked on the phone |
 | 3. Guess | "How much do you think will reach your bank account?" | "अस्सी हज़ार" (80,000) | Records the guess. Any answer moves on. |
 | 4. Reveal | "Actually, ₹76,400 will reach you. A ₹3,600 fee is cut before the money is sent." The fee line is highlighted. | Listens | Shows the exact line it came from |
 | 5. Explain | ₹94,644 to repay in total. ₹500 for each missed instalment. ₹4 on every ₹100 still owed for closing early. | Listens, or replays | Highlights each line as it is spoken |
@@ -151,7 +151,8 @@ We build it only after P0 works. We remove it from the submission if more than t
 | P0 | The same widget on the gym site, with server-side verification on both |
 | P1 | Browser extension for Chrome, with **Quick summary** and **Check I understood** |
 | P1 | The same two options for pasted text on Yaani's website |
-| P2 | PDF upload, one more Indian language, QR or link version, insurance sample |
+| P1 | Marathi in the loan flow, gym check and extension, checked by a native speaker |
+| P2 | PDF upload, QR or link version, insurance sample |
 
 **Out of scope:** company dashboard, user accounts, billing, public API documentation site, mobile app, financial or legal advice, identity checks.
 
@@ -178,6 +179,7 @@ No new features are added to this list during the build. If time runs short, cut
 | R15 | Bring Yaani to any page (P1) | On a page without Yaani, one click opens the panel, and both options work in Hindi and English |
 | R16 | Keep a summary separate from a check (P1) | A quick summary never produces a pass or a token |
 | R17 | Read only what the person asks for (P1) | The extension reads a page only after a click, and never in the background |
+| R18 | Work in Marathi (P1) | A Marathi speaker can finish the loan flow by voice or typing, and a native speaker has approved every line |
 
 ## 8. Goals and measures
 
@@ -233,7 +235,7 @@ We check Sarvam's own retention terms before saying anything about how long it k
 
 Work lands in small pull requests, listed in the spec.
 
-**Done means** R1 to R14 are accepted, R15 to R17 too if the extension ships, the live link works in a private window without a login, no key is in the repo or browser, and the repo, README, link and video are submitted.
+**Done means** R1 to R14 are accepted, R15 to R17 too if the extension ships, and R18 if Marathi ships, the live link works in a private window without a login, no key is in the repo or browser, and the repo, README, link and video are submitted.
 
 ## 12. Constraints
 
@@ -255,7 +257,8 @@ Work lands in small pull requests, listed in the spec.
 | The extension gives wrong points on real pages | Test ten pages, and remove it if more than two mislead |
 | Chrome Web Store review takes too long | Review usually takes a few days and can take weeks. Judges can load it from the repo, and the video shows it. We do not promise a store listing. |
 | Extra features weaken the main flow | The extension starts only after both sample sites work |
-| A draft Hindi line is wrong or unnatural | A fluent speaker reviews every line before use |
+| A draft Hindi or Marathi line is wrong or unnatural | A fluent speaker reviews every line before use |
+| Spoken Marathi amounts are misread | Test Marathi amounts and answers separately. Ship Marathi only if no wrong answer passes. |
 
 ## 14. Assumptions to test
 

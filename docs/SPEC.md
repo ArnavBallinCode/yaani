@@ -15,7 +15,7 @@ One idea per screen, no login, under 90 seconds.
 | Step | What happens |
 |---|---|
 | 1. Page | "Udaan Sample Finance" offers ₹80,000 over 18 months. The Agree button is locked. |
-| 2. Language | Hindi or English. This tap also unlocks audio on phones. |
+| 2. Language | Hindi, English or Marathi (P1). This tap also unlocks audio on phones. |
 | 3. Guess | "How much do you think will reach your bank account?" Any answer moves on. |
 | 4. Reveal | The real amount, with the fee line highlighted. |
 | 5. Explain | Three short points, each spoken with its line highlighted: total to repay, missed instalment, early closure. |
@@ -120,6 +120,26 @@ The Hindi is a draft. **A fluent speaker must read it aloud and correct it befor
 | `ack_only` | Great. Tell me in your own words so we're both sure. | अच्छा। अब अपने शब्दों में बताइए, ताकि पक्का हो जाए। |
 | `dont_know` | That's fine. Let me explain it another way. | कोई बात नहीं। मैं दूसरे तरीक़े से समझाती हूँ। |
 | `unclear` | I couldn't hear that clearly. Try again, or type it. | ठीक से सुनाई नहीं दिया। फिर से बोलिए, या लिख दीजिए। |
+
+### Marathi scripts (P1)
+
+Add these after the Hindi and English loan flow works. They are drafts. **A native speaker must read them aloud and correct them before use.** The voice is `mr-IN`, and typed answers are translated from `mr-IN`.
+
+| Key | Marathi (draft) |
+|---|---|
+| `loan.guess` | हे कर्ज 80,000 रुपयांचं आहे. तुमच्या मते बँक खात्यात किती पैसे येतील? |
+| `loan.reveal_wrong` | खरं तर तुमच्या खात्यात 76,400 रुपये येतील. 3,600 रुपये फी आधीच कापली जाते. |
+| `loan.reveal_right` | अगदी बरोबर, 76,400 रुपये. 3,600 रुपये फी आधी कापली जाते. |
+| `loan.total` | तुम्हाला 18 महिने दर महिन्याला 5,258 रुपये भरावे लागतील. एकूण 94,644 रुपये. |
+| `loan.late` | प्रत्येक वेळी हप्त्याची तारीख चुकली की 500 रुपये जास्त लागतील. |
+| `loan.close` | कर्ज लवकर बंद केलं, तर उरलेल्या मुद्दलाच्या दर 100 रुपयांवर 4 रुपये द्यावे लागतील. |
+| `loan.check1` | समजा कोर्सची पूर्ण फी 80,000 रुपये आहे. या कर्जाच्या पैशांत पूर्ण फी भरता येईल का? |
+| `loan.check2` | समजा तुमचे दोन हप्ते वेळेवर भरले गेले नाहीत. जास्तीचे किती रुपये चार्ज लागतील? |
+| `ack_only` | छान. आता तुमच्या शब्दांत सांगा, म्हणजे खात्री होईल. |
+| `dont_know` | काही हरकत नाही. मी वेगळ्या पद्धतीने समजावते. |
+| `unclear` | नीट ऐकू आलं नाही. पुन्हा बोला, किंवा टाइप करा. |
+
+**Marathi amounts to read:** `७६४००`, `76 हजार 400`, `शहात्तर हजार चारशे`, `दीड लाख`, `अडीच हजार`, `साडेपाच हजार`. Marathi number words differ from Hindi, so they need their own table and test answers. The release bar of zero wrong answers passed applies to Marathi on its own.
 
 ## 4. Grading
 
