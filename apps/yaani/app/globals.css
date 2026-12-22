@@ -146,3 +146,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .receipt { max-width: 520px; margin: 0 auto; padding: 32px 22px 64px; display: grid; gap: 24px; }
 .receipt h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.025em; font-weight: 650; }
 @media print { .receipt button { display: none; } }
+
+/* Netlify's free plan puts a 64px badge over the bottom corner of every page, the widget's frame included. */
+.widget { padding-bottom: 72px; }
+.foot { padding-bottom: 88px; }
