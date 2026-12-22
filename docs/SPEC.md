@@ -1,0 +1,324 @@
+# Yaani specification
+
+Status: draft for review, 22 December 2026. Nothing here is built yet.
+
+Related: [BRD.md](BRD.md) for goals and scope, [PRIOR_ART.md](PRIOR_ART.md) for credit.
+
+## 1. What must work
+
+On a fictional ₹80,000 loan page, a person guesses that ₹80,000 will reach their bank. Yaani tells them it is ₹76,400, highlights the fee line and explains it in Hindi or English. It then checks their understanding with a real-life question, and only then unlocks the button.
+
+## 2. Loan flow (P0)
+
+One idea per screen, no login, under 90 seconds.
+
+| Step | What happens |
+|---|---|
+| 1. Page | "Udaan Sample Finance" offers ₹80,000 over 18 months. The Agree button is locked. |
+| 2. Language | Hindi or English. This tap also unlocks audio on phones. |
+| 3. Guess | "How much do you think will reach your bank account?" Any answer moves on. |
+| 4. Reveal | The real amount, with the fee line highlighted. |
+| 5. Explain | Three short points, each spoken with its line highlighted: total to repay, missed instalment, early closure. |
+| 6. Check 1 | "Say you need the full ₹80,000 for a course fee. Will the money from this loan cover it?" |
+| 7. Check 2 | "In total, how much will you pay back by the end?" |
+| 8. If wrong | Explain only that point again in different words, then ask again. |
+| 9. Result | What they expected, what is true, and links to each source line. |
+
+The guess comes first because an answer given after an explanation can be an echo. The guess records what the person believed.
+
+**Result headline**, calculated from the person's own answer:
+
+- Guessed ₹80,000: "You expected ₹3,600 more than you'll get. Now you know before signing."
+- Guessed right: "You read this one correctly. This loan costs you ₹18,244 in total."
+- Any other number: state the difference, higher or lower.
+- No number: show the total cost only.
+
+"Agree", "I need to think" and "Talk to a person" have equal visual weight. Yaani never advises taking or refusing a loan.
+
+### When things go wrong
+
+| Situation | Behaviour |
+|---|---|
+| Microphone denied or missing | Switch to typing, with one line of explanation |
+| Silence or unclear audio | Ask again. Not counted as wrong. |
+| "Yes, I understood" | Ask for their own words. Not counted as wrong. |
+| "I don't know" | Thank them and explain again. A second time on the same point ends in `needs_help`. |
+| Wrong twice on one point | Show the answer and its line, offer human help, end in `needs_help` |
+| Asks a question instead | Answer from the document with its line, or say it isn't covered |
+| Sarvam unavailable | Say so. Prepared audio and typing continue. Check 1 becomes "How many rupees will reach your bank?" so that code alone can grade it. |
+
+A `needs_help` result keeps the button locked and shows how to reach a person. It is never a dead end.
+
+## 3. Sample data
+
+Every company is fictional and labelled so on screen.
+
+### Loan: Udaan Sample Finance
+
+| Fact | Value | Source |
+|---|---|---|
+| Loan amount | ₹80,000 | Stated |
+| Processing fee, deducted first | ₹3,600 | Stated |
+| **Amount reaching the bank** | **₹76,400** | Stated |
+| Interest | 22% a year, reducing balance | Stated |
+| Term | 18 monthly instalments | Stated |
+| Monthly instalment | ₹5,258 | Stated |
+| **Total repaid** | **₹94,644** | Stated (18 × 5,258) |
+| **Total cost** | **₹18,244** | Computed (repaid − received) |
+| Yearly cost including the fee | about 28.3% | Computed (monthly internal rate of return × 12) |
+| Missed instalment charge | ₹500 each time | Stated |
+| Early closure charge | 4% of the principal still owed | Stated |
+| Cooling-off period | 5 days | Stated |
+
+A unit test must recalculate the instalment, total, cost and yearly cost.
+
+```
+1. Loan amount. The sanctioned loan amount is Rs. 80,000.
+2. Processing fee. A processing fee of Rs. 3,600, which is not refundable, will be deducted from the sanctioned amount before payment. The borrower will receive Rs. 76,400 in their bank account.
+3. Interest. Interest is charged at 22% per annum on a reducing balance basis.
+4. Repayment. The loan is repayable in 18 equated monthly instalments of Rs. 5,258 each, a total of Rs. 94,644.
+5. Late payment. Rs. 500 is payable for every instalment not received by its due date.
+6. Early closure. A borrower who repays the loan in full before the end of the term must pay a charge of 4% of the outstanding principal.
+7. Cooling-off. The borrower may cancel within 5 days of receiving the money by returning the principal with interest for the days used. No other charge applies.
+```
+
+### Gym: Dumroo Sample Fitness
+
+| Fact | Value |
+|---|---|
+| Joining fee | ₹1,000 |
+| Monthly fee | ₹1,500 |
+| Minimum term | 12 months |
+| **First-year total** | **₹19,000** |
+| Leaving early | 50% of the remaining months' fees |
+| Leaving after 3 months | 9 × 1,500 × 50% = **₹6,750** |
+
+```
+1. Fees. A joining fee of Rs. 1,000 is payable once at enrolment. The membership fee is Rs. 1,500 per month.
+2. Minimum term. The membership runs for a minimum of 12 months.
+3. Leaving early. A member who cancels before the minimum term ends must pay 50% of the membership fees for the remaining months.
+4. Renewal. The membership renews for a further 12 months unless cancelled at least 30 days before it expires.
+```
+
+- Guess: "It's ₹1,500 a month. How much will you have paid by the end of the first year?" Truth: ₹19,000.
+- Check: "Suppose you stop after 3 months and cancel. Do you pay anything more?" Truth: yes. A bare "yes" gets one follow-up: "How much, or how is it worked out?" Accept ₹6,750 or "half of the remaining months".
+
+### Scripts
+
+The Hindi is a draft. **A fluent speaker must read it aloud and correct it before use.**
+
+| Key | English | Hindi (draft) |
+|---|---|---|
+| `loan.guess` | This loan is for ₹80,000. How much do you think will reach your bank account? | ये लोन 80,000 रुपये का है। आपके हिसाब से बैंक खाते में कितने पैसे आएँगे? |
+| `loan.reveal_wrong` | Actually, ₹76,400 will reach you. A ₹3,600 fee is cut before the money is sent. | असल में आपके खाते में 76,400 रुपये आएँगे। 3,600 रुपये की फ़ीस पहले ही कट जाएगी। |
+| `loan.reveal_right` | That's right, ₹76,400. The ₹3,600 fee is cut first. | बिल्कुल सही, 76,400 रुपये। 3,600 रुपये की फ़ीस पहले कट जाती है। |
+| `loan.total` | You'll pay ₹5,258 every month for 18 months. That's ₹94,644 in total. | आपको 18 महीने तक हर महीने 5,258 रुपये देने होंगे। कुल मिलाकर 94,644 रुपये। |
+| `loan.late` | Each time you miss a payment date, ₹500 is added. | हर बार किस्त की तारीख़ चूकने पर 500 रुपये और लगेंगे। |
+| `loan.close` | If you close the loan early, you pay ₹4 on every ₹100 you still owe. | लोन जल्दी बंद करने पर, बाकी मूलधन के हर 100 रुपये पर 4 रुपये देने होंगे। |
+| `loan.check1` | Say you need the full ₹80,000 for a course fee. Will the money from this loan cover it? | मान लीजिए कोर्स की पूरी फ़ीस 80,000 रुपये है। क्या इस लोन के पैसों से पूरी फ़ीस भर जाएगी? |
+| `loan.check2` | In total, how much will you pay back by the end? | आख़िर तक आप कुल कितने पैसे वापस देंगे? |
+| `ack_only` | Great. Tell me in your own words so we're both sure. | अच्छा। अब अपने शब्दों में बताइए, ताकि पक्का हो जाए। |
+| `dont_know` | That's fine. Let me explain it another way. | कोई बात नहीं। मैं दूसरे तरीक़े से समझाती हूँ। |
+| `unclear` | I couldn't hear that clearly. Try again, or type it. | ठीक से सुनाई नहीं दिया। फिर से बोलिए, या लिख दीजिए। |
+
+## 4. Grading
+
+Pure functions in `packages/core`, with tests, built before any interface.
+
+1. **Transcribe** with Saaras and show the person: "I heard: ...".
+2. **Get English** from the same audio in `translate` mode, at the same time. Typed answers use Translate.
+3. **Read amounts in code** from both texts.
+4. **Grade amounts in code.**
+5. **Grade meaning with Prism**, on the English text, only where meaning matters.
+6. **Combine** the evidence:
+
+| Evidence | Verdict |
+|---|---|
+| Amount question, number within 2% of the truth | `correct` |
+| Amount question, another number, both texts agree on it | `wrong` |
+| The two texts give different numbers | `unclear` |
+| Amount question, no number | `unclear`, or `ack_only` or `dont_know` if Prism says so |
+| Situation question, right yes/no plus a matching amount or reason | `correct` |
+| Situation question, right yes/no alone | Ask one follow-up, then grade that |
+| Right yes/no with a conflicting amount | `wrong` |
+| Highest Prism probability below the threshold | `unclear` |
+
+```ts
+type Verdict = "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "question";
+```
+
+- 2% accepts "about 95 thousand" for ₹94,644. It never accepts ₹80,000 for ₹76,400.
+- For check 1, a bare "yes" means "it will cover the fee". That is `wrong`, not `ack_only`.
+- After a bare "no" on check 1, ask "How much will be short?" The answer must match ₹3,600 or ₹76,400.
+- The Prism threshold starts at 0.85. Tune it on the test set. Compare the probability, not the `confidence` field.
+- If a text holds several amounts, Sarvam 105B may pick the final one. Code then confirms that number is in the text.
+
+**Amounts to read:** `76400`, `76,400`, `₹76,400`, `Rs. 76,400`, `७६४००`, `1,50,000`, `76.4k`, `seventy-six thousand four hundred`, `1.5 lakh`, `76 हज़ार 400`, `छिहत्तर हज़ार चार सौ`, `chhihattar hazaar`, `डेढ़ लाख`, `ढाई हज़ार`, `साढ़े पाँच हज़ार`. Hindi numbers from 1 to 99 are irregular, so use a full table with common spellings.
+
+**Known mistakes get their own reply:**
+
+| Answer | Reply |
+|---|---|
+| ₹80,000 for "how much reaches you" | "₹80,000 is the loan amount. ₹3,600 is cut first, so ₹76,400 reaches you." |
+| ₹80,000 for "total repaid" | "That's the loan amount. With interest you repay ₹94,644." |
+| ₹5,258 for "total repaid" | "That's one month. Over 18 months it's ₹94,644." |
+
+**Test set:** at least 60 labelled answers across Hindi, English and mixed speech. Cover right, wrong, vague, "yes I understood", "I don't know", questions, several numbers and nonsense.
+
+**Release bar: zero wrong answers passed.** Publish the real results, including failures.
+
+## 5. Architecture
+
+```
+Sample loan site (origin B)      Sample gym site (origin C)
+        |     one script tag           |
+        v                              v
+      Yaani widget (iframe from origin A)
+                    |
+                    v
+      Yaani server (origin A) ---> Sarvam APIs
+                    |
+                    v
+                Postgres
+
+After a pass: iframe -> token -> page form -> site's own server
+              -> POST /api/v1/siteverify -> accept or reject
+```
+
+| Path | Purpose |
+|---|---|
+| `apps/yaani` | Landing page, widget iframe, API |
+| `apps/demo-loan`, `apps/demo-gym` | Fictional sites, each with its own server check |
+| `packages/core` | Money parsing, grading, quote matching |
+| `packages/loader` | `v1.js`, the script other sites include. Added with the widget. |
+| `fixtures` | Terms, facts, scripts, prepared audio |
+
+### Decision: Next.js and TypeScript, not FastAPI
+
+One Next.js app serves the landing page, the widget and the API.
+
+- The widget and `v1.js` must be JavaScript. FastAPI would add a second language, not replace the first.
+- Speech, voice and language models all run on Sarvam's servers. We make HTTPS calls and run no models, so Python's machine-learning libraries give us nothing here.
+- One set of types covers the API, the widget and grading.
+- One deployment serves the page and API from the same origin, so the widget needs no cross-origin API setup.
+
+Reconsider FastAPI if we start running our own models, need heavy document processing, or the people building this are much faster in Python. `packages/core` has no framework code, but it would have to be ported.
+
+### Embed
+
+```html
+<script src="https://YAANI_HOST/v1.js" async defer></script>
+<form action="/apply" method="POST">
+  <div class="yaani" data-sitekey="demo_loan" data-doc="udaan-loan-v1"></div>
+  <button type="submit">Agree</button>
+</form>
+```
+
+`v1.js` adds the iframe with `allow="microphone; autoplay"` and puts the token in a hidden field named `yaani-response`.
+
+- Each sitekey has a list of allowed origins. The iframe response sets `Content-Security-Policy: frame-ancestors` from that list.
+- Both sides check the origin of every `postMessage`. Never send a token to `"*"`.
+- Microphones need HTTPS. A host site's own policy can still block the microphone, so typing must always work.
+- Choose the recording format with `MediaRecorder.isTypeSupported`. Stop recording at 25 seconds.
+
+### API
+
+| Route | Purpose |
+|---|---|
+| `POST /api/v1/sessions` | Start: `{sitekey, docId, lang}` |
+| `POST /api/v1/sessions/:id/answers` | Send `{stepId, audio}` or `{stepId, text}`. Returns verdict, feedback and next step. |
+| `GET /api/v1/audio/:key` | Play a prepared clip. Never accepts free text. |
+| `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
+| `GET /r/:receiptId` | Receipt with an unguessable ID |
+| `POST /api/v1/documents` | P1: upload a PDF or text |
+
+```json
+{
+  "success": true,
+  "outcome": "understood",
+  "doc_id": "udaan-loan-v1",
+  "doc_hash": "sha256:...",
+  "language": "hi-IN",
+  "checks_passed": 2,
+  "completed_at": "2026-12-27T10:15:00Z",
+  "error_codes": []
+}
+```
+
+- Tokens are random, stored only as a hash, valid for 5 minutes and usable once. One database statement consumes them, so two requests cannot both succeed.
+- Each token is tied to its sitekey and document hash.
+- `needs_help` returns `success: false`.
+- The sample site's server rejects a missing, fake, reused or expired token. The locked button alone is only decoration.
+
+## 6. Sarvam products
+
+Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December 2026. **No call has been run live yet.** Pin `sarvamai` to 1.1.25.
+
+| Product | Job | Notes |
+|---|---|---|
+| [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) `saaras:v4` | Hears answers | Up to 30 seconds per request. `transcribe` and `codemix` write digits; `verbatim` and `translit` write words. |
+| [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) `bulbul:v4-flash` | Speaks | Set the model, because the default is v3. 2,500 characters per request. 11 languages. |
+| [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) `sarvam-prism` | Judges meaning | Do not send `temperature`, `max_tokens` or `stream`; they return 422. |
+| Translate `mayura:v1` | Typed answers to English | 1,000 characters per request |
+| Sarvam 105B `sarvam-105b` | Picks the final amount; finds terms in uploads | Validate its output in code |
+| Document AI | P1: reads PDFs | Runs as a background job |
+
+[Errors](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting): a wrong key returns 403, and empty credits return 402. Retry only 429, 500, 502 and 503, with increasing waits. Do not retry a 429 whose code is `seat_budget_exhausted_error`.
+
+Prepare every fixed line as audio in advance. Limit public sessions by IP address and set a daily spending cap. At the cap, continue with typed amounts and say that voice is paused.
+
+## 7. Your own document (P1)
+
+Start only when P0 works.
+
+1. Get the text from a PDF or pasted text.
+2. Ask Sarvam 105B for up to five terms that affect money or the freedom to leave, each with an exact quote.
+3. Code drops any item whose quote is not in the text.
+4. Code drops any item with a number that is not in its quote and that code cannot calculate.
+5. Show the points as "Read automatically. Check the highlighted line."
+6. Ask one or two questions from templates.
+7. With fewer than two points left, say that not enough clear money terms were found. Do not force a quiz.
+
+Test ten varied documents on 28 December. If more than two give a wrong or misleading point, remove it from the public link.
+
+## 8. Privacy and safety
+
+- Say that audio goes to Sarvam before recording starts. Do not store audio on our server.
+- Delete transcripts after 7 days, or when the person taps delete on the receipt.
+- Delete uploads after reading and their extracted text within 24 hours.
+- Do not collect names, phone numbers, addresses or ID numbers.
+- Treat document text and answers as data. Neither can change grading rules, truth values or the outcome.
+- Say "evidence of understanding". Never call it legal proof or say it makes a company compliant.
+- No timers, shaming or celebration for agreeing.
+
+## 9. Interface
+
+- Phone first, at 360 px wide. Body text 18 px or larger, main amount 48 px or larger.
+- One clear action per screen. The microphone shows Listening, Checking or Speaking.
+- Always show captions and the text of what was heard.
+- Highlight the line in the original document, not a rewritten one.
+- Works with a keyboard and a screen reader. Respects reduced motion.
+- Looks closer to a clear printed receipt than an AI chat app.
+
+| Moment | Target |
+|---|---|
+| Widget ready | under 2 seconds |
+| Prepared audio starts after a tap | under 0.5 seconds |
+| Reply after the person stops speaking | under 3 seconds |
+
+## 10. Delivery in small PRs
+
+| Day | PRs |
+|---|---|
+| 25 Dec | Fixtures and loan maths test · amount reading · grading table · Sarvam client · one page that grades a spoken amount |
+| 26 Dec | Sessions API · guess and reveal · explain with highlights · checks and retries · typing and error states |
+| 27 Dec | Tokens and siteverify · `v1.js` and iframe · loan site check · gym site check |
+| 28 Dec | Fixes from user testing · receipt · own document, if P0 is done |
+| 29 Dec | Bug fixes · README with real results · submission |
+
+## 11. Open decisions
+
+1. **Check 2 can be an echo.** The total is spoken in step 5 and asked in step 7. Recommended replacement: "Suppose you miss two instalments. How much extra will you pay in charges?" The answer, ₹1,000, is never spoken, so it has to be worked out. The current question stays until the owner decides.
+2. **Is code from before 25 December allowed?** The event page says "Start building" on 25 December and gives no rule on earlier work. Ask the organisers.
+3. **Which Saaras mode gives the cleanest amounts?** Test on 25 December.
+4. **Where to host Postgres and the three apps?**
