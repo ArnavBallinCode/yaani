@@ -45,7 +45,7 @@ The guess comes first because an answer given after an explanation can be an ech
 | "I don't know" | Thank them and explain again. A second time on the same point ends in `needs_help`. |
 | Wrong twice on one point | Show the answer and its line, offer human help, end in `needs_help` |
 | Asks a question instead | Answer from the document with its line, or say it isn't covered |
-| Sarvam unavailable | Say so. Prepared audio and typing continue. Check 1 becomes "How many rupees will reach your bank?" so that code alone can grade it. |
+| Sarvam unavailable | Say so. Prepared audio and typing continue. Check 1 becomes "How much will be short?" so that code alone can grade it. |
 
 A `needs_help` result keeps the button locked and shows how to reach a person. It is never a dead end.
 
@@ -263,7 +263,7 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 | App | Address |
 |---|---|
 | `apps/yaani` | `https://yaani.angarkar.tech`, on Netlify |
-| `apps/demo-loan`, `apps/demo-gym` | Their own `*.netlify.app` addresses |
+| `apps/demo-loan`, `apps/demo-gym` | `https://udaan-sample-finance.netlify.app` and `https://dumroo-sample-fitness.netlify.app` |
 
 - `angarkar.tech` is served by GitHub Pages, which only serves static files and cannot forward `/yaani` to an app on another host. `angarkar.tech/yaani` will be a static page that redirects to the subdomain.
 - A subdomain also gives Yaani its own origin. Microphone permission and browser storage are then not shared with the other projects on `angarkar.tech`.
