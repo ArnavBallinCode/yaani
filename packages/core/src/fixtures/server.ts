@@ -1,0 +1,58 @@
+// Server only: facts, truths, grading data and lines that reveal answers. Never import this from browser code.
+import type { DocId, HeadlineCase, Localized, Script, ServerFixture } from "../types";
+import { draft, formatNumber, isCloseTo, rupees } from "./calc";
+import { gymFixture } from "./server-gym";
+import { loanFixture } from "./server-loan";
+
+export { gymFixture, loanFixture };
+
+export const serverFixtures: Readonly<Record<DocId, ServerFixture>> = {
+  "udaan-loan-v1": loanFixture,
+  "dumroo-gym-v1": gymFixture,
+};
+
+/** Replies that fit any document. */
+export const commonScripts = {
+  ack_only: draft(
+    "Great. Tell me in your own words so we're both sure.",
+    "अच्छा। अब अपने शब्दों में बताइए, ताकि पक्का हो जाए।",
+  ),
+  dont_know: draft("That's fine. Let me explain it another way.", "कोई बात नहीं। मैं दूसरे तरीक़े से समझाती हूँ।"),
+  unclear: draft(
+    "I couldn't hear that clearly. Try again, or type it.",
+    "ठीक से सुनाई नहीं दिया। फिर से बोलिए, या लिख दीजिए।",
+  ),
+  not_covered: draft("This document doesn't say. A person can help you with that.", "इस काग़ज़ में ये नहीं लिखा है। इसमें कोई इंसान आपकी मदद कर सकता है।"),
+  needs_help: draft(
+    "Let's get a person to go through this with you before you agree.",
+    "मंज़ूरी देने से पहले, किसी इंसान से ये बात समझ लीजिए।",
+  ),
+} as const satisfies Record<string, Script>;
+
+/**
+ * Compares the guess with the truth and writes the result line.
+ * A guess within 2% counts as right, as it does in grading.
+ */
+export function resultHeadline(docId: DocId, guess: number | null): { case: HeadlineCase; text: Localized } {
+  const { steps, headlines } = serverFixtures[docId];
+  const guessStep = steps.find((step) => step.kind === "guess");
+  if (!guessStep) throw new Error(`No guess step in ${docId}`);
+
+  let headline: HeadlineCase;
+  let difference = 0;
+  if (guess === null || !Number.isFinite(guess)) headline = "no_number";
+  else if (isCloseTo(guess, guessStep.truth)) headline = "right";
+  else {
+    headline = guess > guessStep.truth ? "expected_more" : "expected_less";
+    difference = Math.abs(guess - guessStep.truth);
+  }
+
+  const { en, hi } = headlines[headline].text;
+  return {
+    case: headline,
+    text: {
+      en: en.replace("{difference}", () => rupees(difference)),
+      hi: hi.replace("{difference}", () => `${formatNumber(difference)} रुपये`),
+    },
+  };
+}
