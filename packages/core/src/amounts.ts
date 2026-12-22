@@ -62,6 +62,8 @@ const DIGIT_SUFFIX: Record<string, Word> = {
 const ORDINAL = /^(?:st|nd|rd|th|वां|वीं|वें|वाँ)$/;
 /** "बता दो" and "kar do" are "tell" and "do it"; "ke saath" is "with". */
 const HELPER_BEFORE = /^(?:दे|बता|कर|बोल|दिला|लिख|समझा|de|bata|kar|bol|dila|likh|samjha|के|ke)$/;
+/** "दो का", "ek par": of two, on one. */
+const CASE_MARKER = /^(?:का|के|की|पर|ka|ke|ki|pe|par)$/;
 const DETERMINER = /^(?:that|this|which|no|any|every|each|the|other|another|last|next|first)$/;
 const NEGATION = /^(?:no|not|नहीं|नही|nahi|nahin)$/;
 /** "500 महीने का" means ₹500 a month. No contract here runs for 30 years. */
@@ -392,6 +394,7 @@ class Reader {
     if (marked && !other) return true;
     const latinHindi = other && /^[a-z]/i.test(token.raw);
     if (this.tokens.length === 1) return !latinHindi;
+    if (!token.word.english && CASE_MARKER.test(normaliseWord(this.tokens[i + 1]?.raw ?? ""))) return true;
     if (DETERMINER.test(beforeName)) return false;
     // "एक या दो", "one or two"
     if (this.at(i + 1).or && this.tokens[i + 2]?.word.num !== undefined) return true;

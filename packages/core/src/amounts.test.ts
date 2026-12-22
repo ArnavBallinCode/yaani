@@ -328,3 +328,10 @@ test.each(["9", "1,", "1.", "a", "सौ ", "hundred ", "one hundred ", "one tho
     expect(performance.now() - began).toBeLessThan(500);
   },
 );
+
+test("दो and एक before का, पर and similar words are counts, and after a verb they are not", () => {
+  const values = (text: string) => readAmounts(text, "hi").map(({ value }) => value);
+  expect(values("एक का 500 तो दो का 1000")).toEqual([1, 500, 2, 1000]);
+  expect(values("do pe 1000")).toEqual([2, 1000]);
+  expect(values("1000 बता दो")).toEqual([1000]);
+});
