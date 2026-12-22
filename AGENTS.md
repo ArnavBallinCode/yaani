@@ -39,9 +39,8 @@ npm run build
 
 ## Original work
 
-- Write all code, copy and design from the spec. Do not copy, translate or lightly rewrite another project's code. That includes the projects in [docs/PRIOR_ART.md](docs/PRIOR_ART.md), which have no licence.
+- Write all code, copy and design from the spec. Do not copy, translate or lightly rewrite another project's code unless its licence allows it and its notice is kept. A public repo with no licence does not allow it.
 - Do not open another entrant's source while writing the matching part of Yaani.
-- If an idea came from someone else, add it to `docs/PRIOR_ART.md` in the same PR.
 - Use libraries through npm, with their licences intact.
 - Never backdate commits or rewrite history to hide where something came from.
 
