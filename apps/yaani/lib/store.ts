@@ -32,8 +32,18 @@ export function memoryStore(): Store {
   };
 }
 
+/**
+ * The Blobs client cancels the body of a failed reply and waits for that. Next.js keeps a second copy of every
+ * `fetch` reply open, so the wait never ends, and looking up a missing key hangs. A failed reply gets no body here.
+ */
+export const fetchForBlobs: typeof fetch = async (input, init) => {
+  const response = await fetch(input, init);
+  if (response.ok || response.status === 304) return response;
+  return new Response(null, { status: response.status, statusText: response.statusText, headers: response.headers });
+};
+
 function netlifyStore(): Store {
-  const blobs = () => getStore({ name: "yaani", consistency: "strong" });
+  const blobs = () => getStore({ name: "yaani", consistency: "strong", fetch: fetchForBlobs });
   return {
     async get<T>(key: string) {
       const entry = await blobs().getWithMetadata(key, { type: "json" });
