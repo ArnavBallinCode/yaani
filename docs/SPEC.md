@@ -152,7 +152,16 @@ Pure functions in `packages/core`, with tests, built before any interface.
 5. **Grade meaning with Prism**, on the English text, only where meaning matters.
 6. **Combine** the evidence:
 
-**Reading the evidence.** A spoken answer gives two texts: the original and the English. A typed English answer gives one. Only rupee amounts count: numbers attached to months, instalments, days, years or percent are ignored. An amount quoted from the question is ignored when another amount is present.
+**An answer passes only when code understands all of it.** Everything else ends in `unclear`, or in a rule below that is not a pass.
+
+1. **Read.** A spoken answer gives two texts, the original and the English. A typed English answer gives one. An answer over 1,000 characters is not read. Rupee amounts count. Months, instalments, days, percent and other counts never count as rupees.
+2. **Understand.** Code cuts each text into short statements and looks each one up in a small list of known statements for that question: "3,600 short", "76,400 will come", "500 each", "not 500". Fillers such as "sir" and "I think" are skipped. A statement that is not in the list, even by one word, is *unknown*.
+3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan, the need, or denied. Said to be arriving, it conflicts.
+4. **Check working.** Sums may be shown if they use this document's figures, code gets the same result, and the answer follows from it: "500 + 500 = 1,000", "9 months left, 13,500, half is 6,750".
+
+An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. Rules 3, 7, 12 and 13 pass only understood answers. Prism can stop a pass. It can never make one by itself, or rescue an unknown word.
+
+A bare amount is always understood: digits or number words, with or without "rupees". So when an amount was said but not understood, Yaani asks for just that: "Please say just the amount, in rupees." (`just_amount`)
 
 The guess step is recorded, never graded or counted. Before any rule runs, Prism labels below the threshold are thrown away.
 
@@ -160,21 +169,26 @@ The guess step is recorded, never graded or counted. Before any rule runs, Prism
 
 | # | Evidence | Verdict |
 |---|---|---|
-| 1 | Nothing said, or nothing readable | `unclear` |
+| 1 | Nothing said, nothing readable, a number that could not be read, or too long | `unclear` |
 | 2 | Two texts whose amounts differ, or an amount in only one of them | `unclear` |
-| 3 | Several different amounts left | `unclear`. Exception: a clear self-correction ("500, no, 1,000"), where 105B may pick and code finds the pick in the text. "500 or 1,000" stays `unclear`. Second exception: on a first-version situation step, two amounts that both match ("3,600 is cut, so 76,400 comes") are `correct` if Prism also matches the reason. |
+| 3 | Several amounts, and the answer is not understood | `unclear`. If it is a clear self-correction ("500, no, 1,000"), 105B may pick. The pick must be the last amount, and the words after the correction must be understood by themselves. |
 | 4 | "I understood" or similar, with no amount, even with "yes" in front | `ack_only` |
 | 5 | "I don't know" or similar, with no amount | `dont_know` |
 | 6 | A question, with no amount | `question` |
-| 7 | **Amount step:** within 2% of the truth | `correct` |
-| 8 | **Amount step:** an amount the step lists as a near miss (₹76,400 for "how much short?") | `unclear` |
-| 9 | **Amount step:** any other amount | `wrong` |
+| 7 | **Amount step:** understood, and within 2% of the truth | `correct` |
+| 8 | **Amount step:** understood, but an amount the step lists as a near miss (₹76,400 for "how much short?") | `unclear` |
+| 9 | **Amount step:** understood, any other amount | `wrong` |
 | 10 | **Situation step:** wrong yes/no with a matching amount | `unclear` |
-| 11 | **Situation step:** any conflicting amount, or a wrong yes/no | `wrong` |
-| 12 | **Situation step:** right yes/no, or none, with a matching amount | `correct` |
-| 13 | **Situation step, first version only:** right yes/no, or none, with a matching reason from Prism | `correct` |
-| 14 | **Situation step:** right yes/no or a matching reason, with no matching amount | `follow_up` |
-| 15 | Anything else | `unclear` |
+| 11 | **Situation step:** understood with a conflicting amount, or a wrong yes/no with no amount | `wrong` |
+| 12 | **Situation step:** understood, right yes/no or none, with a matching amount | `correct` |
+| 13 | **Situation step, first version only** (and the gym's first follow-up): understood, right yes/no or none, code finds the reason in the words **and** Prism matches it | `correct` |
+| 14 | **Situation step:** right yes/no, or a reason code found, with no matching amount | `follow_up` |
+| 15 | Anything else, including any amount in an answer that is not understood | `unclear` |
+
+The reasons code looks for in rule 13:
+
+- **Loan 1:** a fee is cut first, or less than the full amount arrives. Interest or the instalment is not the reason.
+- **Gym:** half, or 50%, of the fees for the *remaining* months. "50% of the joining fee" and "half of one month" are not.
 
 On a retry, only the retry's own amount matches. A reason, or ₹76,400 on loan check 1, gives `follow_up`, because Yaani has just said those aloud.
 
@@ -204,7 +218,6 @@ The re-explanation gives the rule and the first version's answer, never the retr
 **When Prism is unavailable**, situation steps become amount steps with the same truth: "How much will be short?" and "How much would you pay to leave after 3 months?"
 
 - The Prism threshold starts at 0.85. Tune it on the test set. Compare the probability, not the `confidence` field.
-- If a text holds several amounts, Sarvam 105B may pick the final one. Code then confirms that number is in the text.
 
 **Amounts to read:** `76400`, `76,400`, `₹76,400`, `Rs. 76,400`, `७६४००`, `1,50,000`, `76.4k`, `seventy-six thousand four hundred`, `1.5 lakh`, `76 हज़ार 400`, `छिहत्तर हज़ार चार सौ`, `chhihattar hazaar`, `डेढ़ लाख`, `ढाई हज़ार`, `साढ़े पाँच हज़ार`. Hindi numbers from 1 to 99 are irregular, so use a full table with common spellings.
 
@@ -216,7 +229,7 @@ The re-explanation gives the rule and the first version's answer, never the retr
 | ₹500 for "two missed instalments" | "That's the charge for one. Two missed instalments cost ₹1,000 extra." |
 | ₹10,516 for "two missed instalments" | "Those are the two instalments, which you still owe. The extra charge is ₹1,000." |
 
-**Test set:** at least 60 labelled answers across Hindi, English and mixed speech. Cover right, wrong, vague, "yes I understood", "I don't know", questions, several numbers and nonsense.
+**Test set:** at least 60 labelled answers across Hindi, English and mixed speech. Include answers that hold the right number with the wrong meaning. Cover right, wrong, vague, "yes I understood", "I don't know", questions, several numbers and nonsense.
 
 **Release bar: zero wrong answers passed.** Publish the real results, including failures.
 
