@@ -1,16 +1,17 @@
-import { readAmounts, type AmountLang } from "../amounts";
-import { hasLeftover, isNegated } from "./doubts";
+import type { AmountLang } from "../amounts";
 import { readPhrases } from "./phrases";
 import { parseAnswer, type AnswerText } from "./text";
 
 /** One text's single amount, or null. An amount from the question counts only when it is the only one. */
 function single(text: AnswerText, quotedAmounts: readonly number[]): number | null {
-  if (text.numbers.some(({ unreadable }) => unreadable) || hasLeftover(text) || readPhrases(text).dontKnow) return null;
-  const values = [...new Set(text.amounts.map(({ value }) => value))];
+  if (text.unreadable || readPhrases(text).dontKnow) return null;
+  const denied = new Set(
+    text.clauses.flatMap((clause) => /(?:^| )(?:not (?:\S+ )?#(\d+)|#(\d+) नहीं)(?= |$)/.exec(clause.join(" "))?.slice(1) ?? []),
+  );
+  const values = [...new Set(text.amounts.filter((_, i) => !denied.has(String(i))).map(({ value }) => value))];
   const others = values.filter((value) => !quotedAmounts.includes(value));
   const [value, second] = others.length > 0 ? others : values;
-  if (value === undefined || second !== undefined || isNegated(text, value, false, null)) return null;
-  return value;
+  return value === undefined || second !== undefined ? null : value;
 }
 
 /** The amount guessed in the guess step. Null when there is none, several, or the two texts differ. Never graded. */
@@ -20,7 +21,7 @@ export function readGuess(
   english?: string | null,
   quotedAmounts: readonly number[] = [],
 ): number | null {
-  const guess = single(parseAnswer(original, readAmounts(original, lang)), quotedAmounts);
+  const guess = single(parseAnswer(original, lang), quotedAmounts);
   if (english == null) return guess;
-  return guess === single(parseAnswer(english, readAmounts(english, "en")), quotedAmounts) ? guess : null;
+  return guess === single(parseAnswer(english, "en"), quotedAmounts) ? guess : null;
 }

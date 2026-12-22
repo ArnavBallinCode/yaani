@@ -157,7 +157,7 @@ export const HINDI = table(
     ["छूटी|छूटीं|हुई|हुईं|मिस|लेट|बाकी|बकाया|मासिक|पूरे|पूरी", { adjective: true, lead: true }],
     ["ज़्यादा|एक्स्ट्रा|अतिरिक्त", { adjective: true, lead: true }],
     [
-      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद",
+      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद|लिए|दोनों",
       { lead: true },
     ],
   ],
@@ -201,7 +201,7 @@ export const HINDI_ROMAN = table(
     ["baar|guna|dafa", { unit: "times", lead: true }],
     ["chhuti|chhooti|hui|miss|baaki|pure|puri|zyada|jyada", { adjective: true, lead: true }],
     [
-      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad",
+      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad|liye|dono",
       { lead: true },
     ],
   ],

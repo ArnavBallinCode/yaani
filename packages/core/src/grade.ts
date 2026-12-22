@@ -1,11 +1,9 @@
 // Combines the evidence for one answer. The rule numbers are the rows of the table in docs/SPEC.md, section 4.
-import { readAmounts, type AmountLang } from "./amounts";
+import type { AmountLang } from "./amounts";
 import { isCloseTo } from "./fixtures/calc";
-import { isSelfCorrection } from "./grade/correction";
-import { doubtAmount, hasLeftover, isNegated, isPerUnit, type AmountDoubt } from "./grade/doubts";
-import { hasWordsForReason, readPhrases } from "./grade/phrases";
-import { parseAnswer, type AnswerText } from "./grade/text";
-import { statements, topicOf, type Topic } from "./grade/topics";
+import { readAnswer } from "./grade/judge";
+import { readPhrases } from "./grade/phrases";
+import { parseAnswer, splitCorrection, type AnswerText } from "./grade/text";
 import type { AmountQuestion, CheckVersion, Verdict, YesNo } from "./types";
 
 export { readGuess } from "./grade/guess";
@@ -17,6 +15,8 @@ export type PrismLabel = (typeof PRISM_LABELS)[number];
 export type PrismResult = Readonly<Partial<Record<PrismLabel, number>>>;
 
 export const DEFAULT_PRISM_THRESHOLD = 0.85;
+/** Longer answers are not read. Yaani asks for just the amount. */
+export const MAX_ANSWER_LENGTH = 1000;
 
 export interface GradeInput<K extends string = string> {
   readonly question: CheckVersion<K> | AmountQuestion<K>;
@@ -35,19 +35,19 @@ export interface GradeInput<K extends string = string> {
 }
 
 export type Rule = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
-export type Doubt = AmountDoubt | "unreadable_number" | "instructions" | "dont_know" | "question" | "wrong_side" | "per_unit";
 
 export interface GradeResult<K extends string = string> {
   readonly verdict: Verdict;
   readonly rule: Rule;
   /** The accepted amount that was said, or null. */
   readonly matchedAmount: number | null;
-  /** The script for a known mistake or a near miss, or null for the verdict's usual reply. */
-  readonly reply: K | null;
+  /**
+   * The script for a known mistake or a near miss. "just_amount" is in `commonScripts`: an amount was said but not
+   * understood. Null means the verdict's usual reply.
+   */
+  readonly reply: K | "just_amount" | null;
   /** The answer corrects itself. Ask 105B for the final amount, then grade again with `pick`. */
   readonly needs105b: boolean;
-  /** Why evidence that was read is not trusted. For logs and tests. */
-  readonly doubt: Doubt | null;
 }
 
 type Side = YesNo | "both" | null;
@@ -55,142 +55,97 @@ type Side = YesNo | "both" | null;
 export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const { question, version, isFollowUp } = input;
   const give = (verdict: Verdict, rule: Rule, more: Partial<GradeResult<K>> = {}): GradeResult<K> => ({
-    verdict, rule, matchedAmount: null, reply: null, needs105b: false, doubt: null, ...more,
+    verdict, rule, matchedAmount: null, reply: null, needs105b: false, ...more,
   });
+  const askAmount = { reply: "just_amount" } as const;
 
   // Rule 1
   if (!/[\p{L}\p{N}]/u.test(input.original)) return give("unclear", 1);
-  let texts = [parse(input.original, input.lang)];
-  if (input.english != null) texts.push(parse(input.english, "en"));
-  if (texts.some(({ numbers }) => numbers.some((number) => number.unreadable))) {
-    return give("unclear", 1, { doubt: "unreadable_number" });
-  }
+  if (Math.max(input.original.length, input.english?.length ?? 0) > MAX_ANSWER_LENGTH) return give("unclear", 1, askAmount);
+  const texts = [parseAnswer(input.original, input.lang)];
+  if (input.english != null) texts.push(parseAnswer(input.english, "en"));
+  if (texts.some(({ unreadable }) => unreadable)) return give("unclear", 1, askAmount);
+
+  // Rule 2
+  const [said, saidInEnglish] = texts.map((text) => amountsSaid(text, question));
+  if (saidInEnglish && !sameNumbers(said!, saidInEnglish)) return give("unclear", 2, askAmount);
 
   const check = "kind" in question ? question : null;
   const situation = check?.kind === "situation" ? check : null;
-  const topic = topicOf(question.question);
-  const noIsAnAnswer = situation?.expectedYesNo === "no";
-  const phrases = texts.map(readPhrases);
-  if (phrases.some(({ injection }) => injection)) return give("unclear", 15, { doubt: "instructions" });
-
-  // Rule 2
-  /** Where a yes or no is looked for. The "no" of "500, no, 1,000" is a correction, not an answer. */
-  let sideTexts = texts;
-  let sets = texts.map((text) => amountsLeft(text, question, noIsAnAnswer, topic));
-  if (sets.length === 2 && !sameNumbers(sets[0]!, sets[1]!)) return give("unclear", 2);
-
   const prism = readPrism(input.prism, input.threshold);
-  const bare = phrases.some(({ bareYesNo }) => bareYesNo);
-  const accepts = (value: number): boolean => question.acceptedAmounts.some((accepted) => isCloseTo(value, accepted));
-  const reason =
-    prism.has("reason_match") && !prism.has("off_topic") && version === "first" && !bare && texts.every(hasWordsForReason) &&
-    !texts.some(({ all }) => topic?.refutesReason(all));
-  const sidesIn = (from: readonly AnswerText[]): YesNo[] => [
-    ...from.map(readPhrases).flatMap(({ yes, no }): YesNo[] => [...(yes ? ["yes" as const] : []), ...(no ? ["no" as const] : [])]),
-    ...from.flatMap(({ clauses }) => statements(topic, clauses)),
-  ];
-  const doubtsAbout = (value: number, together: readonly number[] = []): Doubt | null => {
-    if (phrases.some(({ dontKnow }) => dontKnow)) return "dont_know";
-    if (phrases.some(({ question }) => question)) return "question";
-    const role = !accepts(value) ? null : isCloseTo(value, question.truth) ? "asked_for" : "related";
-    const context = { value, together, noIsAnAnswer, topic, role } as const;
-    return texts.map((text) => doubtAmount(text, context)).find((found) => found !== null) ?? null;
-  };
+  const phrases = texts.map(readPhrases);
+  const isQuestion = phrases.some(({ question }) => question);
+  const readings = texts.map((text) => readAnswer(text, question));
+  const understood = !isQuestion && readings.every((reading) => reading.understood);
 
   // Rule 3
-  if (sets[0]!.length > 1) {
-    const corrected = sets[0]!.length === 2 && isSelfCorrection(texts[0]!) && texts.every(({ amounts }) => amounts.length === 2);
-    if (!corrected) {
-      // "3,600 is cut, so 76,400 comes": every amount is right, and Prism confirms how they fit together.
-      const amounts = sets[0]!;
-      const side = withPrism(oneSide(sidesIn(texts)), bare, prism);
-      const explained =
-        situation !== null && !isFollowUp && reason && amounts.every(accepts) && (side === null || side === situation.expectedYesNo) &&
-        !texts.some(hasLeftover) && !texts.some(isPerUnit) && amounts.every((value) => doubtsAbout(value, amounts) === null);
-      return explained ? give("correct", 3) : give("unclear", 3);
-    }
-    if (input.pick === undefined) return give("unclear", 3, { needs105b: true });
-    // The pick counts only if both texts end on it: a correction replaces what came before.
-    if (input.pick === null || texts.some(({ amounts }) => amounts[1]!.value !== input.pick)) return give("unclear", 3);
-    const lang = (i: number): AmountLang => (i === 0 ? input.lang : "en");
-    const openings = texts.map((text, i) => parse(text.raw.slice(0, text.amounts[0]!.start), lang(i)));
-    texts = texts.map((text, i) => parse(text.raw.slice(text.amounts[1]!.start), lang(i)));
-    sideTexts = [...openings, ...texts];
-    sets = texts.map(() => [input.pick!]);
+  if (!understood && said!.length > 1) {
+    const parts = texts.map(splitCorrection);
+    // The words before the correction still give the number its meaning: "I will get back 500, no, 1,000".
+    const isClear = parts.every((part, i) => part !== null && readAnswer(parseAnswer(part.start, i === 0 ? input.lang : "en"), question).understood);
+    if (!isClear) return give("unclear", 3, askAmount);
+    if (input.pick === undefined) return give("unclear", 3, { ...askAmount, needs105b: true });
+    if (parts.some((part) => part!.last !== input.pick)) return give("unclear", 3, askAmount);
+    return grade({ ...input, original: parts[0]!.end, english: parts[1]?.end ?? null, pick: null });
   }
 
-  const amount = sets[0]![0] ?? null;
-
-  if (amount === null) {
+  const hasAmount = said!.length > 0;
+  const bare = phrases.some(({ bareYesNo }) => bareYesNo);
+  if (!hasAmount) {
     // Rules 4 to 6. A bare yes or no is clear to code, so Prism cannot turn it into something else.
     if (phrases.some(({ ack }) => ack) || (!bare && prism.has("ack_only"))) return give("ack_only", 4);
     if (phrases.some(({ dontKnow }) => dontKnow) || (!bare && prism.has("dont_know"))) return give("dont_know", 5);
-    if (phrases.some(({ question }) => question) || (!bare && prism.has("question"))) return give("question", 6);
+    if (isQuestion || (!bare && prism.has("question"))) return give("question", 6);
   }
-  if (texts.some(hasLeftover)) return give("unclear", 15, { doubt: "unreadable_number" });
 
-  const said = sidesIn(sideTexts);
-  const codeSide = oneSide(said);
-  const isAccepted = amount !== null && accepts(amount);
-  let doubt = amount === null ? null : doubtsAbout(amount);
-  const isNearMiss = amount !== null && !isAccepted && question.nearMissAmounts.some((near) => isCloseTo(amount, near));
-  const mistake = question.knownMistakes.find((known) => amount !== null && isCloseTo(amount, known.amount))?.reply ?? null;
-  const perUnit = isAccepted && texts.some(isPerUnit);
+  const answers = readings.map(({ answer }) => answer);
+  // Both texts must reach the same kind of answer, not only hold the same numbers.
+  const matched = (amounts: readonly number[]) => answers.every((answer) => answer !== null && amounts.some((amount) => isCloseTo(answer, amount)));
+  const answer = understood ? answers[0]! : null;
+  const isAccepted = answer !== null && matched(question.acceptedAmounts);
+  const isNearMiss = answer !== null && !isAccepted && matched(question.nearMissAmounts);
+  const isWrongAmount = answer !== null && !isAccepted && !isNearMiss && answers.every((other) => other !== null);
+  const mistake = question.knownMistakes.find((known) => answer !== null && isCloseTo(answer, known.amount))?.reply ?? null;
+  const hasReason = !isQuestion && readings.every((reading) => reading.understood && reading.hasReason);
+  const reasonMatches = hasReason && prism.has("reason_match") && !prism.has("off_topic") && version === "first";
+  const side = withPrism(oneSide([...phrases.flatMap(sidesIn), ...readings.flatMap(({ sides }) => [...sides])]), EXPECTED_SIDE[question.topic.kind], bare, prism);
+  if (hasAmount && !understood) return give("unclear", 15, askAmount);
 
   if (!situation) {
-    if (amount !== null) {
-      const contradicts =
-        topic !== null && (sideTexts.some(({ clauses }) => statements(topic, clauses).some((side) => side !== topic.expected)) ||
-          (topic.expected === "yes" && said.includes("no")));
-      doubt ??= contradicts ? "wrong_side" : perUnit ? "per_unit" : null;
-      if (doubt !== null) return give("unclear", 15, { doubt });
-      if (isAccepted) return give("correct", 7, { matchedAmount: amount });
-      if (isNearMiss) return give("unclear", 8, { reply: question.nearMissReply });
-      return give("wrong", 9, { reply: mistake });
-    }
+    // "It covers it, 3,600" has the right number and the wrong idea.
+    const wrongSide = EXPECTED_SIDE[question.topic.kind] === "yes" ? "no" : "yes";
+    const contradicts = question.topic.kind !== "late_charge" && readings.some(({ sides }) => sides.has(wrongSide));
+    if (contradicts && hasAmount) return give("unclear", 15, askAmount);
+    if (isAccepted) return give("correct", 7, { matchedAmount: answer });
+    if (isNearMiss) return give("unclear", 8, { reply: question.nearMissReply });
+    if (isWrongAmount) return give("wrong", 9, { reply: mistake });
     // A follow-up whose fixture has a rubric takes the reason as well: "How much, or how is it worked out?"
-    const side = withPrism(codeSide, bare, prism);
-    if (!check && isFollowUp && question.rubric !== null && reason && (side === null || side === topic?.expected)) {
-      return give("correct", 13);
-    }
-    return give("unclear", 15);
+    if (!check && isFollowUp && question.rubric !== null && reasonMatches && !contradicts && side !== "both") return give("correct", 13);
+    return give("unclear", 15, askAmount);
   }
 
-  // "Half of 1,500 for each month" is the rule, not a doubtful total.
-  if (isNearMiss && doubt === "multiplied") doubt = null;
-  if (doubt !== null) return give("unclear", 15, { doubt });
-
-  const side = withPrism(codeSide, bare, prism);
   const expected = situation.expectedYesNo;
   const isRight = side !== null && side === expected;
-  const isWrong = expected !== null && side !== null && side !== "both" && !isRight;
+  const isWrong = side !== null && !isRight;
   const reply = isNearMiss ? question.nearMissReply : null;
-
-  if (isAccepted) {
-    if (isWrong || side === "both") return give("unclear", 10);
-    if (perUnit) return give("unclear", 15, { doubt: "per_unit" });
-    return give("correct", 12, { matchedAmount: amount });
-  }
-  if (amount !== null && !isNearMiss) return give("wrong", 11, { reply: mistake });
-  if (isWrong) return give("wrong", 11);
-  // Yes and no at once is neither right nor "none".
+  if (isAccepted) return isWrong ? give("unclear", 10, askAmount) : give("correct", 12, { matchedAmount: answer });
+  if (isWrongAmount) return give("wrong", 11, { reply: mistake });
   if (side === "both") return give("unclear", 15);
-  if (reason) return give("correct", 13);
+  if (isWrong) return give("wrong", 11);
+  if (reasonMatches) return give("correct", 13);
   // On a retry Yaani has just said the near miss aloud, so it needs the missing part, not another try at hearing.
-  if (isRight || (version === "retry" && (isNearMiss || prism.has("reason_match")))) return give("follow_up", 14, { reply });
+  if (isRight || hasReason || (version === "retry" && isNearMiss)) return give("follow_up", 14, { reply });
   return give("unclear", 15, { reply });
 }
 
-const parse = (raw: string, lang: AmountLang): AnswerText => parseAnswer(raw, readAmounts(raw, lang));
+/** The side a right answer takes, on amount steps too: the loan does not cover the fee, leaving early costs money. */
+const EXPECTED_SIDE = { course_fee: "no", late_charge: null, exit_fee: "yes" } as const;
 
-/**
- * The different rupee amounts, without those quoted from the question. A quoted amount goes when another one is
- * present, or when it is denied: "no, it won't cover 80,000" claims no amount.
- */
-function amountsLeft(text: AnswerText, question: AmountQuestion, noIsAnAnswer: boolean, topic: Topic | null): number[] {
+/** The different rupee amounts, without those quoted from the question when another one is present. */
+function amountsSaid(text: AnswerText, question: AmountQuestion): number[] {
   const values = [...new Set(text.amounts.map(({ value }) => value))];
   const others = values.filter((value) => !question.quotedAmounts.includes(value));
-  return others.length > 0 ? others : values.filter((value) => !isNegated(text, value, noIsAnAnswer, topic));
+  return others.length > 0 ? others : values;
 }
 
 const sameNumbers = (a: readonly number[], b: readonly number[]): boolean =>
@@ -200,14 +155,19 @@ function readPrism(result: PrismResult | null | undefined, threshold = DEFAULT_P
   return new Set(PRISM_LABELS.filter((label) => (result?.[label] ?? 0) >= threshold));
 }
 
+const sidesIn = ({ yes, no }: { yes: boolean; no: boolean }): YesNo[] => [...(yes ? ["yes" as const] : []), ...(no ? ["no" as const] : [])];
+
 const oneSide = (said: readonly YesNo[]): Side => {
   const sides = new Set(said);
   return sides.size > 1 ? "both" : (said[0] ?? null);
 };
 
-/** Code's yes or no and Prism's. When they disagree the answer counts as both, which never passes. */
-function withPrism(code: Side, bare: boolean, prism: ReadonlySet<PrismLabel>): Side {
+/**
+ * Code's yes or no, checked against Prism's. When Prism hears another side the answer counts as both, which never
+ * passes. A side that only Prism hears is not evidence for the person.
+ */
+function withPrism(code: Side, expected: YesNo | null, bare: boolean, prism: ReadonlySet<PrismLabel>): Side {
   if (bare && code !== null) return code;
-  const labels = (["yes", "no"] as const).filter((label) => prism.has(label));
-  return code === "both" ? code : oneSide(code === null ? labels : [code, ...labels]);
+  const heard = (["yes", "no"] as const).filter((label) => prism.has(label));
+  return heard.some((label) => label !== (code ?? expected)) ? "both" : code;
 }

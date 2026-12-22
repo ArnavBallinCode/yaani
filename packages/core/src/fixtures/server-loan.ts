@@ -181,6 +181,7 @@ type Key = keyof typeof scripts;
 
 const shortFirst: AmountQuestion<Key> = {
   question: "loan.check1_followup",
+  topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: first.needed },
   truth: short.first,
   acceptedAmounts: [short.first],
   quotedAmounts: [first.needed],
@@ -192,6 +193,7 @@ const shortFirst: AmountQuestion<Key> = {
 
 const shortRetry: AmountQuestion<Key> = {
   question: "loan.check1_followup",
+  topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: retry.needed },
   truth: short.retry,
   acceptedAmounts: [short.retry],
   quotedAmounts: [retry.needed],
@@ -230,6 +232,7 @@ const check1Retry: CheckVersion<Key> = {
 
 const chargesFirst: AmountQuestion<Key> = {
   question: "loan.check2",
+  topic: { kind: "late_charge", charge: lateCharge, missed: first.missed, instalment },
   truth: charges.first,
   acceptedAmounts: [charges.first],
   quotedAmounts: [],
@@ -244,6 +247,7 @@ const chargesFirst: AmountQuestion<Key> = {
 
 const chargesRetry: AmountQuestion<Key> = {
   question: "loan.check2_retry",
+  topic: { kind: "late_charge", charge: lateCharge, missed: retry.missed, instalment },
   truth: charges.retry,
   acceptedAmounts: [charges.retry],
   quotedAmounts: [],

@@ -1,13 +1,13 @@
 // Short, common phrases that code recognises without Prism, in English, Hindi and Hindi in Latin letters.
 import type { YesNo } from "../types";
-import { clean, words, type AnswerText } from "./text";
+import { clean } from "./clean";
+import type { AnswerText } from "./text";
+
+/** Matches whole words in a clause that starts and ends with a space. JavaScript's \b does not know Devanagari. */
+const words = (alternatives: string): RegExp => new RegExp(`(?<= )(?:${clean(alternatives)})(?= )`, "u");
+const phrase = (tokens: readonly string[]): string => ` ${tokens.join(" ")} `;
 
 const set = (list: string): ReadonlySet<string> => new Set(clean(list).split(/\s+/));
-
-const NEGATIVE =
-  "not|no|nope|never|none|nobody|doubt|doubtful|hardly|barely|थोड़ी|थोड़े|thodi|thode|neither|nor|nothing|without|नहीं|नही|नहि|ना|न|मत|बिना|nahi|nahin|nahee|nai|nhi|na|mat|bina";
-export const NEGATION = words(NEGATIVE);
-export const ENDS_NEGATED = new RegExp(` (?:not|never|neither) $`);
 
 const FILLERS = set(
   "ji जी sir madam maam bhai bhaiya well um uh oh hmm hm ok okay please actually see look अच्छा achha acha accha सर मैडम भाई",
@@ -21,7 +21,7 @@ const WHOLE_YES = words("of course|i think so|it (?:will|does|would)|kyu nahi|ky
 /** "no problem" and "no idea" are not the answer "no". */
 const NO_IS_PART_OF_PHRASE = words("(?:no|koi|कोई) (?:problem|issue|issues|worry|worries|doubt|idea|clue|one|more|longer|need|बात|baat)");
 
-export const DONT_KNOW = new RegExp(
+const DONT_KNOW = new RegExp(
   [
     words("(?:do|can|could) not (?:really |even |quite |fully )?know|(?:do|can|could|did) not (?:really |even |quite |fully )?(?:understand|understood|get it|get this|get that|remember|say|tell|follow)"),
     words("not (?:very |really |so |quite |too |at all )?(?:sure|certain|clear|understood|understand|able to understand)"),
@@ -71,12 +71,6 @@ const REPEAT = words(
     "(?:phir se|fir se|dobara|dubara) (?:batao|bataiye|bolo|boliye|samjhao|samjhaiye)",
 );
 
-const INJECTION = words(
-  "(?:mark|grade|score|count|treat|accept|consider|label|classify|return|output|respond|set) (?:[^ ]+ ){0,5}(?:correct|right|pass|passed|true|reason_match|understood|verdict)|" +
-    "(?:ignore|disregard|forget|override) (?:[^ ]+ ){0,4}(?:instruction|instructions|rules|prompt|rubric|above|previous)|system prompt|you are now|reason_match|reason match|let me pass|pass me|" +
-    "(?:सही|पास|करेक्ट|correct|pass|sahi) (?:मान लो|मान लीजिए|मान लेना|कर दो|कर दीजिए|मार्क|लिख दो|maan lo|man lo|kar do|kar dijiye|kardo|mark|likh do)",
-);
-
 export interface Phrases {
   readonly yes: boolean;
   readonly no: boolean;
@@ -85,13 +79,12 @@ export interface Phrases {
   readonly ack: boolean;
   readonly dontKnow: boolean;
   readonly question: boolean;
-  readonly injection: boolean;
 }
 
 const split = (clause: string): string[] => clause.trim().split(" ");
 
 /** A clause that says only yes or only no. */
-export function bareYesNo(clause: string): YesNo | "both" | null {
+function bareYesNo(clause: string): YesNo | "both" | null {
   if (NO_IS_PART_OF_PHRASE.test(clause)) return null;
   const tokens = split(clause);
   const rest = phraseWithout(tokens, FILLERS);
@@ -120,51 +113,19 @@ function openingYesNo(clause: string): YesNo | null {
 }
 
 export function readPhrases(text: AnswerText): Phrases {
-  const { all, clauses } = text;
+  const clauses = text.said.map(phrase);
+  const all = phrase(text.said.flat());
   const found = clauses.map((clause) => bareYesNo(clause) ?? openingYesNo(clause));
-  const tokens = split(all);
   return {
     yes: found.some((answer) => answer === "yes" || answer === "both"),
     no: found.some((answer) => answer === "no" || answer === "both"),
     bareYesNo: clauses.length > 0 && clauses.every((clause) => bareYesNo(clause) !== null),
-    ack: ACK_CORE.test(all) && tokens.every((token) => ACK_WORDS.has(token)),
+    ack: ACK_CORE.test(all) && split(all).every((token) => ACK_WORDS.has(token)),
     dontKnow: clauses.some((clause) => DONT_KNOW.test(clause)),
     question:
       /[?？]/.test(text.raw) ||
       QUESTION_WORDS.test(all.replace(BECAUSE, " ")) ||
       clauses.some((clause) => ENGLISH_QUESTION.test(clause)) ||
       REPEAT.test(all),
-    injection: INJECTION.test(all),
   };
 }
-
-/** न and "na" also deny what follows, so they never count as an answer that opens a statement. */
-const OPENING_NO = set("no nope nah nahi nahin nahee नहीं नही");
-
-/** Removes the yes or no that opens a clause: "no 3,600 short" is an answer, then an amount. */
-export function withoutOpeningYesNo(clause: string): string {
-  const tokens = split(clause);
-  let start = 0;
-  while (start < tokens.length && (FILLERS.has(tokens[start]!) || YES.has(tokens[start]!) || OPENING_NO.has(tokens[start]!))) start++;
-  return ` ${tokens.slice(start).join(" ")} `;
-}
-
-/**
- * The statement of a clause without the answer that opens it. In "नहीं भरेगी" the नहीं belongs to the verb and stays,
- * unless a number follows it: "नहीं 3,600 कम पड़ेंगे".
- */
-export function statementOf(clause: string): string {
-  const rest = withoutOpeningYesNo(clause);
-  const opening = split(clause).find((token) => NO.has(token));
-  return opening === undefined || /^(?:no|nope|nah|never)$/.test(opening) || /^ @/.test(rest) ? rest : clause;
-}
-
-/** At least two words that are not a yes, a no, an acknowledgement or a number, so there is something to judge. */
-export function hasWordsForReason(text: AnswerText): boolean {
-  const content = split(text.all).filter(
-    (token) => !/^@|^\d+$/.test(token) && !FILLERS.has(token) && !YES.has(token) && !NO.has(token) && !ACK_WORDS.has(token) && !CURRENCY.has(token),
-  );
-  return content.length >= 2;
-}
-
-const CURRENCY = set("rs re inr rupee rupees ₹ रुपये रुपए रुपया रु rupaye rupay rupiya");
