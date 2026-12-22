@@ -154,23 +154,29 @@ Pure functions in `packages/core`, with tests, built before any interface.
 
 **Reading the evidence.** A spoken answer gives two texts: the original and the English. A typed English answer gives one. Only rupee amounts count: numbers attached to months, instalments, days, years or percent are ignored. An amount quoted from the question is ignored when another amount is present.
 
+The guess step is recorded, never graded or counted. Before any rule runs, Prism labels below the threshold are thrown away.
+
 **Rules, applied in this order. The first match wins.**
 
 | # | Evidence | Verdict |
 |---|---|---|
 | 1 | Nothing said, or nothing readable | `unclear` |
 | 2 | Two texts whose amounts differ, or an amount in only one of them | `unclear` |
-| 3 | Several different amounts left | `unclear`, unless 105B picks one that code finds in the text |
+| 3 | Several different amounts left | `unclear`. Exception: a clear self-correction ("500, no, 1,000"), where 105B may pick and code finds the pick in the text. "500 or 1,000" stays `unclear`. |
 | 4 | "I understood" or similar, with no amount, even with "yes" in front | `ack_only` |
 | 5 | "I don't know" or similar, with no amount | `dont_know` |
 | 6 | A question, with no amount | `question` |
 | 7 | **Amount step:** within 2% of the truth | `correct` |
-| 8 | **Amount step:** any other amount | `wrong` |
-| 9 | **Situation step:** right yes/no, or none, with a matching amount or reason | `correct` |
+| 8 | **Amount step:** an amount the step lists as a near miss (₹76,400 for "how much short?") | `unclear` |
+| 9 | **Amount step:** any other amount | `wrong` |
 | 10 | **Situation step:** wrong yes/no with a matching amount | `unclear` |
 | 11 | **Situation step:** any conflicting amount, or a wrong yes/no | `wrong` |
-| 12 | **Situation step:** right yes/no alone | `follow_up` |
-| 13 | Anything else, or a Prism probability below the threshold | `unclear` |
+| 12 | **Situation step:** right yes/no, or none, with a matching amount | `correct` |
+| 13 | **Situation step, first version only:** right yes/no, or none, with a matching reason from Prism | `correct` |
+| 14 | **Situation step:** right yes/no or a matching reason, with no matching amount | `follow_up` |
+| 15 | Anything else | `unclear` |
+
+On a retry, only the retry's own amount matches. A reason, or ₹76,400 on loan check 1, gives `follow_up`, because Yaani has just said those aloud.
 
 ```ts
 type Verdict = "follow_up" | "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "question";
