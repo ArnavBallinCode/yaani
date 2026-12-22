@@ -52,6 +52,11 @@ class Claims {
     this.settle(value);
     this.steps.push(value);
   }
+  expectResult(value: number): void {
+    // A new calculation cannot erase the result still due from the previous one.
+    if (this.owed !== null) this.reject();
+    this.owed = value;
+  }
   private settle(value: number): void {
     if (this.owed !== null && value !== this.owed) this.reject();
     this.owed = null;
@@ -68,10 +73,17 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
   statements.forEach((statement, i) => {
     // After the answer a denial takes it back. A plain "no" may still open a full one: "no, it will not cover the fee".
     const next = statements[i + 1];
+    // A pause between two opening negatives still counts as a repeated "no".
+    if (next && /^(?:no|नहीं) (?:no|नहीं)(?: |$)/.test(statement.clause + " " + next.clause)) return claims.reject();
     const opensNo = /^(?:no|नहीं)$/.test(statement.clause) && next?.role === "no" && !isDenial(next);
     if (claims.hasContent && isDenial(statement) && !opensNo) return claims.reject();
     const amounts = statement.amounts.map((i) => text.amounts[i]!.value);
     const counts = statement.counts.map((i) => text.counts[i]!.value);
+    if (statement.role === "feeReference") {
+      const previous = statements[i - 1]?.amounts;
+      if (topic.kind !== "course_fee" || previous?.length !== 1 || !isCloseTo(text.amounts[previous[0]!]!.value, topic.fee)) claims.reject();
+      return;
+    }
     if (statement.role === "sum") addSum(claims, topic, statement, text);
     else if (topic.kind === "course_fee") courseFee(claims, topic, question, statement, amounts);
     else if (topic.kind === "late_charge") lateCharge(claims, topic, question, statement, amounts, counts);
@@ -116,7 +128,7 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
       return claims.answer(value);
     case "needed":
       if (value === topic.needed) return;
-      if (!/(?:needed|required|चाहिए|जरूरत)/.test(clause)) return claims.reject();
+      if (!/(?:needed|required|जरूरत)/.test(clause)) return claims.reject();
       return short(value);
     case "short":
       return short(value);
@@ -168,6 +180,7 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
 
 function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQuestion, { role, clause }: Statement, amounts: readonly number[], counts: readonly number[]): void {
   const value = amounts[0]!;
+  if (topic.missed !== 2 && /(?:^| )(?:both|दोनों)(?: |$)/.test(clause)) return claims.reject();
   const total = topic.charge * topic.missed;
   const isMissed = counts.every((count) => count === topic.missed);
   /** The answers so far are the charge itself, said this many times. */
@@ -178,7 +191,7 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
       if (value === topic.charge) {
         claims.step(value);
         // "500 each for two" stops before the answer.
-        if (counts.length > 0) claims.owed = total;
+        if (counts.length > 0) claims.expectResult(total);
         return;
       }
       return isCloseTo(value, question.truth) ? claims.reject() : claims.answer(value);
@@ -190,7 +203,7 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
       // "500, 500, 1,000"
       if (isCharge(topic.missed) && value !== topic.charge) {
         claims.answers = [];
-        claims.owed = total;
+        claims.expectResult(total);
       }
       return claims.answer(value);
     case "denied":
@@ -201,7 +214,7 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
       // "500, two times" is working. "1,000 and two instalments" is not.
       if (!isCharge(1)) return claims.reject();
       claims.answers = [];
-      claims.owed = total;
+      claims.expectResult(total);
       return;
     case "yes":
       return;
@@ -210,7 +223,7 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
   }
 }
 
-function exitFee(claims: Claims, topic: Of<"exit_fee">, question: AmountQuestion, { role, clause }: Statement, amounts: readonly number[], counts: readonly number[]): void {
+function exitFee(claims: Claims, topic: Of<"exit_fee">, question: AmountQuestion, { role, clause, core }: Statement, amounts: readonly number[], counts: readonly number[]): void {
   const full = topic.monthlyFee * topic.monthsLeft;
   const isUsed = /(?:(?:after|used|used for) N\d+|N\d+ months बाद)/.test(clause);
   const months = /contract/.test(clause) ? topic.termMonths : isUsed ? topic.termMonths - topic.monthsLeft : topic.monthsLeft;
@@ -218,13 +231,17 @@ function exitFee(claims: Claims, topic: Of<"exit_fee">, question: AmountQuestion
   claims.hasRemaining ||= /months/.test(clause) && months === topic.monthsLeft;
   switch (role) {
     case "amount":
+      // A bare price for a period could refer to the full dues. Require an explicit payment.
+      if (clause.includes("months") && !isUsed && !/(?:pay|owe|charge)/.test(core)) {
+        return amounts[0] === full ? claims.answer(full) : claims.reject();
+      }
       // "The fee for nine months" and "the full amount" are not the charge for leaving.
       if (amounts[0] === undefined || /(?:full|total) (?:fee|amount)/.test(clause) || (clause.includes("fee") && counts.length > 0 && !isUsed)) return claims.reject();
       return claims.answer(amounts[0]);
     case "each":
       // "1,500 a month" leads to the full fee: "at 1,500 that is 13,500, half is 6,750".
       if (amounts[0] !== topic.monthlyFee) return claims.reject();
-      claims.owed = full;
+      claims.expectResult(full);
       if (amounts.length > 1) claims.answer(amounts[1]!);
       return;
     case "full":
@@ -232,7 +249,7 @@ function exitFee(claims: Claims, topic: Of<"exit_fee">, question: AmountQuestion
     case "halfOfThat":
       if (claims.answers.length === 1 && claims.answers[0] === full) {
         claims.answers = [];
-        claims.owed = full / 2;
+        claims.expectResult(full / 2);
         return;
       }
       if (claims.answers.length > 0) return claims.reject();
@@ -303,7 +320,7 @@ function addSum(claims: Claims, topic: Topic, { clause }: Statement, text: Answe
   const rupees = values.filter((value) => figures.includes(value)).length;
   if (!ok || operator === null || (operator === "x" ? rupees !== 1 : rupees !== values.length)) return claims.reject();
   const total = values.reduce((sum, value) => (operator === "+" ? sum + value : operator === "-" ? sum - value : sum * value));
-  if (result === null) claims.owed = total;
+  if (result === null) claims.expectResult(total);
   else if (result !== total) claims.reject();
   // "76,400 + 3,600 = 80,000" is true, and is not an answer.
   else if (topic.kind === "course_fee" && result === topic.loan) return;

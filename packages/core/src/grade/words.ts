@@ -48,7 +48,8 @@ make: makes making
 course: कोर्स
 payments: payment
 instalments: instalment installment installments emi emis kist kisht kisten kiston kistein kishten kishton किस्त किस्तें किस्तों किश्त किश्तें किश्तों ईएमआई
-months: month mahina mahine mahino mahinon महीना महीने महीनों महिने
+month: mahina महीना
+months: mahine mahino mahinon महीने महीनों महिने
 times: time baar बार दफा
 miss: missed चूकने chookne chukne छूटने chhootne chhutne misses missing मिस skip skipped छूटी छूटीं चूकी चूकीं chhooti chhuti chooki
 half: आधा आधी आधे aadha aadhi aadhe adha adhi

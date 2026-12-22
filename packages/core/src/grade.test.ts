@@ -317,3 +317,29 @@ describe("readGuess", () => {
 test("the browser entry exports no truths and no grading", () => {
   expect(Object.keys(browser).sort()).toEqual(["LANGS", "publicDocs", "publicLabels", "readAmounts"]);
 });
+
+describe("qualifiers that change a correct figure", () => {
+  test.each(["I get 76400. That is what they cut", "No, no, 3600 short", "The gym will give me 76400"])("%s", (text) => {
+    expect(run(loan1.first, text, { prism: sure }).verdict).toBe("unclear");
+  });
+  test("the processing fee stays the same when the shortfall changes", () => {
+    expect(run(loan1.retry, "1600 short, it is the processing fee", { version: "retry" }).verdict).toBe("unclear");
+    expect(run(loan1.first, "3600 short, it is the processing fee").verdict).toBe("correct");
+  });
+  test.each(["मुझे 3600 चाहिए", "3600 चाहिए मुझे"])("%s does not specify a shortfall", (text) => {
+    expect(run(loan1.first, text, { lang: "hi" }).verdict).toBe("unclear");
+    expect(run(loan1.first, text, { lang: "hi", english: "3600 short" }).verdict).toBe("unclear");
+  });
+  test("an explicit extra amount is a shortfall", () => {
+    expect(run(loan1.first, "मुझे 3600 और चाहिए", { lang: "hi" }).verdict).toBe("correct");
+  });
+  test.each(["I pay gym 1000", "500 minus 500, 500 plus 500, 1000", "₹-1000", "₹ - 1000", "₹-१०००"])("%s", (text) => {
+    expect(run(loan2.first, text).verdict).toBe("unclear");
+  });
+  test.each(["1500 for both instalments", "दोनों का मिलाकर 1500"])("%s does not cover three instalments", (text) => {
+    expect(run(loan2.retry, text, { version: "retry" }).verdict).toBe("unclear");
+  });
+  test.each(["half the remaining month", "half of the remaining month fee", "6750 for all nine months", "6750 for the remaining nine months"])("%s", (text) => {
+    expect(run(gym.first, text, { prism: { ...sure, yes: 1 } }).verdict).not.toBe("correct");
+  });
+});

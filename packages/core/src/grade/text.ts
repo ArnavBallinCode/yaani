@@ -50,8 +50,9 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     let words = clean(text)
       .replace(/^\s*\/-/, " ")
       .replace(/\b(rs|re|inr)\s*\./g, "$1 ");
-    // "78,000 - 76,400" and "-3,600" subtract. Any other dash is a pause.
-    if (after && ((before && /^[^\p{L}]*[-–−]\s*(?:₹|rs)?\s*$/u.test(words)) || /(?:^|\s)[-−]₹?$/.test(words))) words = words.replace(/[-–−]/, " minus ");
+    // A dash between amounts subtracts. A sign on a single amount must not disappear as a pause.
+    if (after && before && /^[^\p{L}]*[-–−]\s*(?:₹|rs)?\s*$/u.test(words)) words = words.replace(/[-–−]/, " minus ");
+    else if (after && /(?:^|\s|₹|\brs|\binr|रु)\s*[-−]\s*₹?\s*$/.test(words)) words = words.replace(/[-−]/, " negative ");
     const found = words.match(/[\p{L}\p{M}\p{N}₹]+|[,.;:!?।\n"“”()…—–]+|[^\s]/gu) ?? [];
     found.forEach((word, i) => {
       if (i === 0 && before?.unit === "percent" && PERCENT.test(word)) return;
