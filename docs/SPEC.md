@@ -189,6 +189,7 @@ After a pass: iframe -> token -> page form -> site's own server
 |---|---|
 | `apps/yaani` | Landing page, widget iframe, API |
 | `apps/demo-loan`, `apps/demo-gym` | Fictional sites, each with its own server check |
+| `apps/extension` | P1: Chrome extension. Added when P0 is done. |
 | `packages/core` | Money parsing, grading, quote matching |
 | `packages/loader` | `v1.js`, the script other sites include. Added with the widget. |
 | `fixtures` | Terms, facts, scripts, prepared audio |
@@ -242,7 +243,7 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 | `GET /api/v1/audio/:key` | Play a prepared clip. Never accepts free text. |
 | `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
-| `POST /api/v1/documents` | P1: upload a PDF or text |
+| `POST /api/v1/documents` | P1: send page or pasted text and a mode, `summary` or `check`. Limited by size and by visitor. |
 
 ```json
 {
@@ -272,32 +273,54 @@ Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December
 | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) `bulbul:v4-flash` | Speaks | Set the model, because the default is v3. 2,500 characters per request. 11 languages. |
 | [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) `sarvam-prism` | Judges meaning | Do not send `temperature`, `max_tokens` or `stream`; they return 422. |
 | Translate `mayura:v1` | Typed answers to English | 1,000 characters per request |
-| Sarvam 105B `sarvam-105b` | Picks the final amount; finds terms in uploads | Validate its output in code |
-| Document AI | P1: reads PDFs | Runs as a background job |
+| Sarvam 105B `sarvam-105b` | Picks the final amount; finds terms on a page | Validate its output in code |
+| Document AI | P2: reads PDFs | Runs as a background job |
 
 [Errors](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting): a wrong key returns 403, and empty credits return 402. Retry only 429, 500, 502 and 503, with increasing waits. Do not retry a 429 whose code is `seat_budget_exhausted_error`.
 
 Prepare every fixed line as audio in advance. Limit public sessions by IP address and set a daily spending cap. At the cap, continue with typed amounts and say that voice is paused.
 
-## 7. Your own document (P1)
+## 7. Any page: summary and check (P1)
 
-Start only when P0 works.
+Start only when both sample sites work. One engine serves the browser extension and a paste box on Yaani's website.
 
-1. Get the text from a PDF or pasted text.
-2. Ask Sarvam 105B for up to five terms that affect money or the freedom to leave, each with an exact quote.
+### Finding the terms
+
+1. Get the page text. Cap its length, and tell the person if only part was read.
+2. Ask Sarvam 105B for up to five terms that affect money or the freedom to leave, each with an exact quote and one plain English sentence.
 3. Code drops any item whose quote is not in the text.
 4. Code drops any item with a number that is not in its quote and that code cannot calculate.
-5. Show the points as "Read automatically. Check the highlighted line."
-6. Ask one or two questions from templates.
-7. With fewer than two points left, say that not enough clear money terms were found. Do not force a quiz.
+5. Translate the plain sentence. Code checks that its numbers survived, and drops the item if they did not.
+6. Show the points as "Read automatically. Check the highlighted line."
+7. If no point is left, say that no clear money terms were found. That does not mean there are none.
 
-Test ten varied documents on 28 December. If more than two give a wrong or misleading point, remove it from the public link.
+### Two options
+
+| Mode | Behaviour | Result |
+|---|---|---|
+| `summary` | Speak and highlight each point | None. It never creates a token, a pass or a receipt that says "understood". |
+| `check` | The same, then one or two questions from templates, graded as in section 4 | The person sees which points they explained correctly. No token, because no website asked for one. |
+
+`check` needs at least two points. With fewer, offer the summary only.
+
+### Extension
+
+- Chrome, Manifest V3, in `apps/extension`. The interface is a side panel.
+- Permissions: `activeTab`, `scripting` and `sidePanel`. It does not ask for access to all sites, and has no background reading.
+- Clicking the icon grants [`activeTab`](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) access until the page is left. Handle that click and open the panel with `sidePanel.open()`. After moving to another page, the person clicks again.
+- It sends the page text to Yaani's server. The Sarvam key is never in the extension.
+- It highlights the quote on the page itself. If the page has changed, it shows the quote in the panel.
+- It escapes page text before showing it, and treats it as data, never as instructions.
+- Test the microphone in the side panel early. If Chrome blocks the permission prompt there, ask for it on a separate extension page. Typing always works.
+- The README explains how to load it from the repo. Chrome Web Store [review](https://developer.chrome.com/docs/webstore/review-process) usually takes a few days and can take weeks, so do not depend on a listing.
+
+Test ten varied real pages on 28 December. If more than two give a wrong or misleading point, leave it out of the submission.
 
 ## 8. Privacy and safety
 
 - Say that audio goes to Sarvam before recording starts. Do not store audio on our server.
 - Delete transcripts after 7 days, or when the person taps delete on the receipt.
-- Delete uploads after reading and their extracted text within 24 hours.
+- Read a page only after the person clicks. Delete page and pasted text within 24 hours.
 - Do not collect names, phone numbers, addresses or ID numbers.
 - Treat document text and answers as data. Neither can change grading rules, truth values or the outcome.
 - Say "evidence of understanding". Never call it legal proof or say it makes a company compliant.
@@ -325,7 +348,7 @@ Test ten varied documents on 28 December. If more than two give a wrong or misle
 | 25 Dec | Fixtures and loan maths test · amount reading · grading table · Sarvam client · one page that grades a spoken amount |
 | 26 Dec | Sessions API · guess and reveal · explain with highlights · checks and retries · typing and error states |
 | 27 Dec | Tokens and siteverify · `v1.js` and iframe · loan site check · gym site check |
-| 28 Dec | Fixes from user testing · receipt · own document, if P0 is done |
+| 28 Dec | Fixes from user testing · receipt · then, if P0 is done: term finder · paste box · extension |
 | 29 Dec | Bug fixes · README with real results · submission |
 
 ## 11. Open questions
