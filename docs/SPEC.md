@@ -351,7 +351,7 @@ Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December
 | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) `bulbul:v4-flash` | Speaks | Set the model, because the default is v3. 2,500 characters per request. 11 languages. |
 | [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) `sarvam-prism` | Judges meaning | Do not send `temperature`, `max_tokens` or `stream`; they return 422. |
 | Translate `mayura:v1` | Typed answers to English | 1,000 characters per request |
-| Sarvam 105B `sarvam-105b` | Picks the final amount; finds terms on a page | Validate its output in code |
+| Sarvam 105B `sarvam-105b` | Finds terms on a page | Validate its output in code |
 | Document AI | P2: reads PDFs | Runs as a background job |
 
 [Errors](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting): a wrong key returns 403, and empty credits return 402. Retry only 429, 500, 502 and 503, with increasing waits. Do not retry a 429 whose code is `seat_budget_exhausted_error`.
