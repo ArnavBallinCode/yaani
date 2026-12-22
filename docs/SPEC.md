@@ -20,11 +20,11 @@ One idea per screen, no login, under 90 seconds.
 | 4. Reveal | The real amount, with the fee line highlighted. |
 | 5. Explain | Three short points, each spoken with its line highlighted: total to repay, missed instalment, early closure. |
 | 6. Check 1 | "Say you need the full ₹80,000 for a course fee. Will the money from this loan cover it?" |
-| 7. Check 2 | "In total, how much will you pay back by the end?" |
+| 7. Check 2 | "Suppose you miss two instalments. How much extra will you pay in charges?" The answer is ₹1,000. |
 | 8. If wrong | Explain only that point again in different words, then ask again. |
 | 9. Result | What they expected, what is true, and links to each source line. |
 
-The guess comes first because an answer given after an explanation can be an echo. The guess records what the person believed.
+The guess comes first because an answer given after an explanation can be an echo. The guess records what the person believed. Check 2 avoids echoes too: Yaani says "₹500 each time" but never says ₹1,000, so the person has to apply the rule.
 
 **Result headline**, calculated from the person's own answer:
 
@@ -116,7 +116,7 @@ The Hindi is a draft. **A fluent speaker must read it aloud and correct it befor
 | `loan.late` | Each time you miss a payment date, ₹500 is added. | हर बार किस्त की तारीख़ चूकने पर 500 रुपये और लगेंगे। |
 | `loan.close` | If you close the loan early, you pay ₹4 on every ₹100 you still owe. | लोन जल्दी बंद करने पर, बाकी मूलधन के हर 100 रुपये पर 4 रुपये देने होंगे। |
 | `loan.check1` | Say you need the full ₹80,000 for a course fee. Will the money from this loan cover it? | मान लीजिए कोर्स की पूरी फ़ीस 80,000 रुपये है। क्या इस लोन के पैसों से पूरी फ़ीस भर जाएगी? |
-| `loan.check2` | In total, how much will you pay back by the end? | आख़िर तक आप कुल कितने पैसे वापस देंगे? |
+| `loan.check2` | Suppose you miss two instalments. How much extra will you pay in charges? | मान लीजिए आप दो किस्तें समय पर नहीं दे पाए। चार्ज के कितने पैसे और लगेंगे? |
 | `ack_only` | Great. Tell me in your own words so we're both sure. | अच्छा। अब अपने शब्दों में बताइए, ताकि पक्का हो जाए। |
 | `dont_know` | That's fine. Let me explain it another way. | कोई बात नहीं। मैं दूसरे तरीक़े से समझाती हूँ। |
 | `unclear` | I couldn't hear that clearly. Try again, or type it. | ठीक से सुनाई नहीं दिया। फिर से बोलिए, या लिख दीजिए। |
@@ -147,7 +147,7 @@ Pure functions in `packages/core`, with tests, built before any interface.
 type Verdict = "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "question";
 ```
 
-- 2% accepts "about 95 thousand" for ₹94,644. It never accepts ₹80,000 for ₹76,400.
+- 2% accepts "about 76 thousand" for ₹76,400. It never accepts ₹80,000 for ₹76,400, or ₹500 for ₹1,000.
 - For check 1, a bare "yes" means "it will cover the fee". That is `wrong`, not `ack_only`.
 - After a bare "no" on check 1, ask "How much will be short?" The answer must match ₹3,600 or ₹76,400.
 - The Prism threshold starts at 0.85. Tune it on the test set. Compare the probability, not the `confidence` field.
@@ -160,8 +160,8 @@ type Verdict = "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "que
 | Answer | Reply |
 |---|---|
 | ₹80,000 for "how much reaches you" | "₹80,000 is the loan amount. ₹3,600 is cut first, so ₹76,400 reaches you." |
-| ₹80,000 for "total repaid" | "That's the loan amount. With interest you repay ₹94,644." |
-| ₹5,258 for "total repaid" | "That's one month. Over 18 months it's ₹94,644." |
+| ₹500 for "two missed instalments" | "That's the charge for one. Two missed instalments cost ₹1,000 extra." |
+| ₹10,516 for "two missed instalments" | "Those are the two instalments, which you still owe. The extra charge is ₹1,000." |
 
 **Test set:** at least 60 labelled answers across Hindi, English and mixed speech. Cover right, wrong, vague, "yes I understood", "I don't know", questions, several numbers and nonsense.
 
@@ -328,9 +328,8 @@ Test ten varied documents on 28 December. If more than two give a wrong or misle
 | 28 Dec | Fixes from user testing · receipt · own document, if P0 is done |
 | 29 Dec | Bug fixes · README with real results · submission |
 
-## 11. Open decisions
+## 11. Open questions
 
-1. **Check 2 can be an echo.** The total is spoken in step 5 and asked in step 7. Recommended replacement: "Suppose you miss two instalments. How much extra will you pay in charges?" The answer, ₹1,000, is never spoken, so it has to be worked out. The current question stays until the owner decides.
-2. **Is code from before 25 December allowed?** The event page says "Start building" on 25 December and gives no rule on earlier work. Ask the organisers.
-3. **Which Saaras mode gives the cleanest amounts?** Test on 25 December.
-4. **Which Postgres host?** It must accept connections from Netlify functions.
+1. **Is code from before 25 December allowed, and is reusing existing code allowed?** The event page says "Start building" on 25 December and gives no rule on either. Ask the organisers.
+2. **Which Saaras mode gives the cleanest amounts?** Test on 25 December.
+3. **Which Postgres host?** It must accept connections from Netlify functions.
