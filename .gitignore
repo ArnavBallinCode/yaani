@@ -1,0 +1,13 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+.DS_Store
+
+# Secrets
+.env*
+!.env.example
+
+# Private planning notes
+YAANI_HANDOFF.md
