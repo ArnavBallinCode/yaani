@@ -6,6 +6,7 @@ import { sites } from "./lib/sites";
 if (existsSync("../../.env")) process.loadEnvFile("../../.env");
 
 const config: NextConfig = {
+  devIndicators: false,
   transpilePackages: ["@yaani/core"],
   outputFileTracingIncludes: { "/api/v1/audio/*": ["./audio/**"] },
   headers: async () => [

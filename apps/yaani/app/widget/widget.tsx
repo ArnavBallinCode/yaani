@@ -1,0 +1,300 @@
+"use client";
+
+import { LANGS, publicDocs, publicLabels, type DocId, type Lang } from "@yaani/core";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { errorText, uiText } from "@/lib/ui-text";
+import type { ErrorCode, Failure, View } from "@/lib/view";
+import { usePlayer, useRecorder } from "./use-voice";
+
+const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी" };
+const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
+
+class Refused extends Error {
+  constructor(readonly code: ErrorCode, readonly view?: View) {
+    super(code);
+  }
+}
+
+async function post<T>(path: string, body?: FormData | Record<string, unknown>): Promise<T> {
+  const init: RequestInit = body instanceof FormData ? { body } : { headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) };
+  const response = await fetch(`/api/v1${path}`, { method: "POST", ...init }).catch(() => null);
+  if (!response) throw new Refused("server");
+  const data = (await response.json().catch(() => ({ error: "server" }))) as T & Failure;
+  if (!response.ok) throw new Refused(data.error ?? "server", data.view);
+  return data;
+}
+
+/** Amounts stand out from the sentence around them. */
+function Spoken({ text }: { text: string }) {
+  return text.split(/(₹[\d,]+|\d[\d,]* रुपये)/).map((part, i) => (i % 2 ? <b className="amount" key={i}>{part}</b> : part));
+}
+
+export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; docId: DocId; parent: string; isDemo: boolean }) {
+  const [lang, setLang] = useState<Lang>("en");
+  const [view, setView] = useState<View | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [byVoice, setByVoice] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [sound, setSound] = useState(true);
+  const [ending, setEnding] = useState<"choose" | "think" | "help" | "agreed">("choose");
+  const [receipt, setReceipt] = useState<string | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const player = usePlayer();
+  const t = uiText[lang];
+
+  const tell = useCallback((message: Record<string, unknown>) => {
+    if (window.parent !== window) window.parent.postMessage({ source: "yaani", ...message }, parent);
+  }, [parent]);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => tell({ type: "height", height: Math.ceil(root.current!.getBoundingClientRect().height) }));
+    observer.observe(root.current!);
+    return () => observer.disconnect();
+  }, [tell]);
+  useEffect(() => tell({ type: "quotes", quotes: view?.quotes ?? [] }), [tell, view]);
+
+  const clips = (v: View) => [...v.feedback, ...(v.prompt ? [v.prompt] : [])].flatMap(({ clip }) => (clip ? [`/api/v1/audio/${clip}?s=${v.id}`] : []));
+  const show = useCallback((next: View, speak: boolean) => {
+    setView(next);
+    setDraft("");
+    if (speak) void player.play(clips(next));
+  }, [player]);
+
+  const refused = useCallback((error: unknown) => {
+    const { code, view: latest } = error instanceof Refused ? error : new Refused("server");
+    if (latest) setView(latest);
+    if (code === "voice_unavailable" || code === "voice_paused") setTyping(true);
+    if (code !== "old_turn") setNotice(errorText[lang][code]);
+    if (code === "not_found" || code === "not_passed") setView(null);
+  }, [lang]);
+
+  const send = useCallback(async (body: { text: string } | { action: string } | { audio: Blob }) => {
+    if (!view || busy) return;
+    player.stop();
+    setBusy(true);
+    setNotice(null);
+    try {
+      let payload: FormData | Record<string, unknown> = { turn: view.turn, ...body };
+      if ("audio" in body) {
+        payload = new FormData();
+        payload.append("turn", String(view.turn));
+        payload.append("audio", body.audio);
+      }
+      setByVoice("audio" in body);
+      show(await post<View>(`/sessions/${view.id}/answers`, payload), sound);
+      heading.current?.focus({ preventScroll: true });
+    } catch (error) {
+      refused(error);
+    } finally {
+      setBusy(false);
+    }
+  }, [view, busy, player, show, sound, refused]);
+
+  const blocked = useCallback(() => {
+    setTyping(true);
+    setNotice(publicLabels.mic_unavailable.text[lang]);
+  }, [lang]);
+  const recorder = useRecorder(useCallback((audio: Blob) => void send({ audio }), [send]), blocked);
+
+  async function begin(chosen: Lang) {
+    player.unlock();
+    setLang(chosen);
+    setBusy(true);
+    setNotice(null);
+    setEnding("choose");
+    setReceipt(null);
+    try {
+      show(await post<View>("/sessions", { sitekey, docId, lang: chosen, parent }), sound);
+    } catch (error) {
+      setNotice(errorText[chosen][error instanceof Refused ? error.code : "server"]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function agree() {
+    if (!view || busy) return;
+    player.stop();
+    setBusy(true);
+    try {
+      const { token } = await post<{ token: string }>(`/sessions/${view.id}/agree`);
+      setEnding("agreed");
+      tell({ type: "token", token });
+    } catch (error) {
+      refused(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Finished sessions have a receipt the person can keep.
+  const finished = view && view.status !== "active" ? view.id : null;
+  useEffect(() => {
+    if (finished) void post<{ path: string }>(`/sessions/${finished}/receipt`).then(({ path }) => setReceipt(path), () => {});
+  }, [finished]);
+
+  function toggleSound() {
+    if (sound) player.stop();
+    setSound(!sound);
+  }
+
+  if (!view) {
+    return (
+      <main className="widget" ref={root} lang={lang}>
+        <header className="bar"><Mark /></header>
+        <h1 className="ask">{t.title}<span lang="hi" className="second">{uiText.hi.title}</span></h1>
+        <p className="body">{docId === "dumroo-gym-v1" ? t.introOne : t.intro}</p>
+        {notice && <p className="note" role="alert">{notice}</p>}
+        <div className="langs" role="group" aria-label={t.choose}>
+          {[...LANGS].reverse().map((code) => (
+            <button key={code} lang={code} className="lang" disabled={busy} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
+          ))}
+        </div>
+        <p className="fine">{publicLabels.audio_notice.text.en}</p>
+      </main>
+    );
+  }
+
+  const company = publicDocs[docId].company;
+  const isOver = view.status !== "active";
+  const question = view.prompt;
+  return (
+    <main className="widget" ref={root} lang={lang} data-step={view.step.kind}>
+      <header className="bar">
+        <Mark />
+        <span className="steps" role="img" aria-label={fill(t.step, { n: view.step.index + 1, total: view.step.total })}>
+          {Array.from({ length: view.step.total }, (_, i) => <i key={i} data-on={i < view.step.index || view.status === "passed" || undefined} data-now={(!isOver && i === view.step.index) || undefined} />)}
+        </span>
+        <button className="icon" onClick={toggleSound} aria-pressed={!sound} aria-label={sound ? t.mute : t.unmute} title={sound ? t.mute : t.unmute}><Speaker on={sound} live={player.speaking} /></button>
+      </header>
+
+      <div className="stage" key={view.turn} aria-live="polite">
+        {view.heard && <p className="heard"><span>{byVoice ? t.heard : t.typed}</span> {view.heard}</p>}
+        {!isOver && view.feedback.length > 0 && (
+          <div className="reply" data-verdict={view.verdict}>
+            {view.verdict === "correct" && <Tick />}
+            <p>{view.feedback.map((line, i) => <span key={i}><Spoken text={line.text} /> </span>)}</p>
+          </div>
+        )}
+
+        {isOver ? (
+          <Ending view={view} t={t} heading={heading} />
+        ) : view.reveal ? (
+          <>
+            <h1 className="label" ref={heading} tabIndex={-1}>{view.step.label}</h1>
+            <dl className="reveal" data-right={view.reveal.right || undefined}>
+              {view.reveal.guess && <div className="guess"><dt>{t.guessed}</dt><dd><s>{view.reveal.guess}</s></dd></div>}
+              <div className="truth"><dt>{view.reveal.right ? t.right : t.actual}</dt><dd><mark>{view.reveal.truth}</mark></dd></div>
+            </dl>
+            <p className="body"><Spoken text={question!.text} /></p>
+          </>
+        ) : (
+          <>
+            <p className="label">{view.step.label}</p>
+            <h1 className="ask" ref={heading} tabIndex={-1}><Spoken text={question!.text} /></h1>
+          </>
+        )}
+
+        {view.quotes.length > 0 && !isOver && (
+          <figure className="quote">
+            <figcaption>{t.from}</figcaption>
+            {view.quotes.map((quote) => <blockquote key={quote} lang="en"><mark>{quote}</mark></blockquote>)}
+          </figure>
+        )}
+      </div>
+
+      {notice && <p className="note" role="alert">{notice}</p>}
+      {view.offerHelp && !isOver && <p className="note">{t.offer}</p>}
+
+      {!isOver && (
+        <footer className="dock">
+          {view.input === "continue" && <button className="primary" disabled={busy} onClick={() => void send({ action: "continue" })}>{t.next}</button>}
+          {view.input === "confirm" && (
+            <div className="pair">
+              <button className="primary" disabled={busy} onClick={() => void send({ action: "yes" })}>{t.yes}</button>
+              <button className="plain" disabled={busy} onClick={() => void send({ action: "no" })}>{t.no}</button>
+            </div>
+          )}
+          {view.input === "answer" && (typing ? (
+            <TypeBox t={t} busy={busy} value={draft} onChange={setDraft} onSend={() => { player.unlock(); void send({ text: draft }); }} />
+          ) : (
+            <button
+              className="mic" ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
+              onClick={() => { player.stop(); if (recorder.recording) recorder.stop(); else void recorder.start(); }}
+            >
+              <span className="disc"><Mic /></span>
+              <span role="status">{busy ? `${t.checking}…` : recorder.recording ? t.listening : t.answer}</span>
+            </button>
+          ))}
+          {view.input === "answer" && view.step.kind === "guess" && !recorder.recording && <p className="fine">{t.guessHint}</p>}
+          <div className="links">
+            {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
+            <button onClick={() => void player.play(clips(view))}>{t.replay}</button>
+            {view.step.kind === "check" && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
+          </div>
+          {ending === "help" && <p className="note">{t.helpBody}</p>}
+        </footer>
+      )}
+
+      {isOver && (
+        <footer className="dock">
+          {ending === "agreed" ? <p className="note" role="status">{isDemo ? t.demo : `${t.agreed}…`}</p> : (
+            <div className="choices">
+              {view.status === "passed" && <button className="plain" disabled={busy} onClick={() => void agree()}>{publicLabels.agree.text[lang]}</button>}
+              <button className="plain" onClick={() => { setEnding("think"); tell({ type: "think" }); }}>{publicLabels.think.text[lang]}</button>
+              <button className="plain" onClick={() => setEnding("help")}>{publicLabels.talk_to_person.text[lang]}</button>
+            </div>
+          )}
+          {ending === "think" && <p className="note" role="status">{t.think}</p>}
+          {ending === "help" && <p className="note" role="status">{t.helpBody}</p>}
+          <div className="links">
+            {receipt && <a href={receipt} target="_blank" rel="noopener">{t.receipt}</a>}
+            <button onClick={() => { player.stop(); setView(null); }}>{t.restart}</button>
+          </div>
+        </footer>
+      )}
+      <p className="fine">{company}. {publicLabels.fictional.text[lang]}</p>
+    </main>
+  );
+}
+
+function Ending({ view, t, heading }: { view: View; t: (typeof uiText)[Lang]; heading: React.RefObject<HTMLHeadingElement | null> }) {
+  const passed = view.status === "passed";
+  return (
+    <>
+      <h1 className="ask" ref={heading} tabIndex={-1}>{passed ? t.passed : t.help}</h1>
+      <p className="body"><Spoken text={passed ? view.result!.headline : view.feedback.map(({ text }) => text).join(" ")} /></p>
+      <dl className="facts">
+        {view.result!.facts.map(({ id, label, value }, i) => <div key={id} data-main={i === 0 || undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </>
+  );
+}
+
+function TypeBox({ t, busy, value, onChange, onSend }: { t: (typeof uiText)[Lang]; busy: boolean; value: string; onChange: (value: string) => void; onSend: () => void }): ReactNode {
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (value.trim()) onSend();
+  }
+  return (
+    <form className="type" onSubmit={submit}>
+      <input aria-label={t.placeholder} placeholder={t.placeholder} value={value} onChange={(event) => onChange(event.target.value)} maxLength={300} autoComplete="off" autoFocus enterKeyHint="send" />
+      <button className="primary" disabled={busy || !value.trim()}>{busy ? `${t.checking}…` : t.send}</button>
+    </form>
+  );
+}
+
+const Mark = () => <span className="wordmark" aria-label="Yaani"><mark>yaani</mark></span>;
+const Mic = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+);
+const Tick = () => <svg className="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const Speaker = ({ on, live }: { on: boolean; live: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" data-live={live || undefined}>
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
+    {on ? <path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
+  </svg>
+);

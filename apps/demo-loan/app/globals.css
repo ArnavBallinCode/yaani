@@ -1,12 +1,25 @@
-body {
-  margin: 0;
-  padding: 24px 16px;
-  font: 18px/1.5 system-ui, sans-serif;
-  color: #1a1a1a;
-  background: #fff;
-}
-
-main {
-  max-width: 640px;
-  margin: 0 auto;
+:root { --teal: #0a5c55; --mist: #e4efec; --ink: #17211f; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--mist); font-size: 18px; line-height: 1.5; }
+h1, h2, p, ol { margin: 0; }
+.sample { padding: 9px 20px; background: var(--ink); color: #fff; font-size: 16px; text-align: center; }
+.top { display: flex; align-items: baseline; gap: 8px; max-width: 1180px; margin: 0 auto; padding: 20px clamp(18px, 4vw, 40px); color: var(--teal); }
+.top strong { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.page { max-width: 1180px; margin: 0 auto; padding: 12px clamp(18px, 4vw, 40px) 72px; display: grid; gap: 36px; }
+.offer h1 { font-size: clamp(76px, 15vw, 148px); line-height: 0.95; letter-spacing: -0.05em; font-weight: 800; color: var(--teal); }
+.offer small { display: block; font-size: 22px; line-height: 1.4; letter-spacing: 0; font-weight: 600; color: var(--ink); }
+.easy { margin-top: 14px; font-size: 21px; max-width: 26em; }
+.terms h2 { font-size: 20px; }
+.terms ol { margin-top: 10px; padding-left: 1.3em; font-size: 15px; line-height: 1.65; color: #46524f; max-width: 42em; }
+.terms li + li { margin-top: 7px; }
+.agree { background: #fff; border-radius: 18px; overflow: hidden; align-self: start; box-shadow: 0 24px 60px -30px rgb(10 92 85 / 0.5); }
+.yaani { min-height: 420px; }
+.agree > button { display: block; width: calc(100% - 44px); min-height: 58px; margin: 6px 22px 0; border: 0; border-radius: 12px; background: var(--teal); color: #fff; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
+.agree > button:disabled { background: #e3e8e6; color: #5d6966; cursor: not-allowed; }
+.agree > p { padding: 10px 22px 22px; font-size: 16px; color: #55615e; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+@media (min-width: 900px) {
+  .page { grid-template-columns: 1fr 440px; column-gap: 64px; align-items: start; }
+  .offer, .terms { grid-column: 1; }
+  .agree { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
 }

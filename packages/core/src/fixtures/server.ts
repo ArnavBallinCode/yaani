@@ -1,6 +1,6 @@
 // Server only: facts, truths, grading data and lines that reveal answers. Never import this from browser code.
 import type { DocId, HeadlineCase, Localized, Script, ServerFixture } from "../types";
-import { draft, formatNumber, isCloseTo, rupees } from "./calc";
+import { draft, formatNumber, rupees } from "./calc";
 import { gymFixture } from "./server-gym";
 import { loanFixture } from "./server-loan";
 
@@ -34,7 +34,7 @@ export const commonScripts = {
 
 /**
  * Compares the guess with the truth and writes the result line.
- * A guess within 2% counts as right, as it does in grading.
+ * A guess within 1% counts as right: "76 thousand" for ₹76,400, but not ₹75,000, because Yaani tells the person "that's right".
  */
 export function resultHeadline(docId: DocId, guess: number | null): { case: HeadlineCase; text: Localized } {
   const { steps, headlines } = serverFixtures[docId];
@@ -44,7 +44,7 @@ export function resultHeadline(docId: DocId, guess: number | null): { case: Head
   let headline: HeadlineCase;
   let difference = 0;
   if (guess === null || !Number.isFinite(guess)) headline = "no_number";
-  else if (isCloseTo(guess, guessStep.truth)) headline = "right";
+  else if (Math.abs(guess - guessStep.truth) * 100 <= guessStep.truth) headline = "right";
   else {
     headline = guess > guessStep.truth ? "expected_more" : "expected_less";
     difference = Math.abs(guess - guessStep.truth);

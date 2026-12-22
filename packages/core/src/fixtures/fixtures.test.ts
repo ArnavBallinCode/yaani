@@ -248,6 +248,7 @@ describe("result headline", () => {
     [200000, "expected_more", "You expected ₹1,23,600 more than you'll get. Now you know before signing."],
     [70000, "expected_less", "You expected ₹6,400 less than you'll get. Now you know before signing."],
     [76400, "right", "You read this one correctly. This loan costs you ₹18,244 in total."],
+    [75000, "expected_less", "You expected ₹1,400 less than you'll get. Now you know before signing."],
     [76000, "right", "You read this one correctly. This loan costs you ₹18,244 in total."],
     [null, "no_number", "This loan costs you ₹18,244 in total."],
     [Number.NaN, "no_number", "This loan costs you ₹18,244 in total."],
