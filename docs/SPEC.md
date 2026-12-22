@@ -162,7 +162,7 @@ The guess step is recorded, never graded or counted. Before any rule runs, Prism
 |---|---|---|
 | 1 | Nothing said, or nothing readable | `unclear` |
 | 2 | Two texts whose amounts differ, or an amount in only one of them | `unclear` |
-| 3 | Several different amounts left | `unclear`. Exception: a clear self-correction ("500, no, 1,000"), where 105B may pick and code finds the pick in the text. "500 or 1,000" stays `unclear`. |
+| 3 | Several different amounts left | `unclear`. Exception: a clear self-correction ("500, no, 1,000"), where 105B may pick and code finds the pick in the text. "500 or 1,000" stays `unclear`. Second exception: on a first-version situation step, two amounts that both match ("3,600 is cut, so 76,400 comes") are `correct` if Prism also matches the reason. |
 | 4 | "I understood" or similar, with no amount, even with "yes" in front | `ack_only` |
 | 5 | "I don't know" or similar, with no amount | `dont_know` |
 | 6 | A question, with no amount | `question` |
