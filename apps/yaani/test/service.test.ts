@@ -1,0 +1,280 @@
+import { describe, expect, test } from "vitest";
+import { serverFixtures, type PrismResult } from "@yaani/core/server";
+import { SarvamError, type Sarvam } from "@/lib/sarvam";
+import { agree, answer, clipAllowed, readReceipt, receiptIdFor, ServiceError, start, type Deps, type Input } from "@/lib/service";
+import { memoryStore } from "@/lib/store";
+import { docHash, verify } from "@/lib/tokens";
+import type { View } from "@/lib/view";
+
+const ORIGIN = "https://udaan-sample-finance.netlify.app";
+const audio = new Blob(["sound"], { type: "audio/webm" });
+
+interface Setup {
+  hears?: string[];
+  english?: string;
+  prism?: PrismResult;
+  prismDown?: boolean;
+  voiceDown?: boolean;
+}
+
+function setup({ hears = [], english, prism = {}, prismDown, voiceDown }: Setup = {}) {
+  let clock = Date.parse("2026-12-27T10:00:00Z");
+  const judged: unknown[] = [];
+  const sarvam: Sarvam = {
+    async transcribe() {
+      if (voiceDown) throw new SarvamError("no_credits", 402);
+      const original = hears.shift() ?? "";
+      return { original, english: english ?? original };
+    },
+    async judge(input) {
+      judged.push(input);
+      if (prismDown) throw new SarvamError("timeout");
+      return prism;
+    },
+  };
+  const deps: Deps = { db: memoryStore(), sarvam, now: () => clock };
+  return { deps, judged, pass: (ms: number) => { clock += ms; } };
+}
+
+const begin = (deps: Deps, extra: Record<string, unknown> = {}) =>
+  start(deps, { sitekey: "demo_loan", docId: "udaan-loan-v1", lang: "en", parent: ORIGIN, ...extra });
+type Said = string | { continue: true } | { audio: true } | { action: "yes" | "no" };
+async function play(deps: Deps, view: View, ...said: Said[]): Promise<View> {
+  for (const s of said) {
+    const { turn } = view;
+    const input: Input = typeof s === "string" ? { turn, text: s } : "audio" in s ? { turn, audio } : { turn, action: "action" in s ? s.action : "continue" };
+    view = await answer(deps, view.id, input);
+  }
+  return view;
+}
+const next = { continue: true } as const;
+const toCheck1: Said[] = ["80,000", next, next, next, next];
+const failsWith = (code: string) => expect.objectContaining({ code });
+
+describe("the loan flow", () => {
+  test("a person who learns the fee passes both checks", async () => {
+    const { deps } = setup();
+    let view = await begin(deps);
+    expect(view).toMatchObject({ step: { kind: "guess", index: 0, total: 7 }, input: "answer", reveal: null });
+    view = await play(deps, view, "80,000");
+    expect(view).toMatchObject({ step: { kind: "reveal" }, reveal: { guess: "₹80,000", truth: "₹76,400", right: false }, input: "continue" });
+    view = await play(deps, view, next, next, next, next);
+    expect(view).toMatchObject({ step: { id: "check1" }, input: "answer" });
+    view = await play(deps, view, "No, 3,600 will be short");
+    expect(view).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+    view = await play(deps, view, "1000");
+    expect(view).toMatchObject({ status: "passed", input: "none", result: { guess: "₹80,000", truth: "₹76,400" } });
+    expect(view.result!.headline).toBe("You expected ₹3,600 more than you'll get. Now you know before signing.");
+  });
+
+  test("a bare no gets one follow-up, and an acknowledgement never passes", async () => {
+    const { deps } = setup();
+    let view = await play(deps, await begin(deps), ...toCheck1, "yes, I understood");
+    expect(view).toMatchObject({ verdict: "ack_only", step: { id: "check1" } });
+    view = await play(deps, view, "no");
+    expect(view).toMatchObject({ verdict: "follow_up", prompt: { text: "How much will be short?" } });
+    expect(await play(deps, view, "3600")).toMatchObject({ step: { id: "check2" } });
+  });
+
+  test("a wrong answer is explained and asked again with other numbers, and a second one ends with a person", async () => {
+    const { deps } = setup();
+    let view = await play(deps, await begin(deps), ...toCheck1, "yes, it covers it");
+    expect(view).toMatchObject({ verdict: "wrong", quotes: [expect.stringContaining("Rs. 3,600")] });
+    expect(view.prompt!.text).toContain("₹78,000");
+    view = await play(deps, view, "yes");
+    expect(view).toMatchObject({ status: "needs_help", input: "none", points: [{ status: "needs_help" }, { status: "open" }] });
+    await expect(agree(deps, view.id)).rejects.toEqual(failsWith("not_passed"));
+  });
+
+  test("six answers that can't be read end with a person, and help is offered after three", async () => {
+    const { deps } = setup();
+    let view = await play(deps, await begin(deps), ...toCheck1, "blue sky", "blue sky");
+    expect(view.offerHelp).toBe(false);
+    view = await play(deps, view, "blue sky");
+    expect(view.offerHelp).toBe(true);
+    expect(await play(deps, view, "blue sky", "blue sky", "blue sky")).toMatchObject({ status: "needs_help" });
+  });
+
+  test("a question gets the exact line of the terms", async () => {
+    const { deps } = setup();
+    const view = await play(deps, await begin(deps), ...toCheck1, "what is the interest rate?");
+    expect(view).toMatchObject({ verdict: "question", quotes: ["Interest is charged at 22% per annum on a reducing balance basis."], step: { id: "check1" } });
+  });
+
+  test("the same flow works in Hindi", async () => {
+    const { deps } = setup();
+    const view = await play(deps, await begin(deps, { lang: "hi" }), "अस्सी हज़ार", next, next, next, next, "नहीं, 3600 रुपये कम पड़ेंगे", "हज़ार रुपये");
+    expect(view).toMatchObject({ status: "passed", result: { guess: "₹80,000" } });
+  });
+
+  test("the gym flow works, and its first follow-up takes the reason", async () => {
+    const { deps } = setup({ prism: { yes: 0.95, reason_match: 0.95 } });
+    let view = await start(deps, { sitekey: "demo_gym", docId: "dumroo-gym-v1", lang: "en", parent: "https://dumroo-sample-fitness.netlify.app" });
+    view = await play(deps, view, "18000", next, next, next, next, "yes");
+    expect(view).toMatchObject({ verdict: "follow_up" });
+    expect(await play(deps, view, "half of the remaining months")).toMatchObject({ status: "passed" });
+  });
+});
+
+describe("voice", () => {
+  test("a spoken amount that looks wrong is read back before it counts", async () => {
+    const { deps } = setup({ hears: ["5,000", "5,000", "1,000"] });
+    let view = await play(deps, await begin(deps), ...toCheck1, "3600 short", { audio: true });
+    expect(view).toMatchObject({ input: "confirm", prompt: { text: "I heard ₹5,000. Is that what you said?" }, verdict: null, heard: "5,000" });
+    view = await play(deps, view, { action: "no" });
+    expect(view).toMatchObject({ input: "answer", points: [{}, { tries: 0 }] });
+    view = await play(deps, view, { audio: true }, { action: "yes" });
+    expect(view).toMatchObject({ verdict: "wrong", points: [{}, { tries: 1 }] });
+  });
+
+  test("saying a new amount instead of yes or no is graded", async () => {
+    const { deps } = setup({ hears: ["5,000", "1,000"] });
+    expect(await play(deps, await begin(deps), ...toCheck1, "3600 short", { audio: true }, { audio: true })).toMatchObject({ status: "passed" });
+  });
+
+  test("when Sarvam fails the turn is untouched and typing still works", async () => {
+    const { deps } = setup({ voiceDown: true });
+    const view = await play(deps, await begin(deps), ...toCheck1);
+    await expect(play(deps, view, { audio: true })).rejects.toEqual(failsWith("voice_unavailable"));
+    expect(await play(deps, view, "3600 short", "1000")).toMatchObject({ status: "passed" });
+  });
+
+  test.each([
+    ["500 के हिसाब से ₹1000।", "₹1000 at the rate of ₹500.", "correct"],
+    ["1000", "500", "unclear"],
+    ["₹1000 और लगेंगे।", "Another 10,000 will be required.", "unclear"],
+  ])("Hindi speech %s heard as %s in English: %s", async (original, english, verdict) => {
+    const { deps } = setup({ hears: [original], english });
+    expect(await play(deps, await begin(deps, { lang: "hi" }), ...toCheck1, "3600 कम पड़ेंगे", { audio: true })).toMatchObject({ verdict });
+  });
+
+  test("silence is asked again and is not a wrong answer", async () => {
+    const { deps } = setup({ hears: ["", ""] });
+    let view = await play(deps, await begin(deps), { audio: true });
+    expect(view).toMatchObject({ step: { kind: "guess" }, verdict: "unclear" });
+    view = await play(deps, view, ...toCheck1, { audio: true });
+    expect(view).toMatchObject({ verdict: "unclear", points: [{ tries: 0 }, {}] });
+  });
+
+  test("when Prism is down the question asks for an amount", async () => {
+    const { deps } = setup({ prismDown: true });
+    const view = await play(deps, await begin(deps), ...toCheck1, "because of the fee somehow");
+    expect(view.prompt!.text).toContain("How much will be short?");
+    expect(await play(deps, view, "3600", "1000")).toMatchObject({ status: "passed" });
+  });
+
+  test("past the day's cap voice pauses, Prism is not called and typing continues", async () => {
+    process.env.YAANI_DAILY_CALLS = "0";
+    try {
+      const { deps, judged } = setup();
+      const view = await play(deps, await begin(deps), ...toCheck1);
+      await expect(play(deps, view, { audio: true })).rejects.toEqual(failsWith("voice_paused"));
+      expect(await play(deps, view, "3600 short", "1000")).toMatchObject({ status: "passed" });
+      expect(judged).toEqual([]);
+    } finally {
+      delete process.env.YAANI_DAILY_CALLS;
+    }
+  });
+});
+
+describe("safety", () => {
+  test("no answer is sent before its step", async () => {
+    const { deps } = setup();
+    let view = await begin(deps);
+    const seen: string[] = [JSON.stringify(view)];
+    expect(seen[0]).not.toMatch(/76,?400|3,?600/);
+    view = await play(deps, view, ...toCheck1);
+    // The first answer, 3,600, is the fee and is said aloud. The answers to check 2 and to every retry are not.
+    expect(JSON.stringify(view)).not.toMatch(/1,?600\b|1,?000\b|1,?500\b/);
+    for (const key of ["loan.check1_answer", "loan.check2_reexplain", "loan.check1_retry"]) expect(await clipAllowed(deps, view.id, key)).toBeNull();
+    expect(await clipAllowed(deps, view.id, "loan.reveal_wrong")).toBe("en");
+  });
+
+  test("twenty answers at once count once", async () => {
+    const { deps } = setup();
+    const view = await play(deps, await begin(deps), ...toCheck1);
+    const results = await Promise.allSettled(Array.from({ length: 20 }, () => play(deps, view, "yes")));
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+    const lost = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+    expect((lost.reason as ServiceError).view).toMatchObject({ status: "active", points: [{ tries: 1 }, {}] });
+  });
+
+  test("an old turn and a skipped step are refused", async () => {
+    const { deps } = setup();
+    const view = await begin(deps);
+    await play(deps, view, "80000");
+    await expect(play(deps, view, "76400")).rejects.toEqual(failsWith("old_turn"));
+    await expect(play(deps, await begin(deps), next)).rejects.toEqual(failsWith("bad_request"));
+  });
+
+  test("another website, another site's document and made-up IDs are refused", async () => {
+    const { deps } = setup();
+    await expect(begin(deps, { parent: "https://evil.example" })).rejects.toEqual(failsWith("not_allowed"));
+    await expect(begin(deps, { parent: undefined })).rejects.toEqual(failsWith("not_allowed"));
+    await expect(begin(deps, { docId: "dumroo-gym-v1" })).rejects.toEqual(failsWith("bad_request"));
+    await expect(begin(deps, { sitekey: "constructor" })).rejects.toEqual(failsWith("bad_request"));
+    await expect(answer(deps, "../tokens/x", { turn: 0, text: "1" })).rejects.toEqual(failsWith("not_found"));
+  });
+
+  test("nothing a person said is stored", async () => {
+    const base = memoryStore();
+    const written: string[] = [];
+    const { deps } = setup({ hears: ["my name is Ravi, 80,000"] });
+    const spied: Deps = { ...deps, db: { ...base, put: (key, value, version) => (written.push(JSON.stringify(value)), base.put(key, value, version)) } };
+    await play(spied, await begin(spied), { audio: true }, next, next, next, next, "Ravi says 3600 short", "blue Ravi");
+    expect(written.join()).not.toContain("Ravi");
+  });
+});
+
+describe("tokens", () => {
+  const secret = "local-demo_loan";
+  async function passed() {
+    const s = setup();
+    const view = await play(s.deps, await begin(s.deps), ...toCheck1, "3600 short", "1000");
+    return { ...s, view, check: (response: unknown, as = secret) => verify(s.deps.db, as, response, s.deps.now()) };
+  }
+
+  test("a passed session makes a token that works once and carries the document's hash", async () => {
+    const { deps, view, check } = await passed();
+    const { token } = await agree(deps, view.id);
+    expect(await check(token, "wrong")).toMatchObject({ success: false, error_codes: ["invalid-input-secret"] });
+    expect(await check(token, "local-demo_gym")).toMatchObject({ success: false, error_codes: ["invalid-input-response"] });
+    expect(await check(token)).toMatchObject({ success: true, outcome: "understood", doc_id: "udaan-loan-v1", doc_hash: docHash("udaan-loan-v1"), checks_passed: 2 });
+    expect(await check(token)).toMatchObject({ success: false, error_codes: ["timeout-or-duplicate"] });
+  });
+
+  test("of twenty checks at once one succeeds", async () => {
+    const { deps, view, check } = await passed();
+    const { token } = await agree(deps, view.id);
+    const results = await Promise.all(Array.from({ length: 20 }, () => check(token)));
+    expect(results.filter(({ success }) => success)).toHaveLength(1);
+  });
+
+  test("tokens expire, a new one replaces the old, and a pass lasts 30 minutes", async () => {
+    const { deps, view, check, pass } = await passed();
+    const first = await agree(deps, view.id);
+    const second = await agree(deps, view.id);
+    expect((await check(first.token)).success).toBe(false);
+    pass(5 * 60_000 + 1);
+    expect(await check(second.token)).toMatchObject({ error_codes: ["timeout-or-duplicate"] });
+    expect((await check((await agree(deps, view.id)).token)).success).toBe(true);
+    pass(30 * 60_000);
+    await expect(agree(deps, view.id)).rejects.toEqual(failsWith("not_passed"));
+  });
+
+  test.each([undefined, "", "fake", "x".repeat(5000), 5])("a bad token is refused: %#", async (token) => {
+    const { check } = await passed();
+    expect((await check(token)).success).toBe(false);
+  });
+
+  test("a receipt holds the result and is only for a finished session", async () => {
+    const { deps, view } = await passed();
+    expect(await readReceipt(deps.db, await receiptIdFor(deps, view.id))).toMatchObject({ status: "passed", guess: 80000 });
+    const open = await begin(deps);
+    await expect(receiptIdFor(deps, open.id)).rejects.toEqual(failsWith("not_passed"));
+  });
+});
+
+test("every line a step can show has a recording's text in each language", () => {
+  for (const { scripts } of Object.values(serverFixtures)) for (const { text } of Object.values(scripts)) expect(Object.values(text).every(Boolean)).toBe(true);
+});

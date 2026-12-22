@@ -10,7 +10,7 @@ no: nope nah
 because: becoz becos becuz bcoz bcz coz cuz cause since क्योंकि kyunki kyonki kyuki kyoki
 so: therefore hence then thus इसलिए इसलिये isliye toh
 लेकिन: but मगर lekin magar though
-यानी: यानि yaani yani
+यानी: यानि yaani yani मतलब matlab
 less: lesser
 get: gets getting
 receive: receives received receiving
