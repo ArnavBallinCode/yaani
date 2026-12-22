@@ -156,10 +156,10 @@ Pure functions in `packages/core`, with tests, built before any interface.
 
 1. **Read.** A spoken answer gives two texts, the original and the English. A typed English answer gives one. An answer over 1,000 characters is not read. Rupee amounts count. Months, instalments, days, percent and other counts never count as rupees.
 2. **Understand.** Code cuts each text into short statements and looks each one up in a small list of known statements for that question: "3,600 short", "76,400 will come", "500 each", "not 500". Fillers such as "sir" and "I think" are skipped. A statement that is not in the list, even by one word, is *unknown*.
-3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan, the need, or denied. Said to be arriving, it conflicts.
+3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan, the need, or denied. Said to be arriving, it conflicts: alone it is `wrong`, beside a true amount the answer is `unclear`.
 4. **Check working.** Sums may be shown if they use this document's figures, code gets the same result, and the answer follows from it: "500 + 500 = 1,000", "9 months left, 13,500, half is 6,750".
 
-An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. Rules 3, 7, 12 and 13 pass only understood answers. Prism can stop a pass. It can never make one by itself, or rescue an unknown word.
+An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. Rules 3, 7, 12 and 13 pass only understood answers. Prism can stop a pass: a yes/no that differs from the expected one does. It can never make one by itself, or rescue an unknown word.
 
 A bare amount is always understood: digits or number words, with or without "rupees". So when an amount was said but not understood, Yaani asks for just that: "Please say just the amount, in rupees." (`just_amount`)
 
