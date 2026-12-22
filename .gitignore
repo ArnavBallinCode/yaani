@@ -11,3 +11,8 @@ next-env.d.ts
 
 # Private planning notes
 YAANI_HANDOFF.md
+
+# Installed per machine by Arnstack
+.agents/
+.claude/skills/
+skills-lock.json
