@@ -213,8 +213,8 @@ We check Sarvam's own retention terms before saying anything about how long it k
 | Speaking | Sarvam Bulbul v4 Flash |
 | Judging meaning | Sarvam Prism |
 | Typed answers to English | Sarvam Translate |
-| Several amounts in one answer, and finding terms on a page | Sarvam 105B |
-| App and API | Next.js and TypeScript, with Postgres |
+| Finding terms on a page | Sarvam 105B |
+| App and API | Next.js and TypeScript on Netlify, with Netlify Blobs |
 | Address | `yaani.angarkar.tech` on Netlify. `angarkar.tech/yaani` redirects there. |
 | Sample sites | Separate `netlify.app` addresses |
 
@@ -276,4 +276,4 @@ Work lands in small pull requests, listed in the spec.
 | An extension with two options | People can use Yaani on sites that have not installed it, and both options share one engine |
 | A subdomain, not a path | GitHub Pages serves `angarkar.tech` and cannot forward a path to an app |
 
-**Still open:** whether the organisers allow earlier or reused code, a licence for this repo, the Postgres host, and whether the name "Yaani" is free to use.
+**Still open:** whether the organisers allow earlier or reused code, a licence for this repo, and whether the name "Yaani" is free to use.
