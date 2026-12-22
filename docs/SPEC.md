@@ -204,6 +204,18 @@ One Next.js app serves the landing page, the widget and the API.
 
 Reconsider FastAPI if we start running our own models, need heavy document processing, or the people building this are much faster in Python. `packages/core` has no framework code, but it would have to be ported.
 
+### Hosting
+
+| App | Address |
+|---|---|
+| `apps/yaani` | `https://yaani.angarkar.tech`, on Netlify |
+| `apps/demo-loan`, `apps/demo-gym` | Their own `*.netlify.app` addresses |
+
+- `angarkar.tech` is served by GitHub Pages, which only serves static files and cannot forward `/yaani` to an app on another host. `angarkar.tech/yaani` will be a static page that redirects to the subdomain.
+- A subdomain also gives Yaani its own origin. Microphone permission and browser storage are then not shared with the other projects on `angarkar.tech`.
+- The sample sites stay off `angarkar.tech`, so the demo shows Yaani working on an unrelated domain.
+- If Netlify has trouble with our Next.js version, use Vercel. The addresses and code stay the same, apart from the sample sites' hostnames.
+
 ### Embed
 
 ```html
@@ -321,4 +333,4 @@ Test ten varied documents on 28 December. If more than two give a wrong or misle
 1. **Check 2 can be an echo.** The total is spoken in step 5 and asked in step 7. Recommended replacement: "Suppose you miss two instalments. How much extra will you pay in charges?" The answer, ₹1,000, is never spoken, so it has to be worked out. The current question stays until the owner decides.
 2. **Is code from before 25 December allowed?** The event page says "Start building" on 25 December and gives no rule on earlier work. Ask the organisers.
 3. **Which Saaras mode gives the cleanest amounts?** Test on 25 December.
-4. **Where to host Postgres and the three apps?**
+4. **Which Postgres host?** It must accept connections from Netlify functions.
