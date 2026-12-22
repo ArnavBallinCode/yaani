@@ -79,9 +79,11 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
     if (claims.hasContent && isDenial(statement) && !opensNo) return claims.reject();
     const amounts = statement.amounts.map((i) => text.amounts[i]!.value);
     const counts = statement.counts.map((i) => text.counts[i]!.value);
-    if (statement.role === "feeReference") {
+    if (statement.role === "feeReference" || statement.role === "shortReference") {
+      if (topic.kind !== "course_fee") return claims.reject();
+      const expected = statement.role === "feeReference" ? topic.fee : question.truth;
       const previous = statements[i - 1]?.amounts;
-      if (topic.kind !== "course_fee" || previous?.length !== 1 || !isCloseTo(text.amounts[previous[0]!]!.value, topic.fee)) claims.reject();
+      if (previous?.length !== 1 || !isCloseTo(text.amounts[previous[0]!]!.value, expected)) claims.reject();
       return;
     }
     if (statement.role === "sum") addSum(claims, topic, statement, text);
@@ -128,7 +130,8 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
       return claims.answer(value);
     case "needed":
       if (value === topic.needed) return;
-      if (!/(?:needed|required|जरूरत)/.test(clause)) return claims.reject();
+      // "Needed" alone can name the whole bill. "Still needed" names the gap.
+      if (!/(?:still|(?:अभी|अब|फिर) भी)/.test(clause) || /(?:total|course|कुल)/.test(clause)) return claims.reject();
       return short(value);
     case "short":
       return short(value);

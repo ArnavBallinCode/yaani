@@ -16,7 +16,7 @@ export type Role =
   | "half" // the amount is half of the one before
   | "halfOfThat" // half of the months or the fee just named
   | "sum" // working, recalculated by `addSum` in ./judge
-  | "yes" | "no" | "reason" | "feeReference" | "context";
+  | "yes" | "no" | "reason" | "feeReference" | "shortReference" | "context";
 
 export interface Statement {
   readonly role: Role;
@@ -208,7 +208,8 @@ const COURSE_FEE: Row[] = [
     `(?:${any(LOAN, THE_FEE)} )?(?:(?:will|would|does|is|be) )*${COVER}(?: ${COURSE}){0,2}`, "(?:(?:loan|से|पूरे|fee|पैसे) ){0,3}(?:भरेगी|भर जाएंगे|हो जाएंगे)", "(?:it|loan) (?:will|does)",
   ], [...NOW, FOR_FEE, `even ${AFTER_FEE}`]],
   ["feeReference", [`(?:(?:it|that) )?(?:is|of) (?:their |processing )*${FEE}`, "that is what they (?:cut|take)"]],
-  ["context", [`(?:i|we) ${MUST} (?:pay|${ADD}) (?:that much|rest|remaining|difference)`, "(?:rest|(?:what|whatever) is remaining) will (?:come|be receive)", "(?:फिर )?(?:जो )?remaining(?: (?:है|पैसे))?(?: वो)? (?:आ जाएंगे|आएंगे|मिलेंगे)"]],
+  ["shortReference", [`(?:i|we) ${MUST} (?:pay|${ADD}) that much`]],
+  ["context", [`(?:i|we) ${MUST} (?:pay|${ADD}) (?:rest|remaining|difference)`, "(?:rest|(?:what|whatever) is remaining) will (?:come|be receive)", "(?:फिर )?(?:जो )?remaining(?: (?:है|पैसे))?(?: वो)? (?:आ जाएंगे|आएंगे|मिलेंगे)"]],
   ["amount", ["(?:(?:it|that|which|answer|amount|वो) (?:is|will be|would be|means) |is )?#(?: (?:है|होंगे|हो जाएंगे))?"], [...NOW, ...TOTAL]],
 ];
 
@@ -266,7 +267,7 @@ const MAX_CLAUSE = 40;
 /** The statements in a clause, or null when any part of it is unknown. `opens` is true for the answer's first clause. */
 export function understand(topic: Topic["kind"], clause: readonly string[], opens: boolean): Statement[] | null {
   if (clause.length > MAX_CLAUSE) return null;
-  if (topic !== "exit_fee" && clause.includes("gym")) return null;
+  if (clause.includes(topic === "exit_fee" ? "bank" : "gym")) return null;
   const known = new Map<number, Statement[] | null>();
   const from = (start: number): Statement[] | null => {
     if (!known.has(start)) known.set(start, read(start));

@@ -5,6 +5,8 @@ export function clean(text: string): string {
   return normaliseWord(text)
     .replace(/ँ/g, "ं")
     .replace(/’/g, "'")
+    // Removing only the apostrophe would turn a single month's fee into months.
+    .replace(/\bmonth's\b/g, "month")
     .replace(/\bcan(?:'?t|not)\b/g, "can not")
     .replace(/\bwon'?t\b/g, "will not")
     .replace(/\bain'?t\b/g, "is not")
