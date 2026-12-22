@@ -83,7 +83,7 @@ Results come from a small informal test and will be described that way.
 - The event asks for at least one Sarvam product, a public repo and one main track.
 - The event page gives 30 December as the closing date without a time. We aim to submit on 29 December.
 - Sample companies are fictional and labelled as fictional.
-- All code, copy, data and design are our own. Libraries are used under their licences.
+- Outside code is used only under its licence or with its owner's permission.
 
 ## 9. Risks
 
@@ -91,7 +91,7 @@ Results come from a small informal test and will be described that way.
 |---|---|
 | Someone who misunderstood passes | Code grades every amount. Unclear answers are asked again. The release bar is zero. |
 | Spoken Hindi amounts are misheard | Test 20 spoken amounts on the first day. Show what was heard. Offer typing. |
-| It looks like other voice consent tools | Use our own data and code, and lead with what differs: guess first, any website, verified result |
+| It looks like other voice consent tools | Use our own sample data and design, and lead with what differs: guess first, any website, verified result |
 | Websites see it as an extra step | Keep it under 90 seconds. Do not claim a business benefit we have not measured. |
 | Sarvam is unavailable or credits run out | Prepared audio, typed amounts and a daily spending cap |
 | Uploaded documents give wrong points | Test ten documents, and remove the feature if more than two mislead |
