@@ -99,7 +99,7 @@ export const ENGLISH = table(
     ["and", { and: true, lead: true }],
     ["or|minus|plus", { or: true, lead: true }],
     ["a|an", { a: true, lead: true }],
-    ["₹|rs|re|inr|rupee|rupees", { currency: true, lead: true }],
+    ["₹|rs|re|inr|rupee|rupees|rupess|rupes", { currency: true, lead: true }],
     ["month|months", { unit: "months", lead: true }],
     ["instalment|instalments|installment|installments|emi|emis", { unit: "instalments", lead: true }],
     ["day|days", { unit: "days", lead: true }],
@@ -109,7 +109,7 @@ export const ENGLISH = table(
     ["missed|unpaid|skipped|late|monthly|full|whole|remaining|other|such", { adjective: true }],
     ["more|extra|additional", { adjective: true, lead: true }],
     [
-      `the|is|was|be|about|around|approximately|roughly|nearly|almost|only|just|exactly|another|to|of|for|by
+      `the|is|was|be|about|around|approximately|roughly|nearly|almost|only|just|exactly|another|to|for|by
        |than|over|under|pay|cost|costs|charge|fee|total|yes|no|not|it|its|me|get|short|maybe|equals|means|so`.replace(/\s/g, ""),
       { lead: true },
     ],
@@ -157,7 +157,7 @@ export const HINDI = table(
     ["छूटी|छूटीं|हुई|हुईं|मिस|लेट|बाकी|बकाया|मासिक|पूरे|पूरी", { adjective: true, lead: true }],
     ["ज़्यादा|एक्स्ट्रा|अतिरिक्त", { adjective: true, lead: true }],
     [
-      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद",
+      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद|लिए|दोनों",
       { lead: true },
     ],
   ],
@@ -183,7 +183,7 @@ export const HINDI_ROMAN = table(
     ["dedh|derh|dedha", { num: 1.5 }],
     ["dhai|adhai|arhai", { num: 2.5 }],
     ["sawa", { fraction: 0.25 }],
-    ["saadhe|saade|saarhe", { fraction: 0.5 }],
+    ["saadhe|saade|saarhe|sadhe|sade", { fraction: 0.5 }],
     ["paune|pone|paun", { fraction: -0.25 }],
     ["aadha|aadhe", { part: 0.5 }],
     ["sau|sou", { scale: 100 }],
@@ -201,7 +201,7 @@ export const HINDI_ROMAN = table(
     ["baar|guna|dafa", { unit: "times", lead: true }],
     ["chhuti|chhooti|hui|miss|baaki|pure|puri|zyada|jyada", { adjective: true, lead: true }],
     [
-      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad",
+      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad|liye|dono",
       { lead: true },
     ],
   ],

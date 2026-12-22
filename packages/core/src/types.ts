@@ -68,12 +68,21 @@ export interface KnownMistake<K extends string = string> {
   readonly reply: K;
 }
 
+/** What a question is about, with the document's figures that a right answer may mention. */
+export type Topic =
+  | { readonly kind: "course_fee"; readonly loan: number; readonly fee: number; readonly arrives: number; readonly needed: number }
+  | { readonly kind: "late_charge"; readonly charge: number; readonly missed: number; readonly instalment: number }
+  | { readonly kind: "exit_fee"; readonly monthlyFee: number; readonly monthsLeft: number; readonly termMonths: number };
+
 /** A question that code grades by its amount. `K` is the fixture's script keys. */
 export interface AmountQuestion<K extends string = string> {
   readonly question: K;
+  readonly topic: Topic;
   readonly truth: number;
   /** Amounts that match. Always includes `truth`. */
   readonly acceptedAmounts: readonly number[];
+  /** Where 2% is too wide: the largest gap allowed, in rupees. */
+  readonly gaps?: readonly { readonly amount: number; readonly rupees: number }[];
   /** Amounts the question itself says. Ignored when the answer has another amount. */
   readonly quotedAmounts: readonly number[];
   /**
