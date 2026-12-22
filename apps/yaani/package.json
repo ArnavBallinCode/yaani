@@ -10,9 +10,11 @@
     "typecheck": "next typegen && tsc -p ."
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "@yaani/core": "*"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

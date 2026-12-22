@@ -1,0 +1,22 @@
+import { createHash } from "node:crypto";
+import { increment, type Store } from "./store";
+
+const HOUR = 3_600_000;
+export const LIMITS = { sessions: 40, answers: 300, verify: 600 } as const;
+
+const perDay = () => Number(process.env.YAANI_DAILY_CALLS ?? 4_000);
+
+/** A visitor's address is stored only as a hash that changes every day. */
+export async function allow(db: Store, kind: keyof typeof LIMITS, ip: string, now = Date.now()): Promise<boolean> {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const who = createHash("sha256").update(`${day}|${process.env.SARVAM_API_KEY ?? ""}|${ip}`).digest("hex").slice(0, 24);
+  return (await increment(db, `limits/${day}/${kind}/${who}/${Math.floor(now / HOUR) % 24}`)) <= LIMITS[kind];
+}
+
+/** Counts calls to Sarvam against the day's cap. False means: carry on by typing, and let code alone grade. */
+export async function spend(db: Store, calls: number, now = Date.now()): Promise<boolean> {
+  return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}`, calls)) <= perDay();
+}
+
+export const visitor = (request: Request): string =>
+  request.headers.get("x-nf-client-connection-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";

@@ -13,6 +13,7 @@ export const serverFixtures: Readonly<Record<DocId, ServerFixture>> = {
 
 /** Replies that fit any document. */
 export const commonScripts = {
+  correct: draft("That's right.", "बिल्कुल सही।"),
   ack_only: draft(
     "Great. Tell me in your own words so we're both sure.",
     "अच्छा। अब अपने शब्दों में बताइए, ताकि पक्का हो जाए।",

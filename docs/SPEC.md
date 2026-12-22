@@ -1,6 +1,6 @@
 # Yaani specification
 
-Status: draft for review, 22 December 2026. Nothing here is built yet.
+Status: being built. Grading, sessions, voice and tokens work.
 
 Related: [BRD.md](BRD.md) for goals and scope.
 
@@ -146,7 +146,7 @@ Add these after the Hindi and English loan flow works. They are drafts. **A nati
 Pure functions in `packages/core`, with tests, built before any interface.
 
 1. **Transcribe** with Saaras and show the person: "I heard: ...".
-2. **Get English** from the same audio in `translate` mode, at the same time. Typed answers use Translate.
+2. **Hear it twice.** The same audio also goes through `translate` mode, at the same time. The person's own words decide. The English can stop a pass when its amounts differ or it says the opposite, but clumsy English never costs a right answer. Typed answers are graded as typed: machine translation turned "3,600 will be short" into "3,600 will be a little less".
 3. **Read amounts in code** from both texts.
 4. **Grade amounts in code.**
 5. **Grade meaning with Prism**, on the English text, only where meaning matters.
@@ -154,7 +154,7 @@ Pure functions in `packages/core`, with tests, built before any interface.
 
 **An answer passes only when code understands all of it.** Everything else ends in `unclear`, or in a rule below that is not a pass.
 
-1. **Read.** A spoken answer gives two texts, the original and the English. A typed English answer gives one. An answer over 1,000 characters is not read. Rupee amounts count. Months, instalments, days, percent and other counts never count as rupees.
+1. **Read.** A spoken Hindi answer gives two texts, the original and the English. Typed answers and spoken English give one. An answer over 1,000 characters is not read. Rupee amounts count. Months, instalments, days, percent and other counts never count as rupees.
 2. **Understand.** Code cuts each text into short statements. A statement is a known core, such as "3,600 short", "76,400 will come" or "500 each", plus any of the harmless extras known for that core, in any order: "still", "from my own pocket", "for two missed instalments". Fillers such as "I think" are skipped. One word outside these lists makes the statement *unknown*. A word for a person ("sir", "brother") is skipped only where it cannot be the subject: "sir, 1,000" but not "brother pays 1,000".
 3. **Check roles.** Each amount must be said in its true role. "76,400 will come" is true. "The fee is 76,400" and "3,600 will come" are not. Other true amounts may stand beside the answer: "I need 80,000 but 76,400 will come", "500 each, so 1,000". ₹80,000 may be named as the loan or denied, and the course fee as the need: ₹80,000 on the first try, ₹78,000 on the retry. "The course fee is 3,600" is therefore not understood. The gym's "full fee" or "fee for nine months" is the fee for those months, never the charge for leaving, and "the full amount is 6,750" could be either, so it is `unclear`. ₹80,000 said to be arriving, it conflicts: alone it is `wrong`, beside a true amount the answer is `unclear`.
    Two amounts in one statement are read only when the words fix which one is the whole and which is the part: "3,600 cut from 80,000", "76,400 out of 80,000", "3,600 less than 80,000". Money is cut from, or arrives out of, the loan. It is short of the need. Swapped amounts are not understood.
@@ -170,6 +170,8 @@ A bare amount is always understood: digits or number words, with or without "rup
 - Straight before a fee or money word, or an amount that is cut, needed or added ("No fee is cut", "no less money will come", "No 3,600 is cut", "No 3,600 more is needed") it denies the reason. The statement is unknown, whatever Prism says.
 
 An answer that opens with "is", "will be" or "would be" is a question, so it does not pass.
+
+**A spoken amount that looks wrong is read back first:** "I heard ₹5,000. Is that what you said?" Only "yes" counts it. "No" asks again and is not a miss. A "yes" here never passes anything.
 
 The guess step is recorded, never graded or counted. Before any rule runs, Prism labels below the threshold are thrown away.
 
@@ -254,7 +256,7 @@ Sample loan site (origin B)      Sample gym site (origin C)
       Yaani server (origin A) ---> Sarvam APIs
                     |
                     v
-                Postgres
+              Netlify Blobs
 
 After a pass: iframe -> token -> page form -> site's own server
               -> POST /api/v1/siteverify -> accept or reject
@@ -313,9 +315,11 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 
 | Route | Purpose |
 |---|---|
-| `POST /api/v1/sessions` | Start: `{sitekey, docId, lang}` |
-| `POST /api/v1/sessions/:id/answers` | Send `{stepId, audio}` or `{stepId, text}`. Returns verdict, feedback and next step. |
-| `GET /api/v1/audio/:key` | Play a prepared clip. Never accepts free text. |
+| `POST /api/v1/sessions` | Start: `{sitekey, docId, lang, parent}` |
+| `POST /api/v1/sessions/:id/answers` | Send `{turn, text}`, `{turn, action}` or a form with `turn` and `audio`. Returns the next screen. |
+| `POST /api/v1/sessions/:id/agree` | A passed session gets a token |
+| `POST /api/v1/sessions/:id/receipt` | The address of a finished session's receipt |
+| `GET /api/v1/audio/:clip?s=session` | Play a prepared clip. Never accepts free text. |
 | `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
 | `POST /api/v1/documents` | P1: send page or pasted text and a mode, `summary` or `check`. Limited by size and by visitor. |
@@ -333,26 +337,27 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 }
 ```
 
-- Session IDs are unguessable. The server accepts an answer only for the current step, and updates with compare-and-set, so parallel answers cannot buy extra tries.
+- Session IDs are unguessable. Every answer names its `turn`, and one write per turn is saved with compare-and-set, so parallel answers cannot buy extra tries.
+- Sessions, tokens, receipts and limits live in Netlify Blobs with strong consistency. Its conditional writes (`onlyIfMatch`, `onlyIfNew`) give the compare-and-set, so no database is needed. Local work and tests use memory.
 - True values stay on the server until their step. The browser bundle never contains them, and `/audio/:key` serves only clips the session has reached.
-- `v1.js` passes the host page's origin when it creates the iframe. The server checks it against the sitekey, sets `frame-ancestors` to that one origin, and the iframe posts messages only there. No valid parent, no token.
+- `v1.js` passes the host page's origin when it creates the iframe. The server checks it against the sitekey, limits `frame-ancestors` to that site's list, and the iframe posts messages only there. No valid parent, no token.
 - The token is created on the server from a passed session, when the person chooses Agree in the widget. A passed session can create a new one for 30 minutes, replacing the last.
 - Sites compare `doc_id` and `doc_hash` with the terms they are showing. A wrong secret never uses up a token.
-- Tokens are random, stored only as a hash, valid for 5 minutes and usable once. One database statement consumes them, so two requests cannot both succeed.
+- Tokens are random, stored only as a hash, valid for 5 minutes and usable once. One conditional write consumes them, so two requests cannot both succeed.
 - Each token is tied to its sitekey and document hash.
 - `needs_help` returns `success: false`.
 - The sample site's server rejects a missing, fake, reused or expired token. The locked button alone is only decoration.
 
 ## 6. Sarvam products
 
-Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December 2026. **No call has been run live yet.** Pin `sarvamai` to 1.1.25.
+Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December 2026. Saaras, Bulbul, Prism and Translate have been called live. We call the REST API directly, so there is no SDK to load.
 
 | Product | Job | Notes |
 |---|---|---|
 | [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) `saaras:v4` | Hears answers | Up to 30 seconds per request. `transcribe` and `codemix` write digits; `verbatim` and `translit` write words. |
 | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) `bulbul:v4-flash` | Speaks | Set the model, because the default is v3. 2,500 characters per request. 11 languages. |
 | [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) `sarvam-prism` | Judges meaning | Do not send `temperature`, `max_tokens` or `stream`; they return 422. |
-| Translate `mayura:v1` | Typed answers to English | 1,000 characters per request |
+| Translate `mayura:v1` | P1: summaries of any page | 1,000 characters per request. Not used for grading. |
 | Sarvam 105B `sarvam-105b` | Finds terms on a page | Validate its output in code |
 | Document AI | P2: reads PDFs | Runs as a background job |
 
@@ -399,7 +404,7 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 ## 8. Privacy and safety
 
 - Say that audio goes to Sarvam before recording starts. Do not store audio on our server.
-- Delete transcripts after 7 days, or when the person taps delete on the receipt.
+- Do not store what a person said or typed. It is shown back once. A receipt holds the result only, and the person can delete it.
 - Read a page only after the person clicks. Delete page and pasted text within 24 hours.
 - Do not collect names, phone numbers, addresses or ID numbers.
 - Treat document text and answers as data. Neither can change grading rules, truth values or the outcome.
@@ -435,4 +440,3 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 
 1. **Is code from before 25 December allowed, and is reusing existing code allowed?** The event page says "Start building" on 25 December and gives no rule on either. Ask the organisers.
 2. **Which Saaras mode gives the cleanest amounts?** Test on 25 December.
-3. **Which Postgres host?** It must accept connections from Netlify functions.
