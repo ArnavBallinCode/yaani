@@ -2,7 +2,7 @@
 
 Status: draft for review, 22 December 2026. Nothing here is built yet.
 
-Related: [BRD.md](BRD.md) for goals and scope, [PRIOR_ART.md](PRIOR_ART.md) for credit.
+Related: [BRD.md](BRD.md) for goals and scope.
 
 ## 1. What must work
 

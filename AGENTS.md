@@ -37,13 +37,13 @@ npm run build
 6. Never fake a result. If a Sarvam call fails, say so and offer typing.
 7. Finish the loan flow end to end before starting anything else.
 
-## Original work
+## Reusing code
 
-- Write all code, copy and design from the spec. Do not copy, translate or lightly rewrite another project's code. That includes the projects in [docs/PRIOR_ART.md](docs/PRIOR_ART.md), which have no licence.
-- Do not open another entrant's source while writing the matching part of Yaani.
-- If an idea came from someone else, add it to `docs/PRIOR_ART.md` in the same PR.
+- Reuse someone else's code only if its licence allows it or its owner has given the repo owner permission. A public repo with no licence is not permission. If unsure, ask the repo owner.
+- Check that reused code fits the spec and passes our own tests before relying on it.
 - Use libraries through npm, with their licences intact.
-- Never backdate commits or rewrite history to hide where something came from.
+- Do not claim in docs, commits or the submission that reused code was written from scratch.
+- Never backdate commits.
 
 ## Pull requests
 
