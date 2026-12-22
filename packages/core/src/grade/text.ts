@@ -52,7 +52,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
       .replace(/\b(rs|re|inr)\s*\./g, "$1 ");
     // A dash between amounts subtracts. A sign on a single amount must not disappear as a pause.
     if (after && before && /^[^\p{L}]*[-–−]\s*(?:₹|rs)?\s*$/u.test(words)) words = words.replace(/[-–−]/, " minus ");
-    else if (after && /[-−]\s*(?:₹|rs|re|inr|रु)?\s*$/.test(words)) words = words.replace(/[-−]/, " negative ");
+    else if (after && /[-−][\s(]*(?:(?:₹|rs|re|rupees?|inr|रु|रुपये|रुपए)[\s.(]*)?$/.test(words)) words = words.replace(/[-−](?=[^-−]*$)/, " negative ");
     const found = words.match(/[\p{L}\p{M}\p{N}₹]+|[,.;:!?।\n"“”()…—–]+|[^\s]/gu) ?? [];
     found.forEach((word, i) => {
       if (i === 0 && before?.unit === "percent" && PERCENT.test(word)) return;

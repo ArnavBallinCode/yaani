@@ -348,6 +348,9 @@ describe("a figure must apply to the right expense", () => {
   test.each(["In total 3600 is needed for the course fee", "3600 is needed in total", "3600 is needed", "76400 comes so I must add that much", "I get 76400, I have to pay that much"])("%s", (text) => {
     expect(run(loan1.first, text, { prism: sure }).verdict).toBe("unclear");
   });
+  test.each(["I still need the full 3600", "I still need 3600 altogether", "3600 is still needed in all"])("%s", (text) => {
+    expect(run(loan1.first, text, { prism: sure }).verdict).toBe("unclear");
+  });
   test.each(["मुझे कुल 3600 की जरूरत है", "मुझे 3600 की जरूरत है"])("%s", (text) => {
     expect(run(loan1.first, text, { lang: "hi" }).verdict).toBe("unclear");
     expect(run(loan1.first, text, { lang: "hi", english: "3600 is needed" }).verdict).toBe("unclear");
@@ -359,7 +362,7 @@ describe("a figure must apply to the right expense", () => {
   test.each(["the bank will charge me 6750", "I pay the bank 6750", "half the remaining month’s fee"])("%s", (text) => {
     expect(run(gym.first, text, { prism: { ...sure, yes: 1 } }).verdict).not.toBe("correct");
   });
-  test.each(["-Rs.1000", "- Rs. 1000", "(-1000)", "-INR 1000", "- INR 1000", "₹(-1000)"])("%s", (text) => {
+  test.each(["-Rs.1000", "- Rs. 1000", "(-1000)", "-INR 1000", "- INR 1000", "₹(-1000)", "-रुपये 1000", "-rupees 1000", "-Rs. (1000)", "-(1000)"])("%s", (text) => {
     expect(run(loan2.first, text).verdict).toBe("unclear");
   });
   test("the rupee suffix is not a negative sign", () => expect(run(loan2.first, "1000/-").verdict).toBe("correct"));

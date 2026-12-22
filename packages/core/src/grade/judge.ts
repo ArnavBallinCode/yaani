@@ -131,7 +131,7 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
     case "needed":
       if (value === topic.needed) return;
       // "Needed" alone can name the whole bill. "Still needed" names the gap.
-      if (!/(?:still|(?:अभी|अब|फिर) भी)/.test(clause) || /(?:total|course|कुल)/.test(clause)) return claims.reject();
+      if (!/(?:still|(?:अभी|अब|फिर) भी)/.test(clause) || /(?:total|course|full|all|altogether|overall|whole|entire|कुल|पूरा|पूरे|पूरी|सब)/.test(clause)) return claims.reject();
       return short(value);
     case "short":
       return short(value);
