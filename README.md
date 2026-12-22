@@ -12,7 +12,8 @@ Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 |---|---|
 | Sample loan, the main demo | https://udaan-sample-finance.netlify.app |
 | Sample gym | https://dumroo-sample-fitness.netlify.app |
-| Yaani website | https://yaani.angarkar.tech (also https://yaani-app.netlify.app) |
+| Yaani website | https://yaani-app.netlify.app |
+| Yaani website, own domain | https://yaani.angarkar.tech (connected on 23 December; HTTPS certificate still being issued) |
 
 Udaan and Dumroo are made-up companies. No money moves.
 
@@ -40,7 +41,7 @@ As of 23 December 2026.
 ## Add it to a site
 
 ```html
-<script src="https://yaani.angarkar.tech/v1.js" async defer></script>
+<script src="https://yaani-app.netlify.app/v1.js" async defer></script>
 
 <form action="/apply" method="post">
   <div class="yaani" data-sitekey="demo_loan"></div>
