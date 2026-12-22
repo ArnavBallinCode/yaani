@@ -9,57 +9,109 @@ no: nope nah
 नहीं: नही नहि nahi nahin nahee nai nhi
 because: becoz becos becuz bcoz bcz coz cuz cause since क्योंकि kyunki kyonki kyuki kyoki
 so: therefore hence then thus इसलिए इसलिये isliye toh
-लेकिन: but मगर lekin magar though however
+लेकिन: but मगर lekin magar though
 यानी: यानि yaani yani
 less: lesser
 get: gets getting
-receive: receives received
-come: comes coming
+receive: receives received receiving
+come: comes coming came
 reach: reaches
-cut: cuts cutting
-deduct: deducts deducting
-take: takes
+cut: cuts cutting deduct deducts deducting deducted
+take: takes taking keeps keep
+taken: subtracted
+leave: leaving leaves
+cancel: cancelling canceling
+stop: stopping
+give: gives giving
+send: sends sending
+whole: entire
+needed: required
+have: has
+sufficient: adequate
+cover: covers covering
 need: needs
-fee: fees फीस फिस fis phees
+fee: fees feeses फीस फिस fis phees
 charge: charges चार्ज चार्जेस चार्जेज
-extra: एक्स्ट्रा अतिरिक्त
+extra: additional एक्स्ट्रा अतिरिक्त
 total: टोटल कुल kul
 processing: प्रोसेसिंग
 penalty: fine पेनल्टी जुर्माना jurmana penalties
 bank: बैंक
+company: कंपनी कम्पनी
+cost: costs
+उतना: utna utne उतने
 account: खाते खाता अकाउंट khate khata acount
 loan: लोन
+remaining: left remain remains balance बाकी baki baaki बचे bache bacha bachi बचा बची बचते bachte bachta bachti बचता बचती बचेगा बचेंगे बचेगी bachega bachegi bachenge
+fall: falls falling fell
+make: makes making
 course: कोर्स
+payments: payment
 instalments: instalment installment installments emi emis kist kisht kisten kiston kistein kishten kishton किस्त किस्तें किस्तों किश्त किश्तें किश्तों ईएमआई
 months: month mahina mahine mahino mahinon महीना महीने महीनों महिने
 times: time baar बार दफा
-miss: missed misses missing मिस skip skipped छूटी छूटीं चूकी चूकीं chhooti chhuti chooki
+miss: missed चूकने chookne chukne छूटने chhootne chhutne misses missing मिस skip skipped छूटी छूटीं चूकी चूकीं chhooti chhuti chooki
 half: आधा आधी आधे aadha aadhi aadhe adha adhi
-each: apiece
-कम: kam कमी
+each: apiece every
+कम: kam कमी kami
 और: aur
 का: ka ki ke की के
 में: mein
 से: se
 है: hai hain हैं
 होंगे: hoga hogi honge होगा होगी
-पडेंगे: padega padegi padenge parega parenge pdega पडेगा पडेगी
+पडेंगे: पडते पडता पडती padta padte padti padega padegi padenge parega parenge pdega पडेगा पडेगी
 पड: pad
-जाएंगे: jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे
-आएंगे: aayega aaega ayega aega aayegi ayegi aayenge aaenge ayenge aenge आएगा आएगी आयेगा आयेगी आयेंगे
-मिलेंगे: milega milegi milenge मिलेगा मिलेगी
-लगेंगे: lagega lagegi lagenge लगेगा लगेगी
+जाएंगे: जाते jata jati jate jaata jaati जाता जाती गया गई गए gaya gayi gaye jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे
+आएंगे: आते आता आती aata aati aate ata ati aayega aaega ayega aega aayegi ayegi aayenge aaenge ayenge aenge आएगा आएगी आयेगा आयेगी आयेंगे
+मिलेंगे: मिलते मिलता मिलती milta milti milte milega milegi milenge मिलेगा मिलेगी
+लगेंगे: लगते लगता लगती lagta lagti lagte lagega lagegi lagenge लगेगा लगेगी
 देने: dena dene deni देना देनी
 भरेगी: bharegi bharega bharenge भरेगा भरेंगे
 भर: bhar
 पाएगी: payegi payega paegi paayegi पाएगा पाएंगे पायेगी पायेगा
 हो: ho
 कट: kat
-कटेंगे: katega kategi katenge कटेगा कटेगी
+late: लेट
+कटकर: katkar
+देंगे: dega denge degi देगा देगी
+चले: chale chala chali चला चली
+होने: hone
+go: goes going
+owe: owing
+pay: pays paying
+जरूरत: jarurat jaroorat zarurat zaroorat
+कटने: katne काटने kaatne
+भरने: bharne
+पास: paas
+तरफ: taraf
+खुद: khud
+कहीं: kahin kahi
+घर: ghar
+अलग: alag
+हिसाब: hisaab hisab
+पर: pe par
+लिए: liye लिये
+लोग: log
+हर: har
+बाद: baad
+बीच: beech bich
+छोडने: chhodne chodne छोडने
+अब: ab
+फिर: phir fir
+जोडने: jodne
+डालने: daalne dalne
+लगाने: lagane lagaane
+मिलाने: milane
+रह: reh rah
+रहे: rahe raha rahi रहा रही
+रहेंगे: rahega rahegi rahenge रहेगा रहेगी
+पहुंचेंगे: pahunchenge pahunchega पहुंचेगा
+काटेंगे: kaatenge katenga काटेगा
+मैंने: maine
+कटेंगे: कटते कटता कटती katta katti katte katega kategi katenge कटेगा कटेगी
 काट: kaat
-लेंगे: lenge lega लेगा
-लेते: lete leti leta लेती लेता
-जाते: jata jati jate jaata jaati जाता जाती
+लेंगे: लेगी legi लेते lete leti leta लेती लेता lenge lega लेगा
 पैसे: paisa paise पैसा money रकम
 पूरे: pura poora puri poori poore पूरा पूरी पुरी पुरा
 पहले: pehle pahle pehale phle
@@ -73,14 +125,12 @@ each: apiece
 चाहिए: chahiye chahie चाहिये
 काफी: kaafi kafi पर्याप्त
 दोनों: dono donon दोनो
-बाकी: baki baaki
-बचे: bache bacha bachi बचा बची
 हुए: hue huye hua hui हुआ हुई
 जितने: jitne jitna jitni जितना जितनी
 उनका: unka unki unke उनकी उनके उसका उसकी uska uski
 ज्यादा: zyada jyada jada
 वो: wo woh voh वह
-अपनी: apni apne अपने
+अपनी: apni apne अपने apna अपना
 जेब: jeb pocket
 होते: होता होती hota hoti hote
 `;
@@ -94,12 +144,14 @@ const SAME_WORD_IN_HINDI = `
 
 /** Words that change nothing. Never add a word that could deny, limit, multiply or choose. */
 const FILLERS =
-  "um umm uh uhh hmm hm right brother oh ok okay well sir madam maam please like actually only just about around approximately roughly nearly the a an ah hey " +
+  "meaning basically obviously simply um umm uh uhh hmm hm right oh ok okay well please like actually only just about around approximately roughly nearly the a an ah hey " +
   "rs re inr rupee rupees rupess rupes ₹ bucks रुपये रुपए रुपया रुपयों रुपय रुपैया रूपये रूपए रूपया रु रू rupaye rupay rupaya rupaiya rupiya rupya rupye rupaiye rupe " +
-  "जी सर मैडम भाई अरे अच्छा बस सिर्फ केवल ही करीब लगभग मतलब देखिए देखो ji bhai yaar arre achha acha accha bas sirf keval kareeb karib lagbhag matlab dekhiye dekho यार";
+  "जी अरे अच्छा बस सिर्फ केवल ही करीब लगभग मतलब देखिए देखो ji arre achha acha accha bas sirf keval kareeb karib lagbhag matlab dekhiye dekho";
 const FILLERS_IN_HINDI = "hi are";
+/** People. "Sir, 1,000" speaks to them, but "brother pays 1,000" is about them, so ./text decides. */
+const PEOPLE = "sir madam maam brother bhai bhaiya yaar सर मैडम भाई भैया यार";
 /** Removed only as a whole. */
-export const FILLER_PHRASES = ["i think", "i guess", "let me think", "मेरे ख्याल से", "मेरे खयाल से", "mere khayal se", "mere khyal se", "i mean look", "that means"].map(clean);
+export const FILLER_PHRASES = ["i think", "i guess", "let me think", "मेरे ख्याल से", "मेरे खयाल से", "mere khayal se", "mere khyal se", "मेरे हिसाब से", "मेरे hisaab se", "according to me", "in my opinion", "i believe", "you know", "i feel", "i would say", "as per me", "i mean look", "that means"].map(clean);
 
 function lookup(rows: string): Map<string, string> {
   const map = new Map<string, string>();
@@ -113,10 +165,14 @@ function lookup(rows: string): Map<string, string> {
 const everywhere = lookup(SAME_WORD);
 const inHindi = lookup(SAME_WORD_IN_HINDI);
 const fillers = new Set(clean(FILLERS).split(" "));
+const people = new Set(clean(PEOPLE).split(" "));
 const fillersInHindi = new Set(FILLERS_IN_HINDI.split(" "));
+
+export const PERSON = "@person";
 
 /** The canonical word, or null for a filler. */
 export function canonical(word: string, isHindi: boolean): string | null {
   if (fillers.has(word) || (isHindi && fillersInHindi.has(word))) return null;
+  if (people.has(word)) return PERSON;
   return (isHindi ? inHindi.get(word) : undefined) ?? everywhere.get(word) ?? word;
 }

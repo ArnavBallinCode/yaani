@@ -19,11 +19,11 @@ const EMPHASIS = set("bilkul बिल्कुल बिलकुल definitely
 const WHOLE_NO = words("of course not|not at all|not really|i do not think(?: so)?|no way|it (?:will|does|would|can) not|kabhi nahi|कभी नहीं");
 const WHOLE_YES = words("of course|i think so|it (?:will|does|would)|kyu nahi|kyon nahi|kyun nahi|क्यों नहीं");
 /** "no problem" and "no idea" are not the answer "no". */
-const NO_IS_PART_OF_PHRASE = words("(?:no|koi|कोई) (?:problem|issue|issues|worry|worries|doubt|idea|clue|one|more|longer|need|बात|baat)");
+const NO_IS_PART_OF_PHRASE = words("(?:no|koi|कोई) (?:problem|issue|issues|worry|worries|doubt|idea|clue|one|more|longer|need|refund|charge|charges|fee|fees|penalty|processing|less|money|shortage|joining|बात|baat)");
 
 const DONT_KNOW = new RegExp(
   [
-    words("(?:do|can|could) not (?:really |even |quite |fully )?know|(?:do|can|could|did) not (?:really |even |quite |fully )?(?:understand|understood|get it|get this|get that|remember|say|tell|follow)"),
+    words("(?:do|can|could) not (?:really |even |quite |fully )?know|(?:do|can|could|did) not (?:really |even |quite |fully )?(?:understand|understood|(?:get it|get this|get that)(?= $)|remember|say|tell|follow)"),
     words("not (?:very |really |so |quite |too |at all )?(?:sure|certain|clear|understood|understand|able to understand)"),
     words("(?:never|have not|had not) (?:really )?(?:understood|understand|got it)|no (?:idea|clue)|understood nothing|unsure|dunno|idk|confused|confusing|i forgot|unable to understand|who knows|not .{0,20}think i (?:understood|understand)"),
     words("(?:पता|मालूम|याद|समझ|समझा|समझी|समझे|स्पष्ट|क्लियर|पक्का) (?:(?:ही|भी|में|मे|मुझे|मैं|ये|यह|कुछ|अभी) )*(?:नहीं|नही|नहि|ना)"),
@@ -60,10 +60,10 @@ const QUESTION_WORDS = words(
 const BECAUSE = /(?<= )(?:क्यों कि|kyu ki|kyun ki|kyon ki)(?= )/gu;
 const ENGLISH_QUESTION = new RegExp(
   "^ (?:(?:but|so|sir|madam|ok|okay|and|sorry|excuse me|wait|hey|well|please|yes|no|toh|to) )*" +
-    "(?:(?:what|how|why|when|where|who|whose|which)(?! (?:i|we|you|they|the|he|she|it|a|this|that|my) )" +
+    "(?:which(?! (?:is|come|comes|means|makes|will|would|i|we|you|they|the|he|she|it|a|this|that|my) )|(?:what|how|why|when|where|who|whose)(?! (?:is (?:left|remaining)|i|we|you|they|the|he|she|it|a|this|that|my) )" +
     "|(?:what|how) (?:the|a|this|that) .* (?:is|mean|means|work|works) $" +
     "|(?:do|does|did|can|could|would|should|may) (?:i|we|you|they|it|the|this|that|there|not)" +
-    "|(?:is|are|was) (?:it|there|this|that|the|you|they)|will (?:i|we|you|they|it|the|this|there)|tell me (?:what|how|why|when|which)) ",
+    "|(?:are|was) (?:it|there|this|that|the|you|they)|is|will be|would be|will (?:i|we|you|they|it|the|this|there)|tell me (?:what|how|why|when|which)) ",
 );
 const REPEAT = words(
   "(?:say|explain|tell|repeat|read) (?:it |that |this |me |the question )*(?:again|once more)|repeat|come again|pardon|" +

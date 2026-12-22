@@ -1,6 +1,9 @@
 import { isHinglish, readAmounts, type Amount, type AmountLang } from "../amounts";
 import { clean } from "./clean";
-import { canonical, FILLER_PHRASES } from "./words";
+import { canonical, FILLER_PHRASES, PERSON } from "./words";
+
+/** Longer answers are not read. */
+export const MAX_ANSWER_LENGTH = 1000;
 
 export interface AnswerText {
   readonly raw: string;
@@ -11,11 +14,19 @@ export interface AnswerText {
   readonly unreadable: boolean;
   /** The words as said, with "#" for each number, cut like `clauses`. For phrases like "I don't know". */
   readonly said: readonly (readonly string[])[];
+  /** The speaker takes an amount back. */
+  readonly corrected: boolean;
   /** Canonical words between punctuation marks and words like "because" and "so". */
   readonly clauses: readonly (readonly string[])[];
 }
 
 const BREAKS = new Set(["|", "because", "so", "लेकिन", "यानी", "कि"]);
+/** After a person's name these start a new thought, so the person is only being spoken to. */
+const AFTER_ADDRESS = /^(?:#\d+|N\d+|i|we|it|loan|yes|no|नहीं|मुझे|मेरे)$/;
+const NEEDS_NOUN = /^(?:my|to|for|by|of|from|the|his|her|मेरे|का|and|और)$/;
+const TAKE_BACK = "\\| (?:right )?(?:(?:oh|no|nope|नहीं|नही|nahi|nahin|sorry|सॉरी|wait|actually|rather) )+";
+/** "500, no, 1,000" and "500, sorry, 1,000", or a statement and then "no". "So no" gives the answer instead. */
+const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#|(?:#|[^ |]+ [^ |]+) [^]*${TAKE_BACK}$`);
 const PERCENT = /^(?:%|percent|percentage|per|cent|pct|प्रतिशत|फीसदी|परसेंट|पर्सेंट|pratishat)$/;
 const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*": "x", "&": "and", "−": "minus", "=": "=", "-": "|" };
 
@@ -23,7 +34,10 @@ const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*":
 const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
 
 export function parseAnswer(input: string, lang: AmountLang): AnswerText {
-  const raw = input.replace(/\btwice\b/gi, "two times").replace(/\bthrice\b/gi, "three times");
+  const raw = input
+    // "पाँच-पाँच सौ" is five hundred each.
+    .replace(/(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}]+|\d+)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
+    .replace(/\btwice\b/gi, "two times").replace(/\bthrice\b/gi, "three times");
   const numbers = readAmounts(raw, lang);
   const isHindi = lang === "hi" || isHinglish(raw);
   const amounts: Amount[] = [];
@@ -58,6 +72,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     said.push("#");
     if (number.unit === "percent" && number.value === 50) tokens.push("half");
     else if (isRupees(number)) tokens.push(`#${amounts.push(number) - 1}`);
+    else if (number.unit === "percent") tokens.push("percent");
     else tokens.push(`N${counts.push(number) - 1}`);
     end = number.end;
   });
@@ -69,8 +84,16 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     counts,
     unreadable: numbers.some(({ unreadable }) => unreadable),
     said: cut(said, (word) => BREAKS.has(canonical(word, isHindi) ?? word)),
-    clauses: cut(withoutFillerPhrases(tokens), (token) => BREAKS.has(token)),
+    corrected: CORRECTION.test(`${clean(said.join(" "))} `),
+    clauses: cut(withoutFillerPhrases(tokens.filter(isMeant)), (token) => BREAKS.has(token)),
   };
+}
+
+/** False for a person who is only spoken to: "sir, 1,000". */
+function isMeant(token: string, i: number, tokens: readonly string[]): boolean {
+  if (token !== PERSON || NEEDS_NOUN.test(tokens[i - 1] ?? "")) return true;
+  const next = tokens[i + 1];
+  return next !== undefined && !BREAKS.has(next) && !AFTER_ADDRESS.test(next);
 }
 
 const withoutFillerPhrases = (tokens: readonly string[]): string[] =>
@@ -86,19 +109,4 @@ function cut(tokens: readonly string[], isBreak: (token: string) => boolean): st
     else clauses.at(-1)!.push(token);
   }
   return clauses.filter((clause) => clause.length > 0);
-}
-
-const MARKERS = new Set(clean("no nope sorry wait actually rather correction oops नहीं नही सॉरी बल्कि nahi nahin balki").split(" "));
-const BESIDE_MARKERS = new Set(clean("i mean rs re inr rupee rupees माफ कीजिए करना रुपये रुपए rupaye maaf").split(" "));
-
-/**
- * "500, no, 1,000" in two parts: up to the first amount, and from the last one on. Null unless there are two amounts
- * with nothing but a correction between them.
- */
-export function splitCorrection({ raw, amounts }: AnswerText): { readonly start: string; readonly end: string; readonly last: number } | null {
-  const [first, last] = amounts;
-  if (!first || !last || amounts.length !== 2) return null;
-  const between = clean(raw.slice(first.end, last.start)).match(/[\p{L}\p{M}\p{N}₹]+/gu) ?? [];
-  if (!between.some((word) => MARKERS.has(word)) || !between.every((word) => MARKERS.has(word) || BESIDE_MARKERS.has(word))) return null;
-  return { start: raw.slice(0, first.end), end: raw.slice(last.start), last: last.value };
 }

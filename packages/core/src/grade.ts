@@ -3,10 +3,11 @@ import type { AmountLang } from "./amounts";
 import { isCloseTo } from "./fixtures/calc";
 import { readAnswer } from "./grade/judge";
 import { readPhrases } from "./grade/phrases";
-import { parseAnswer, splitCorrection, type AnswerText } from "./grade/text";
+import { MAX_ANSWER_LENGTH, parseAnswer, type AnswerText } from "./grade/text";
 import type { AmountQuestion, CheckVersion, Verdict, YesNo } from "./types";
 
 export { readGuess } from "./grade/guess";
+export { MAX_ANSWER_LENGTH };
 
 /** Everything the server asks Prism about one answer. `reason_match` is judged against the question's `rubric`. */
 export const PRISM_LABELS = ["yes", "no", "reason_match", "ack_only", "dont_know", "question", "off_topic"] as const;
@@ -15,8 +16,6 @@ export type PrismLabel = (typeof PRISM_LABELS)[number];
 export type PrismResult = Readonly<Partial<Record<PrismLabel, number>>>;
 
 export const DEFAULT_PRISM_THRESHOLD = 0.85;
-/** Longer answers are not read. Yaani asks for just the amount. */
-export const MAX_ANSWER_LENGTH = 1000;
 
 export interface GradeInput<K extends string = string> {
   readonly question: CheckVersion<K> | AmountQuestion<K>;
@@ -29,8 +28,6 @@ export interface GradeInput<K extends string = string> {
   readonly english?: string | null;
   /** Leave out when Prism was not asked or failed. */
   readonly prism?: PrismResult | null;
-  /** The amount 105B chose after `needs105b`. Null means it was asked and could not choose. */
-  readonly pick?: number | null;
   readonly threshold?: number;
 }
 
@@ -46,8 +43,6 @@ export interface GradeResult<K extends string = string> {
    * understood. Null means the verdict's usual reply.
    */
   readonly reply: K | "just_amount" | null;
-  /** The answer corrects itself. Ask 105B for the final amount, then grade again with `pick`. */
-  readonly needs105b: boolean;
 }
 
 type Side = YesNo | "both" | null;
@@ -55,13 +50,13 @@ type Side = YesNo | "both" | null;
 export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const { question, version, isFollowUp } = input;
   const give = (verdict: Verdict, rule: Rule, more: Partial<GradeResult<K>> = {}): GradeResult<K> => ({
-    verdict, rule, matchedAmount: null, reply: null, needs105b: false, ...more,
+    verdict, rule, matchedAmount: null, reply: null, ...more,
   });
   const askAmount = { reply: "just_amount" } as const;
 
   // Rule 1
   if (!/[\p{L}\p{N}]/u.test(input.original)) return give("unclear", 1);
-  if (Math.max(input.original.length, input.english?.length ?? 0) > MAX_ANSWER_LENGTH) return give("unclear", 1, askAmount);
+  if (Math.max(input.original.length, input.english?.length ?? 0) > MAX_ANSWER_LENGTH) return give("unclear", 1);
   const texts = [parseAnswer(input.original, input.lang)];
   if (input.english != null) texts.push(parseAnswer(input.english, "en"));
   if (texts.some(({ unreadable }) => unreadable)) return give("unclear", 1, askAmount);
@@ -79,15 +74,7 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const understood = !isQuestion && readings.every((reading) => reading.understood);
 
   // Rule 3
-  if (!understood && said!.length > 1) {
-    const parts = texts.map(splitCorrection);
-    // The words before the correction still give the number its meaning: "I will get back 500, no, 1,000".
-    const isClear = parts.every((part, i) => part !== null && readAnswer(parseAnswer(part.start, i === 0 ? input.lang : "en"), question).understood);
-    if (!isClear) return give("unclear", 3, askAmount);
-    if (input.pick === undefined) return give("unclear", 3, { ...askAmount, needs105b: true });
-    if (parts.some((part) => part!.last !== input.pick)) return give("unclear", 3, askAmount);
-    return grade({ ...input, original: parts[0]!.end, english: parts[1]?.end ?? null, pick: null });
-  }
+  if (!understood && said!.length > 1) return give("unclear", 3, askAmount);
 
   const hasAmount = said!.length > 0;
   const bare = phrases.some(({ bareYesNo }) => bareYesNo);
@@ -107,7 +94,8 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const isWrongAmount = answer !== null && !isAccepted && !isNearMiss && answers.every((other) => other !== null);
   const mistake = question.knownMistakes.find((known) => answer !== null && isCloseTo(answer, known.amount))?.reply ?? null;
   const hasReason = !isQuestion && readings.every((reading) => reading.understood && reading.hasReason);
-  const reasonMatches = hasReason && prism.has("reason_match") && !prism.has("off_topic") && version === "first";
+  // "Half of the remaining months, 1,500" gives another amount, so the reason cannot carry it.
+  const reasonMatches = hasReason && answers.every((answer) => answer === null) && prism.has("reason_match") && !prism.has("off_topic") && version === "first";
   const side = withPrism(oneSide([...phrases.flatMap(sidesIn), ...readings.flatMap(({ sides }) => [...sides])]), EXPECTED_SIDE[question.topic.kind], bare, prism);
   if (hasAmount && !understood) return give("unclear", 15, askAmount);
 
@@ -121,7 +109,7 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
     if (isWrongAmount) return give("wrong", 9, { reply: mistake });
     // A follow-up whose fixture has a rubric takes the reason as well: "How much, or how is it worked out?"
     if (!check && isFollowUp && question.rubric !== null && reasonMatches && !contradicts && side !== "both") return give("correct", 13);
-    return give("unclear", 15, askAmount);
+    return give("unclear", 15, hasAmount ? askAmount : {});
   }
 
   const expected = situation.expectedYesNo;
@@ -130,12 +118,13 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const reply = isNearMiss ? question.nearMissReply : null;
   if (isAccepted) return isWrong ? give("unclear", 10, askAmount) : give("correct", 12, { matchedAmount: answer });
   if (isWrongAmount) return give("wrong", 11, { reply: mistake });
-  if (side === "both") return give("unclear", 15);
-  if (isWrong) return give("wrong", 11);
+  if (side === "both") return give("unclear", 15, hasAmount ? askAmount : {});
+  const isSure = bare || (understood && (!hasReason || readings.some(({ saysCovered }) => saysCovered)));
+  if (isWrong) return isSure ? give("wrong", 11) : give("unclear", 15);
   if (reasonMatches) return give("correct", 13);
   // On a retry Yaani has just said the near miss aloud, so it needs the missing part, not another try at hearing.
   if (isRight || hasReason || (version === "retry" && isNearMiss)) return give("follow_up", 14, { reply });
-  return give("unclear", 15, { reply });
+  return give("unclear", 15, { reply: reply ?? (hasAmount ? "just_amount" : null) });
 }
 
 /** The side a right answer takes, on amount steps too: the loan does not cover the fee, leaving early costs money. */

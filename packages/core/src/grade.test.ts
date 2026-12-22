@@ -24,8 +24,8 @@ describe("one test per rule", () => {
     expect(run(loan2.first, "bahut", { lang: "hi", english: "1000" })).toMatchObject({ verdict: "unclear", rule: 2 });
   });
   test("3: several amounts", () => {
-    expect(run(loan2.first, "500 or 1,000")).toMatchObject({ verdict: "unclear", rule: 3, needs105b: false });
-    expect(run(loan2.first, "500, no, 1,000")).toMatchObject({ verdict: "unclear", rule: 3, needs105b: true });
+    expect(run(loan2.first, "500 or 1,000")).toMatchObject({ verdict: "unclear", rule: 3, reply: "just_amount" });
+    expect(run(loan2.first, "500, no, 1,000")).toMatchObject({ verdict: "unclear", rule: 3, reply: "just_amount" });
   });
   test("3: several amounts pass when each is in its true role", () => {
     const text = "3,600 is cut, so 76,400 comes";
@@ -132,6 +132,86 @@ describe("a bare amount always passes, because that is what Yaani asks for next"
   });
 });
 
+describe("every form of the right amount passes on every question", () => {
+  const words: Record<number, string[]> = {
+    3600: ["three thousand six hundred", "तीन हज़ार छह सौ", "छत्तीस सौ", "teen hazaar chhe sau", "३६००"],
+    1600: ["one thousand six hundred", "sixteen hundred", "सोलह सौ", "ek hazaar chhe sau", "१६००"],
+    1000: ["one thousand", "a thousand", "एक हज़ार", "ek hazaar", "१०००"],
+    1500: ["fifteen hundred", "डेढ़ हज़ार", "पंद्रह सौ", "dedh hazaar", "१५००"],
+    6750: ["six thousand seven hundred and fifty", "छह हज़ार सात सौ पचास", "पौने सात हज़ार", "chhe hazaar saat sau pachaas", "६७५०"],
+    4500: ["four thousand five hundred", "साढ़े चार हज़ार", "sadhe chaar hazaar", "४५००"],
+  };
+  const questions = [loan1, loan2, gym].flatMap(({ first, retry }) => [
+    { version: "first" as const, check: first }, { version: "retry" as const, check: retry },
+  ]);
+  test.each(questions.map(({ check, version }) => [check.truth, version, check] as const))("%i, %s", (truth, version, check) => {
+    const comma = truth.toLocaleString("en-IN");
+    const forms = [`${truth}`, comma, `₹${comma}`, `Rs. ${comma}/-`, `${truth / 1000}k`, `${comma}.`, ...words[truth]!];
+    const failed = [check, check.followUp, check.prismOutage].flatMap((question) =>
+      [...forms, ...forms.map((form) => `${form} rupees`), ...forms.map((form) => `${form} रुपये`)].filter((text) =>
+        (["en", "hi"] as const).some((lang) => run(question, text, { lang, version, isFollowUp: question === check.followUp }).verdict !== "correct"),
+      ),
+    );
+    expect(failed).toEqual([]);
+  });
+});
+
+describe("an opening no", () => {
+  const helping = { prism: { reason_match: 0.99, no: 0.99 } };
+  test("straight before an amount answers the question", () => {
+    expect(run(loan1.first, "No 3,600 short").verdict).toBe("correct");
+    expect(run(loan1.first.followUp, "nahi 3,600", { isFollowUp: true }).verdict).toBe("correct");
+  });
+  test.each([
+    "No, no 3,600 short", "no shortage of 3,600", "No fee is cut", "No, no fee is cut", "No processing fee is deducted",
+    "No less money will come", "nahi fees kategi", "No 3,600 is cut",
+  ])("%s", (text) => expect(run(loan1.first, text, helping).verdict).not.toBe("correct"));
+});
+
+describe("one conclusion, about the person who answers", () => {
+  test.each([
+    [loan1.first, "3,600 short, no, 76,400"],
+    [loan1.first, "No, brother gets 76,400"],
+    [loan2.first, "500, no, 1,000"],
+    [loan2.first, "brother pay 1,000"],
+    [loan2.first, "is 1,000"],
+    [loan2.first, "will be 1,000"],
+    [loan2.first, "1,000 for 2%"],
+    [gym.first, "Yes, half of 6,750"],
+  ])("%#: %s", (question, text) => expect(run(question, text, { prism: sure })).toMatchObject({ verdict: "unclear", reply: "just_amount" }));
+  test("a person who is only spoken to changes nothing", () => {
+    for (const text of ["Sir, 1,000", "bhaiya 1,000", "1,000 brother"]) expect(run(loan2.first, text).verdict).toBe("correct");
+  });
+  test("a reason beside another amount does not pass", () => {
+    expect(run(gym.first, "Yes, half of the remaining months, 1,500", { prism: sure }).verdict).not.toBe("correct");
+  });
+  test("half 6,750 ends on the right amount", () => expect(run(gym.first, "Yes, half 6,750").verdict).toBe("correct"));
+  test("on the retry the loan is 80,000 and the course is 78,000", () => {
+    const retry = { version: "retry" } as const;
+    expect(run(loan1.retry, "The loan is 80,000, I need 78,000, so 1,600 short", retry).verdict).toBe("correct");
+    for (const text of ["The loan is 78,000, 1,600 short", "I need 80,000, 1,600 short", "1,600 short but 3,600 short", "1,600 short, no, 3,600"]) {
+      expect(run(loan1.retry, text, retry).verdict).toBe("unclear");
+    }
+  });
+});
+
+describe("a right person is never told they are wrong", () => {
+  test.each([
+    [loan1.first, "Yes, there will be a shortage"],
+    [loan1.first, "Yes, less money will come"],
+    [loan1.first, "76,400 + 3,600 = 80,000"],
+    [loan1.first, "I don't get that much"],
+    [loan1.first, "I can't get it all"],
+    [gym.first, "No refund, half of the remaining months"],
+    [loan2.retry, "1,000 for two and 500 for one"],
+  ])("%#: %s", (question, text) => expect(["unclear", "follow_up"]).toContain(run(question, text).verdict));
+});
+
+test("only an amount leads to a request for just the amount", () => {
+  expect(run(loan1.first.followUp, "mangoes", { isFollowUp: true })).toMatchObject({ verdict: "unclear", reply: null });
+  expect(run(loan1.first.followUp, "3,600 mangoes", { isFollowUp: true })).toMatchObject({ verdict: "unclear", reply: "just_amount" });
+});
+
 describe("the whole answer must be understood", () => {
   test.each([
     [loan1.first, "The fee is 76,400"],
@@ -185,21 +265,6 @@ describe("Prism", () => {
     expect(run(loan1.first, "No, 3,600 short", { prism: { yes: 0.99 } }).verdict).toBe("unclear");
     expect(run(loan2.first, "500", { prism: sure }).verdict).toBe("wrong");
     expect(run(loan1.first, "The fee is taken out first", { prism: { ...sure, off_topic: 0.95 } }).verdict).toBe("follow_up");
-  });
-});
-
-describe("105B pick", () => {
-  const text = "500, no, 1,000";
-  test.each([[1000, "correct"], [500, "unclear"], [1010, "unclear"], [null, "unclear"]] as const)("%s", (pick, verdict) => {
-    expect(run(loan2.first, text, { pick })).toMatchObject({ verdict, needs105b: false });
-  });
-  test("is ignored without a clear correction, or when the last amount is denied", () => {
-    expect(run(loan2.first, "500 or 1,000", { pick: 1000 }).verdict).toBe("unclear");
-    expect(run(loan2.first, "500, no, 1,000 is wrong", { pick: 1000 }).verdict).toBe("unclear");
-  });
-  test("the correction's no is not an answer", () => {
-    expect(run(gym.first, "Yes, 13,500, sorry, 6,750", { pick: 6750 }).verdict).toBe("correct");
-    expect(run(gym.first, "500, no, 6,750", { pick: 6750 }).verdict).toBe("correct");
   });
 });
 

@@ -186,9 +186,9 @@ The guess step is recorded, never graded or counted. Before any rule runs, Prism
 | 8 | **Amount step:** understood, but an amount the step lists as a near miss (₹76,400 for "how much short?") | `unclear` |
 | 9 | **Amount step:** understood, any other amount | `wrong` |
 | 10 | **Situation step:** wrong yes/no with a matching amount | `unclear` |
-| 11 | **Situation step:** understood with a conflicting amount, or a wrong yes/no with no amount. The yes/no must stand alone or be in an understood answer: "Yes, there will be a shortage" is `unclear` | `wrong` |
+| 11 | **Situation step:** understood with a conflicting amount, or a wrong yes/no with no amount. The yes/no must stand alone or be in an understood answer: "Yes, there will be a shortage" and "Yes, less money will come" are `unclear` | `wrong` |
 | 12 | **Situation step:** understood, right yes/no or none, with a matching amount | `correct` |
-| 13 | **Situation step, first version only** (and the gym's first follow-up): understood, right yes/no or none, code finds the reason in the words **and** Prism matches it | `correct` |
+| 13 | **Situation step, first version only** (and the gym's first follow-up): understood, right yes/no or none, no amount that answers differently, code finds the reason in the words **and** Prism matches it | `correct` |
 | 14 | **Situation step:** right yes/no, or a reason code found, with no matching amount | `follow_up` |
 | 15 | Anything else, including any amount in an answer that is not understood | `unclear` |
 

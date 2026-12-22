@@ -1,6 +1,6 @@
 import type { AmountLang } from "../amounts";
 import { readPhrases } from "./phrases";
-import { parseAnswer, type AnswerText } from "./text";
+import { MAX_ANSWER_LENGTH, parseAnswer, type AnswerText } from "./text";
 
 /** One text's single amount, or null. An amount from the question counts only when it is the only one. */
 function single(text: AnswerText, quotedAmounts: readonly number[]): number | null {
@@ -21,6 +21,7 @@ export function readGuess(
   english?: string | null,
   quotedAmounts: readonly number[] = [],
 ): number | null {
+  if (Math.max(original.length, english?.length ?? 0) > MAX_ANSWER_LENGTH) return null;
   const guess = single(parseAnswer(original, lang), quotedAmounts);
   if (english == null) return guess;
   return guess === single(parseAnswer(english, "en"), quotedAmounts) ? guess : null;

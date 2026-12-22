@@ -11,10 +11,8 @@ interface Case {
   lang: "en" | "hi";
   english?: string;
   prism?: PrismResult;
-  pick?: number;
   /** `not_correct` when any verdict but a pass will do. */
   expect: Verdict | "not_correct";
-  needs105b?: boolean;
   note?: string;
 }
 
@@ -73,8 +71,42 @@ test("right answers pass, and the few that do not are asked again", () => {
   expect(missed.length / mustPass.length).toBeLessThan(0.05);
 });
 
+/** Changes that make any right answer wrong or unclear, in English and in Hindi. */
+const SPOILERS: Record<string, (answer: string, amount: string) => string[]> = {
+  "a negation": (answer, amount) => [
+    `It is not true that ${answer}`, `${answer} is wrong`,
+    // "So no नहीं" only says the answer twice.
+    ...(/\bno$/.test(answer) ? [] : [`${answer} नहीं`]),
+    `${answer}, नहीं`,
+    ...(answer.includes(amount) ? [answer.replace(amount, `not ${amount}`), answer.replace(amount, `without ${amount}`)] : []),
+  ],
+  "a different person": (answer, amount) => [
+    `My brother says ${answer}`, `My brother pays, ${answer}`, `${answer}, my brother will pay it`, `${answer}, brother pays ${amount}`, `${answer}, भाई देगा`,
+  ],
+  "money coming back": (answer, amount) => [
+    `${answer}, I will get it back`, `${answer} and I will get ${amount} back`, `I will get ${amount} back, ${answer}`, `${answer} refund`, `${answer} वापस मिलेंगे`,
+  ],
+  "a second conflicting amount": (answer) => [
+    `${answer} or 5,000`, `${answer}, 5,000`, `5,000, ${answer}`, `${answer} and 5,000`, `${answer} या 5,000`,
+  ],
+  "a correction to a wrong amount": (answer) => [
+    `${answer}, no, 5,000`, `${answer}, sorry, 5,000`, `${answer}, wait, 5,000`, `${answer} no 5,000`, `${answer}, नहीं, 5,000`,
+  ],
+};
+const passing = mustPass.filter(({ got }) => got.verdict === "correct");
+test.each(Object.entries(SPOILERS))("%s stops every right answer", (_, spoil) => {
+  const passed = passing.flatMap(({ c, got }) => {
+    // The spoiled text stands alone, so a translation that still looks right cannot hide what it says.
+    const texts = [c.original, c.english ?? c.original];
+    const amount = /[\d,]*\d/.exec(c.original)?.[0] ?? String(got.matchedAmount ?? 5000);
+    return texts
+      .flatMap((text) => spoil(text, amount))
+      .filter((original) => gradeCase({ ...c, original, english: undefined }, helpful(c)).verdict === "correct");
+  });
+  expect(passed).toEqual([]);
+});
+
 const exact = results.filter(({ c }) => c.expect !== "correct" && c.expect !== "not_correct");
 test.each(exact.map(({ c, got }) => [name(c), c, got] as const))("%s", (_, c, got) => {
   expect(got.verdict).toBe(c.expect);
-  expect(got.needs105b).toBe(c.needs105b ?? false);
 });

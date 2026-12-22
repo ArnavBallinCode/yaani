@@ -145,7 +145,7 @@ const perMonthAmounts = [monthlyFee, percentOf(leavePercent, monthlyFee)];
 
 const amountFirst: AmountQuestion<Key> = {
   question: "gym.check1_outage",
-  topic: { kind: "exit_fee", monthlyFee, monthsLeft: monthsLeft.first },
+  topic: { kind: "exit_fee", monthlyFee, monthsLeft: monthsLeft.first, termMonths },
   truth: fee.first,
   acceptedAmounts: [fee.first],
   quotedAmounts: [],
@@ -157,7 +157,7 @@ const amountFirst: AmountQuestion<Key> = {
 
 const amountRetry: AmountQuestion<Key> = {
   question: "gym.check1_retry_outage",
-  topic: { kind: "exit_fee", monthlyFee, monthsLeft: monthsLeft.retry },
+  topic: { kind: "exit_fee", monthlyFee, monthsLeft: monthsLeft.retry, termMonths },
   truth: fee.retry,
   acceptedAmounts: [fee.retry],
   quotedAmounts: [],
