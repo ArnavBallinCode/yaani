@@ -55,7 +55,7 @@ When they conflict, the person agreeing comes first. Website owners cannot hide 
 | 6. Check 1 | "Say you need the full ₹80,000 for a course fee. Will the money from this loan cover it?" | "नहीं" (no) | Right, but a bare "no" could be luck |
 | 7. Follow-up | "How much will be short?" | "3,600" | Correct |
 | 8. Check 2 | "Suppose you miss two instalments. How much extra will you pay in charges?" | "500" | Wrong: that is the charge for one |
-| 9. Help | "That's the charge for one. Two missed instalments cost ₹1,000 extra." Then it asks again in other words. | "1,000" | Correct |
+| 9. Help | "That's the charge for one. Two missed instalments cost ₹1,000 extra." Then a new question: "What if you miss three?" | "1,500" | Correct |
 | 10. Result | "You expected ₹3,600 more than you'll get. Now you know before signing." Amounts received and repaid, the ₹18,244 total cost, and links to each line. | Chooses | Agree unlocks |
 
 At the end Ravi can choose **Agree**, **I need to think** or **Talk to a person**. All three look equally important. Yaani never says whether to take the loan.

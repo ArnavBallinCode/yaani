@@ -152,24 +152,57 @@ Pure functions in `packages/core`, with tests, built before any interface.
 5. **Grade meaning with Prism**, on the English text, only where meaning matters.
 6. **Combine** the evidence:
 
-| Evidence | Verdict |
-|---|---|
-| Amount question, number within 2% of the truth | `correct` |
-| Amount question, another number, both texts agree on it | `wrong` |
-| The two texts give different numbers | `unclear` |
-| Amount question, no number | `unclear`, or `ack_only` or `dont_know` if Prism says so |
-| Situation question, right yes/no plus a matching amount or reason | `correct` |
-| Situation question, right yes/no alone | Ask one follow-up, then grade that |
-| Right yes/no with a conflicting amount | `wrong` |
-| Highest Prism probability below the threshold | `unclear` |
+**Reading the evidence.** A spoken answer gives two texts: the original and the English. A typed English answer gives one. Only rupee amounts count: numbers attached to months, instalments, days, years or percent are ignored. An amount quoted from the question is ignored when another amount is present.
+
+The guess step is recorded, never graded or counted. Before any rule runs, Prism labels below the threshold are thrown away.
+
+**Rules, applied in this order. The first match wins.**
+
+| # | Evidence | Verdict |
+|---|---|---|
+| 1 | Nothing said, or nothing readable | `unclear` |
+| 2 | Two texts whose amounts differ, or an amount in only one of them | `unclear` |
+| 3 | Several different amounts left | `unclear`. Exception: a clear self-correction ("500, no, 1,000"), where 105B may pick and code finds the pick in the text. "500 or 1,000" stays `unclear`. |
+| 4 | "I understood" or similar, with no amount, even with "yes" in front | `ack_only` |
+| 5 | "I don't know" or similar, with no amount | `dont_know` |
+| 6 | A question, with no amount | `question` |
+| 7 | **Amount step:** within 2% of the truth | `correct` |
+| 8 | **Amount step:** an amount the step lists as a near miss (₹76,400 for "how much short?") | `unclear` |
+| 9 | **Amount step:** any other amount | `wrong` |
+| 10 | **Situation step:** wrong yes/no with a matching amount | `unclear` |
+| 11 | **Situation step:** any conflicting amount, or a wrong yes/no | `wrong` |
+| 12 | **Situation step:** right yes/no, or none, with a matching amount | `correct` |
+| 13 | **Situation step, first version only:** right yes/no, or none, with a matching reason from Prism | `correct` |
+| 14 | **Situation step:** right yes/no or a matching reason, with no matching amount | `follow_up` |
+| 15 | Anything else | `unclear` |
+
+On a retry, only the retry's own amount matches. A reason, or ₹76,400 on loan check 1, gives `follow_up`, because Yaani has just said those aloud.
 
 ```ts
-type Verdict = "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "question";
+type Verdict = "follow_up" | "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "question";
 ```
 
 - 2% accepts "about 76 thousand" for ₹76,400. It never accepts ₹80,000 for ₹76,400, or ₹500 for ₹1,000.
 - For check 1, a bare "yes" means "it will cover the fee". That is `wrong`, not `ack_only`.
-- After a bare "no" on check 1, ask "How much will be short?" The answer must match ₹3,600 or ₹76,400.
+- Check 1 accepts "no" with ₹3,600 short or ₹76,400 arriving. After a bare "no", ask "How much will be short?" That follow-up is an amount step with the truth ₹3,600. ₹76,400 there is `unclear`: ask again for the missing part.
+
+**A retry never asks for a number Yaani has just said.** Each check has a second version with its own answer:
+
+| Check | First version | Retry version |
+|---|---|---|
+| Loan 1 | Needs ₹80,000: short by ₹3,600 | Needs ₹78,000: short by ₹1,600 |
+| Loan 2 | Two missed instalments: ₹1,000 | Three missed instalments: ₹1,500 |
+| Gym | Leaves after 3 months: ₹6,750 | Leaves after 6 months: ₹4,500 |
+
+The re-explanation gives the rule and the first version's answer, never the retry's.
+
+**Counting, for each point:**
+
+- `wrong` and `dont_know` share one counter, including on follow-ups. The second ends the session as `needs_help`.
+- `unclear`, `ack_only` and `question` share another. After three, offer typing and human help. After six, end as `needs_help`.
+
+**When Prism is unavailable**, situation steps become amount steps with the same truth: "How much will be short?" and "How much would you pay to leave after 3 months?"
+
 - The Prism threshold starts at 0.85. Tune it on the test set. Compare the probability, not the `confidence` field.
 - If a text holds several amounts, Sarvam 105B may pick the final one. Code then confirms that number is in the text.
 
@@ -278,6 +311,11 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 }
 ```
 
+- Session IDs are unguessable. The server accepts an answer only for the current step, and updates with compare-and-set, so parallel answers cannot buy extra tries.
+- True values stay on the server until their step. The browser bundle never contains them, and `/audio/:key` serves only clips the session has reached.
+- `v1.js` passes the host page's origin when it creates the iframe. The server checks it against the sitekey, sets `frame-ancestors` to that one origin, and the iframe posts messages only there. No valid parent, no token.
+- The token is created on the server from a passed session, when the person chooses Agree in the widget. A passed session can create a new one for 30 minutes, replacing the last.
+- Sites compare `doc_id` and `doc_hash` with the terms they are showing. A wrong secret never uses up a token.
 - Tokens are random, stored only as a hash, valid for 5 minutes and usable once. One database statement consumes them, so two requests cannot both succeed.
 - Each token is tied to its sitekey and document hash.
 - `needs_help` returns `success: false`.
