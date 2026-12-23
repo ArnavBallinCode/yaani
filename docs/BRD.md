@@ -216,7 +216,7 @@ We check Sarvam's own retention terms before saying anything about how long it k
 | Finding terms on a page | Sarvam 105B |
 | App and API | Next.js and TypeScript on Netlify, with Netlify Blobs |
 | Address | `yaani.angarkar.tech` on Netlify. `angarkar.tech/yaani` redirects there. |
-| Sample sites | Separate `netlify.app` addresses |
+| Sample sites | Pages at `/demo/loan` and `/demo/gym`, with earlier copies on separate `netlify.app` addresses |
 
 **Estimated cost: under ₹1 for each voice session, before GST.** This assumes five answers of ten seconds, each sent to Saaras twice at [₹0.49 a minute](https://docs.sarvam.ai/api/getting-started/pricing). That is about ₹0.82, and Prism adds about a paisa. Fixed lines are prepared once, so they cost nothing per session. This is a calculation, not a measurement. A daily spending cap protects the free ₹100 credit.
 

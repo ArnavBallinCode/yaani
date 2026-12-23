@@ -265,7 +265,7 @@ After a pass: iframe -> token -> page form -> site's own server
 | Path | Purpose |
 |---|---|
 | `apps/yaani` | Landing page, widget iframe, API |
-| `apps/demo-loan`, `apps/demo-gym` | Fictional sites, each with its own server check |
+| `apps/yaani/app/demo` | Fictional loan and gym pages, each with its own server check |
 | `apps/extension` | P1: Chrome extension. Added when P0 is done. |
 | `packages/core` | Money parsing, grading, quote matching |
 | `packages/loader` | `v1.js`, the script other sites include. Added with the widget. |
@@ -287,12 +287,13 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 | App | Address |
 |---|---|
 | `apps/yaani` | `https://yaani.angarkar.tech`, on Netlify |
-| `apps/demo-loan`, `apps/demo-gym` | `https://udaan-sample-finance.netlify.app` and `https://dumroo-sample-fitness.netlify.app` |
+| Sample loan and gym | `https://yaani.angarkar.tech/demo/loan` and `/demo/gym`, in the same app |
 
 - `angarkar.tech` is served by GitHub Pages, which only serves static files and cannot forward `/yaani` to an app on another host. `angarkar.tech/yaani` will be a static page that redirects to the subdomain.
 - A subdomain also gives Yaani its own origin. Microphone permission and browser storage are then not shared with the other projects on `angarkar.tech`.
-- The sample sites stay off `angarkar.tech`, so the demo shows Yaani working on an unrelated domain.
-- If Netlify has trouble with our Next.js version, use Vercel. The addresses and code stay the same, apart from the sample sites' hostnames.
+- The samples are pages in the same app, so there is one thing to deploy. They still use the public `v1.js`, and their servers check the token at the public address with a secret, as any other website would.
+- Earlier copies of the samples stay at `udaan-sample-finance.netlify.app` and `dumroo-sample-fitness.netlify.app`. They show the widget working on an unrelated domain. They are not deployed again, so if a sample's terms change, their token check will refuse until they are removed or redeployed.
+- If Netlify has trouble with our Next.js version, use Vercel. The addresses and code stay the same.
 
 ### Embed
 

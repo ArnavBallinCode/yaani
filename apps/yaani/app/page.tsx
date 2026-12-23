@@ -1,8 +1,6 @@
 import { publicDocs } from "@yaani/core";
 import { LiveWidget } from "./live-widget";
 
-const LOAN_SITE = process.env.YAANI_LOAN_SITE ?? "https://udaan-sample-finance.netlify.app";
-const GYM_SITE = process.env.YAANI_GYM_SITE ?? "https://dumroo-sample-fitness.netlify.app";
 const FEE_LINE = "A processing fee of Rs. 3,600, which is not refundable, will be deducted from the sanctioned amount before payment.";
 
 const SNIPPET = `<script src="https://yaani.angarkar.tech/v1.js" async defer></script>
@@ -27,7 +25,7 @@ export default function Home() {
           <div>
             <h1>Know what you&apos;re agreeing to, before you agree.</h1>
             <p className="lead">Yaani explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it checks you really understood. Only then does the Agree button work.</p>
-            <div className="actions"><a className="button" href={LOAN_SITE}>Try it on a loan</a><a className="button second" href={GYM_SITE}>Try it on a gym</a></div>
+            <div className="actions"><a className="button" href="/demo/loan">Try it on a loan</a><a className="button second" href="/demo/gym">Try it on a gym</a></div>
           </div>
           <div className="clause">
             <p aria-label="Part of a sample loan agreement">{before}<mark>{FEE_LINE}</mark>{after!.split("Repayment.")[0]}</p>
@@ -77,8 +75,8 @@ export default function Home() {
         <p className="sub">One script tag and one box. When someone passes, your form gets a one-time token. Your server checks it, so a person can&apos;t skip Yaani by unlocking the button.</p>
         <pre className="snippet" tabIndex={0}><code>{SNIPPET}</code></pre>
         <ul className="pages">
-          <li><a href={LOAN_SITE}><strong>Udaan Sample Finance</strong>A ₹80,000 loan with a fee that&apos;s cut first</a></li>
-          <li><a href={GYM_SITE}><strong>Dumroo Sample Fitness</strong>A gym plan that costs money to leave</a></li>
+          <li><a href="/demo/loan"><strong>Udaan Sample Finance</strong>A ₹80,000 loan with a fee that&apos;s cut first</a></li>
+          <li><a href="/demo/gym"><strong>Dumroo Sample Fitness</strong>A gym plan that costs money to leave</a></li>
         </ul>
       </section>
 

@@ -10,7 +10,7 @@ export interface Site {
 }
 
 const own = [process.env.YAANI_ORIGIN ?? "https://yaani.angarkar.tech", "https://yaani-app.netlify.app"];
-const local = process.env.NODE_ENV === "production" && !process.env.YAANI_ALLOW_LOCALHOST ? [] : ["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"];
+const local = process.env.NODE_ENV === "production" && !process.env.YAANI_ALLOW_LOCALHOST ? [] : ["http://localhost:3000"];
 
 /** The key is public. It names the site; the secret proves it. */
 export const sites: Readonly<Record<string, Site>> = {
