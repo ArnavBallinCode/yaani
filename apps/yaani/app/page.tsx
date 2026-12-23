@@ -83,7 +83,7 @@ export default function Home() {
       </section>
 
       <footer className="site foot">
-        <p>Udaan and Dumroo are made-up companies for this demo. Voice, speech and judgement by Sarvam. Every number is worked out by code, never by a model.</p>
+        <p>Udaan, Dumroo and Taal are made-up companies for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn&apos;t in its marked line.</p>
         <p>Yaani shows evidence that someone understood. It isn&apos;t legal proof, and it never tells you whether to sign.</p>
       </footer>
     </>
