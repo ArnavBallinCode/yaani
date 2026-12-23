@@ -75,7 +75,7 @@
       pen = createPen({
         find: (words) => rangesOf([words])[0] ?? null,
         avoid: () => marked.flatMap((range) => [...range.getClientRects()]),
-        seat: () => { const { left, top, width } = frame.getBoundingClientRect(); return { x: left + Math.min(140, width / 2), y: top + 24, size: 0.7 }; },
+        seat: () => { const { left, top, width } = frame.getBoundingClientRect(); return { x: left + Math.min(140, width / 2), y: top + 18, size: 0.72 }; },
         bounds: visibleTerms,
       });
       document.documentElement.toggleAttribute("data-yaani-pen", true);

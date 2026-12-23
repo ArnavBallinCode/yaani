@@ -28,7 +28,7 @@ export function usePen(root: RefObject<HTMLElement | null>, tell: (message: Reco
       avoid: () => [...(root.current?.querySelectorAll(".quote mark") ?? [])].flatMap((mark) => [...mark.getClientRects()]),
       seat: () => {
         const box = find("[data-seat]")?.getBoundingClientRect();
-        return box ? { x: box.left + box.width / 2, y: box.top, size: box.height / 70 } : null;
+        return box ? { x: box.left + box.width * 0.13, y: box.top, size: box.height / 72 } : null;
       },
       bounds: () => ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }),
       stays: true, onlyBelow: true,
