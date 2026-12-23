@@ -20,7 +20,7 @@ function openPanel(windowId) {
 const hand = (job) => chrome.storage.session.set({ job: { ...job, at: Date.now() } });
 
 async function prepare(tabId) {
-  await chrome.scripting.executeScript({ target: { tabId }, files: ["page.js"] });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ["pen.js", "page.js"] });
   const [{ result }] = await chrome.scripting.executeScript({
     target: { tabId },
     func: () => {

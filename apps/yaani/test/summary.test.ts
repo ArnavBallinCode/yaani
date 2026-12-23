@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
+import { plainPen } from "../../../scripts/extension-pen.mjs";
 import type { Deps } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
 import { MAX_PAGE, numbersHold, speakLine, summarise } from "@/lib/summary";
@@ -162,4 +164,9 @@ test.each([
   ["You lose your money.", "en", "Payments are non-refundable.", true],
 ] as const)("numbers in %j against its line", (said, lang, source, ok) => {
   expect(numbersHold(said, lang, source)).toBe(ok);
+});
+
+test("the extension's copy of the pen is up to date (run node scripts/extension-pen.mjs)", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  expect(read("../../extension/pen.js")).toBe(plainPen(read("../embed/pen.js")));
 });

@@ -72,7 +72,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
     for (let i = from; i < (to ?? lines.length); i++) {
       const { line, quote } = lines[i]!;
       setActive(i);
-      tell({ type: "quote", quote });
+      tell({ type: "quote", quote, title: line.title, lang: as });
       const next = lines[i + 1];
       const url = await clip(line, as);
       if (turn.current !== mine) return;

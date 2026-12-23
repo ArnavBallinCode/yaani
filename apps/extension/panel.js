@@ -41,7 +41,7 @@ function open() {
 
 addEventListener("message", async (event) => {
   if (event.origin !== YAANI || event.source !== frame?.contentWindow || event.data?.source !== "yaani-summary") return;
-  const { type, quote } = event.data;
+  const { type, quote, title, lang } = event.data;
   if (type === "ready") {
     ready = true;
     frame.hidden = false;
@@ -49,7 +49,7 @@ addEventListener("message", async (event) => {
     deliver();
   }
   if (tabId === null) return;
-  if (type === "quote" && typeof quote === "string") onPage((line) => yaaniPage.highlight(line), [quote]);
+  if (type === "quote" && typeof quote === "string") onPage((...point) => yaaniPage.highlight(...point), [quote, String(title ?? ""), String(lang ?? "")]);
   if (type === "clear") onPage(() => yaaniPage.clear());
   if (type === "read") {
     const text = await onPage(() => yaaniPage.read());

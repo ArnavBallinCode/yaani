@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Yaani: hear the terms that cost you money",
   "short_name": "Yaani",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reads the page you're on and explains the terms that could cost you money, aloud, in English, Hindi or Marathi.",
   "minimum_chrome_version": "122",
   "permissions": ["activeTab", "scripting", "sidePanel", "contextMenus", "storage"],
