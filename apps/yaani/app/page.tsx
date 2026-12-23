@@ -12,6 +12,8 @@ const SNIPPET = `<script src="https://yaani.angarkar.tech/v1.js" async defer></s
   <button type="submit">Agree</button>
 </form>`;
 
+const SUMMARY_SNIPPET = `<script src="https://yaani.angarkar.tech/summary.js" async></script>`;
+
 export default function Home() {
   const [before, after] = publicDocs["udaan-loan-v1"].terms.replace(/^\d\. /gm, "").replaceAll("\n", " ").split(FEE_LINE);
   return (
@@ -19,7 +21,7 @@ export default function Home() {
       <div className="site">
         <header className="nav">
           <a className="wordmark" href="/"><mark>yaani</mark></a>
-          <nav><a href="#try">Try it</a><a href="#add">Add it to a site</a></nav>
+          <nav><a href="#try">Try it</a><a href="#any">Any page</a><a href="#add">Add it to a site</a></nav>
         </header>
         <section className="hero">
           <div>
@@ -50,8 +52,21 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="site block any" id="any">
+        <div>
+          <h2>Too long to read? Hear what matters.</h2>
+          <p className="sub">Yaani reads the page you&apos;re on and tells you up to five things that could cost you money or make it hard to leave, in English, Hindi or Marathi. It marks the exact line for each one. Select any part to have just that explained.</p>
+          <div className="actions"><a className="button" href="/sample">Try it on sample terms</a></div>
+        </div>
+        <div className="ways">
+          <h3>Your own site</h3>
+          <p>One line, no sign-up. Your visitors get an &ldquo;Explain this page&rdquo; button.</p>
+          <pre className="snippet" tabIndex={0}><code>{SUMMARY_SNIPPET}</code></pre>
+        </div>
+      </section>
+
       <section className="site block" id="add">
-        <h2>Add it to any page that asks people to agree.</h2>
+        <h2>Add the check to a page that asks people to agree.</h2>
         <p className="sub">One script tag and one box. When someone passes, your form gets a one-time token. Your server checks it, so a person can&apos;t skip Yaani by unlocking the button.</p>
         <pre className="snippet" tabIndex={0}><code>{SNIPPET}</code></pre>
         <ul className="pages">

@@ -150,3 +150,45 @@ button:disabled { opacity: 0.55; cursor: default; }
 /* Netlify's free plan puts a 64px badge over the bottom corner of every page, the widget's frame included. */
 .widget { padding-bottom: 72px; }
 .foot { padding-bottom: 88px; }
+
+/* Summary panel */
+.summary { min-height: 100vh; min-height: 100dvh; grid-template-rows: auto 1fr auto; align-content: start; }
+.summary .bar { position: sticky; top: 0; z-index: 1; margin: -20px -22px 0; padding: 14px 22px; background: var(--paper); border-bottom: 1px solid var(--line); gap: 10px; }
+.tongues { flex: 1; display: flex; justify-content: flex-end; gap: 2px; }
+.tongues button { min-height: 44px; padding: 0 9px; border: 0; background: none; font-size: 16px; font-weight: 500; color: var(--pen); }
+.tongues [aria-pressed="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--ink); }
+.summary .stage { align-content: start; }
+.listen { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.listen svg { width: 22px; }
+.points { list-style: none; counter-reset: point; margin: 0; padding: 0; }
+.points li { counter-increment: point; border-top: 1px solid var(--line); }
+.points li > button { position: relative; display: grid; gap: 4px; width: 100%; padding: 16px 0 16px 38px; border: 0; background: none; text-align: left; font-size: 18px; line-height: 1.5; }
+.points li > button::before { content: counter(point); position: absolute; left: 0; top: 14px; font-size: 22px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
+.points [data-now] > button::before { color: var(--ink); }
+.points strong { font-size: 20px; line-height: 1.3; font-weight: 650; }
+.points .quote { margin: 0 0 18px 38px; padding: 0; border: 0; gap: 4px; }
+.points .quote blockquote { max-height: 11em; overflow: auto; overflow-wrap: anywhere; }
+.small { display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--soft); align-self: end; }
+.scan { display: grid; gap: 12px; }
+.scan i { height: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--marker) 50%, var(--desk) 50%) 100% 0 / 200% 100%; animation: scan 2.4s infinite cubic-bezier(0.5, 0, 0.2, 1); }
+.scan i:nth-child(2) { width: 92%; animation-delay: 0.18s; }
+.scan i:nth-child(3) { width: 97%; animation-delay: 0.36s; }
+.scan i:nth-child(4) { width: 84%; animation-delay: 0.54s; }
+.scan i:nth-child(5) { width: 58%; animation-delay: 0.72s; }
+@keyframes scan { 0% { background-position: 100% 0; } 45%, 65% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+
+/* Any page */
+.any { display: grid; gap: 40px 64px; }
+.ways h3 { font-size: 24px; line-height: 1.25; font-weight: 650; }
+.ways h3:not(:first-child) { margin-top: 36px; }
+.ways p { margin-top: 6px; }
+.ways .snippet { margin-top: 16px; }
+.any + .block { border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .any { grid-template-columns: 1fr 1fr; } .any > * { min-width: 0; } }
+.sample-note { padding: 12px 20px; background: var(--ink); color: #fff; font-size: 16px; text-align: center; }
+.sample-note a { color: inherit; }
+.sample .site { max-width: 720px; padding-block: 48px 120px; }
+.sample h1 { font-size: clamp(36px, 6vw, 52px); line-height: 1.05; letter-spacing: -0.03em; font-weight: 650; }
+.sample .lead { margin: 10px 0 24px; font-size: 21px; color: var(--soft); }
+.sample h2 { margin-top: 40px; font-size: 24px; letter-spacing: -0.01em; }
+.sample article p { margin-top: 12px; }
