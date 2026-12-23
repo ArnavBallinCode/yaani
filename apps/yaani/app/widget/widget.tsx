@@ -101,14 +101,15 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   const recorder = useRecorder(useCallback((audio: Blob) => void send({ audio }), [send]), blocked);
 
   async function begin(chosen: Lang) {
+    player.stop();
     player.unlock();
     setLang(chosen);
     setBusy(true);
     setNotice(null);
     setEnding("choose");
-    setReceipt(null);
     try {
       show(await post<View>("/sessions", { sitekey, docId, lang: chosen, parent }), sound);
+      setReceipt(null);
     } catch (error) {
       setNotice(errorText[chosen][error instanceof Refused ? error.code : "server"]);
     } finally {
@@ -134,7 +135,12 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   // Finished sessions have a receipt the person can keep.
   const finished = view && view.status !== "active" ? view.id : null;
   useEffect(() => {
-    if (finished) void post<{ path: string }>(`/sessions/${finished}/receipt`).then(({ path }) => setReceipt(path), () => {});
+    if (!finished) return;
+    let current = true;
+    void post<{ path: string }>(`/sessions/${finished}/receipt`).then(({ path }) => {
+      if (current) setReceipt(path);
+    }, () => {});
+    return () => { current = false; };
   }, [finished]);
 
   function toggleSound() {
@@ -182,7 +188,11 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
         )}
 
         {isOver ? (
-          <Ending view={view} t={t} heading={heading} />
+          <Ending view={view} t={t} heading={heading}>
+            {view.status === "needs_help" && (
+              <button className="primary" disabled={busy} onClick={() => void begin(lang)}>{t.retryCheck}</button>
+            )}
+          </Ending>
         ) : view.reveal ? (
           <>
             <h1 className="label" ref={heading} tabIndex={-1}>{view.step.label}</h1>
@@ -262,12 +272,13 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   );
 }
 
-function Ending({ view, t, heading }: { view: View; t: (typeof uiText)[Lang]; heading: React.RefObject<HTMLHeadingElement | null> }) {
+function Ending({ view, t, heading, children }: { children: ReactNode; view: View; t: (typeof uiText)[Lang]; heading: React.RefObject<HTMLHeadingElement | null> }) {
   const passed = view.status === "passed";
   return (
     <>
       <h1 className="ask" ref={heading} tabIndex={-1}>{passed ? t.passed : t.help}</h1>
       <p className="body"><Spoken text={passed ? view.result!.headline : view.feedback.map(({ text }) => text).join(" ")} /></p>
+      {children}
       <dl className="facts">
         {view.result!.facts.map(({ id, label, value }, i) => <div key={id} data-main={i === 0 || undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
