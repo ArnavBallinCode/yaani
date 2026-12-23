@@ -316,7 +316,7 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 
 ### The pen
 
-A small highlighter with a face explains the terms on the page itself. `embed/pen.js` draws it. It is our own drawing and code.
+A small hooded character with a highlighter explains the terms on the page itself. `embed/pen.js` draws it. It is our own drawing and code.
 
 - **It follows the voice.** Each script lists the words it points at (`pointers` in `packages/core/src/fixtures`). `scripts/cues.mjs` finds when each amount is spoken in the recording and stores it in `audio/cues.json`, along with the loudness that moves the mouth. Nothing extra runs on the live site.
 - **It shows its working.** It highlights the exact words, underlines or circles them, and writes a short note with an arrow in the person's language. Tests check that the words are in the terms, that every sum adds up, and that a retry's answer is never written early.

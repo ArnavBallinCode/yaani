@@ -71,7 +71,7 @@ globalThis.yaaniPage ??= (() => {
     pen ??= globalThis.yaaniPen?.createPen({
       find: () => line,
       avoid: () => (line ? [...line.getClientRects()] : []),
-      seat: () => ({ x: bounds().right - 40, y: 24, size: 0.86 }),
+      seat: () => ({ x: bounds().right - 60, y: 24, size: 0.86 }),
       bounds,
     });
     // On a phone the panel leaves too little room for a note.

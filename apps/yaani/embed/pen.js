@@ -1,4 +1,4 @@
-// Yaani's pen: a highlighter with a face that walks through the terms, marks the exact words and writes a short note.
+// Yaani's pen: a small hooded character with a highlighter. It walks through the terms, marks the exact words and writes a short note.
 // Used on the website that shows the terms (by v1.js) and inside the widget when the terms are not on screen.
 // It only draws on top of the page. It never changes the page's HTML and never takes a click.
 
@@ -9,7 +9,16 @@ const GOOD = "#0b6b46";
 const GLIDE = 460;
 const MARK = 420;
 const PARK = 380;
-const TILT = -30;
+/** Leans back while marking, so the body stays under the line and off the words being marked. */
+const TILT = 10;
+/** A thin, soft edge, so the white hood still shows on a white page. */
+const EDGE = "#5b6188";
+const GLOW = "#e9f7ff";
+/** From the highlighter's tip, at 0,0, to the feet and to the far side of the hood. */
+const FEET = { x: 31, y: 70 };
+const REACH = 56;
+/** Its size on the page: 60px tall, about two and a half lines of text. */
+const SIZE = 0.86;
 /** Space between the words and the note, where the arrow goes. */
 const GAP = 30;
 
@@ -62,45 +71,140 @@ const set = (node, name, value) => { if (node.getAttribute(name) !== value) node
 const style = (node, name, value) => { if (node.style[name] !== value) node.style[name] = value; };
 const r = (value) => Math.round(value * 10) / 10;
 
-/** The pen, drawn with its tip at 0,0 and its body hanging below. */
-function drawPen(parent) {
-  const pen = element("g", {}, parent);
-  element("path", { d: "M-5 15 L-4.5 3.5 L5 0 L5 15Z", fill: YELLOW, stroke: INK, "stroke-width": 2, "stroke-linejoin": "round" }, pen);
-  element("path", { d: "M-6 13.5 H6 L10 23 H-10Z", fill: INK, stroke: INK, "stroke-width": 2, "stroke-linejoin": "round" }, pen);
-  element("rect", { x: -12, y: 21, width: 24, height: 47, rx: 9, fill: YELLOW, stroke: INK, "stroke-width": 2.2 }, pen);
-  element("path", { d: "M-11 58 H11 V59 A8 8 0 0 1 3 67 H-3 A8 8 0 0 1 -11 59Z", fill: INK }, pen);
-  const face = element("g", {}, pen);
-  const open = element("g", {}, face);
-  const pupils = [-5, 5].map((x) => {
-    element("circle", { cx: x, cy: 36, r: 4.6, fill: "#fff", stroke: INK, "stroke-width": 1.4 }, open);
-    return { x, node: element("circle", { cx: x, cy: 36, r: 2.4, fill: INK }, open) };
-  });
-  const line = { fill: "none", stroke: INK, "stroke-width": 2, "stroke-linecap": "round" };
-  const shut = element("path", { d: "M-8.5 36.5 Q-5 39 -1.5 36.5 M1.5 36.5 Q5 39 8.5 36.5", ...line }, face);
-  const glad = element("path", { d: "M-8.5 38 Q-5 32 -1.5 38 M1.5 38 Q5 32 8.5 38", ...line }, face);
-  const smile = element("path", { d: "", ...line }, face);
-  const mouth = element("ellipse", { cx: 0, cy: 49, rx: 4, ry: 1, fill: INK }, face);
+/** Where the tip is when the character leans over but its feet stay in place. */
+function lean({ x, y, size }, turn) {
+  const angle = (turn * Math.PI) / 180;
+  return {
+    x: x + size * (FEET.x - FEET.x * Math.cos(angle) + FEET.y * Math.sin(angle)),
+    y: y + size * (FEET.y - FEET.x * Math.sin(angle) - FEET.y * Math.cos(angle)),
+  };
+}
 
-  return (x, y, turn, size, mood, level, now) => {
-    set(pen, "transform", `translate(${r(x)} ${r(y)}) rotate(${r(turn)}) scale(${size})`);
+/** Light comes from the upper left, which makes the flat shapes look round. Each stop is [offset, colour, opacity]. */
+const PAINTS = {
+  cloth: { at: [0.34, 0.24, 0.8], stops: [[0, "#ffffff"], [0.45, "#f5f6fd"], [0.78, "#cdd2ee"], [1, "#979ecb"]] },
+  dark: { at: [0.35, 0.25, 0.8], stops: [[0, "#6d7399"], [0.5, "#2b2e42"], [1, "#101118"]] },
+  visor: { at: [0.42, 0.12, 0.95], stops: [[0, "#454b78"], [0.45, "#1c1e30"], [1, "#08090e"]] },
+  halo: { at: [0.5, 0.5, 0.5], stops: [[0, "#7cc8ff", 0.75], [1, "#7cc8ff", 0]] },
+  shadow: { at: [0.5, 0.5, 0.5], stops: [[0, "#262a4a", 0.42], [1, "#262a4a", 0]] },
+  ink: { stops: [[0, "#fff6b0"], [0.35, YELLOW], [0.72, "#f7c91f"], [1, "#c98f00"]] },
+  cap: { stops: [[0, "#6d7399"], [0.35, "#2b2e42"], [1, "#0c0d13"]] },
+};
+let painted = 0;
+
+/** Adds the paints and returns the fill for each. Names are different for each pen, as one page can hold several. */
+function addPaints(parent) {
+  const defs = element("defs", {}, parent);
+  const own = `yaani-${(painted += 1)}-${Math.random().toString(36).slice(2, 8)}`;
+  return Object.fromEntries(Object.entries(PAINTS).map(([name, { at, stops }]) => {
+    const id = `${own}-${name}`;
+    const paint = at
+      ? element("radialGradient", { id, cx: at[0], cy: at[1], r: at[2] }, defs)
+      : element("linearGradient", { id, x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+    for (const [offset, color, opacity = 1] of stops) element("stop", { offset, "stop-color": color, "stop-opacity": opacity }, paint);
+    return [name, `url(#${id})`];
+  }));
+}
+
+/** The highlighter it holds up, with the tip at 0,0. */
+function drawMarker(parent, paint) {
+  const edge = { stroke: "#4a3b10", "stroke-width": 1, "stroke-linejoin": "round" };
+  element("path", { d: "M-4 12 L-3.6 3.2 L4 0 L4 12Z", fill: paint.ink, ...edge }, parent);
+  element("path", { d: "M-4.5 11 H4.5 L7.5 18 H-7.5Z", fill: paint.cap }, parent);
+  element("rect", { x: -7.5, y: 17.5, width: 15, height: 34, rx: 4.5, fill: paint.ink, ...edge }, parent);
+  element("path", { d: "M-7.5 44 H7.5 V47 A4.5 4.5 0 0 1 3 51.5 H-3 A4.5 4.5 0 0 1 -7.5 47Z", fill: paint.cap }, parent);
+  element("path", { d: "M-4 22 V38", fill: "none", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", opacity: 0.75 }, parent);
+}
+
+/** A round sleeve with a glove at its end. */
+function drawArm(parent, paint, d, [x, y]) {
+  const line = { d, fill: "none", "stroke-linecap": "round" };
+  const arm = element("g", {}, parent);
+  element("path", { ...line, stroke: EDGE, "stroke-width": 11 }, arm);
+  element("path", { ...line, stroke: "#b9c0e2", "stroke-width": 9.4 }, arm);
+  element("path", { ...line, stroke: "#fff", "stroke-width": 5, transform: "translate(-0.4 -1.3)" }, arm);
+  element("circle", { cx: x, cy: y, r: 5.4, fill: paint.dark }, arm);
+  return arm;
+}
+
+/** Shoes, hoodie, hood and visor, without the face or arms. */
+function drawBody(parent, paint) {
+  const edge = { stroke: EDGE, "stroke-width": 1, "stroke-linejoin": "round" };
+  const cloth = { fill: paint.cloth, ...edge };
+  for (const x of [24.5, 38.5]) {
+    element("rect", { x: x - 4.2, y: 56, width: 8.4, height: 11, rx: 3, fill: paint.dark }, parent);
+    element("path", { d: `M${x - 6} 67.5 Q${x - 6} 63.5 ${x} 63.5 Q${x + 6} 63.5 ${x + 6} 67.5 Q${x + 6} 70 ${x + 3.5} 70 H${x - 3.5} Q${x - 6} 70 ${x - 6} 67.5Z`, ...cloth }, parent);
+  }
+  element("path", { d: "M20 46 Q31 40 43 46 C46 51 47 56 46 60 Q45 63.5 40 63.5 H23 Q18 63.5 17 60 C16 56 17 51 20 46Z", ...cloth }, parent);
+  // The hood keeps the light off the top of the hoodie.
+  element("ellipse", { cx: 31.5, cy: 45.5, rx: 13, ry: 4, fill: paint.shadow }, parent);
+  element("path", { d: "M27.5 55 L30.7 58.2 L36.5 51.5", fill: "none", stroke: EDGE, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, parent);
+  // The hood comes to a soft point at the back.
+  element("path", { d: "M9 28 C9 12 20 4 34 4 C41 4 48 2.5 52.5 4.5 Q54.5 5.5 53.5 8 C52.5 11 53 13 54 16 C57.5 27 55.5 38 48 43 C40 48 22 48 15 42.5 C11 39 9 33 9 28Z", ...cloth }, parent);
+  element("path", { d: "M46 7.5 C51.5 15 53 26 49.5 35", fill: "none", stroke: "#8b92c2", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0.6 }, parent);
+  // The hood's thick edge, then the glossy visor set into it.
+  element("rect", { x: 11.8, y: 11.5, width: 36.6, height: 31, rx: 14.5, fill: "#a9b0d8" }, parent);
+  element("rect", { x: 12.8, y: 13, width: 35.2, height: 29.4, rx: 14, fill: "#eef0fb" }, parent);
+  element("rect", { x: 14, y: 13.5, width: 33, height: 27.5, rx: 13, fill: paint.visor }, parent);
+  element("path", { d: "M17.5 23 C18.5 18 22 15.6 28 15.4", fill: "none", stroke: "#fff", "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0.6 }, parent);
+  element("path", { d: "M34 39.3 C40 39 44 36 45.2 31", fill: "none", stroke: "#8fa2ff", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0.6 }, parent);
+}
+
+/** The lit eyes and mouth. Returns a function that sets the expression. */
+function drawFace(parent, paint) {
+  const face = element("g", {}, parent);
+  const halos = [23, 38].map((x) => element("circle", { cx: x, cy: 26, r: 8, fill: paint.halo }, face));
+  const open = element("g", {}, face);
+  const eyes = [23, 38].map((x) => ({ x, node: element("ellipse", { cx: x, cy: 26, rx: 3.3, ry: 4.7, fill: GLOW }, open) }));
+  const line = { fill: "none", stroke: GLOW, "stroke-width": 2.8, "stroke-linecap": "round" };
+  const shut = element("path", { d: "M19.5 26.5 H26.5 M34.5 26.5 H41.5", ...line }, face);
+  const glad = element("path", { d: "M19 28.5 Q23 21 27 28.5 M34 28.5 Q38 21 42 28.5", ...line }, face);
+  const smile = element("path", { d: "M27.7 34.6 Q30.5 37 33.3 34.6", ...line, "stroke-width": 2.2 }, face);
+  const mouth = element("ellipse", { cx: 30.5, cy: 35.2, rx: 3, ry: 1, fill: GLOW }, face);
+
+  return (mood, level, now) => {
     const blink = now % 3700 < 130;
     const happy = mood === "happy";
+    const listening = mood === "listening";
     style(glad, "display", happy ? "inline" : "none");
     style(shut, "display", !happy && blink ? "inline" : "none");
     style(open, "display", happy || blink ? "none" : "inline");
-    // Looks up at the words while marking them, and at the person the rest of the time.
-    const [dx, dy] = mood === "pointing" ? [-0.6, -2] : mood === "thinking" ? [1.6, -1.6] : [0, 0.3];
-    for (const { x: eye, node } of pupils) {
-      set(node, "cx", String(eye + dx));
-      set(node, "cy", String(36 + dy));
-      set(node, "r", mood === "listening" ? "3" : "2.4");
+    // Looks up at the tip while marking, and at the person the rest of the time.
+    const [dx, dy] = mood === "pointing" ? [-3, -2.5] : mood === "thinking" ? [3, -2.5] : [0, 0];
+    for (const [i, { x, node }] of eyes.entries()) {
+      for (const lit of [node, halos[i]]) {
+        set(lit, "cx", String(x + dx));
+        set(lit, "cy", String(26 + dy));
+      }
+      set(node, "ry", listening ? "5.6" : "4.6");
     }
-    const talking = level > 0.08 && mood !== "listening";
-    style(mouth, "display", talking || mood === "listening" ? "inline" : "none");
-    style(smile, "display", talking || mood === "listening" ? "none" : "inline");
-    set(mouth, "rx", mood === "listening" ? "2" : String(r(3.4 + level * 1.4)));
-    set(mouth, "ry", mood === "listening" ? "2" : String(r(0.8 + level * 4)));
-    set(smile, "d", happy ? "M-5 46.5 Q0 54 5 46.5" : "M-3.6 48.5 Q0 51 3.6 48.5");
+    const talking = level > 0.08 && !listening;
+    style(mouth, "display", talking || listening ? "inline" : "none");
+    style(smile, "display", talking || listening ? "none" : "inline");
+    set(mouth, "rx", listening ? "1.8" : String(r(2.8 + level * 1.2)));
+    set(mouth, "ry", listening ? "1.8" : String(r(0.8 + level * 2.8)));
+  };
+}
+
+/** The character, drawn with its highlighter's tip at 0,0 and its body below and to the right. `side` is -1 when it faces the other way. */
+function drawPen(parent) {
+  const pen = element("g", {}, parent);
+  const paint = addPaints(pen);
+  const shadow = element("ellipse", { cx: FEET.x, cy: FEET.y, rx: 21, ry: 3.4, fill: paint.shadow }, pen);
+  const down = drawArm(pen, paint, "M41 50 Q48 52 49 56", [49.5, 58]);
+  const up = drawArm(pen, paint, "M41 50 Q50 50 54 44", [55, 42]);
+  drawBody(pen, paint);
+  const showFace = drawFace(pen, paint);
+  drawMarker(pen, paint);
+  drawArm(pen, paint, "M21 51 Q12 53 4 46", [1, 43]);
+
+  // `ground` is 1 when it stands on something and 0 in the air, where it has no shadow.
+  return ({ x, y, turn, size, side = 1, ground = 1 }, mood, level, now) => {
+    set(pen, "transform", `translate(${r(x)} ${r(y)}) rotate(${r(turn * side)}) scale(${r(size * side * 100) / 100} ${r(size * 100) / 100})`);
+    style(shadow, "opacity", String(r(ground)));
+    style(up, "display", mood === "happy" ? "inline" : "none");
+    style(down, "display", mood === "happy" ? "none" : "inline");
+    showFace(mood, level, now);
   };
 }
 
@@ -134,7 +238,7 @@ const sweep = ({ left, right, top, bottom }) => `M${r(left - 1)} ${r(mix(top, bo
 /**
  * find(words): where the words are now, or null.
  * avoid(): boxes of the lines being explained. The note never goes on top of them.
- * seat(): where the pen rests, { x, y, size }.
+ * seat(): where the pen rests, { x, y, size }. x and y are the tip of its highlighter.
  * bounds(): the visible part of the document. Nothing is drawn outside it.
  * onlyBelow: whether the note must go under the lines, where room is kept for it.
  * stays: whether it stays on its seat when it has nothing to show.
@@ -147,8 +251,8 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
   const penLayer = element("svg", { "aria-hidden": "true", style: `${layer}z-index:2147483002` });
   const card = document.createElement("div");
   card.setAttribute("aria-hidden", "true");
-  card.style.cssText = "all:initial;position:fixed;left:0;top:0;box-sizing:border-box;min-height:52px;width:max-content;max-width:min(340px,calc(100vw - 16px));display:flex;align-items:center;padding:8px 16px 8px 50px;border:2px solid #15171c;border-radius:14px 16px 13px 17px;background:#fff;color:#15171c;"
-    + "font:650 19px/1.25 var(--sans, system-ui, 'Noto Sans Devanagari', sans-serif);font-variant-numeric:tabular-nums;pointer-events:none;z-index:2147483001;opacity:0;box-shadow:0 8px 22px -10px rgb(21 23 28 / .5)";
+  card.style.cssText = "all:initial;position:fixed;left:0;top:0;box-sizing:border-box;min-height:52px;width:max-content;max-width:min(340px,calc(100vw - 16px));display:flex;align-items:center;padding:8px 16px 8px 62px;border:2px solid #15171c;border-radius:14px 16px 13px 17px;background:#fff;color:#15171c;"
+    + "font:650 clamp(15px,5.2vw,19px)/1.25 var(--sans, system-ui, 'Noto Sans Devanagari', sans-serif);font-variant-numeric:tabular-nums;pointer-events:none;z-index:2147483001;opacity:0;box-shadow:0 8px 22px -10px rgb(21 23 28 / .5)";
   document.body.append(card, penLayer);
   const arrow = element("path", { fill: "none", stroke: INK, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": "1 2" }, penLayer);
   const body = element("g", {}, penLayer);
@@ -219,7 +323,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
   function drawArrow({ x, y, w, h, below, box }, done) {
     const to = { x: clamp((box.left + box.right) / 2, x + 30, x + w + 60), y: below ? box.bottom + 7 : box.top - 7 };
     to.x = clamp(to.x, box.left + 6, box.right - 6);
-    const from = { x: clamp(to.x + 34, x + 60, x + w - 16), y: below ? y - 3 : y + h + 3 };
+    const from = { x: clamp(to.x + 34, x + 70, x + w - 16), y: below ? y - 3 : y + h + 3 };
     const way = below ? 1 : -1;
     const bend = { x: from.x + 4, y: to.y + way * 6 };
     const angle = Math.atan2(to.y - bend.y, to.x - bend.x);
@@ -263,11 +367,15 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
             : { x: mix(end.left, end.right, now.markDone), y: end.bottom + 2 };
         }
         const start = now.from;
-        at = { x: mix(start.x, tip.x, glide), y: mix(start.y, tip.y, glide) - Math.sin(glide * Math.PI) * 26, turn: mix(start.turn, TILT, glide), size: mix(start.size, 0.86, glide), opacity: 1 };
+        at = { x: mix(start.x, tip.x, glide), y: mix(start.y, tip.y, glide) - Math.sin(glide * Math.PI) * 26, turn: mix(start.turn, TILT, glide), size: mix(start.size, SIZE, glide), opacity: 1, ground: 1 - glide };
+        // Turns round near the right edge, as on a phone, so its face stays on the screen.
+        const side = clamp((innerWidth - REACH * SIZE - at.x) / 8, -1, 1);
+        at.side = mix(1, side, glide);
         if (!isTick && now.note) {
           const spot = placeCard(lines);
-          const rest = { x: spot.x + 26, y: spot.y + spot.h - 58 };
-          at = { ...at, x: mix(at.x, rest.x, parked), y: mix(at.y, rest.y, parked), turn: mix(at.turn, Math.sin(time / 420) * (level > 0.08 ? 4 : 1.5), parked) };
+          const sway = calm.matches ? 0 : Math.sin(time / 420) * (level > 0.08 ? 3 : 1.5);
+          const rest = lean({ x: spot.x + 10, y: spot.y + spot.h - 6 - FEET.y * SIZE, size: SIZE }, sway);
+          at = { ...at, x: mix(at.x, rest.x, parked), y: mix(at.y, rest.y, parked), turn: mix(at.turn, sway, parked), side: mix(at.side, 1, parked), ground: Math.max(at.ground, parked) };
           cardShown = parked;
           style(card, "transform", `translate(${r(spot.x)}px, ${r(spot.y + (1 - parked) * 8)}px)`);
           drawArrow(spot, ease(part(GLIDE + SWEEP + MARK + PARK * 0.6, PARK)));
@@ -286,8 +394,9 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
         const t = ease(back);
         const from = leftFrom ?? { x: place.x, y: place.y, turn: 0, size: place.size };
         const hop = mood === "happy" && !calm.matches ? Math.abs(Math.sin(time / 170)) * 5 : 0;
-        const sway = calm.matches ? 0 : mood === "listening" ? 7 : mood === "talking" ? Math.sin(time / 380) * 5 : Math.sin(time / 900) * 2;
-        at = { x: mix(from.x, place.x, t), y: mix(from.y, place.y, t) - Math.sin(t * Math.PI) * 26 - hop, turn: mix(from.turn, sway, t), size: mix(from.size, place.size, t), opacity: stays ? 1 : 1 - t };
+        const sway = calm.matches ? 0 : mood === "listening" ? 5 : mood === "talking" ? Math.sin(time / 380) * 3 : Math.sin(time / 900) * 2;
+        const tip = lean(place, sway);
+        at = { x: mix(from.x, tip.x, t), y: mix(from.y, tip.y, t) - Math.sin(t * Math.PI) * 26 - hop, turn: mix(from.turn, sway, t), size: mix(from.size, place.size, t), opacity: stays ? 1 : 1 - t, ground: hop > 0 ? 0.6 : t };
         if (back === 1) leftFrom = null;
       }
     }
@@ -304,7 +413,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
     if (at) {
       last = at;
       const face = now ? (now.busy ? "pointing" : mood === "idle" || mood === "talking" ? (Math.floor(time / 1600) % 3 === 0 ? "pointing" : mood) : mood) : mood;
-      show(at.x, at.y, at.turn, at.size, face, level, time);
+      show(at, face, level, time);
     }
     // Ink has to follow the page as it scrolls, so it keeps going while there is anything to see.
     if (!hidden && (visible || marks.length || ticks.length)) wake();
