@@ -17,10 +17,12 @@ interface Setup {
   says?: Record<string, unknown>;
   scores?: { relevant?: number; supported?: number; same?: number };
   hindi?: { title: string; text: string };
+  /** The second try, written from the line alone. */
+  again?: { title: string; text: string };
   down?: boolean;
   hears?: string;
 }
-function setup({ says = reply, scores = {}, hindi, down, hears = "" }: Setup = {}) {
+function setup({ says = reply, scores = {}, hindi, again, down, hears = "" }: Setup = {}) {
   const sent: string[] = [];
   const all = { relevant: 0.9, supported: 0.9, same: 0.9, ...scores };
   const sarvam: Sarvam = {
@@ -28,6 +30,7 @@ function setup({ says = reply, scores = {}, hindi, down, hears = "" }: Setup = {
     judge: async () => ({}),
     async chat(system, user) {
       if (down) throw new SarvamError("no_credits", 402);
+      if (system.includes("nothing but the line")) return again ? { ...again } : {};
       if (system.startsWith("Translate")) return { points: [hindi] };
       sent.push(user);
       return says;
@@ -76,6 +79,14 @@ describe("a question beside a check", () => {
     expect((await ask({ says: {} })).asked.outcome).toBe("not_found");
   });
 
+  test("an explanation with a number from elsewhere is written again from the line, and checked again", async () => {
+    const says = { ...reply, text: "You get Rs. 76,400 in your bank." };
+    const again = { title: "Processing fee", text: "They take Rs. 3,600 first." };
+    expect((await ask({ says, again })).asked).toMatchObject({ outcome: "answered", line: { text: again.text } });
+    expect((await ask({ says, again, scores: { supported: 0.3 } })).asked).toMatchObject({ outcome: "line_only", line: null });
+    expect((await ask({ says, again: { ...again, text: "They take Rs. 6,300 first." } })).asked).toMatchObject({ outcome: "line_only", line: null });
+  });
+
   test("Hindi is used only if its translation holds", async () => {
     const good = { title: "प्रोसेसिंग फ़ीस", text: "लोन में से 3,600 रुपये की फ़ीस कटती है।" };
     expect((await ask({ hindi: good }, "कोई फ़ीस है?", "hi")).asked).toMatchObject({ outcome: "answered", line: { text: good.text } });
@@ -107,7 +118,7 @@ describe("a question beside a check", () => {
 
   test("before the guess, a line that gives the answer away is held back", async () => {
     const ARRIVES = /[^.\n]*will receive Rs\. 76,400[^.\n]*\./.exec(TERMS)![0].trim();
-    for (const options of [{ says: { ...reply, quotes: [ARRIVES] } }, { down: true }]) {
+    for (const options of [{ says: { ...reply, quotes: [ARRIVES] } }, { says: reply }, { down: true }]) {
       const { deps } = setup(options);
       const view = await at(deps, 0);
       expect(view.step.kind).toBe("guess");

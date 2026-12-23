@@ -57,7 +57,7 @@ As of 23 December 2026.
 | One script tag for any site, with one-time passes checked by the site's server | Live |
 | A pen that points at the exact words while it explains, and goes back to them after a wrong answer | Live |
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
-| Ask your own question, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Built and tested with a stand-in for Sarvam. Real answers not tested yet |
+| Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in all three languages |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |

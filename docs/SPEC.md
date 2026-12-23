@@ -391,7 +391,7 @@ Start only when both sample sites work. One engine serves the browser extension 
 2. Ask Sarvam 105B (`sarvam-105b-conversations`, which answers in about a second) for up to five terms that affect money or the freedom to leave, each with an exact quote and one plain English sentence.
 3. Code drops any item whose quote is not in the text.
 4. Code drops any item with a number that is not in its quote, or that is a different kind of number, such as ₹2 for 2%.
-5. Ask Prism whether the line supports the sentence, and drop the item if it does not.
+5. Ask Prism whether the line supports the sentence. If it does not, 105B explains the line once more without seeing the rest of the page, because the first try often borrows from the next sentence. Drop the item if that fails too.
 6. Translate the sentence into Hindi and Marathi. Code checks the numbers and Prism checks the meaning. A translation that fails is not shown.
 7. Show the points as "Read automatically. Check the highlighted line."
 8. If no point is left, say that no clear money terms were found. That does not mean there are none.
@@ -411,7 +411,7 @@ A question goes in the same box as an answer. The grader tells them apart (`read
 
 1. Sarvam 105B returns one or two exact sentences and a short plain answer. A long page is searched in parts, and the best match wins.
 2. Code drops sentences that are not in the document. With none left, Yaani says the terms do not say, and to ask the company. It never answers from general knowledge.
-3. Prism checks that the sentences answer the question and support the explanation. Code checks that every number in the answer is in those sentences. If a check fails, only the line is shown.
+3. Prism checks that the sentences answer the question and support the explanation. Code checks that every number in the answer is in those sentences. If a check fails, 105B writes one more explanation from the line alone, which has to pass the same checks. If that fails too, only the line is shown.
 4. Hindi and Marathi are translated and checked as in the summary.
 
 - **While a guess or check question is open, it explains everything except what that question is about.** There it shows the line only, or a person could ask Yaani for the answer. A line that holds the answer to the guess is held back until the guess is made.
