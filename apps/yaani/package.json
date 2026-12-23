@@ -12,10 +12,11 @@
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.15",
+    "@yaani/core": "*",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "@yaani/core": "*"
+    "unpdf": "^3.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
