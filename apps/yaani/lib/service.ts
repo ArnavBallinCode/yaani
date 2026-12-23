@@ -51,7 +51,7 @@ export async function start({ db, now }: Deps, input: Record<string, unknown>): 
   return viewOf(doc, session);
 }
 
-async function load({ db, now }: Deps, id: string) {
+export async function load({ db, now }: Deps, id: string) {
   const entry = ID.test(id) ? await db.get<Session>(`sessions/${id}`) : null;
   if (!entry || now() - entry.value.createdAt > SESSION_LIFE_MS) throw new ServiceError("not_found", 404);
   const doc = await docFor(db, entry.value.docId);

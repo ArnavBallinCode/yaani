@@ -94,6 +94,12 @@ button:disabled { opacity: 0.55; cursor: default; }
 .type { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .type input { min-width: 0; min-height: 56px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 12px; font-size: 19px; background: var(--paper); }
 
+.type label { grid-column: 1 / -1; font-size: 17px; font-weight: 600; }
+
+.asking { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.asking .found { display: grid; gap: 12px; }
+.asking h2 { font-size: 22px; line-height: 1.25; font-weight: 650; }
+
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
 .facts dt { font-size: 17px; line-height: 1.35; }
 .facts dd { font-weight: 650; font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }

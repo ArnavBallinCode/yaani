@@ -328,12 +328,14 @@ A small highlighter with a face explains the terms on the page itself. `embed/pe
 |---|---|
 | `POST /api/v1/sessions` | Start: `{sitekey, docId, lang, parent}` |
 | `POST /api/v1/sessions/:id/answers` | Send `{turn, text}`, `{turn, action}` or a form with `turn` and `audio`. Returns the next screen. |
+| `POST /api/v1/sessions/:id/ask` | The person's own question: `{question}` or a form with `audio`. Uses no turn and counts for nothing. |
 | `POST /api/v1/sessions/:id/agree` | A passed session gets a token |
 | `POST /api/v1/sessions/:id/receipt` | The address of a finished session's receipt |
 | `GET /api/v1/audio/:clip?s=session` | Play a prepared clip. Never accepts free text. |
 | `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
 | `POST /api/v1/summary` | Up to five points from a page or selected text. Limited by size, by visitor and by a daily cap. Nothing is stored. |
+| `POST /api/v1/summary/ask` | A question about a page: `{text, question, lang}` |
 | `POST /api/v1/summary/speech` | Speaks one of those points. Refuses any line this server did not sign. |
 
 ```json
@@ -400,6 +402,20 @@ Start only when both sample sites work. One engine serves the browser extension 
 | `check` | The same, then one or two questions from templates, graded as in section 4 | The person sees which points they explained correctly. No token, because no website asked for one. |
 
 `check` needs at least two points. With fewer, offer the summary only.
+
+### Questions from the person
+
+"Ask a question" is on every step of the check and in the summary panel. `apps/yaani/lib/ask.ts` answers only from the document in front of the person.
+
+1. Sarvam 105B returns one or two exact sentences and a short plain answer. A long page is searched in parts, and the best match wins.
+2. Code drops sentences that are not in the document. With none left, Yaani says the terms do not say, and to ask the company. It never answers from general knowledge.
+3. Prism checks that the sentences answer the question and support the explanation. Code checks that every number in the answer is in those sentences. If a check fails, only the line is shown.
+4. Hindi and Marathi are translated and checked as in the summary.
+
+- **While a guess or check question is open, it shows the line and does not explain it.** Otherwise a person could ask Yaani for the answer. A line that holds the answer to the guess is held back until the guess is made.
+- A question uses no turn, counts as no attempt and can never pass anything.
+- It gives the rule and never works out a sum. Only code does arithmetic.
+- If Sarvam is down, the samples still show the line that code knows. Other documents say it is not working.
 
 ### Extension
 
