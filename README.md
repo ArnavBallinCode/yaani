@@ -6,6 +6,10 @@ Yaani ("in other words") explains the terms that cost people money, aloud and in
 
 Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 
+![A long loan agreement beside Yaani's check in Hindi. A pen circles the Rs. 3,600 fee after a wrong answer.](assets/screenshots/agreement.webp)
+
+After a wrong answer, Yaani goes back to the exact line, explains it, and asks again with a different amount.
+
 ## Try it
 
 | What | Where |
@@ -24,6 +28,22 @@ Udaan and Dumroo are made-up companies. No money moves.
 On the loan page, pick Hindi, Marathi or English and guess how much reaches your bank. Then try answering a question with "yes, I understood": Yaani asks again.
 
 **What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's pen walks through the document as it talks, circles the amounts and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line.
+
+## What it looks like
+
+Every company in these pictures is made up.
+
+| What a gym really costs | What you agreed to, in one place |
+|---|---|
+| ![The gym sample. The guess of ₹18,000 is struck out and ₹19,000 shown, with the sum written beside the terms.](assets/screenshots/gym.webp) | ![The end of the check in Hindi, listing the amounts that matter.](assets/screenshots/result.webp) |
+
+| The developer portal | A summary of any page |
+|---|---|
+| ![The portal. The terms are on the left with clauses highlighted, and each question waits for approval on the right.](assets/screenshots/portal.webp) | ![The summary panel in Hindi beside the terms of a music plan.](assets/screenshots/summary.webp) |
+
+| On a phone, in Hindi | On a phone, in Marathi |
+|---|---|
+| <img src="assets/screenshots/phone-hindi.webp" width="300" alt="The loan check on a phone in Hindi, with the fee circled."> | <img src="assets/screenshots/phone-marathi.webp" width="300" alt="The loan check on a phone in Marathi, with the pen pointing at the fee."> |
 
 ## Progress
 
