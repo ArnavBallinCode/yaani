@@ -44,9 +44,9 @@
     document.documentElement.append(panel.host);
     addEventListener("message", (event) => {
       if (event.origin !== YAANI || event.source !== frame.contentWindow || event.data?.source !== "yaani-summary") return;
-      const { type, quote } = event.data;
+      const { type, quote, title, lang } = event.data;
       if (type === "ready") { ready = true; deliver(); }
-      if (type === "quote" && typeof quote === "string") highlight(quote);
+      if (type === "quote" && typeof quote === "string") highlight(quote, String(title ?? ""), String(lang ?? ""), panel.host.getBoundingClientRect());
       if (type === "clear") clear();
       if (type === "read") open("page", read());
       if (type === "close") close();

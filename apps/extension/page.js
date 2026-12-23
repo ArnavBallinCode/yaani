@@ -60,11 +60,32 @@ globalThis.yaaniPage ??= (() => {
 
   function clear() {
     globalThis.CSS?.highlights?.delete(MARK);
+    pen?.clear();
   }
 
-  /** Marks a line on the page without changing its HTML. False if the line is not showing. */
-  function highlight(quote) {
+  let pen = null;
+  /** The line being explained, and the part of the page that Yaani's own panel covers. */
+  let line = null;
+  let panel = null;
+  function mark(title, lang) {
+    pen ??= globalThis.yaaniPen?.createPen({
+      find: () => line,
+      avoid: () => (line ? [...line.getClientRects()] : []),
+      seat: () => ({ x: bounds().right - 40, y: 24, size: 0.86 }),
+      bounds,
+    });
+    // On a phone the panel leaves too little room for a note.
+    pen?.point({ words: "", mark: "underline", note: innerWidth <= 640 ? "" : title.slice(0, 80), lang });
+  }
+  function bounds() {
+    const beside = panel && panel.top <= 0 && panel.left > 0;
+    return { left: 0, top: 0, right: beside ? panel.left : innerWidth, bottom: panel && !beside ? panel.top : innerHeight };
+  }
+
+  /** Marks a line on the page without changing its HTML, and sends the pen there with the point's title. False if the line is not showing. */
+  function highlight(quote, title = "", lang = "", covered = null) {
     clear();
+    panel = covered;
     if (!globalThis.CSS?.highlights) return false;
     const { pieces, text } = collect(document.body);
     const page = squash(text);
@@ -81,6 +102,8 @@ globalThis.yaaniPage ??= (() => {
     range.setEnd(node, offset + 1);
     addStyle();
     CSS.highlights.set(MARK, new Highlight(range));
+    line = range;
+    mark(title, lang);
     const box = range.getBoundingClientRect();
     // On a phone the panel covers the lower part of the page.
     const phone = innerWidth <= 640;

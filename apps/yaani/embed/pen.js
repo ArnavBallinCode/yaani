@@ -134,7 +134,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
   const penLayer = element("svg", { "aria-hidden": "true", style: `${layer}z-index:2147483002` });
   const card = document.createElement("div");
   card.setAttribute("aria-hidden", "true");
-  card.style.cssText = "all:initial;position:fixed;left:0;top:0;box-sizing:border-box;min-height:52px;white-space:nowrap;display:flex;align-items:center;padding:8px 16px 8px 50px;border:2px solid #15171c;border-radius:14px 16px 13px 17px;background:#fff;color:#15171c;"
+  card.style.cssText = "all:initial;position:fixed;left:0;top:0;box-sizing:border-box;min-height:52px;width:max-content;max-width:min(340px,calc(100vw - 16px));display:flex;align-items:center;padding:8px 16px 8px 50px;border:2px solid #15171c;border-radius:14px 16px 13px 17px;background:#fff;color:#15171c;"
     + "font:650 19px/1.25 var(--sans, system-ui, 'Noto Sans Devanagari', sans-serif);font-variant-numeric:tabular-nums;pointer-events:none;z-index:2147483001;opacity:0;box-shadow:0 8px 22px -10px rgb(21 23 28 / .5)";
   document.body.append(card, penLayer);
   const arrow = element("path", { fill: "none", stroke: INK, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": "1 2" }, penLayer);
@@ -311,6 +311,8 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
     choice = 0;
     now = addMark({ ...point, range, from, start: performance.now(), busy: true });
     card.textContent = point.note;
+    // A sum on two lines is hard to read.
+    style(card, "whiteSpace", point.note.includes("=") ? "nowrap" : "normal");
     if (point.lang) card.lang = point.lang;
     wake();
     return true;
