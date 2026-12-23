@@ -93,6 +93,9 @@ const errorsEn: Record<ErrorCode, string> = {
   voice_paused: "Voice is paused for today. Please type your answer.",
   not_passed: "This check has expired. Please start again.",
   server: "Something went wrong on our side. Please try again.",
+  nothing_to_read: "I can't find anything to read here. Select some text and try again.",
+  summary_unavailable: "I couldn't read this just now. Please try again in a minute.",
+  summary_paused: "Summaries have reached today's limit. Please try again tomorrow.",
 };
 const errorsHi: Record<ErrorCode, string> = {
   bad_request: "ये भेजा नहीं जा सका। फिर से कोशिश कीजिए।",
@@ -104,5 +107,8 @@ const errorsHi: Record<ErrorCode, string> = {
   voice_paused: "आज के लिए आवाज़ बंद है। अपना जवाब लिख दीजिए।",
   not_passed: "इसका समय ख़त्म हो गया। फिर से शुरू कीजिए।",
   server: "हमारी तरफ़ से कुछ गड़बड़ हुई। फिर से कोशिश कीजिए।",
+  nothing_to_read: "यहाँ पढ़ने के लिए कुछ नहीं मिला। थोड़ा टेक्स्ट चुनकर फिर कोशिश कीजिए।",
+  summary_unavailable: "मैं इसे अभी नहीं पढ़ पाई। एक मिनट बाद फिर कोशिश कीजिए।",
+  summary_paused: "आज की सीमा पूरी हो गई है। कल फिर कोशिश कीजिए।",
 };
 export const errorText: Readonly<Record<Lang, Record<ErrorCode, string>>> = { en: errorsEn, hi: errorsHi };
