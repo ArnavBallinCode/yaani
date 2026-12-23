@@ -1,0 +1,9 @@
+.trying { display: grid; gap: 32px 56px; padding-block: 36px 110px; }
+.trying article { font-size: 17px; line-height: 1.7; }
+.trying h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 650; margin-bottom: 18px; overflow-wrap: anywhere; }
+.trying article p { margin-top: 10px; overflow-wrap: anywhere; }
+.trying .note { margin-top: 16px; }
+@media (min-width: 900px) {
+  .trying { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
+  .trying form { position: sticky; top: 24px; }
+}

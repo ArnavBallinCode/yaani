@@ -152,9 +152,10 @@ We build it only after P0 works. We remove it from the submission if more than t
 | P1 | Browser extension for Chrome, with **Quick summary** and **Check I understood** |
 | P1 | The same two options for pasted text on Yaani's website |
 | P1 | Marathi in the loan flow, gym check and extension, checked by a native speaker |
-| P2 | PDF upload, QR or link version, insurance sample |
+| P1 | Developer portal: a business adds its terms by PDF, text file or pasting, picks clauses, approves the questions and gets a site key. Added on 23 December, because without it only the two samples could use the check |
+| P2 | QR or link version, insurance sample |
 
-**Out of scope:** company dashboard, user accounts, billing, public API documentation site, mobile app, financial or legal advice, identity checks.
+**Out of scope:** analytics for companies, accounts with email or passwords, teams, billing, mobile app, financial or legal advice, identity checks.
 
 No new features are added to this list during the build. If time runs short, cut the P2 items first, then the receipt page, then the extension. Never cut typing, tests or the second site.
 

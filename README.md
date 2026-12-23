@@ -13,6 +13,7 @@ Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 | Sample loan, the main demo | https://yaani.angarkar.tech/demo/loan |
 | Long agreement with a compact check before signing | https://yaani.angarkar.tech/demo/agreement |
 | Sample gym | https://yaani.angarkar.tech/demo/gym |
+| Developer portal: put the check on your own terms | https://yaani.angarkar.tech/portal |
 | Developer docs | https://yaani.angarkar.tech/docs |
 | Yaani website | https://yaani.angarkar.tech |
 | Summary of a page, on made-up terms | https://yaani.angarkar.tech/sample |
@@ -35,6 +36,7 @@ As of 23 December 2026.
 | Hindi, Marathi and English, speaking or typing | Live. The Hindi and Marathi still need a fluent speaker's review |
 | One script tag for any site, with one-time passes checked by the site's server | Live |
 | A pen that points at the exact words while it explains, and goes back to them after a wrong answer | Live |
+| Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |
@@ -65,14 +67,14 @@ A summary never counts as understanding, and can never unlock an Agree button.
 <script src="https://yaani.angarkar.tech/v1.js" async defer></script>
 
 <form action="/apply" method="post">
-  <div class="yaani" data-sitekey="demo_loan"></div>
+  <div class="yaani" data-sitekey="YOUR_SITE_KEY"></div>
   <button type="submit">Agree</button>
 </form>
 ```
 
 After a pass, the form carries a one-time token in `yaani-response`. Your server must check it with `POST /api/v1/siteverify` before accepting anything. The locked button alone is not protection. `apps/yaani/app/demo/loan` and `apps/yaani/lib/demo.ts` are a working example.
 
-Only the two sample sites are registered so far, in `apps/yaani/lib/sites.ts`.
+Get a site key in the [portal](https://yaani.angarkar.tech/portal): add your terms as a PDF or text, pick the clauses that cost money, approve the questions and publish. Yaani suggests clauses, but code reads every figure from your terms and works out every answer. It handles five kinds of clause so far, listed in [the specification](docs/SPEC.md#8-developer-portal).
 
 ## Setup
 
@@ -99,5 +101,6 @@ It uses one GitHub secret, `NETLIFY_AUTH_TOKEN`. The app's own secrets stay in N
 | `apps/yaani` | Website, widget, `v1.js` and the API |
 | `apps/extension` | Chrome extension. `page.js` is shared with `/summary.js` |
 | `apps/yaani/app/demo` | Fictional sample companies. They use the public script and token check, like any other site |
-| `packages/core` | Pure functions: reading amounts, grading, quotes, and the words Yaani says |
+| `apps/yaani/app/portal` | Developer portal. Its rules are in `apps/yaani/lib/portal.ts` |
+| `packages/core` | Pure functions: reading amounts, grading, quotes, building questions from terms, and the words Yaani says |
 | `docs` | [Requirements](docs/BRD.md) and [specification](docs/SPEC.md) |

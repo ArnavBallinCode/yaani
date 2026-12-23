@@ -414,7 +414,38 @@ Start only when both sample sites work. One engine serves the browser extension 
 
 Test ten varied real pages on 28 December. If more than two give a wrong or misleading point, leave it out of the submission.
 
-## 8. Privacy and safety
+## 8. Developer portal
+
+`/portal` lets any business put the check on its own terms. The engine runs a *document* (`CheckDoc`): the terms, their facts, scripts and steps. The two samples are documents that ship with Yaani. The portal builds the rest with `buildDoc` in `packages/core/src/build.ts`.
+
+1. **Add the terms.** A PDF, a text file or pasted text. `tidyTerms` mends lines that a PDF broke. A scanned PDF has no text, so the portal asks for it to be pasted.
+2. **Pick clauses.** Sarvam 105B suggests up to five. It only names a kind of clause and points at numbered lines. Code reads the figures from those lines and drops any suggestion that does not hold. The business can press any line with an amount and add its own.
+3. **Approve.** The business sees each explanation, question and right answer in every language, and approves them one at a time. An approval is tied to the exact wording, so any change needs a new one.
+4. **Publish.** It gets a site key, and a secret that is shown once. A published document never changes. Publishing again makes a new one, and visitors keep the old one until then.
+
+| Kind | Example | First question | Retry |
+|---|---|---|---|
+| `each_time` | ₹500 for every missed payment | Two times | Three times |
+| `repeats` | ₹1,500 a month, ₹1,000 once | 3 months | 5 months |
+| `leave_early` | 50% of the fees for the remaining months | Leaving after a quarter of the term | After half |
+| `cut_first` | ₹3,600 cut from ₹80,000 | What reaches you | How much short, if you need a little less |
+| `percent` | 2.5% card surcharge | On ₹10,000 | On ₹25,000 |
+
+**No model writes a question or an amount.** People wrote the sentences, code fills in the figures and works out both answers. The Hindi and Marathi are drafts like the others.
+
+**Grading is stricter than for the samples.** Only a bare amount is understood, or "I will pay 1,000" where the person pays. Anything else gets "Please say just the amount". So "48,000 will be charged" does not pass a question about what reaches the person.
+
+**A clause is refused** when a figure is not in the terms, its sentence appears twice, the answer is not a whole number above ₹12 (smaller numbers are heard as counts), or another likely amount equals the answer. The business is **warned** when the sentence has a limit, tax or condition, or does not say what the clause claims, such as "every day" for a charge on every payment.
+
+- There is no guess step yet, because what a person expects depends on the offer and not only on its terms.
+- Sign-in is a portal key, shown once. The server keeps its hash and an `HttpOnly`, `SameSite=Strict` cookie. A lost key cannot be recovered.
+- Only the listed websites, and Yaani's own `/try` page, can show a check. The widget's address names the page it is on, `frame-ancestors` lets only that page frame it, and the server refuses a page that the site key does not list.
+- New lines are spoken by Bulbul when first needed and then kept. The pen's timing for them is estimated from the text, not measured.
+- Portal checks and suggestions share a daily cap of their own (`YAANI_DAILY_PORTAL_CALLS`), so they cannot use up the samples' calls.
+
+Not built: email sign-in, teams, usage figures, clauses without an amount, and proof that a business owns the website or name it enters.
+
+## 9. Privacy and safety
 
 - Say that audio goes to Sarvam before recording starts. Do not store audio on our server.
 - Do not store what a person said or typed. It is shown back once. A receipt holds the result only, and the person can delete it.
@@ -424,7 +455,7 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 - Say "evidence of understanding". Never call it legal proof or say it makes a company compliant.
 - No timers, shaming or celebration for agreeing.
 
-## 9. Interface
+## 10. Interface
 
 - Phone first, at 360 px wide. Body text 18 px or larger, main amount 48 px or larger.
 - One clear action per screen. The microphone shows Listening, Checking or Speaking.
@@ -439,7 +470,7 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 | Prepared audio starts after a tap | under 0.5 seconds |
 | Reply after the person stops speaking | under 3 seconds |
 
-## 10. Delivery in small PRs
+## 11. Delivery in small PRs
 
 | Day | PRs |
 |---|---|
@@ -449,7 +480,7 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 | 28 Dec | Fixes from user testing · receipt · then, if P0 is done: term finder · paste box · extension |
 | 29 Dec | Bug fixes · README with real results · submission |
 
-## 11. Open questions
+## 12. Open questions
 
 1. **Is code from before 25 December allowed, and is reusing existing code allowed?** The event page says "Start building" on 25 December and gives no rule on either. Ask the organisers.
 2. **Which Saaras mode gives the cleanest amounts?** Test on 25 December.
