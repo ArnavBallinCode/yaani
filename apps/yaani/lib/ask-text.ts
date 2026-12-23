@@ -1,0 +1,59 @@
+// The question box's own words. The Hindi and Marathi are drafts until fluent speakers check them.
+import type { SummaryLang } from "./summary-view";
+
+const en = {
+  open: "Ask a question",
+  close: "Close the question",
+  label: "Ask anything about these terms",
+  placeholder: "Can I cancel early?",
+  ask: "Ask",
+  looking: "Looking in the terms",
+  speak: "Ask by voice",
+  listening: "Listening. Tap to stop.",
+  asked: "You asked",
+  from: "In the terms",
+  line_only: "This is the part that seems to answer it. I can't explain it well enough, so please read the line.",
+  question_open: "This is the part about it. I'll explain it once you've answered your question.",
+  wait: "That would give away the answer. Make your guess first, then ask me again.",
+  not_found: "I couldn't find this in the terms. Ask the company before you agree.",
+  limits: "I answer only from these terms. This is not advice.",
+};
+export type AskText = typeof en;
+
+const hi: AskText = {
+  open: "कुछ पूछिए",
+  close: "सवाल बंद कीजिए",
+  label: "इन शर्तों के बारे में कुछ भी पूछिए",
+  placeholder: "क्या इसे जल्दी बंद किया जा सकता है?",
+  ask: "पूछिए",
+  looking: "शर्तों में देख रही हूँ",
+  speak: "बोलकर पूछिए",
+  listening: "सुन रही हूँ। रोकने के लिए दबाइए।",
+  asked: "आपने पूछा",
+  from: "शर्तों में लिखा है",
+  line_only: "लगता है इसका जवाब इस लाइन में है। मैं इसे ठीक से समझा नहीं पा रही, इसलिए लाइन पढ़ लीजिए।",
+  question_open: "इसके बारे में यहाँ लिखा है। पहले आप सवाल का जवाब दे दीजिए, फिर मैं इसे समझाऊँगी।",
+  wait: "ये बता दिया तो जवाब पता चल जाएगा। पहले अंदाज़ा लगाइए, फिर मुझसे दोबारा पूछिए।",
+  not_found: "ये बात मुझे शर्तों में नहीं मिली। मंज़ूरी देने से पहले कंपनी से पूछ लीजिए।",
+  limits: "मैं सिर्फ़ इन्हीं शर्तों से जवाब देती हूँ। ये सलाह नहीं है।",
+};
+
+const mr: AskText = {
+  open: "काहीतरी विचारा",
+  close: "प्रश्न बंद करा",
+  label: "या अटींबद्दल काहीही विचारा",
+  placeholder: "मला लवकर बंद करता येईल का?",
+  ask: "विचारा",
+  looking: "अटींमध्ये शोधत आहे",
+  speak: "बोलून विचारा",
+  listening: "ऐकत आहे. थांबवण्यासाठी दाबा.",
+  asked: "तुम्ही विचारलं",
+  from: "अटींमध्ये लिहिलं आहे",
+  line_only: "याचं उत्तर या ओळीत आहे असं वाटतं. मला ते नीट समजावता येत नाही, म्हणून ओळ वाचून घ्या.",
+  question_open: "त्याबद्दल इथे लिहिलं आहे. आधी तुम्ही प्रश्नाचं उत्तर द्या, मग मी हे समजावून सांगेन.",
+  wait: "हे सांगितलं तर उत्तर कळेल. आधी अंदाज लावा, मग मला पुन्हा विचारा.",
+  not_found: "हे मला अटींमध्ये सापडलं नाही. होकार देण्याआधी कंपनीला विचारा.",
+  limits: "मी फक्त याच अटींमधून उत्तर देते. हा सल्ला नाही.",
+};
+
+export const askText: Readonly<Record<SummaryLang, AskText>> = { en, hi, mr };

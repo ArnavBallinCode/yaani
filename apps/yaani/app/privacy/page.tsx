@@ -11,7 +11,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "The extension keeps one thing on your computer: a note that you've seen its first message. The text you asked about is held only until the panel opens.",
   ]],
   ["Checks on a company's page", [
-    "When you answer by voice, the recording goes to Sarvam AI to be turned into text. Yaani doesn't keep the recording, and doesn't keep what you said or typed.",
+    "When you answer by voice, the recording goes to Sarvam AI to be turned into text. Yaani doesn't keep the recording, and doesn't keep what you said or typed. If you ask a question of your own, it goes to Sarvam AI with the terms, and Yaani doesn't keep it.",
     "Yaani saves your progress so the check can finish: which step you're on, your guess and how many tries each question took. It doesn't hold your words, and it can't be opened after two hours.",
     "When you finish, Yaani makes a receipt with your guess, how each question went and the time. It has no name, phone number or email. Anyone with its link can open it, and it stays until you press “Delete this receipt”.",
   ]],

@@ -157,6 +157,8 @@ const errorsEn: Record<ErrorCode, string> = {
   not_passed: "This check has expired. Please start again.",
   server: "Something went wrong on our side. Please try again.",
   nothing_to_read: "I can't find anything to read here. Select some text and try again.",
+  not_heard: "I didn't catch that. Try again, or type your question.",
+  no_mic: "I can't use the microphone here. Please type your question.",
   summary_unavailable: "I couldn't read this just now. Please try again in a minute.",
   summary_paused: "Summaries have reached today's limit. Please try again tomorrow.",
 };
@@ -171,6 +173,8 @@ const errorsHi: Record<ErrorCode, string> = {
   not_passed: "इसका समय ख़त्म हो गया। फिर से शुरू कीजिए।",
   server: "हमारी तरफ़ से कुछ गड़बड़ हुई। फिर से कोशिश कीजिए।",
   nothing_to_read: "यहाँ पढ़ने के लिए कुछ नहीं मिला। थोड़ा टेक्स्ट चुनकर फिर कोशिश कीजिए।",
+  not_heard: "ठीक से सुनाई नहीं दिया। फिर से बोलिए, या सवाल लिख दीजिए।",
+  no_mic: "यहाँ माइक नहीं चल रहा। अपना सवाल लिख दीजिए।",
   summary_unavailable: "मैं इसे अभी नहीं पढ़ पाई। एक मिनट बाद फिर कोशिश कीजिए।",
   summary_paused: "आज की सीमा पूरी हो गई है। कल फिर कोशिश कीजिए।",
 };
@@ -185,6 +189,8 @@ const errorsMr: Record<ErrorCode, string> = {
   not_passed: "याची वेळ संपली. पुन्हा सुरू करा.",
   server: "आमच्याकडून काहीतरी चुकलं. पुन्हा प्रयत्न करा.",
   nothing_to_read: "इथे वाचण्यासारखं काही सापडलं नाही. थोडा मजकूर निवडा आणि पुन्हा प्रयत्न करा.",
+  not_heard: "नीट ऐकू आलं नाही. पुन्हा बोला, किंवा प्रश्न टाइप करा.",
+  no_mic: "इथे माइक चालत नाही. तुमचा प्रश्न टाइप करा.",
   summary_unavailable: "हे आत्ता वाचता आलं नाही. एका मिनिटाने पुन्हा प्रयत्न करा.",
   summary_paused: "आजची मर्यादा संपली आहे. उद्या पुन्हा प्रयत्न करा.",
 };

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { summaryText, type SummaryText } from "@/lib/summary-text";
 import { SUMMARY_LANGS, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "@/lib/summary-view";
+import { Ask } from "../widget/ask";
 import { usePlayer } from "../widget/use-voice";
 
 const NAMES: Record<SummaryLang, string> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
@@ -190,6 +191,10 @@ export function SummaryPanel({ parent }: { parent: string }) {
             ))}
           </ol>
           {lines.length < state.summary.points.length && <p className="note">{t.missing}</p>}
+          <Ask
+            lang={lang} path="/api/v1/summary/ask" extra={() => ({ text: job.current?.text ?? "" })} sound
+            onAnswer={({ quotes, line }) => { quiet(); setActive(null); if (quotes[0]) tell({ type: "quote", quote: quotes[0], title: line?.title ?? "", lang }); }}
+          />
           {state.summary.partial && <p className="note">{t.partial}</p>}
           {selection && <div className="links"><button onClick={() => { unlock(); tell({ type: "read" }); }}>{t.whole}</button></div>}
         </section>

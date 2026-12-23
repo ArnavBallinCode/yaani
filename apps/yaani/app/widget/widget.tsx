@@ -2,9 +2,11 @@
 
 import { publicLabels, type DocId, type Lang } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { askText } from "@/lib/ask-text";
 import { errorText, uiText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
 import type { ErrorCode, Failure, View } from "@/lib/view";
+import { Ask } from "./ask";
 import { usePen } from "./use-pen";
 import { useNarrator, useRecorder, type Track } from "./use-voice";
 
@@ -54,6 +56,8 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   const [notice, setNotice] = useState<string | null>(null);
   const [sound, setSound] = useState(true);
   const [ending, setEnding] = useState<"choose" | "think" | "help" | "agreed">("choose");
+  /** The turn during which the question box was opened. A new step closes it. */
+  const [askingAt, setAskingAt] = useState<number | null>(null);
   const [receipt, setReceipt] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -193,6 +197,18 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     );
   }
 
+  const asking = askingAt === view.turn;
+  function toggleAsk() {
+    player.stop();
+    recorder.stop(false);
+    pen.clear();
+    if (asking) tell({ type: "quotes", quotes: view!.quotes, understood: view!.understood });
+    setAskingAt(asking ? null : view!.turn);
+  }
+  const askBox = asking && (
+    <Ask lang={lang} path={`/api/v1/sessions/${view.id}/ask`} canSpeak sound={sound} onAnswer={({ quotes }) => tell({ type: "quotes", quotes, understood: view.understood })} />
+  );
+  const askLink = <button aria-expanded={asking} onClick={toggleAsk}>{asking ? askText[lang].close : askText[lang].open}</button>;
   const isOver = view.status !== "active";
   const question = view.prompt;
   const hasPoints = [...view.feedback, ...(question ? [question] : [])].some(({ points }) => points.length > 0);
@@ -263,7 +279,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           ) : (
             <button
               className="mic" ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
-              onClick={() => { player.stop(); if (recorder.recording) recorder.stop(); else void recorder.start(); }}
+              onClick={() => { setAskingAt(null); player.stop(); if (recorder.recording) recorder.stop(); else void recorder.start(); }}
             >
               <span className="disc"><Mic /></span>
               <span role="status">{busy ? `${t.checking}…` : recorder.recording ? t.listening : t.answer}</span>
@@ -273,12 +289,14 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           <div className="links">
             {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
             {player.playing === "off"
-              ? <button onClick={() => { player.unlock(); pen.clear(); tell({ type: "quotes", quotes: view.quotes, understood: view.understood }); void player.play(tracks(view, sound)); }}>{t.replay}</button>
+              ? <button onClick={() => { setAskingAt(null); player.unlock(); pen.clear(); tell({ type: "quotes", quotes: view.quotes, understood: view.understood }); void player.play(tracks(view, sound)); }}>{t.replay}</button>
               : <button onClick={() => player.pause(player.playing === "on")}>{player.playing === "on" ? t.pause : t.resume}</button>}
+            {askLink}
             <button onClick={() => pen.hide(!pen.hidden)}>{pen.hidden ? t.showPen : t.hidePen}</button>
             {view.step.kind === "check" && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
           </div>
           {ending === "help" && <p className="note">{helpBody}</p>}
+          {askBox}
         </footer>
       )}
 
@@ -294,9 +312,11 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           {ending === "think" && <p className="note" role="status">{t.think}</p>}
           {ending === "help" && <p className="note" role="status">{helpBody}</p>}
           <div className="links">
+            {ending !== "agreed" && askLink}
             {receipt && <a href={receipt} target="_blank" rel="noopener">{t.receipt}</a>}
-            <button onClick={() => { player.stop(); setView(null); }}>{t.restart}</button>
+            <button onClick={() => { player.stop(); setAskingAt(null); setView(null); }}>{t.restart}</button>
           </div>
+          {ending !== "agreed" && askBox}
         </footer>
       )}
       <p className="fine">{company}{isSample && `. ${publicLabels.fictional.text[lang]}`}</p>

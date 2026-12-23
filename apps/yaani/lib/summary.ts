@@ -59,10 +59,10 @@ interface Found {
   readonly harm: number;
 }
 
-const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.trim().length > 1 && value.length <= max;
+export const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.trim().length > 1 && value.length <= max;
 
 /** Letters without spaces, so a line break or a curly quote cannot hide a sentence. `at` leads back to the original text. */
-function squash(text: string): { letters: string; at: number[] } {
+export function squash(text: string): { letters: string; at: number[] } {
   let letters = "";
   const at: number[] = [];
   for (let i = 0; i < text.length; i++) {
@@ -94,7 +94,7 @@ export function numbersHold(said: string, lang: SummaryLang, source: string): bo
     !unreadable && allowed.some((a) => a.value === value && (a.unit === unit || a.unit === "none" || unit === "none" || !(exact(unit) || exact(a.unit)))));
 }
 
-function chunks(text: string): string[] {
+export function chunks(text: string): string[] {
   const parts: string[] = [];
   for (let rest = text; rest; ) {
     if (rest.length <= CHUNK) {
@@ -109,7 +109,7 @@ function chunks(text: string): string[] {
   return parts;
 }
 
-const listOf = (reply: Record<string, unknown>, key: string): unknown[] => (Array.isArray(reply[key]) ? (reply[key] as unknown[]) : []);
+export const listOf = (reply: Record<string, unknown>, key: string): unknown[] => (Array.isArray(reply[key]) ? (reply[key] as unknown[]) : []);
 
 function readFound(value: unknown): Found | null {
   const point = value as Partial<Found> | null;
@@ -125,7 +125,7 @@ async function pick(sarvam: Sarvam, points: Found[]): Promise<Found[]> {
   return (chosen.length ? chosen : ranked).slice(0, MAX_POINTS);
 }
 
-async function translate(sarvam: Sarvam, points: Found[], lang: "hi" | "mr"): Promise<(SummaryLine | null)[]> {
+export async function translate(sarvam: Sarvam, points: readonly Omit<Found, "harm">[], lang: "hi" | "mr"): Promise<(SummaryLine | null)[]> {
   const ask = JSON.stringify({ points: points.map(({ title, text }) => ({ title, text })) });
   const replies = listOf(await sarvam.chat(translatePrompt(lang), ask).catch(() => ({})), "points");
   if (replies.length !== points.length) return points.map(() => null);
@@ -140,7 +140,7 @@ async function translate(sarvam: Sarvam, points: Found[], lang: "hi" | "mr"): Pr
   }));
 }
 
-function line(lang: SummaryLang, title: string, text: string): SummaryLine {
+export function line(lang: SummaryLang, title: string, text: string): SummaryLine {
   const clean = { title: title.trim().replace(/[.।]$/, ""), text: text.trim() };
   return { ...clean, signature: sign(lang, spoken(clean)) };
 }

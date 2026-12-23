@@ -17,6 +17,19 @@ export interface SummaryPoint {
   readonly lines: Readonly<Record<SummaryLang, SummaryLine | null>>;
 }
 
+/** What Yaani found for a person's own question. */
+export interface Asked {
+  readonly question: string;
+  /** The document's own words, up to two sentences. */
+  readonly quotes: readonly string[];
+  readonly line: SummaryLine | null;
+  /**
+   * `answered`: `line` explains the quotes. `line_only`: the explanation failed its checks, or could not be made.
+   * `question_open`: a check question is waiting, so only the line is shown. `wait`: the line would give away the guess. `not_found`: the terms do not say.
+   */
+  readonly outcome: "answered" | "line_only" | "question_open" | "wait" | "not_found";
+}
+
 export interface Summary {
   readonly kind: SummaryKind;
   /** True if the page was too long and only its first part was read. */
