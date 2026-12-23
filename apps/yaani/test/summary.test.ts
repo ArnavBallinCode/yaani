@@ -22,10 +22,13 @@ interface Setup {
   picks?: unknown;
   supported?: (explanation: string) => number;
   same?: number;
+  harmful?: (explanation: string) => number;
+  /** The second try, written from the line alone. */
+  again?: { title: string; text: string };
   down?: boolean;
 }
 
-function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks = {}, supported = () => 0.9, same = 0.9, down }: Setup = {}) {
+function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks = {}, supported = () => 0.9, same = 0.9, harmful, again, down }: Setup = {}) {
   const sent: string[] = [];
   const spoken: string[] = [];
   const sarvam: Sarvam = {
@@ -33,6 +36,7 @@ function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks 
     judge: async () => ({}),
     async chat(system, user) {
       if (down) throw new SarvamError("timeout");
+      if (system.includes("nothing but the line")) return again ? { ...again } : {};
       if (system.startsWith("Translate")) return { points: (JSON.parse(user) as { points: { title: string }[] }).points.map(({ title }) => hindi(title)) };
       if (system.includes('"ids"')) return picks as Record<string, unknown>;
       sent.push(user);
@@ -40,7 +44,7 @@ function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks 
     },
     async score(state, questions) {
       const value = state.explanation === undefined ? same : supported(state.explanation);
-      return Object.fromEntries(Object.keys(questions).map((name) => [name, value])) as never;
+      return Object.fromEntries(Object.keys(questions).map((name) => [name, name === "harmful" && harmful ? harmful(state.explanation!) : value])) as never;
     },
     async speak(text) {
       spoken.push(text);
@@ -87,6 +91,22 @@ describe("summary of a page", () => {
   ])("a translation that %s is not shown, and English still is", async (_, line) => {
     const { points } = await setup({ hindi: () => line }).read();
     expect(points[0]!.lines).toMatchObject({ hi: null, mr: null, en: { text: fee.text } });
+  });
+
+  test("an explanation that borrowed from the next line is written again from its own", async () => {
+    const plain = { title: "Fee to leave", text: "You pay Rs. 999 if you leave within 12 months." };
+    const borrowed = { ...fee, text: "You pay Rs. 999 and get nothing back." };
+    // The line was already judged to matter, so the plainer words do not have to prove it again.
+    const kept = await setup({ finds: [[borrowed]], again: plain, supported: (said) => (said === borrowed.text ? 0.1 : 0.9), harmful: (said) => (said === borrowed.text ? 0.9 : 0.3) }).read();
+    expect(kept.points).toMatchObject([{ quote: FEE, lines: { en: plain } }]);
+    const wrongNumber = { ...fee, text: "You pay Rs. 999 after 30 days." };
+    expect((await setup({ finds: [[wrongNumber]], again: plain }).read()).points).toMatchObject([{ lines: { en: plain } }]);
+  });
+
+  test("the second try has to pass the same checks, and there is no third", async () => {
+    const borrowed = { ...fee, text: "You pay Rs. 999 and get nothing back." };
+    expect((await setup({ finds: [[borrowed]], again: { title: "Fee", text: "You pay Rs. 9,999." }, supported: () => 0.1 }).read()).points).toEqual([]);
+    expect((await setup({ finds: [[borrowed]], again: { title: "Fee", text: "You pay Rs. 999 always." }, supported: () => 0.1, harmful: () => 0.9 }).read()).points).toEqual([]);
   });
 
   test("a translation that changes the meaning is not shown", async () => {
