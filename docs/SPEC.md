@@ -322,7 +322,8 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 | `GET /api/v1/audio/:clip?s=session` | Play a prepared clip. Never accepts free text. |
 | `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
-| `POST /api/v1/documents` | P1: send page or pasted text and a mode, `summary` or `check`. Limited by size and by visitor. |
+| `POST /api/v1/summary` | Up to five points from a page or selected text. Limited by size, by visitor and by a daily cap. Nothing is stored. |
+| `POST /api/v1/summary/speech` | Speaks one of those points. Refuses any line this server did not sign. |
 
 ```json
 {
@@ -367,17 +368,18 @@ Prepare every fixed line as audio in advance. Limit public sessions by IP addres
 
 ## 7. Any page: summary and check (P1)
 
-Start only when both sample sites work. One engine serves the browser extension and a paste box on Yaani's website.
+Start only when both sample sites work. One engine serves the browser extension and a script tag, `/summary.js`, that any website can add. There is nothing to paste: it reads the page, or the text the person selected.
 
 ### Finding the terms
 
 1. Get the page text. Cap its length, and tell the person if only part was read.
-2. Ask Sarvam 105B for up to five terms that affect money or the freedom to leave, each with an exact quote and one plain English sentence.
+2. Ask Sarvam 105B (`sarvam-105b-conversations`, which answers in about a second) for up to five terms that affect money or the freedom to leave, each with an exact quote and one plain English sentence.
 3. Code drops any item whose quote is not in the text.
-4. Code drops any item with a number that is not in its quote and that code cannot calculate.
-5. Translate the plain sentence. Code checks that its numbers survived, and drops the item if they did not.
-6. Show the points as "Read automatically. Check the highlighted line."
-7. If no point is left, say that no clear money terms were found. That does not mean there are none.
+4. Code drops any item with a number that is not in its quote, or that is a different kind of number, such as ₹2 for 2%.
+5. Ask Prism whether the line supports the sentence, and drop the item if it does not.
+6. Translate the sentence into Hindi and Marathi. Code checks the numbers and Prism checks the meaning. A translation that fails is not shown.
+7. Show the points as "Read automatically. Check the highlighted line."
+8. If no point is left, say that no clear money terms were found. That does not mean there are none.
 
 ### Two options
 
@@ -391,7 +393,7 @@ Start only when both sample sites work. One engine serves the browser extension 
 ### Extension
 
 - Chrome, Manifest V3, in `apps/extension`. The interface is a side panel.
-- Permissions: `activeTab`, `scripting` and `sidePanel`. It does not ask for access to all sites, and has no background reading.
+- Permissions: `activeTab`, `scripting`, `sidePanel`, `contextMenus` and `storage`. It does not ask for access to all sites, and has no background reading.
 - Clicking the icon grants [`activeTab`](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) access until the page is left. Handle that click and open the panel with `sidePanel.open()`. After moving to another page, the person clicks again.
 - It sends the page text to Yaani's server. The Sarvam key is never in the extension.
 - It highlights the quote on the page itself. If the page has changed, it shows the quote in the panel.

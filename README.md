@@ -12,8 +12,9 @@ Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 |---|---|
 | Sample loan, the main demo | https://udaan-sample-finance.netlify.app |
 | Sample gym | https://dumroo-sample-fitness.netlify.app |
-| Yaani website | https://yaani-app.netlify.app |
-| Yaani website, own domain | https://yaani.angarkar.tech (connected on 23 December; HTTPS certificate still being issued) |
+| Yaani website | https://yaani.angarkar.tech |
+| Summary of a page, on made-up terms | https://yaani.angarkar.tech/sample |
+| Chrome extension | https://yaani.angarkar.tech/yaani-extension.zip |
 
 Udaan and Dumroo are made-up companies. No money moves.
 
@@ -30,18 +31,34 @@ As of 23 December 2026.
 | Hindi and English, speaking or typing | Live. The Hindi still needs a fluent speaker's review |
 | One script tag for any site, with one-time passes checked by the site's server | Live |
 | Receipt the person can keep or delete | Live |
-| Marathi | Next |
-| Summary of any page or pasted text | Planned |
-| Chrome extension: quick summary, and check I understood | Planned |
+| Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
+| One script tag that adds the summary to any site | Live |
+| Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store |
+| Check I understood, on any page | Next |
+| Marathi in the loan and gym checks | Next |
 
 **Tested on the live site:** typed passes in both languages, a spoken Hindi pass using recorded test voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
 
 **Not tested yet:** speaking on a real iPhone or Android phone, and real people's voices.
 
-## Add it to a site
+## Add the summary to a site
 
 ```html
-<script src="https://yaani-app.netlify.app/v1.js" async defer></script>
+<script src="https://yaani.angarkar.tech/summary.js" async></script>
+```
+
+That is all: no sign-up and no key. Visitors get an "Explain this page" button, and selecting text offers to explain just that. Put `data-yaani-terms` on the element that holds your terms to read only that, and add `<div class="yaani-summary"></div>` to choose where the button goes.
+
+## Use it on any other site
+
+Unzip the extension (or use `apps/extension`), open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the folder. Then press the Yaani button on any page, or select text and choose "Explain with Yaani". It reads a page only when asked. It cannot read Chrome's own pages. In a PDF, select text and right-click.
+
+A summary never counts as understanding, and can never unlock an Agree button.
+
+## Add the check to a site
+
+```html
+<script src="https://yaani.angarkar.tech/v1.js" async defer></script>
 
 <form action="/apply" method="post">
   <div class="yaani" data-sitekey="demo_loan"></div>
@@ -72,6 +89,7 @@ npm run dev -w @yaani/demo-gym    # http://localhost:3002
 | Path | Purpose |
 |---|---|
 | `apps/yaani` | Website, widget, `v1.js` and the API |
+| `apps/extension` | Chrome extension. `page.js` is shared with `/summary.js` |
 | `apps/demo-loan`, `apps/demo-gym` | Fictional sample sites, on separate origins from Yaani |
 | `packages/core` | Pure functions: reading amounts, grading, quotes, and the words Yaani says |
 | `packages/demo-kit` | What the two sample sites share, including the token check |

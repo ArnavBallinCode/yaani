@@ -62,6 +62,13 @@ export default function Home() {
           <h3>Your own site</h3>
           <p>One line, no sign-up. Your visitors get an &ldquo;Explain this page&rdquo; button.</p>
           <pre className="snippet" tabIndex={0}><code>{SUMMARY_SNIPPET}</code></pre>
+          <h3>Any other site, with the Chrome extension</h3>
+          <ol>
+            <li><a href="/yaani-extension.zip" download>Download the extension</a> and unzip it.</li>
+            <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
+            <li>Choose &ldquo;Load unpacked&rdquo; and pick the unzipped folder.</li>
+            <li>Open any page with terms and press the Yaani button.</li>
+          </ol>
         </div>
       </section>
 
@@ -76,7 +83,7 @@ export default function Home() {
       </section>
 
       <footer className="site foot">
-        <p>Udaan and Dumroo are made-up companies for this demo. Voice, speech and judgement by Sarvam. Every number is worked out by code, never by a model.</p>
+        <p>Udaan, Dumroo and Taal are made-up companies for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn&apos;t in its marked line.</p>
         <p>Yaani shows evidence that someone understood. It isn&apos;t legal proof, and it never tells you whether to sign.</p>
       </footer>
     </>
