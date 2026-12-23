@@ -319,6 +319,7 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 A small hooded character with a highlighter explains the terms on the page itself. `embed/pen.js` draws it. It is our own drawing and code.
 
 - **It follows the voice.** Each script lists the words it points at (`pointers` in `packages/core/src/fixtures`). `scripts/cues.mjs` finds when each amount is spoken in the recording and stores it in `audio/cues.json`, along with the loudness that moves the mouth. Nothing extra runs on the live site.
+- **It moves like a body.** It runs, trails behind its highlighter and settles on springs (`nextMotion`), and has a gesture for each mood. The tip stays on the exact words throughout.
 - **It shows its working.** It highlights the exact words, underlines or circles them, and writes a short note with an arrow in the person's language. Tests check that the words are in the terms, that every sum adds up, and that a retry's answer is never written early.
 - **After a wrong answer** it says "Look at this line carefully", goes back to the words and marks them again. After a right one it ticks the line.
 - **Two places.** When the terms are on screen, `v1.js` draws it on the website's page. Otherwise, as on most phones, it marks the quoted lines inside the widget. The website needs only `data-yaani-terms`, plus `data-yaani-scroll` if the terms scroll in their own box.

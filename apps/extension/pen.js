@@ -82,6 +82,38 @@ function lean({ x, y, size }, turn) {
   };
 }
 
+/** Standing still. `swing` is in degrees, `stretch` is a share of its height, and `step` is how far its legs have run. */
+const STILL = { swing: 0, swingPace: 0, stretch: 0, stretchPace: 0, step: 0, speed: 0, vx: 0, vy: 0 };
+/** Pixels per millisecond that count as full speed. */
+const FAST = 0.8;
+const MAX_SWING = 20;
+const MAX_STRETCH = 0.1;
+/** Springs: how hard they pull back, and how soon they stop. Loose enough to overshoot once, as a real body does. */
+const PULL = 170;
+const DRAG = 13;
+
+/** The body hangs from the highlighter on springs, so it trails behind, stretches, and settles after a stop. `ms` is the time since the last frame. */
+function nextMotion(motion, { vx, vy }, ms) {
+  let { swing, swingPace, stretch, stretchPace, step } = motion;
+  const time = clamp(ms, 0, 64);
+  const follow = 1 - Math.exp(-time / 45);
+  const near = (from, to) => mix(from, clamp(to, -2 * FAST, 2 * FAST), follow);
+  const [x, y] = [near(motion.vx, vx), near(motion.vy, vy)];
+  const speed = clamp(Math.hypot(x, y) / FAST, 0, 1);
+  const [swingTo, stretchTo] = [clamp(x / FAST, -1, 1) * MAX_SWING, speed * MAX_STRETCH];
+  // Short steps keep the springs steady when a frame comes late.
+  const steps = Math.ceil(time / 8);
+  const dt = steps ? time / steps / 1000 : 0;
+  for (let i = 0; i < steps; i++) {
+    swingPace += ((swingTo - swing) * PULL - swingPace * DRAG) * dt;
+    swing += swingPace * dt;
+    stretchPace += ((stretchTo - stretch) * PULL * 1.6 - stretchPace * DRAG) * dt;
+    stretch += stretchPace * dt;
+  }
+  step += time * 0.024 * speed;
+  return { swing, swingPace, stretch, stretchPace, step, speed, vx: x, vy: y };
+}
+
 /** Light comes from the upper left, which makes the flat shapes look round. Each stop is [offset, colour, opacity]. */
 const PAINTS = {
   cloth: { at: [0.34, 0.24, 0.8], stops: [[0, "#ffffff"], [0.45, "#f5f6fd"], [0.78, "#cdd2ee"], [1, "#979ecb"]] },
@@ -129,20 +161,30 @@ function drawArm(parent, paint, d, [x, y]) {
   return arm;
 }
 
-/** Shoes, hoodie, hood and visor, without the face or arms. */
-function drawBody(parent, paint) {
-  const edge = { stroke: EDGE, "stroke-width": 1, "stroke-linejoin": "round" };
-  const cloth = { fill: paint.cloth, ...edge };
-  for (const x of [24.5, 38.5]) {
-    element("rect", { x: x - 4.2, y: 56, width: 8.4, height: 11, rx: 3, fill: paint.dark }, parent);
-    element("path", { d: `M${x - 6} 67.5 Q${x - 6} 63.5 ${x} 63.5 Q${x + 6} 63.5 ${x + 6} 67.5 Q${x + 6} 70 ${x + 3.5} 70 H${x - 3.5} Q${x - 6} 70 ${x - 6} 67.5Z`, ...cloth }, parent);
-  }
-  element("path", { d: "M20 46 Q31 40 43 46 C46 51 47 56 46 60 Q45 63.5 40 63.5 H23 Q18 63.5 17 60 C16 56 17 51 20 46Z", ...cloth }, parent);
+const clothOf = (paint) => ({ fill: paint.cloth, stroke: EDGE, "stroke-width": 1, "stroke-linejoin": "round" });
+
+/** One leg with its shoe, on its own so that it can run. */
+function drawLeg(parent, paint, x) {
+  const leg = element("g", {}, parent);
+  element("rect", { x: x - 4.2, y: 56, width: 8.4, height: 11, rx: 3, fill: paint.dark }, leg);
+  element("path", { d: `M${x - 6} 67.5 Q${x - 6} 63.5 ${x} 63.5 Q${x + 6} 63.5 ${x + 6} 67.5 Q${x + 6} 70 ${x + 3.5} 70 H${x - 3.5} Q${x - 6} 70 ${x - 6} 67.5Z`, ...clothOf(paint) }, leg);
+  return leg;
+}
+
+function drawHoodie(parent, paint) {
+  element("path", { d: "M20 46 Q31 40 43 46 C46 51 47 56 46 60 Q45 63.5 40 63.5 H23 Q18 63.5 17 60 C16 56 17 51 20 46Z", ...clothOf(paint) }, parent);
   // The hood keeps the light off the top of the hoodie.
   element("ellipse", { cx: 31.5, cy: 45.5, rx: 13, ry: 4, fill: paint.shadow }, parent);
   element("path", { d: "M27.5 55 L30.7 58.2 L36.5 51.5", fill: "none", stroke: EDGE, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, parent);
-  // The hood comes to a soft point at the back.
-  element("path", { d: "M9 28 C9 12 20 4 34 4 C41 4 48 2.5 52.5 4.5 Q54.5 5.5 53.5 8 C52.5 11 53 13 54 16 C57.5 27 55.5 38 48 43 C40 48 22 48 15 42.5 C11 39 9 33 9 28Z", ...cloth }, parent);
+}
+
+/** The hood, with the point at its back blown by x and y. */
+const hoodPath = (x, y) => `M9 28 C9 12 20 4 34 4 C41 4 ${r(49 + x * 0.5)} ${r(3.5 + y * 0.6)} ${r(55 + x)} ${r(3.5 + y)} Q${r(57.5 + x)} ${r(4 + y)} ${r(56 + x)} ${r(6.8 + y)} `
+  + `C${r(53.5 + x * 0.5)} ${r(10.5 + y * 0.5)} 53 13 54 16 C57.5 27 55.5 38 48 43 C40 48 22 48 15 42.5 C11 39 9 33 9 28Z`;
+
+/** Hood and visor, without the face. Returns the hood, whose point flutters. */
+function drawHead(parent, paint) {
+  const hood = element("path", { d: hoodPath(0, 0), ...clothOf(paint) }, parent);
   element("path", { d: "M46 7.5 C51.5 15 53 26 49.5 35", fill: "none", stroke: "#8b92c2", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0.6 }, parent);
   // The hood's thick edge, then the glossy visor set into it.
   element("rect", { x: 11.8, y: 11.5, width: 36.6, height: 31, rx: 14.5, fill: "#a9b0d8" }, parent);
@@ -150,6 +192,7 @@ function drawBody(parent, paint) {
   element("rect", { x: 14, y: 13.5, width: 33, height: 27.5, rx: 13, fill: paint.visor }, parent);
   element("path", { d: "M17.5 23 C18.5 18 22 15.6 28 15.4", fill: "none", stroke: "#fff", "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0.6 }, parent);
   element("path", { d: "M34 39.3 C40 39 44 36 45.2 31", fill: "none", stroke: "#8fa2ff", "stroke-width": 1.2, "stroke-linecap": "round", opacity: 0.6 }, parent);
+  return hood;
 }
 
 /** The lit eyes and mouth. Returns a function that sets the expression. */
@@ -164,19 +207,17 @@ function drawFace(parent, paint) {
   const smile = element("path", { d: "M27.7 34.6 Q30.5 37 33.3 34.6", ...line, "stroke-width": 2.2 }, face);
   const mouth = element("ellipse", { cx: 30.5, cy: 35.2, rx: 3, ry: 1, fill: GLOW }, face);
 
-  return (mood, level, now) => {
+  return (mood, level, now, [dx, dy]) => {
     const blink = now % 3700 < 130;
     const happy = mood === "happy";
     const listening = mood === "listening";
     style(glad, "display", happy ? "inline" : "none");
     style(shut, "display", !happy && blink ? "inline" : "none");
     style(open, "display", happy || blink ? "none" : "inline");
-    // Looks up at the tip while marking, and at the person the rest of the time.
-    const [dx, dy] = mood === "pointing" ? [-3, -2.5] : mood === "thinking" ? [3, -2.5] : [0, 0];
     for (const [i, { x, node }] of eyes.entries()) {
       for (const lit of [node, halos[i]]) {
-        set(lit, "cx", String(x + dx));
-        set(lit, "cy", String(26 + dy));
+        set(lit, "cx", String(r(x + dx)));
+        set(lit, "cy", String(r(26 + dy)));
       }
       set(node, "ry", listening ? "5.6" : "4.6");
     }
@@ -188,25 +229,105 @@ function drawFace(parent, paint) {
   };
 }
 
+/** What it does with its head, free arm and eyes in each mood. Angles are in degrees; `look` moves the eyes. */
+function gesture(mood, level, now) {
+  const wave = (ms, size) => Math.sin(now / ms) * size;
+  if (mood === "happy") return { head: wave(170, 7), arm: wave(85, 20), look: [0, 0] };
+  if (mood === "listening") return { head: 8 + wave(700, 2), arm: 0, look: [0, 0] };
+  if (mood === "thinking") return { head: -6 + wave(600, 3), arm: -24 + wave(240, 7), look: [3 + wave(600, 0.8), -2.5] };
+  // Looks up at the tip while marking.
+  if (mood === "pointing") return { head: -5, arm: wave(300, 6), look: [-3, -2.5] };
+  if (mood === "talking") return { head: wave(330, 3.5), arm: -14 + wave(210, 10 + level * 14), look: [0, 0] };
+  // Now and then it looks round, and at the person the rest of the time.
+  const part = now % 7000;
+  const look = part > 2600 && part < 3400 ? 3 : part > 3400 && part < 4200 ? -3 : 0;
+  return { head: wave(1100, 1.5) + look * 1.6, arm: wave(900, 4), look: [look, 0] };
+}
+/** How often it spins the highlighter in its hand while it has nothing to do, and for how long. */
+const TWIRL_EVERY = 8000;
+const TWIRL = 640;
+
 /** The character, drawn with its highlighter's tip at 0,0 and its body below and to the right. `side` is -1 when it faces the other way. */
 function drawPen(parent) {
   const pen = element("g", {}, parent);
   const paint = addPaints(pen);
   const shadow = element("ellipse", { cx: FEET.x, cy: FEET.y, rx: 21, ry: 3.4, fill: paint.shadow }, pen);
-  const down = drawArm(pen, paint, "M41 50 Q48 52 49 56", [49.5, 58]);
-  const up = drawArm(pen, paint, "M41 50 Q50 50 54 44", [55, 42]);
-  drawBody(pen, paint);
-  const showFace = drawFace(pen, paint);
-  drawMarker(pen, paint);
-  drawArm(pen, paint, "M21 51 Q12 53 4 46", [1, 43]);
+  const figure = element("g", {}, pen);
+  const down = drawArm(figure, paint, "M41 50 Q48 52 49 56", [49.5, 58]);
+  const up = drawArm(figure, paint, "M41 50 Q50 50 54 44", [55, 42]);
+  const legs = [24.5, 38.5].map((x) => ({ x, node: drawLeg(figure, paint, x) }));
+  drawHoodie(figure, paint);
+  const head = element("g", {}, figure);
+  const hood = drawHead(head, paint);
+  const showFace = drawFace(head, paint);
+  const marker = element("g", {}, figure);
+  drawMarker(marker, paint);
+  drawArm(figure, paint, "M21 51 Q12 53 4 46", [1, 43]);
+  let pose = { head: 0, arm: 0, look: [0, 0] };
+  let shown = 0;
 
-  // `ground` is 1 when it stands on something and 0 in the air, where it has no shadow.
-  return ({ x, y, turn, size, side = 1, ground = 1 }, mood, level, now) => {
-    set(pen, "transform", `translate(${r(x)} ${r(y)}) rotate(${r(turn * side)}) scale(${r(size * side * 100) / 100} ${r(size * 100) / 100})`);
+  // `ground` is 1 when it stands on something and 0 in the air, where it has no shadow. `idle` is true when it may play.
+  return ({ x, y, turn, size, side = 1, ground = 1 }, mood, level, now, { motion, calm, idle }) => {
+    // Eases from one gesture to the next instead of jumping.
+    const soon = calm ? 1 : 1 - Math.exp(-clamp(now - shown, 0, 64) / 80);
+    shown = now;
+    const next = gesture(mood, level, calm ? 0 : now);
+    pose = { head: mix(pose.head, next.head, soon), arm: mix(pose.arm, next.arm, soon), look: pose.look.map((value, i) => mix(value, next.look[i], soon)) };
+
+    const { swing, stretch, step, speed } = motion;
+    // Standing, it leans from its feet. In the air it hangs from the tip, which stays exactly on the words.
+    const rock = lean({ x: 0, y: 0, size }, swing);
+    set(pen, "transform", `translate(${r(x + rock.x * ground)} ${r(y + rock.y * ground)}) rotate(${r((turn + swing) * side)}) scale(${r(size * side * 100) / 100} ${r(size * 100) / 100})`);
+    const breath = calm ? 0 : Math.sin(now / 620) * 0.008 * ground;
+    const tall = 1 + stretch + breath;
+    const wide = 1 - stretch * 0.7 - breath;
+    set(figure, "transform", `translate(${r(FEET.x * (1 - wide) * ground)} ${r(FEET.y * (1 - tall) * ground)}) scale(${Math.round(wide * 1000) / 1000} ${Math.round(tall * 1000) / 1000})`);
+
+    const run = Math.sin(step) * speed;
+    legs.forEach(({ x: hip, node }, i) => set(node, "transform", `translate(0 ${r(-Math.max(0, i ? run : -run) * 2.5)}) rotate(${r((i ? run : -run) * 38)} ${hip} 56)`));
+    for (const arm of [down, up]) set(arm, "transform", `rotate(${r(pose.arm - speed * 30 + run * 22)} 41 50)`);
+    // The head follows a little late, and the hood's point flies out behind.
+    set(head, "transform", `translate(0 ${r(calm ? 0 : Math.sin(now / 620 - 0.6) * 0.7 * ground - Math.abs(run) * 1.2)}) rotate(${r(pose.head - swing * 0.45)} 31 43)`);
+    const flutter = calm ? 0 : Math.sin(now / (speed > 0.15 ? 55 : 480)) * (0.8 + speed * 2);
+    set(hood, "d", hoodPath(r(clamp(-swing * 0.3, -3, 5) + speed * 2), r(flutter - speed * 5)));
+
+    // Spins it like a coin, so it needs no more room than it has.
+    const spin = idle && !calm ? clamp((now % TWIRL_EVERY) - (TWIRL_EVERY - TWIRL), 0, TWIRL) / TWIRL : 0;
+    set(marker, "transform", spin > 0 ? `translate(0 ${r(-Math.sin(spin * Math.PI) * 7)}) scale(${r(Math.cos(spin * Math.PI * 4) * 100) / 100} 1)` : "");
+
     style(shadow, "opacity", String(r(ground)));
     style(up, "display", mood === "happy" ? "inline" : "none");
     style(down, "display", mood === "happy" ? "none" : "inline");
-    showFace(mood, level, now);
+    showFace(mood, level, now, pose.look);
+  };
+}
+
+const SPARKS = 10;
+const SPARK_LIFE = 560;
+/** Small stars it leaves behind when it flies, and throws up when it is happy. */
+function drawSparks(parent) {
+  const sparks = Array.from({ length: SPARKS }, (_, i) => ({
+    node: element("path", { d: "M0 -6 Q0.9 -0.9 6 0 Q0.9 0.9 0 6 Q-0.9 0.9 -6 0 Q-0.9 -0.9 0 -6Z", fill: i % 2 ? "#a9b6ff" : "#7f8cf0", stroke: "#fff", "stroke-width": 0.8, opacity: 0 }, parent),
+    from: null,
+  }));
+  let next = 0;
+  let lastAt = 0;
+  return {
+    /** Adds one star, at most every `gap` milliseconds. */
+    add(now, gap, from) {
+      if (now - lastAt < gap) return;
+      lastAt = now;
+      sparks[next].from = { ...from, now };
+      next = (next + 1) % SPARKS;
+    },
+    show(now, isShown) {
+      for (const [i, { node, from }] of sparks.entries()) {
+        const age = from ? (now - from.now) / SPARK_LIFE : 1;
+        const isAlive = isShown && age < 1;
+        set(node, "opacity", isAlive ? String(r((1 - age) * 10) / 10) : "0");
+        if (isAlive) set(node, "transform", `translate(${r(from.x + from.dx * age)} ${r(from.y + from.dy * age + 10 * age * age)}) rotate(${r(age * 120 + i * 20)}) scale(${r((1 - age * 0.7) * from.size * 100) / 100})`);
+      }
+    },
   };
 }
 
@@ -257,6 +378,7 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     + "font:650 clamp(15px,5.2vw,19px)/1.25 var(--sans, system-ui, 'Noto Sans Devanagari', sans-serif);font-variant-numeric:tabular-nums;pointer-events:none;z-index:2147483001;opacity:0;box-shadow:0 8px 22px -10px rgb(21 23 28 / .5)";
   document.body.append(card, penLayer);
   const arrow = element("path", { fill: "none", stroke: INK, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": "1 2" }, penLayer);
+  const sparks = drawSparks(penLayer);
   const body = element("g", {}, penLayer);
   const show = drawPen(body);
 
@@ -272,6 +394,8 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
   let last = null;
   let leftAt = 0;
   let leftFrom = null;
+  let motion = STILL;
+  let shownAt = 0;
 
   const wake = () => { frame ||= requestAnimationFrame(tick); };
 
@@ -413,10 +537,20 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     style(card, "opacity", hidden || away ? "0" : String(r(cardShown * 100) / 100));
     style(arrow, "opacity", hidden || away || cardShown < 0.6 ? "0" : "1");
     if (at) {
+      // Only its own flights count. Scrolling the page must not throw it about.
+      const flies = !calm.matches && last !== null && (now ? now.busy : leftFrom !== null);
+      const ms = Math.max(1, time - shownAt);
+      motion = calm.matches ? STILL : nextMotion(motion, flies ? { vx: (at.x - last.x) / ms, vy: (at.y - last.y) / ms } : { vx: 0, vy: 0 }, ms);
+      shownAt = time;
+      const middle = { x: at.x + FEET.x * at.size, y: at.y + 42 * at.size };
+      const spread = Math.sin(time * 7.3);
+      if (visible && motion.speed > 0.4) sparks.add(time, 70, { x: middle.x, y: middle.y + spread * 14, dx: -motion.vx * 40, dy: -motion.vy * 40, size: 0.8 });
+      if (visible && !now && mood === "happy" && !calm.matches) sparks.add(time, 150, { x: middle.x + spread * 12, y: at.y + 14 * at.size, dx: spread * 26, dy: -16, size: 0.7 });
       last = at;
       const face = now ? (now.busy ? "pointing" : mood === "idle" || mood === "talking" ? (Math.floor(time / 1600) % 3 === 0 ? "pointing" : mood) : mood) : mood;
-      show(at, face, level, time);
+      show(at, face, level, time, { motion, calm: calm.matches, idle: !now && !leftFrom && mood === "idle" });
     }
+    sparks.show(time, !hidden && !away);
     // Ink has to follow the page as it scrolls, so it keeps going while there is anything to see.
     if (!hidden && (visible || marks.length || ticks.length)) wake();
   }
@@ -490,6 +624,7 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     hide(value) {
       hidden = value;
       for (const node of [card, body, arrow]) style(node, "opacity", "0");
+      sparks.show(0, false);
       wake();
     },
     remove() {
