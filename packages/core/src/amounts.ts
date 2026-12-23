@@ -1,8 +1,9 @@
 // The way spoken parts combine is adapted from Samjha's src/lib/numbers.ts, with its author's permission.
 import { normaliseWord } from "./amounts/normalise";
 import { ENGLISH, HINDI, HINDI_ROMAN, type CountUnit, type Word, type WordTable } from "./amounts/words";
+import { MARATHI } from "./amounts/words-marathi";
 
-export type AmountLang = "en" | "hi";
+export type AmountLang = "en" | "hi" | "mr";
 
 export interface Amount {
   value: number;
@@ -28,6 +29,8 @@ export interface Amount {
 const TABLES: Record<AmountLang, WordTable[]> = {
   en: [ENGLISH, HINDI],
   hi: [ENGLISH, HINDI, HINDI_ROMAN],
+  // Hindi words stay readable, because people mix the two. Marathi in Latin letters is not read: "don" is too easy to mistake.
+  mr: [MARATHI, ENGLISH, HINDI],
 };
 
 interface Token {
@@ -65,7 +68,7 @@ const HELPER_BEFORE = /^(?:दे|बता|कर|बोल|दिला|लि
 /** "दो का", "ek par": of two, on one. */
 const CASE_MARKER = /^(?:का|के|की|पर|ka|ke|ki|pe|par)$/;
 const DETERMINER = /^(?:that|this|which|no|any|every|each|the|other|another|last|next|first)$/;
-const NEGATION = /^(?:no|not|नहीं|नही|nahi|nahin)$/;
+const NEGATION = /^(?:no|not|नहीं|नही|नाही|नाहीत|nahi|nahin)$/;
 /** "500 महीने का" means ₹500 a month. No contract here runs for 30 years. */
 const MAX_PERIODS = 360;
 
@@ -131,7 +134,7 @@ function tokenise(text: string, tables: WordTable[]): Token[] {
 /** पांचसौ, paanchsau */
 function splitFused(raw: string, tables: WordTable[]) {
   if (raw.length > 30) return null;
-  const tail = /(?:सौ|हज़ार|हज़ार|हजार|लाख|sau|hazaar|hazar|thousand|hundred|lakh)$/i.exec(raw);
+  const tail = /(?:सौ|शेच?|हज़ार|हज़ार|हजार|लाख|sau|hazaar|hazar|thousand|hundred|lakh)$/i.exec(raw);
   if (!tail) return null;
   const head = lookUp(raw.slice(0, tail.index), tables);
   const scale = lookUp(tail[0], tables);
@@ -430,5 +433,5 @@ export function isHinglish(text: string): boolean {
  * When a phrase is ambiguous it returns more numbers rather than one guess, so grading asks again.
  */
 export function readAmounts(text: string, lang: AmountLang): Amount[] {
-  return new Reader(text, tokenise(text, TABLES[isHinglish(text) ? "hi" : lang])).dropHelpers().read();
+  return new Reader(text, tokenise(text, TABLES[lang !== "mr" && isHinglish(text) ? "hi" : lang])).dropHelpers().read();
 }

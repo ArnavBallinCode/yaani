@@ -1,5 +1,6 @@
 import { isHinglish, readAmounts, type Amount, type AmountLang } from "../amounts";
 import { clean } from "./clean";
+import { fromMarathi } from "./marathi";
 import { canonical, FILLER_PHRASES, PERSON } from "./words";
 
 /** Longer answers are not read. */
@@ -40,7 +41,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     .replace(/!=/g, " ≠ ")
     .replace(/\btwice\b/gi, "two times").replace(/\bthrice\b/gi, "three times");
   const numbers = readAmounts(raw, lang);
-  const isHindi = lang === "hi" || isHinglish(raw);
+  const isHindi = lang !== "en" || isHinglish(raw);
   const amounts: Amount[] = [];
   const counts: Amount[] = [];
   const said: string[] = [];
@@ -53,6 +54,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     // A dash between amounts subtracts. A sign on a single amount must not disappear as a pause.
     if (after && before && /^[^\p{L}]*[-–−]\s*(?:₹|rs)?\s*$/u.test(words)) words = words.replace(/[-–−]/, " minus ");
     else if (after && /[-−][\s(]*(?:(?:₹|rs|re|rupees?|inr|रु|रुपये|रुपए)[\s.(]*)?$/.test(words)) words = words.replace(/[-−](?=[^-−]*$)/, " negative ");
+    if (lang === "mr") words = fromMarathi(words);
     const found = words.match(/[\p{L}\p{M}\p{N}₹]+|[,.;:!?।\n"“”()…—–]+|[^\s]/gu) ?? [];
     found.forEach((word, i) => {
       if (i === 0 && before?.unit === "percent" && PERCENT.test(word)) return;

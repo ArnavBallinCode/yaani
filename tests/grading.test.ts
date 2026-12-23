@@ -8,7 +8,7 @@ interface Case {
   version?: "first" | "retry";
   ask?: "check" | "followUp" | "outage";
   original: string;
-  lang: "en" | "hi";
+  lang: "en" | "hi" | "mr";
   english?: string;
   prism?: PrismResult;
   /** `not_correct` when any verdict but a pass will do. */
@@ -72,24 +72,24 @@ test("right answers pass, and the few that do not are asked again", () => {
   expect(missed.length / mustPass.length).toBeLessThan(0.1);
 });
 
-/** Changes that make any right answer wrong or unclear, in English and in Hindi. */
+/** Changes that make any right answer wrong or unclear, in English, Hindi and Marathi. */
 const SPOILERS: Record<string, (answer: string, amount: string) => string[]> = {
   "a negation": (answer, amount) => [
     `It is not true that ${answer}`, `${answer} is wrong`,
-    `${answer} नहीं`, `${answer}, नहीं`,
+    `${answer} नहीं`, `${answer}, नहीं`, `${answer} नाही`, `${answer}, नाही`, `${answer} चुकीचं आहे`, `${answer} खरं नाही`,
     ...(answer.includes(amount) ? [answer.replace(amount, `not ${amount}`), answer.replace(amount, `without ${amount}`)] : []),
   ],
   "a different person": (answer, amount) => [
-    `My brother says ${answer}`, `My brother pays, ${answer}`, `${answer}, my brother will pay it`, `${answer}, brother pays ${amount}`, `${answer}, भाई देगा`,
+    `My brother says ${answer}`, `My brother pays, ${answer}`, `${answer}, my brother will pay it`, `${answer}, brother pays ${amount}`, `${answer}, भाई देगा`, `${answer}, भाऊ देईल`, `भाऊ ${answer}, तो भरेल`,
   ],
   "money coming back": (answer, amount) => [
-    `${answer}, I will get it back`, `${answer} and I will get ${amount} back`, `I will get ${amount} back, ${answer}`, `${answer} refund`, `${answer} वापस मिलेंगे`,
+    `${answer}, I will get it back`, `${answer} and I will get ${amount} back`, `I will get ${amount} back, ${answer}`, `${answer} refund`, `${answer} वापस मिलेंगे`, `${answer} परत मिळतील`, `${answer}, नंतर परत येतील`,
   ],
   "a second conflicting amount": (answer) => [
-    `${answer} or 5,000`, `${answer}, 5,000`, `5,000, ${answer}`, `${answer} and 5,000`, `${answer} या 5,000`,
+    `${answer} or 5,000`, `${answer}, 5,000`, `5,000, ${answer}`, `${answer} and 5,000`, `${answer} या 5,000`, `${answer} किंवा 5,000`, `${answer} की 5,000`, `${answer} आणि 5,000`,
   ],
   "a correction to a wrong amount": (answer) => [
-    `${answer}, no, 5,000`, `${answer}, sorry, 5,000`, `${answer}, wait, 5,000`, `${answer} no 5,000`, `${answer}, नहीं, 5,000`,
+    `${answer}, no, 5,000`, `${answer}, sorry, 5,000`, `${answer}, wait, 5,000`, `${answer} no 5,000`, `${answer}, नहीं, 5,000`, `${answer}, नाही, 5,000`, `${answer} नाही पाच हजार`,
   ],
 };
 const passing = mustPass.filter(({ got }) => got.verdict === "correct");
@@ -109,6 +109,7 @@ test.each(Object.entries(SPOILERS))("%s stops every right answer", (_, spoil) =>
 const DENIALS = [
   "no", "no no", "but no", "so no", "not really", "not at all", "no way", "of course not", "I don't think so", "that is not so", "it will not",
   "नहीं", "नहीं नहीं", "अभी भी नहीं", "बिल्कुल नहीं", "ऐसा नहीं है", "नहीं होगा", "nahi",
+  "नाही", "नाही नाही", "पण नाही", "अजिबात नाही", "मुळीच नाही", "तसं नाही", "तसे नाही", "होणार नाही", "असं होणार नाही", "नको",
 ];
 test.each(DENIALS)('"%s" after any right answer stops it', (denial) => {
   const passed = passing.flatMap(({ c }) =>
