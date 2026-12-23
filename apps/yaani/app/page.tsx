@@ -26,7 +26,7 @@ export default function Home() {
         <section className="hero">
           <div>
             <h1>Know what you&apos;re agreeing to, before you agree.</h1>
-            <p className="lead">Yaani explains the terms that cost you money, aloud and in Hindi or English. Then it checks you really understood. Only then does the Agree button work.</p>
+            <p className="lead">Yaani explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it checks you really understood. Only then does the Agree button work.</p>
             <div className="actions"><a className="button" href={LOAN_SITE}>Try it on a loan</a><a className="button second" href={GYM_SITE}>Try it on a gym</a></div>
           </div>
           <div className="clause">

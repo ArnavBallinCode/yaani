@@ -1,5 +1,5 @@
 /** Languages with scripts today. Adding "mr" here makes the compiler list every script that still needs it. */
-export const LANGS = ["en", "hi"] as const;
+export const LANGS = ["en", "hi", "mr"] as const;
 export type Lang = (typeof LANGS)[number];
 export type Localized = Readonly<Record<Lang, string>>;
 

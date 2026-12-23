@@ -204,6 +204,17 @@ function needsPrism(question: AmountQuestion | CheckVersion, { verdict }: GradeR
 const rupees = new Intl.NumberFormat("en-IN");
 const money = (value: number) => `₹${rupees.format(value)}`;
 
+const READ_BACK: Readonly<Record<Lang, (amount: number) => string>> = {
+  en: (amount) => `I heard ${money(amount)}. Is that what you said?`,
+  hi: (amount) => `मैंने ${rupees.format(amount)} रुपये सुना। क्या आपने यही कहा?`,
+  mr: (amount) => `मी ${rupees.format(amount)} रुपये ऐकलं. तुम्ही हेच म्हणालात का?`,
+};
+const UNITS: Readonly<Record<Lang, Record<"months" | "days", string>>> = {
+  en: { months: "months", days: "days" },
+  hi: { months: "महीने", days: "दिन" },
+  mr: { months: "महिने", days: "दिवस" },
+};
+
 export function viewOf(session: Session, heard: string | null = null): View {
   const { docId, lang, shown } = session;
   const doc: PublicDoc = publicDocs[docId];
@@ -215,7 +226,7 @@ export function viewOf(session: Session, heard: string | null = null): View {
   const truth = money(guessStep.truth);
   const line = (key: string) => lineFor(docId, key, lang);
   const readBack = shown.readBack === null ? null : {
-    text: lang === "hi" ? `मैंने ${rupees.format(shown.readBack)} रुपये सुना। क्या आपने यही कहा?` : `I heard ${money(shown.readBack)}. Is that what you said?`,
+    text: READ_BACK[lang](shown.readBack),
     clip: null,
   };
   const isOver = session.status !== "active";
@@ -248,7 +259,7 @@ export function resultOf(session: Pick<Session, "docId" | "lang" | "guess">, gue
     headline: resultHeadline(session.docId, session.guess).text[session.lang], guess, truth,
     facts: SHOWN_FACTS[session.docId].map((id) => {
       const { label, value, unit, quotes } = facts[id]!;
-      const text = unit === "rupees" ? money(value) : unit.startsWith("percent") ? `${value}%` : session.lang === "hi" ? `${value} ${unit === "months" ? "महीने" : "दिन"}` : `${value} ${unit}`;
+      const text = unit === "rupees" ? money(value) : unit.startsWith("percent") ? `${value}%` : `${value} ${UNITS[session.lang][unit === "months" ? "months" : "days"]}`;
       return { id, label: label.text[session.lang], value: text, quote: quotes[0]!.text };
     }),
   };

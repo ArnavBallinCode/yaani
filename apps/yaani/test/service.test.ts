@@ -110,6 +110,16 @@ describe("the loan flow", () => {
     expect(view).toMatchObject({ status: "passed", result: { guess: "₹80,000" } });
   });
 
+  test("both flows work in Marathi, and a question gets the exact line", async () => {
+    const { deps } = setup();
+    const view = await play(deps, await begin(deps, { lang: "mr" }), "ऐंशी हजार", next, next, next, next, "व्याज किती आहे?");
+    expect(view).toMatchObject({ verdict: "question", quotes: ["Interest is charged at 22% per annum on a reducing balance basis."] });
+    expect(await play(deps, view, "3,600 रुपये", "हजार रुपये")).toMatchObject({ status: "passed", result: { guess: "₹80,000" } });
+    const { deps: gym } = setup({ prism: { yes: 0.95, reason_match: 0.95 } });
+    const joining = await start(gym, { sitekey: "demo_gym", docId: "dumroo-gym-v1", lang: "mr", parent: "https://dumroo-sample-fitness.netlify.app" });
+    expect(await play(gym, joining, "अठरा हजार", next, next, next, next, "हो", "उरलेल्या महिन्यांची अर्धी फी")).toMatchObject({ status: "passed" });
+  });
+
   test("the gym flow works, and its first follow-up takes the reason", async () => {
     const { deps } = setup({ prism: { yes: 0.95, reason_match: 0.95 } });
     let view = await start(deps, { sitekey: "demo_gym", docId: "dumroo-gym-v1", lang: "en", parent: "https://dumroo-sample-fitness.netlify.app" });

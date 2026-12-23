@@ -40,97 +40,114 @@ const monthsLeft = { first: termMonths - monthsUsed.first, retry: termMonths - m
 const allRemaining = { first: monthsLeft.first * monthlyFee, retry: monthsLeft.retry * monthlyFee };
 
 const facts = {
-  joiningFee: { kind: "stated", value: joiningFee, unit: "rupees", label: draft("Joining fee, once", "जॉइनिंग फ़ीस, एक बार"), quotes: [quotes.joining] },
-  monthlyFee: { kind: "stated", value: monthlyFee, unit: "rupees", label: draft("Monthly fee", "हर महीने की फ़ीस"), quotes: [quotes.monthly] },
-  termMonths: { kind: "stated", value: termMonths, unit: "months", label: draft("Minimum term", "कम से कम इतने महीने"), quotes: [quotes.term] },
+  joiningFee: { kind: "stated", value: joiningFee, unit: "rupees", label: draft("Joining fee, once", "जॉइनिंग फ़ीस, एक बार", "जॉइनिंग फी, एकदाच"), quotes: [quotes.joining] },
+  monthlyFee: { kind: "stated", value: monthlyFee, unit: "rupees", label: draft("Monthly fee", "हर महीने की फ़ीस", "महिन्याची फी"), quotes: [quotes.monthly] },
+  termMonths: { kind: "stated", value: termMonths, unit: "months", label: draft("Minimum term", "कम से कम इतने महीने", "कमीत कमी इतके महिने"), quotes: [quotes.term] },
   firstYearTotal: {
-    kind: "computed", value: firstYearTotal, unit: "rupees", label: draft("First-year total", "पहले साल का कुल खर्च"),
+    kind: "computed", value: firstYearTotal, unit: "rupees", label: draft("First-year total", "पहले साल का कुल खर्च", "पहिल्या वर्षाचा एकूण खर्च"),
     formula: "joining fee + 12 x monthly fee", quotes: [quotes.joining, quotes.monthly],
   },
-  leavePercent: { kind: "stated", value: leavePercent, unit: "percent", label: draft("Leaving early, share of the remaining months' fees", "बीच में छोड़ने पर, बाकी महीनों की फ़ीस का हिस्सा"), quotes: [quotes.leave] },
+  leavePercent: { kind: "stated", value: leavePercent, unit: "percent", label: draft("Leaving early, share of the remaining months' fees", "बीच में छोड़ने पर, बाकी महीनों की फ़ीस का हिस्सा", "मध्येच सोडल्यास, उरलेल्या महिन्यांच्या फीचा हिस्सा"), quotes: [quotes.leave] },
   exitFeeAfter3Months: {
-    kind: "computed", value: fee.first, unit: "rupees", label: draft("Leaving after 3 months", "3 महीने बाद छोड़ने पर"),
+    kind: "computed", value: fee.first, unit: "rupees", label: draft("Leaving after 3 months", "3 महीने बाद छोड़ने पर", "3 महिन्यांनंतर सोडल्यास"),
     formula: "50% x (12 - 3) x monthly fee", quotes: [quotes.leave, quotes.monthly, quotes.term],
   },
   exitFeeAfter6Months: {
-    kind: "computed", value: fee.retry, unit: "rupees", label: draft("Leaving after 6 months", "6 महीने बाद छोड़ने पर"),
+    kind: "computed", value: fee.retry, unit: "rupees", label: draft("Leaving after 6 months", "6 महीने बाद छोड़ने पर", "6 महिन्यांनंतर सोडल्यास"),
     formula: "50% x (12 - 6) x monthly fee", quotes: [quotes.leave, quotes.monthly, quotes.term],
   },
-  renewalMonths: { kind: "stated", value: renewalMonths, unit: "months", label: draft("Renews for", "आगे बढ़ेगी"), quotes: [quotes.renew] },
-  noticeDays: { kind: "stated", value: noticeDays, unit: "days", label: draft("Days' notice to stop renewal", "रोकने के लिए इतने दिन पहले बताएँ"), quotes: [quotes.renew] },
+  renewalMonths: { kind: "stated", value: renewalMonths, unit: "months", label: draft("Renews for", "आगे बढ़ेगी", "पुढे चालू राहील"), quotes: [quotes.renew] },
+  noticeDays: { kind: "stated", value: noticeDays, unit: "days", label: draft("Days' notice to stop renewal", "रोकने के लिए इतने दिन पहले बताएँ", "थांबवण्यासाठी इतके दिवस आधी सांगा"), quotes: [quotes.renew] },
 } as const satisfies Record<string, Fact>;
 
 const scripts = {
   "gym.guess": draft(
     `It's ${rs(monthlyFee)} a month. How much will you have paid by the end of the first year?`,
     `इसकी फ़ीस ${n(monthlyFee)} रुपये महीना है। पहले साल के आख़िर तक आप कुल कितने पैसे दे चुके होंगे?`,
+    `याची फी महिन्याला ${n(monthlyFee)} रुपये आहे. पहिलं वर्ष संपेपर्यंत तुम्ही एकूण किती पैसे भरलेले असतील?`,
   ),
   "gym.reveal_wrong": draft(
     `Actually, it's ${rs(firstYearTotal)}. That's ${termMonths} months at ${rs(monthlyFee)}, plus a ${rs(joiningFee)} joining fee.`,
     `असल में ${n(firstYearTotal)} रुपये। ${termMonths} महीने तक ${n(monthlyFee)} रुपये, और ऊपर से ${n(joiningFee)} रुपये जॉइनिंग फ़ीस।`,
+    `खरं तर ${n(firstYearTotal)} रुपये. ${termMonths} महिने ${n(monthlyFee)} रुपये, आणि वर ${n(joiningFee)} रुपये जॉइनिंग फी.`,
   ),
   "gym.reveal_right": draft(
     `That's right, ${rs(firstYearTotal)}. It includes the ${rs(joiningFee)} joining fee.`,
     `बिल्कुल सही, ${n(firstYearTotal)} रुपये। इसमें ${n(joiningFee)} रुपये की जॉइनिंग फ़ीस भी है।`,
+    `अगदी बरोबर, ${n(firstYearTotal)} रुपये. यात ${n(joiningFee)} रुपये जॉइनिंग फी पण आहे.`,
   ),
   "gym.term": draft(
     `You're joining for at least ${termMonths} months.`,
     `आप कम से कम ${termMonths} महीने के लिए जुड़ रहे हैं।`,
+    `तुम्ही कमीत कमी ${termMonths} महिन्यांसाठी जॉइन करत आहात.`,
   ),
   "gym.leave": draft(
     "If you leave before that, you pay half the fees for the months that are left.",
     "उससे पहले छोड़ने पर, जितने महीने बचे हैं उनकी आधी फ़ीस देनी होगी।",
+    "त्याआधी सोडलं, तर जितके महिने उरले आहेत त्यांची अर्धी फी द्यावी लागेल.",
   ),
   "gym.renew": draft(
     `It continues for another ${renewalMonths} months unless you cancel at least ${noticeDays} days before it ends.`,
     `ख़त्म होने से कम से कम ${noticeDays} दिन पहले रद्द नहीं किया, तो मेंबरशिप ${renewalMonths} महीने और चलेगी।`,
+    `संपण्याच्या कमीत कमी ${noticeDays} दिवस आधी रद्द केलं नाही, तर मेंबरशिप आणखी ${renewalMonths} महिने चालू राहील.`,
   ),
 
   "gym.check1": draft(
     `Suppose you stop after ${monthsUsed.first} months and cancel. Do you pay anything more?`,
     `मान लीजिए आप ${monthsUsed.first} महीने बाद जिम छोड़कर मेंबरशिप रद्द कर देते हैं। क्या आपको और पैसे देने होंगे?`,
+    `समजा तुम्ही ${monthsUsed.first} महिन्यांनंतर जिम सोडून मेंबरशिप रद्द केली. तुम्हाला आणखी पैसे द्यावे लागतील का?`,
   ),
-  "gym.check1_followup": draft("How much, or how is it worked out?", "कितने पैसे, या उसका हिसाब कैसे लगता है?"),
+  "gym.check1_followup": draft("How much, or how is it worked out?", "कितने पैसे, या उसका हिसाब कैसे लगता है?", "किती पैसे, किंवा त्याचा हिशोब कसा होतो?"),
   "gym.check1_near_miss": draft(
     `Think about all the months that are left. How much is it in total, if you leave after ${monthsUsed.first} months?`,
     `जितने महीने बचे हैं, सबको गिनिए। ${monthsUsed.first} महीने बाद छोड़ने पर कुल कितने रुपये होंगे?`,
+    `जितके महिने उरले आहेत, ते सगळे मोजा. ${monthsUsed.first} महिन्यांनंतर सोडलं, तर एकूण किती रुपये होतील?`,
   ),
   "gym.check1_outage": draft(
     `How much would you pay to leave after ${monthsUsed.first} months?`,
     `${monthsUsed.first} महीने बाद छोड़ने पर आपको कितने रुपये देने होंगे?`,
+    `${monthsUsed.first} महिन्यांनंतर सोडलं, तर तुम्हाला किती रुपये द्यावे लागतील?`,
   ),
   "gym.check1_mistake_all_remaining": draft(
     `That's the full fee for the ${monthsLeft.first} months left. You pay half of it, ${rs(fee.first)}.`,
     `ये तो बचे हुए ${monthsLeft.first} महीनों की पूरी फ़ीस है। आपको इसकी आधी देनी होगी, यानी ${n(fee.first)} रुपये।`,
+    `ही तर उरलेल्या ${monthsLeft.first} महिन्यांची पूर्ण फी आहे. तुम्हाला याच्या अर्धी द्यावी लागेल, म्हणजे ${n(fee.first)} रुपये.`,
   ),
   "gym.check1_reexplain": draft(
     `Count the months you won't use, then take half their fees. Leave after ${monthsUsed.first} months and ${monthsLeft.first} are left. Their fees come to ${rs(allRemaining.first)}, so you pay ${rs(fee.first)}.`,
     `जो महीने बचे हैं उन्हें गिनिए, फिर उनकी फ़ीस का आधा कीजिए। ${monthsUsed.first} महीने बाद छोड़ा, तो ${monthsLeft.first} महीने बचे। उनकी फ़ीस ${n(allRemaining.first)} रुपये हुई, इसलिए आप ${n(fee.first)} रुपये देंगे।`,
+    `जे महिने उरले आहेत ते मोजा, मग त्यांच्या फीचे अर्धे करा. ${monthsUsed.first} महिन्यांनंतर सोडलं, तर ${monthsLeft.first} महिने उरले. त्यांची फी ${n(allRemaining.first)} रुपये झाली, म्हणून तुम्ही ${n(fee.first)} रुपये द्याल.`,
   ),
   "gym.check1_retry": draft(
     `Now suppose you cancel after ${monthsUsed.retry} months. Do you pay anything more, and how much?`,
     `अब मान लीजिए आप ${monthsUsed.retry} महीने बाद मेंबरशिप रद्द करते हैं। क्या और पैसे देने होंगे, और कितने?`,
+    `आता समजा तुम्ही ${monthsUsed.retry} महिन्यांनंतर मेंबरशिप रद्द केली. आणखी पैसे द्यावे लागतील का, आणि किती?`,
   ),
-  "gym.check1_retry_followup": draft("How many rupees would that be?", "वो कितने रुपये होंगे?"),
+  "gym.check1_retry_followup": draft("How many rupees would that be?", "वो कितने रुपये होंगे?", "ते किती रुपये होतील?"),
   "gym.check1_retry_near_miss": draft(
     `Think about all the months that are left. How much is it in total, if you leave after ${monthsUsed.retry} months?`,
     `जितने महीने बचे हैं, सबको गिनिए। ${monthsUsed.retry} महीने बाद छोड़ने पर कुल कितने रुपये होंगे?`,
+    `जितके महिने उरले आहेत, ते सगळे मोजा. ${monthsUsed.retry} महिन्यांनंतर सोडलं, तर एकूण किती रुपये होतील?`,
   ),
   "gym.check1_retry_outage": draft(
     `Now, how much would you pay to leave after ${monthsUsed.retry} months?`,
     `अब बताइए, ${monthsUsed.retry} महीने बाद छोड़ने पर आपको कितने रुपये देने होंगे?`,
+    `आता सांगा, ${monthsUsed.retry} महिन्यांनंतर सोडलं, तर तुम्हाला किती रुपये द्यावे लागतील?`,
   ),
   "gym.check1_retry_mistake_all_remaining": draft(
     `That's the full fee for the ${monthsLeft.retry} months left. You pay half of it, ${rs(fee.retry)}.`,
     `ये तो बचे हुए ${monthsLeft.retry} महीनों की पूरी फ़ीस है। आपको इसकी आधी देनी होगी, यानी ${n(fee.retry)} रुपये।`,
+    `ही तर उरलेल्या ${monthsLeft.retry} महिन्यांची पूर्ण फी आहे. तुम्हाला याच्या अर्धी द्यावी लागेल, म्हणजे ${n(fee.retry)} रुपये.`,
   ),
   "gym.check1_retry_mistake_first_answer": draft(
     `That was for leaving after ${monthsUsed.first} months. After ${monthsUsed.retry} months, you pay ${rs(fee.retry)}.`,
     `वो तो ${monthsUsed.first} महीने बाद छोड़ने का हिसाब था। ${monthsUsed.retry} महीने बाद छोड़ने पर ${n(fee.retry)} रुपये देने होंगे।`,
+    `तो तर ${monthsUsed.first} महिन्यांनंतर सोडण्याचा हिशोब होता. ${monthsUsed.retry} महिन्यांनंतर सोडलं, तर ${n(fee.retry)} रुपये द्यावे लागतील.`,
   ),
   "gym.check1_answer": draft(
     `Leave after ${monthsUsed.retry} months and ${monthsLeft.retry} are left. Half of their fees is ${rs(fee.retry)}.`,
     `${monthsUsed.retry} महीने बाद छोड़ा, तो ${monthsLeft.retry} महीने बचे। उनकी आधी फ़ीस ${n(fee.retry)} रुपये होती है।`,
+    `${monthsUsed.retry} महिन्यांनंतर सोडलं, तर ${monthsLeft.retry} महिने उरले. त्यांची अर्धी फी ${n(fee.retry)} रुपये होते.`,
   ),
 } as const satisfies Record<string, Script>;
 
@@ -211,18 +228,22 @@ export const gymFixture = {
     expected_more: draft(
       "You expected to pay {difference} more than you will in the first year. Now you know before joining.",
       "आपने जितना सोचा था, पहले साल में उससे {difference} कम लगेंगे। अब जुड़ने से पहले आपको ये पता है।",
+      "तुम्हाला वाटलं होतं त्यापेक्षा पहिल्या वर्षी {difference} कमी लागतील. आता जॉइन करण्याआधी तुम्हाला हे माहीत आहे.",
     ),
     expected_less: draft(
       "You expected to pay {difference} less than you will in the first year. Now you know before joining.",
       "आपने जितना सोचा था, पहले साल में उससे {difference} ज़्यादा लगेंगे। अब जुड़ने से पहले आपको ये पता है।",
+      "तुम्हाला वाटलं होतं त्यापेक्षा पहिल्या वर्षी {difference} जास्त लागतील. आता जॉइन करण्याआधी तुम्हाला हे माहीत आहे.",
     ),
     right: draft(
       `You read this one correctly. The first year costs you ${rs(firstYearTotal)} in total.`,
       `आपने इसे सही समझा। पहले साल का कुल खर्च ${n(firstYearTotal)} रुपये है।`,
+      `तुम्हाला हे बरोबर समजलं. पहिल्या वर्षाचा एकूण खर्च ${n(firstYearTotal)} रुपये आहे.`,
     ),
     no_number: draft(
       `The first year costs you ${rs(firstYearTotal)} in total.`,
       `पहले साल का कुल खर्च ${n(firstYearTotal)} रुपये है।`,
+      `पहिल्या वर्षाचा एकूण खर्च ${n(firstYearTotal)} रुपये आहे.`,
     ),
   },
 } as const satisfies ServerFixture<Key>;
