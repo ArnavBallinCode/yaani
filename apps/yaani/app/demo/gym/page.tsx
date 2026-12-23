@@ -1,12 +1,17 @@
-import { clauses, yaaniUrl } from "@yaani/demo-kit";
+import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
 import Script from "next/script";
+import { clauses } from "@/lib/demo";
+import "../demo.css";
 
-export const dynamic = "force-dynamic";
+const font = Archivo({ subsets: ["latin"], axes: ["wdth"], display: "swap" });
+
+export const metadata: Metadata = { title: "Dumroo Sample Fitness", description: "Fictional demo. Not a real gym.", robots: { index: false } };
 
 export default function GymPage() {
   return (
-    <>
-      <p className="sample">Sample company for a demo. Not a real gym.</p>
+    <div className={`demo gym ${font.className}`}>
+      <p className="sample-note">Sample company for a demo. Not a real gym.</p>
       <main className="page">
         <section className="offer">
           <p className="brand">Dumroo Sample Fitness</p>
@@ -19,13 +24,13 @@ export default function GymPage() {
             {clauses("dumroo-gym-v1").map(({ heading, text }) => <li key={heading}><b>{heading}.</b> <span>{text}</span></li>)}
           </ol>
         </section>
-        <form className="agree" action="/apply" method="post">
+        <form className="agree" action="/demo/gym/apply" method="post">
           <div className="yaani" data-sitekey="demo_gym" />
           <button type="submit">Join the gym</button>
           <p>This button works once you&apos;ve gone through the terms.</p>
         </form>
       </main>
-      <Script src={`${yaaniUrl()}/v1.js`} strategy="afterInteractive" />
-    </>
+      <Script src="/v1.js" strategy="afterInteractive" />
+    </div>
   );
 }

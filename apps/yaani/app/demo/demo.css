@@ -1,0 +1,39 @@
+/* The two sample companies. Each has its own look, so it's clear Yaani is a guest on someone else's page. */
+.demo { min-height: 100vh; min-height: 100dvh; font-size: 18px; line-height: 1.5; color: var(--text); background: var(--back); }
+.loan { --brand: #0a5c55; --back: #e4efec; --text: #17211f; --action: #0a5c55; --off: #e3e8e6; --off-text: #5d6966; --aside: #55615e; --ring: #0a5c55; }
+.gym { --brand: #c2331f; --back: #c2331f; --text: #fff; --action: #211a1d; --off: #ebe7e6; --off-text: #6b6063; --aside: #62575a; --ring: #fff; }
+.demo .page { max-width: 1180px; margin: 0 auto; padding: 12px clamp(18px, 4vw, 40px) 72px; display: grid; gap: 36px; }
+.demo .easy { margin-top: 14px; font-size: 21px; max-width: 26em; }
+.demo .terms h2 { font-size: 20px; }
+.demo .terms ol { margin: 10px 0 0; padding-left: 1.3em; font-size: 15px; line-height: 1.65; max-width: 42em; }
+.demo .terms li + li { margin-top: 7px; }
+.demo .agree { background: #fff; border-radius: 18px; overflow: hidden; align-self: start; }
+.demo .yaani { min-height: 420px; }
+.demo .agree > button { display: block; width: calc(100% - 44px); min-height: 58px; margin: 6px 22px 0; border: 0; border-radius: 12px; background: var(--action); color: #fff; font-size: 20px; font-weight: 700; }
+.demo .agree > button:disabled { background: var(--off); color: var(--off-text); cursor: not-allowed; opacity: 1; }
+.demo .agree > p { padding: 10px 22px 22px; font-size: 16px; color: var(--aside); }
+.demo :focus-visible { outline-color: var(--ring); }
+
+.loan .top { display: flex; align-items: baseline; gap: 8px; max-width: 1180px; margin: 0 auto; padding: 20px clamp(18px, 4vw, 40px); color: var(--brand); }
+.loan .top strong { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.loan .offer h1 { font-size: clamp(76px, 15vw, 148px); line-height: 0.95; letter-spacing: -0.05em; font-weight: 800; color: var(--brand); }
+.loan .offer small { display: block; font-size: 22px; line-height: 1.4; letter-spacing: 0; font-weight: 600; color: var(--text); }
+.loan .terms ol { color: #46524f; }
+.loan .agree { box-shadow: 0 24px 60px -30px rgb(10 92 85 / 0.5); }
+
+.gym .page { padding-top: 28px; }
+.gym .brand { font-weight: 700; font-size: 20px; }
+.gym .offer h1 { margin-top: 28px; font-size: clamp(54px, 9.5vw, 116px); line-height: 0.88; letter-spacing: -0.03em; font-weight: 900; font-stretch: 72%; text-wrap: balance; }
+.gym .easy { margin-top: 22px; max-width: 24em; }
+.gym .terms { padding: 22px 24px; border-radius: 14px; background: #fff; color: #211a1d; max-width: 44em; }
+.gym .agree { color: #211a1d; }
+.gym .agree :focus-visible { outline-color: var(--brand); }
+
+@media (min-width: 900px) {
+  .demo .page { grid-template-columns: 1fr 440px; column-gap: 64px; align-items: start; }
+  .demo :is(.offer, .terms) { grid-column: 1; }
+  .demo .agree { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
+}
+
+/* Room for Netlify's badge in the bottom corner on phones. */
+@media (max-width: 899px) { .demo { padding-bottom: 72px; } }

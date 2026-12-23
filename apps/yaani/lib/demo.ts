@@ -1,15 +1,19 @@
 // What any website's own server does with Yaani. Shared by the two sample sites. Server only: it uses the site's secret.
+// It goes through the public address with a secret, like any other website, and takes no shortcut into this app.
 import { createHash } from "node:crypto";
 import { publicDocs, type DocId } from "@yaani/core";
+import { sites } from "./sites";
 
-export const yaaniUrl = () => process.env.YAANI_URL ?? (process.env.NODE_ENV === "production" ? "https://yaani-app.netlify.app" : "http://localhost:3000");
+// Never taken from the request: whoever picked the address would be sent the secret.
+const yaaniUrl = () => process.env.YAANI_ORIGIN ?? (process.env.NODE_ENV === "production" ? "https://yaani.angarkar.tech" : "http://localhost:3000");
 
 export type Decision = { readonly ok: true; readonly checks: number } | { readonly ok: false; readonly reason: "missing" | "refused" | "changed" | "down" };
 
 /** Accepts an agreement only if Yaani confirms the token, and confirms it for the exact terms this site shows. */
-export async function checkAgreement(token: unknown, docId: DocId, localSecret: string, send: typeof fetch = fetch): Promise<Decision> {
+export async function checkAgreement(token: unknown, siteKey: "demo_loan" | "demo_gym", send: typeof fetch = fetch): Promise<Decision> {
   if (typeof token !== "string" || !token) return { ok: false, reason: "missing" };
-  const secret = process.env.YAANI_SECRET ?? (process.env.NODE_ENV === "production" ? "" : localSecret);
+  const { docId, secretEnv } = sites[siteKey]!;
+  const secret = process.env[secretEnv] ?? (process.env.NODE_ENV === "production" ? "" : `local-${siteKey}`);
   let result: { success?: boolean; doc_id?: string; doc_hash?: string; checks_passed?: number; error_codes?: string[] };
   try {
     const response = await send(`${yaaniUrl()}/api/v1/siteverify`, {
@@ -34,6 +38,7 @@ const REASONS: Record<Exclude<Decision, { ok: true }>["reason"], string> = {
 
 export interface Outcome {
   readonly company: string;
+  readonly back: string;
   readonly accent: string;
   readonly font: string;
   readonly accepted: string;
@@ -41,13 +46,13 @@ export interface Outcome {
 }
 
 /** The page shown after the form is sent. Built on the server from the decision, so an address can't fake it. */
-export function outcomePage(decision: Decision, { company, accent, font, accepted, next }: Outcome): Response {
+export function outcomePage(decision: Decision, { company, back, accent, font, accepted, next }: Outcome): Response {
   const [title, text] = decision.ok ? [accepted, `${next} Our server checked with Yaani first: you answered ${decision.checks} ${decision.checks === 1 ? "question" : "questions"} correctly.`] : ["Not agreed yet", REASONS[decision.reason]];
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${title} | ${company}</title><style>
 body{margin:0;min-height:100vh;display:grid;align-content:center;font:20px/1.5 ${font};color:#17191e;background:#fff}
 main{max-width:620px;padding:32px 24px;margin:0 auto}p{margin:18px 0 0}h1{margin:0;font-size:clamp(38px,8vw,60px);line-height:1.05;letter-spacing:-.03em;color:${decision.ok ? accent : "#17191e"}}
 a{display:inline-flex;align-items:center;min-height:52px;margin-top:28px;padding:0 22px;border-radius:10px;background:${accent};color:#fff;font-weight:600;text-decoration:none}small{display:block;margin-top:40px;color:#5a5f6b;font-size:16px}</style></head>
-<body><main><h1>${title}</h1><p>${text}</p><a href="/">Back to the offer</a><small>${company} is a sample company. Nothing real was agreed, and no money will move.</small></main></body></html>`;
+<body><main><h1>${title}</h1><p>${text}</p><a href="${back}">Back to the offer</a><small>${company} is a sample company. Nothing real was agreed, and no money will move.</small></main></body></html>`;
   return new Response(html, { status: decision.ok ? 200 : 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
