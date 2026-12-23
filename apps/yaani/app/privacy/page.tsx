@@ -15,6 +15,11 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "Yaani saves your progress so the check can finish: which step you're on, your guess and how many tries each question took. It doesn't hold your words, and it can't be opened after two hours.",
     "When you finish, Yaani makes a receipt with your guess, how each question went and the time. It has no name, phone number or email. Anyone with its link can open it, and it stays until you press “Delete this receipt”.",
   ]],
+  ["The developer portal", [
+    "A business that uses the portal gives Yaani its company name, its terms, the questions it approves and its website addresses. Yaani keeps them until the business deletes the document. A PDF is read once and not kept, only its text.",
+    "The terms go to Sarvam AI to suggest clauses. Once published, the terms and questions can be seen by anyone who opens the check, because customers have to read them.",
+    "There is no email or password. One cookie keeps the business signed in, and Yaani stores only a scrambled form of its key. After a document is deleted, the published terms stay behind the receipts that customers already have.",
+  ]],
   ["Limits on use", [
     "To stop misuse, Yaani counts how many requests come from an internet connection. It stores a scrambled form of the address that changes every day, not the address itself.",
   ]],
@@ -23,7 +28,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "Yaani's use of information received from the browser follows the Chrome Web Store User Data Policy, including the Limited Use requirements.",
   ]],
   ["Other companies involved", [
-    "Sarvam AI provides the speech, translation and language models. Netlify hosts the site and stores receipts. Each handles information under its own privacy policy.",
+    "Sarvam AI provides the speech, translation and language models. Netlify hosts the site and stores what Yaani keeps. Each handles information under its own privacy policy.",
   ]],
 ];
 

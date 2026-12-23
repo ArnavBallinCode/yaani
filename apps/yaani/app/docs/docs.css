@@ -3,18 +3,18 @@
 .devdocs main > p { color: var(--soft); font-size: 21px; }
 .devdocs section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
 .devdocs h2 { font-size: 30px; line-height: 1.1; letter-spacing: -.025em; }
-.devdocs .options, .devdocs label, .devdocs .example > div { display: flex; align-items: center; gap: 10px; }
+.devdocs .options, .devdocs label, .example > div { display: flex; align-items: center; gap: 10px; }
 .devdocs .options { flex-wrap: wrap; gap: 0 28px; }
 .devdocs label, .devdocs summary { cursor: pointer; padding-block: 8px; font-weight: 600; }
 .devdocs input { margin: 0; width: 19px; height: 19px; accent-color: var(--pen); }
-.devdocs .example { background: #171b27; color: #edf1ff; border-radius: 12px; }
-.devdocs .example > div { padding: 4px 16px; border-bottom: 1px solid #393e4b; font-size: 16px; color: #c6ccdf; }
-.devdocs .example [role=status] { margin-left: auto; color: #ffe573; }
-.devdocs button { min-height: 44px; background: transparent; border: 0; font-weight: 600; color: white; }
-.devdocs button:hover { text-decoration: underline; }
-.devdocs .example :focus-visible { outline-color: var(--marker); outline-offset: -3px; }
-.devdocs code { font: 14px/1.7 ui-monospace, monospace; overflow-wrap: anywhere; }
-.devdocs pre { margin: 0; padding: 18px; white-space: pre-wrap; }
+.example { background: #171b27; color: #edf1ff; border-radius: 12px; }
+.example > div { padding: 4px 16px; border-bottom: 1px solid #393e4b; font-size: 16px; color: #c6ccdf; }
+.example [role=status] { margin-left: auto; color: #ffe573; }
+.example button { min-height: 44px; background: transparent; border: 0; font-weight: 600; color: white; }
+.example button:hover { text-decoration: underline; }
+.example :focus-visible { outline-color: var(--marker); outline-offset: -3px; }
+.devdocs code, .example code { font: 14px/1.7 ui-monospace, monospace; overflow-wrap: anywhere; }
+.example pre { margin: 0; padding: 18px; white-space: pre-wrap; }
 .devdocs .hint { color: var(--soft); font-size: 16px; }
 .devdocs details { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .devdocs details > :not(summary) { margin-block: 14px; }

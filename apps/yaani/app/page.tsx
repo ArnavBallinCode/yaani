@@ -19,7 +19,7 @@ export default function Home() {
       <div className="site">
         <header className="nav">
           <a className="wordmark" href="/"><mark>yaani</mark></a>
-          <nav><a href="#try">Try it</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a></nav>
+          <nav><a href="#try">Try it</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a><a href="/portal">Portal</a></nav>
         </header>
         <section className="hero">
           <div>
@@ -72,7 +72,8 @@ export default function Home() {
 
       <section className="site block" id="add">
         <h2>Add the check to a page that asks people to agree.</h2>
-        <p className="sub">Register your site and document first. After a pass, your server checks a one-time token. <a href="/docs#check">See the setup guide</a>.</p>
+        <p className="sub">Add your terms, approve the questions Yaani writes, and get a site key. After a pass, your server checks a one-time token. <a href="/docs#check">See the setup guide</a>.</p>
+        <div className="actions"><a className="button" href="/portal">Open the portal</a></div>
         <pre className="snippet" tabIndex={0}><code>{SNIPPET}</code></pre>
         <ul className="pages">
           <li><a href="/demo/loan"><strong>Udaan Sample Finance</strong>A ₹80,000 loan with a fee that&apos;s cut first</a></li>

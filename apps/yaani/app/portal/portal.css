@@ -1,0 +1,64 @@
+/* The terms lie on the left like the paper they are. Everything the business decides is on the right. */
+.portal h1 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 650; text-wrap: balance; overflow-wrap: anywhere; }
+.portal h2 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 650; }
+.portal h3 { font-size: 19px; line-height: 1.35; font-weight: 650; }
+.portal h3 span { font-weight: 400; color: var(--soft); }
+.portal .nav nav { align-items: center; }
+.portal .lead { font-size: 21px; line-height: 1.45; max-width: 32em; }
+.portal .text { min-height: 44px; padding: 0; border: 0; background: none; color: var(--pen); font-size: 17px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; justify-self: start; }
+.portal .danger { color: var(--soft); }
+.portal label { font-weight: 600; font-size: 17px; }
+.portal :is(input:not([type="file"]), textarea, select) { width: 100%; min-width: 0; min-height: 52px; padding: 10px 14px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-weight: 400; }
+.portal textarea { line-height: 1.55; resize: vertical; }
+.portal .fine { max-width: 44em; }
+.over { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; }
+
+.start { max-width: 720px; margin: clamp(16px, 4vw, 48px) auto 120px; display: grid; gap: 56px; }
+.start section, .new { display: grid; gap: 18px; }
+.start .primary { justify-self: start; }
+.enter { display: grid; gap: 8px; }
+.enter > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.start .enter { margin-top: 18px; padding-top: 24px; border-top: 1px solid var(--line); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows a { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); font-size: 20px; overflow-wrap: anywhere; }
+.rows span { color: var(--soft); font-size: 17px; }
+.new label { margin-bottom: -10px; }
+.new .over label { margin: 0; }
+.file { position: relative; min-height: 44px; display: inline-flex; align-items: center; color: var(--pen); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file:focus-within { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 6px; }
+
+.desk { display: grid; gap: 48px 64px; padding-block: 12px 120px; }
+.paper { font-size: 17px; line-height: 1.7; }
+.paper > p { margin-top: 12px; overflow-wrap: anywhere; }
+.paper .fine { margin: 10px 0 18px; }
+.line { cursor: pointer; text-decoration: underline dotted var(--pen) 1.5px; text-underline-offset: 5px; }
+.line:hover { background: var(--desk); }
+.line[aria-disabled="true"] { cursor: default; text-decoration: none; background: none; }
+.rewrite { display: grid; gap: 14px; margin-top: 18px; }
+.work { display: grid; gap: 48px; align-content: start; }
+.work section { display: grid; gap: 18px; min-width: 0; }
+.clauses { list-style: none; margin: 0; padding: 0; display: grid; }
+.clauses > li { display: grid; gap: 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+.said { display: grid; gap: 10px; }
+.said p { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 14px; }
+.said span { color: var(--soft); font-size: 15px; line-height: 27px; }
+.said strong { font-weight: 600; }
+.said b { grid-column: 2; color: var(--good); font-variant-numeric: tabular-nums; }
+.done { min-height: 44px; display: inline-flex; align-items: center; color: var(--good); font-weight: 650; }
+.portal .links .primary { min-height: 44px; padding: 0 20px; background: var(--pen); color: #fff; text-decoration: none; font-weight: 600; border-radius: 10px; }
+.portal .links { align-items: center; }
+.clause-form { display: grid; gap: 16px; }
+.clause-form label { display: grid; gap: 6px; }
+.clause-form blockquote { font-size: 17px; line-height: 1.65; }
+.adding { padding-top: 22px; border-top: 1px solid var(--line); }
+.origins { list-style: none; margin: 0; padding: 0; }
+.origins li { display: flex; justify-content: space-between; align-items: center; gap: 16px; overflow-wrap: anywhere; }
+.live { display: grid; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line); }
+.live > * { min-width: 0; }
+.live summary { cursor: pointer; font-weight: 600; padding-block: 8px; }
+.live details > :not(summary) { margin-top: 12px; }
+@media (min-width: 1000px) {
+  .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .paper { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding-right: 20px; }
+}
