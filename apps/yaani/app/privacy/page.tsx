@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Yaani: privacy", description: "What Yaani reads, where it goes and what it keeps." };
+
+/** The extension's store listing links here, so this must match what the code does and the store's data answers. */
+const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
+  ["The browser extension and page summaries", [
+    "The extension reads a page only when you ask, by pressing its button or choosing “Explain with Yaani”. It reads the text of that page, or only the part you selected. It never runs on other pages and doesn't record which sites you visit.",
+    "That text goes over a secure connection to Yaani's server, and from there to Sarvam AI, which finds the costly terms, translates them and speaks them. Yaani doesn't save the text or the summary, and doesn't write either to its logs.",
+    "Don't use it on pages with private details, such as your bank account, health records or messages.",
+    "The extension keeps one thing on your computer: a note that you've seen its first message. The text you asked about is held only until the panel opens.",
+  ]],
+  ["Checks on a company's page", [
+    "When you answer by voice, the recording goes to Sarvam AI to be turned into text. Yaani doesn't keep the recording, and doesn't keep what you said or typed.",
+    "Yaani saves your progress so the check can finish: which step you're on, your guess and how many tries each question took. It doesn't hold your words, and it can't be opened after two hours.",
+    "When you finish, Yaani makes a receipt with your guess, how each question went and the time. It has no name, phone number or email. Anyone with its link can open it, and it stays until you press “Delete this receipt”.",
+  ]],
+  ["Limits on use", [
+    "To stop misuse, Yaani counts how many requests come from an internet connection. It stores a scrambled form of the address that changes every day, not the address itself.",
+  ]],
+  ["What Yaani never does", [
+    "It doesn't sell your information, show ads, use your text for anything except the explanation you asked for, or use it to decide whether you can get a loan or credit.",
+    "Yaani's use of information received from the browser follows the Chrome Web Store User Data Policy, including the Limited Use requirements.",
+  ]],
+  ["Other companies involved", [
+    "Sarvam AI provides the speech, translation and language models. Netlify hosts the site and stores receipts. Each handles information under its own privacy policy.",
+  ]],
+];
+
+export default function PrivacyPage() {
+  return (
+    <main className="site block privacy">
+      <a className="wordmark" href="/"><mark>yaani</mark></a>
+      <h1>What Yaani reads, and what it keeps</h1>
+      <p className="lead">Yaani reads terms only when you ask. It doesn&apos;t save the page, your voice or your words.</p>
+      {SECTIONS.map(([heading, lines]) => (
+        <section key={heading}>
+          <h2>{heading}</h2>
+          {lines.map((line) => <p key={line}>{line}</p>)}
+        </section>
+      ))}
+      <p className="fine">Last changed on 23 December 2026.</p>
+    </main>
+  );
+}

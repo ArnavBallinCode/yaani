@@ -33,7 +33,7 @@ As of 23 December 2026.
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |
-| Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store |
+| Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
 | Check I understood, on any page | Next |
 
 **Tested on the live site:** typed passes in both languages, a spoken Hindi pass using recorded test voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
