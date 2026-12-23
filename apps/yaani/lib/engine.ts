@@ -2,11 +2,10 @@
 import type { AmountQuestion, CheckStep, CheckVersion, DocId, Lang, Localized, Pointer, Step, Verdict } from "@yaani/core";
 import { readAmounts } from "@yaani/core";
 import {
-  commonScripts, countVerdict, grade, NEW_POINT, readGuess, resultHeadline, type CheckDoc, type GradeInput, type GradeResult, type PointCount, type PrismResult,
+  commonScripts, countVerdict, grade, NEW_POINT, readAsking, readGuess, resultHeadline, type CheckDoc, type GradeInput, type GradeResult, type PointCount, type PrismResult,
 } from "@yaani/core/server";
 import cueFile from "../audio/cues.json";
 import { effort } from "./effort.mjs";
-import { answerQuestion } from "./questions";
 import type { Sarvam } from "./sarvam";
 import type { Line, Result, View } from "./view";
 
@@ -121,7 +120,7 @@ function advance(doc: CheckDoc, session: Session, now: number, shown: Partial<Sh
 }
 
 /** Applies a verdict: counts it, picks the reply and moves on, asks again or ends with a person. */
-function apply(doc: CheckDoc, session: Session, step: CheckStep, verdict: Verdict, reply: string | null, now: number, extra: { quotes?: readonly string[] } = {}): Session {
+function apply(doc: CheckDoc, session: Session, step: CheckStep, verdict: Verdict, reply: string | null, now: number): Session {
   const count = countVerdict(session.counts[step.id] ?? NEW_POINT, verdict);
   const counted: Session = { ...session, pending: null, counts: { ...session.counts, [step.id]: count } };
   const quotes = step.quotes.map(({ text }) => text);
@@ -146,7 +145,8 @@ function apply(doc: CheckDoc, session: Session, step: CheckStep, verdict: Verdic
     case "ack_only":
       return say(counted, { ...again, feedback: ["ack_only"] });
     case "question":
-      return say(counted, { ...again, feedback: extra.quotes?.length ? [] : ["not_covered"], quotes: extra.quotes ?? [] });
+      // The widget looks up the answer with `askInSession`, then asks this again.
+      return say(counted, again);
     default:
       return reply && reply !== "just_amount" ? say(counted, { verdict, prompt: reply }) : say(counted, { ...again, feedback: [reply ?? "unclear"] });
   }
@@ -167,6 +167,8 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   if (step.kind === "guess") {
     if (answer.type !== "said") return "bad_request";
     if (!/[\p{L}\p{N}]/u.test(answer.original)) return say(session, { verdict: "unclear", feedback: ["unclear"], prompt: step.question });
+    const asking = readAsking(answer.original, session.lang, answer.english);
+    if (asking) return say(session, { verdict: asking === "question" ? "question" : null, prompt: step.question });
     return advance(doc, { ...session, guess: readGuess(answer.original, session.lang, answer.english, step.quotedAmounts) }, now);
   }
 
@@ -178,6 +180,7 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   if (answer.type !== "said") return "bad_request";
 
   const question = questionOf(step, session);
+  if (readAsking(answer.original, session.lang, answer.english) === "repeat") return say(session, { prompt: question.question });
   const input = { question, version: session.version, isFollowUp: session.isFollowUp, original: answer.original, lang: session.lang };
   let result = gradeBoth(input, answer.english);
   if (needsPrism(question, result) && !session.amountsOnly) {
@@ -192,8 +195,7 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   if (result.verdict === "wrong" && answer.spoken && amount !== null) {
     return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount });
   }
-  const quotes = result.verdict === "question" ? answerQuestion(doc, `${answer.original} ${answer.english ?? ""}`, step.quotes.map(({ text }) => text)) : [];
-  return apply(doc, session, step, result.verdict, result.reply, now, { quotes });
+  return apply(doc, session, step, result.verdict, result.reply, now);
 }
 
 /**

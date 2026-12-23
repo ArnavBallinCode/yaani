@@ -50,7 +50,6 @@
   "en/loan.total": "d7d0b9ce69027a67",
   "en/look": "ca55f8bc45c4844f",
   "en/needs_help": "adb6df8b12c9384f",
-  "en/not_covered": "26f809ded4d25e70",
   "en/unclear": "bda31ed4e94f576e",
   "hi/ack_only": "0055ad9ed5273526",
   "hi/correct": "7fbad2343abfeb92",
@@ -103,7 +102,6 @@
   "hi/loan.total": "c2e59f3b71bb1142",
   "hi/look": "3377481912ccc829",
   "hi/needs_help": "bda1677537979efe",
-  "hi/not_covered": "ea4c4c5c6055a44e",
   "hi/unclear": "e38122d3f8a409ae",
   "mr/ack_only": "24c3a3b68862f4db",
   "mr/correct": "315799d1f125a6ce",
@@ -156,6 +154,5 @@
   "mr/loan.total": "a7af31f00d02f32e",
   "mr/look": "f56bb14d809dcba6",
   "mr/needs_help": "f14458cd30aae393",
-  "mr/not_covered": "8cda921253e953bd",
   "mr/unclear": "7306b3c7811d895a"
 }

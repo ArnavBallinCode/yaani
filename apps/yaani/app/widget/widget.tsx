@@ -6,7 +6,7 @@ import { askText } from "@/lib/ask-text";
 import { errorText, uiText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
 import type { ErrorCode, Failure, View } from "@/lib/view";
-import { Ask } from "./ask";
+import { Answered, Ask, useAsk } from "./ask";
 import { usePen } from "./use-pen";
 import { useNarrator, useRecorder, type Track } from "./use-voice";
 
@@ -69,6 +69,14 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   }, [parent]);
   const pen = usePen(root, tell, parent, lang);
   const player = useNarrator(pen.beat);
+  // A question typed or spoken in the answer box. Yaani answers it, then asks its own again.
+  const aside = useAsk({
+    lang, path: `/api/v1/sessions/${view?.id}/ask`, sound,
+    onAnswer: ({ quotes }) => tell({ type: "quotes", quotes, understood: view?.understood ?? [] }),
+  });
+  const isLoud = useRef(sound);
+  useEffect(() => { isLoud.current = sound; }, [sound]);
+  const hush = () => { aside.stop(); player.stop(); };
 
   useEffect(() => {
     const observer = new ResizeObserver(() => tell({ type: "height", height: Math.ceil(root.current!.getBoundingClientRect().height) }));
@@ -83,12 +91,17 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
 
   const tracks = (v: View, aloud: boolean): Track[] =>
     [...v.feedback, ...(v.prompt ? [v.prompt] : [])].map((line) => ({ line, url: aloud && line.clip ? `/api/v1/audio/${line.clip}?s=${v.id}` : null }));
-  const show = useCallback((next: View, speak: boolean) => {
+  const show = useCallback((next: View) => {
     setView(next);
     setDraft("");
+    aside.clear();
     // After React has shown the step, so the lines to mark are there.
-    setTimeout(() => void player.play(tracks(next, speak)));
-  }, [player]);
+    setTimeout(async () => {
+      const isAsking = next.verdict === "question" && next.status === "active" && next.heard;
+      if (isAsking && !(await aside.send(isAsking.slice(0, 300)))) return;
+      void player.play(tracks(next, isLoud.current));
+    });
+  }, [player, aside]);
 
   const refused = useCallback((error: unknown) => {
     const { code, view: latest } = error instanceof Refused ? error : new Refused("server");
@@ -100,6 +113,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
 
   const send = useCallback(async (body: { text: string } | { action: string } | { audio: Blob }) => {
     if (!view || busy) return;
+    aside.stop();
     player.stop();
     setBusy(true);
     setNotice(null);
@@ -111,14 +125,14 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
         payload.append("audio", body.audio);
       }
       setByVoice("audio" in body);
-      show(await post<View>(`/sessions/${view.id}/answers`, payload), sound);
+      show(await post<View>(`/sessions/${view.id}/answers`, payload));
       heading.current?.focus({ preventScroll: true });
     } catch (error) {
       refused(error);
     } finally {
       setBusy(false);
     }
-  }, [view, busy, player, show, sound, refused]);
+  }, [view, busy, player, aside, show, refused]);
 
   const blocked = useCallback(() => {
     setTyping(true);
@@ -129,8 +143,8 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   const quiet = player.playing === "off";
   const passed = view?.status === "passed";
   useEffect(() => {
-    if (quiet) pen.face(recorder.recording ? "listening" : busy ? "thinking" : passed ? "happy" : "idle");
-  }, [quiet, recorder.recording, busy, passed, pen.face]);
+    if (quiet) pen.face(recorder.recording ? "listening" : busy || aside.busy ? "thinking" : passed ? "happy" : "idle");
+  }, [quiet, recorder.recording, busy, aside.busy, passed, pen.face]);
 
   async function begin(chosen: Lang) {
     player.stop();
@@ -140,7 +154,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     setNotice(null);
     setEnding("choose");
     try {
-      show(await post<View>("/sessions", { sitekey, docId, lang: chosen, parent }), sound);
+      show(await post<View>("/sessions", { sitekey, docId, lang: chosen, parent }));
       setReceipt(null);
     } catch (error) {
       setNotice(errorText[chosen][error instanceof Refused ? error.code : "server"]);
@@ -176,7 +190,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   }, [finished]);
 
   function toggleSound() {
-    if (sound) player.stop();
+    if (sound && !aside.busy) hush();
     setSound(!sound);
   }
 
@@ -211,6 +225,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   const askLink = <button aria-expanded={asking} onClick={toggleAsk}>{asking ? askText[lang].close : askText[lang].open}</button>;
   const isOver = view.status !== "active";
   const question = view.prompt;
+  const isAside = !isOver && (aside.busy || aside.asked !== null || aside.notice !== null);
   const hasPoints = [...view.feedback, ...(question ? [question] : [])].some(({ points }) => points.length > 0);
   return (
     <main className="widget" ref={root} lang={lang} data-step={view.step.kind}>
@@ -223,7 +238,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
       </header>
 
       <div className="stage" key={view.turn} aria-live="polite">
-        {view.heard && <p className="heard"><span>{byVoice ? t.heard : t.typed}</span> {view.heard}</p>}
+        {view.heard && !aside.asked && <p className="heard"><span>{byVoice ? t.heard : t.typed}</span> {view.heard}</p>}
         {!isOver && view.feedback.length > 0 && (
           <div className="reply" data-verdict={view.verdict}>
             {view.verdict === "correct" && <Tick />}
@@ -248,7 +263,8 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           </>
         ) : (
           <>
-            <p className="label">{view.step.label}</p>
+            {isAside && <Answered lang={lang} busy={aside.busy} asked={aside.asked} notice={aside.notice} />}
+            <p className="label">{isAside ? askText[lang].again : view.step.label}</p>
             <h1 className="ask" ref={heading} tabIndex={-1}><Spoken text={question!.text} /></h1>
           </>
         )}
@@ -275,23 +291,23 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
             </div>
           )}
           {view.input === "answer" && (typing ? (
-            <TypeBox t={t} busy={busy} value={draft} onChange={setDraft} onSend={() => { player.unlock(); void send({ text: draft }); }} />
+            <TypeBox t={t} busy={busy} value={draft} onChange={setDraft} onSend={() => { player.unlock(); aside.unlock(); void send({ text: draft }); }} />
           ) : (
             <button
               className="mic" ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
-              onClick={() => { setAskingAt(null); player.stop(); if (recorder.recording) recorder.stop(); else void recorder.start(); }}
+              onClick={() => { hush(); aside.unlock(); if (recorder.recording) recorder.stop(); else void recorder.start(); }}
             >
               <span className="disc"><Mic /></span>
               <span role="status">{busy ? `${t.checking}…` : recorder.recording ? t.listening : t.answer}</span>
             </button>
           ))}
-          {view.input === "answer" && view.step.kind === "guess" && !recorder.recording && <p className="fine">{t.guessHint}</p>}
+          {view.input === "answer" && !recorder.recording && <p className="fine">{view.step.kind === "guess" && `${t.guessHint} `}{askText[lang].hint}</p>}
           <div className="links">
             {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
             {player.playing === "off"
-              ? <button onClick={() => { setAskingAt(null); player.unlock(); pen.clear(); tell({ type: "quotes", quotes: view.quotes, understood: view.understood }); void player.play(tracks(view, sound)); }}>{t.replay}</button>
+              ? <button onClick={() => { setAskingAt(null); aside.stop(); player.unlock(); pen.clear(); tell({ type: "quotes", quotes: aside.asked?.quotes ?? view.quotes, understood: view.understood }); void player.play(tracks(view, sound)); }}>{t.replay}</button>
               : <button onClick={() => player.pause(player.playing === "on")}>{player.playing === "on" ? t.pause : t.resume}</button>}
-            {askLink}
+            {view.input === "continue" && askLink}
             <button onClick={() => pen.hide(!pen.hidden)}>{pen.hidden ? t.showPen : t.hidePen}</button>
             {view.step.kind === "check" && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
           </div>

@@ -28,7 +28,6 @@ export const commonScripts = {
   ),
   /** After `unclear`, when an amount was said but not understood. Code always understands a bare amount. */
   just_amount: draft("Please say just the amount, in rupees.", "सिर्फ़ रकम बताइए, रुपये में।", "फक्त रक्कम सांगा, रुपयांमध्ये."),
-  not_covered: draft("This document doesn't say. A person can help you with that.", "इस काग़ज़ में ये नहीं लिखा है। इसमें कोई इंसान आपकी मदद कर सकता है।", "या कागदात हे लिहिलेलं नाही. यात एखादी व्यक्ती तुमची मदत करू शकते."),
   needs_help: draft(
     "Let's get a person to go through this with you before you agree.",
     "मंज़ूरी देने से पहले, किसी इंसान से ये बात समझ लीजिए।",

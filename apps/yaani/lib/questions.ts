@@ -21,9 +21,9 @@ const LOOKUP: Readonly<Record<SampleId, readonly (readonly [RegExp, string])[]>>
   ],
 };
 
-/** The lines that answer a question. `asked` is the lines being checked: a document from the portal has no word list, so it shows those again. */
-export function answerQuestion({ fixture }: CheckDoc, text: string, asked: readonly string[]): readonly string[] {
-  if (!isSample(fixture.id)) return asked;
+/** The lines that answer a question, without Sarvam. A document from the portal has no word list. */
+export function answerQuestion({ fixture }: CheckDoc, text: string): readonly string[] {
+  if (!isSample(fixture.id)) return [];
   const fact = LOOKUP[fixture.id].find(([pattern]) => pattern.test(text))?.[1];
   return fact ? fixture.facts[fact]!.quotes.map((quote) => quote.text) : [];
 }

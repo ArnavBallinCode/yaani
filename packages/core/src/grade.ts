@@ -5,6 +5,7 @@ import { readPhrases } from "./grade/phrases";
 import { MAX_ANSWER_LENGTH, parseAnswer, type AnswerText } from "./grade/text";
 import type { AmountQuestion, CheckVersion, Verdict, YesNo } from "./types";
 
+export { readAsking } from "./grade/asking";
 export { readGuess } from "./grade/guess";
 export { MAX_ANSWER_LENGTH };
 

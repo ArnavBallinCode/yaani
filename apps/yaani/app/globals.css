@@ -97,8 +97,10 @@ button:disabled { opacity: 0.55; cursor: default; }
 .type label { grid-column: 1 / -1; font-size: 17px; font-weight: 600; }
 
 .asking { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
-.asking .found { display: grid; gap: 12px; }
-.asking h2 { font-size: 22px; line-height: 1.25; font-weight: 650; }
+.found { display: grid; gap: 12px; }
+.found:empty { display: none; }
+.stage .found { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.found h2 { font-size: 22px; line-height: 1.25; font-weight: 650; }
 
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
 .facts dt { font-size: 17px; line-height: 1.35; }

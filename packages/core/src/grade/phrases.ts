@@ -71,6 +71,11 @@ const REPEAT = words(
     "(?:phir se|fir se|dobara|dubara) (?:batao|bataiye|bolo|boliye|samjhao|samjhaiye)",
 );
 
+const AROUND_REPEAT = set(
+  "can could would will you please sir madam sorry the that this it question to me ok okay ji kya aap ek baar mujhe zara " +
+    "क्या आप एक बार मुझे जरा जी सर मैडम प्लीज कृपया सवाल यह ये को हैं है सकते सकती",
+);
+
 export interface Phrases {
   readonly yes: boolean;
   readonly no: boolean;
@@ -79,6 +84,8 @@ export interface Phrases {
   readonly ack: boolean;
   readonly dontKnow: boolean;
   readonly question: boolean;
+  /** "Say that again" and nothing else, so there is nothing to look up. */
+  readonly repeat: boolean;
 }
 
 const split = (clause: string): string[] => clause.trim().split(" ");
@@ -127,5 +134,6 @@ export function readPhrases(text: AnswerText): Phrases {
       QUESTION_WORDS.test(all.replace(BECAUSE, " ")) ||
       clauses.some((clause) => ENGLISH_QUESTION.test(clause)) ||
       REPEAT.test(all),
+    repeat: REPEAT.test(all) && split(all.replace(REPEAT, " ")).every((token) => token === "" || AROUND_REPEAT.has(token)),
   };
 }

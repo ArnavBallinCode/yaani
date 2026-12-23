@@ -50,7 +50,6 @@
   "en/loan.total": {"mouth":"djggbhgcaaaaeicbjfceceghgggedagefgbedgeafgfghjfdaaaajcfhdigjgbaaaaafidaaaabggfddbgdfiecgcaaaafgbggfgdeggcffechdiefdddaaa","at":[0.6,6.59]},
   "en/look": {"mouth":"djjijjjdbaaajijehbjjhhfjedheaaa"},
   "en/needs_help": {"mouth":"cjdcifajfeiefjgbgffaighidajefjjhggggcaaa"},
-  "en/not_covered": {"mouth":"biibjifjjigejhcahdaaaaaaeegjchhghghdgghejfaaaa"},
   "en/unclear": {"mouth":"djdgeijdbhihfbfififaaaaaabijifjicaaaaaajejjffcaaaa"},
   "hi/ack_only": {"mouth":"aicbeaaabbhjjbeefifjifheifhbiehchbcjfgcebaa"},
   "hi/correct": {"mouth":"eijhgjcgdebaa"},
@@ -103,7 +102,6 @@
   "hi/loan.total": {"mouth":"ajbdidchhieghfbgbdjdgihgdajhbfejefgcfeeacjedfchehffeedbaaagiehhhcfcaahijhcgdgdicaejbgbhhfjfebdcbaa","at":[2.06,5.37]},
   "hi/look": {"mouth":"cjcjgdbaaaajjhjggjjhehgebdcaa"},
   "hi/needs_help": {"mouth":"fjjdgggghhbfdffedcadheggjbjhhegfgfjfagjibdfcbbbaa"},
-  "hi/not_covered": {"mouth":"bgbijehdigjghjjhbgfcbaaieiificjjajhdbjccgjhhchhahaggebaaa"},
   "hi/unclear": {"mouth":"ajgbgajjjjjjfebaaajgehihegbaaajjhebecbbaa"},
   "mr/ack_only": {"mouth":"abjicaaabbjhefhfjdjdhhaieghhehfhcgedbaaa"},
   "mr/correct": {"mouth":"ajgcjgjjhihbaa"},
@@ -156,6 +154,5 @@
   "mr/loan.total": {"mouth":"ajjjijaicejfggggdjhghghhigajjcecieggeeffaejgghbgefgfedbabaaaahdcheaaaajjjjdhfhfjddjfdfahdhbhgaebbaaa","at":[2.52,6.05]},
   "mr/look": {"mouth":"chagecaaaaacjfhjffggedebbaaa"},
   "mr/needs_help": {"mouth":"aihghiiijigejdddbaaagjehdjhiehaffihfbhhggifccaaa"},
-  "mr/not_covered": {"mouth":"dijcjhcjhbbfjighhfedcbaaabagjbehcjgiheafdbfdhifibhhfeabbaaa"},
   "mr/unclear": {"mouth":"cjjbfibjjjghdbafijjijibabhjbjhbdhdaaa"}
 }
