@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useReady } from "@/lib/use-ready";
 
 export function Signature({ lifetime }: { lifetime: number }) {
   const form = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<"ready" | "open" | "passed" | "expired">("ready");
+  const ready = useReady();
 
   useEffect(() => {
     const host = form.current!;
@@ -62,7 +64,7 @@ export function Signature({ lifetime }: { lifetime: number }) {
       <div className="seal">
         <div aria-live="polite">
           {passed ? <strong className="verified" tabIndex={-1}>✓ Loan check complete</strong> :
-            <button type="button" aria-expanded={state === "open"} aria-controls="loan-check"
+            <button type="button" disabled={!ready} aria-expanded={state === "open"} aria-controls="loan-check"
               onClick={toggle}>
               <span aria-hidden="true">{state === "open" ? "−" : ""}</span>
               {state === "expired" ? "Expired · Check again" : state === "open" ? "Cancel check" : "Check my understanding"}
