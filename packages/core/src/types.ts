@@ -108,6 +108,17 @@ export interface CheckVersion<K extends string = string> extends AmountQuestion<
   readonly prismOutage: AmountQuestion<K>;
 }
 
+/** Where the pen points while a line is spoken. */
+export interface Pointer {
+  /** The spoken words that set it off. One string when every language says it the same way, as with amounts. */
+  readonly at: string | Localized;
+  /** The exact words in the terms. */
+  readonly words: string;
+  readonly mark: "underline" | "circle";
+  /** What the pen writes beside them. A sum is written as "a − b = c". */
+  readonly note: Localized;
+}
+
 export interface GuessStep<K extends string = string> {
   readonly id: string;
   readonly kind: "guess";
@@ -155,6 +166,7 @@ export interface ServerFixture<K extends string = string> {
   readonly facts: Readonly<Record<string, Fact>>;
   readonly scripts: Readonly<Record<K, Script>>;
   readonly steps: readonly Step<K>[];
+  readonly pointers: Readonly<Partial<Record<K, readonly Pointer[]>>>;
   /** `{difference}` is filled in by `resultHeadline`. */
   readonly headlines: Readonly<Record<HeadlineCase, Script>>;
 }

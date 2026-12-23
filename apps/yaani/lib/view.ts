@@ -1,10 +1,23 @@
-// What the server tells the widget. Types only, so the browser can use this file.
+// What the server tells the widget. Nothing secret here, so the browser can use this file.
 import type { DocId, Lang, StepKind, Verdict } from "@yaani/core";
 
 /** One line Yaani says. `clip` is the key for its recording, or null when it is text only. */
 export interface Line {
   readonly text: string;
   readonly clip: string | null;
+  /** Loudness from a, silent, to j, `MOUTH_FPS` times a second, so the pen's mouth follows the voice. */
+  readonly mouth: string;
+  readonly points: readonly PenPoint[];
+}
+
+export const MOUTH_FPS = 12;
+
+/** Words in the terms that the pen marks, `at` seconds into the line. */
+export interface PenPoint {
+  readonly at: number;
+  readonly words: string;
+  readonly mark: "underline" | "circle";
+  readonly note: string;
 }
 
 export interface Fact {
@@ -43,6 +56,8 @@ export interface View {
   readonly prompt: Line | null;
   /** The exact lines of the terms behind this step. */
   readonly quotes: readonly string[];
+  /** Lines behind the questions answered correctly so far. */
+  readonly understood: readonly string[];
   readonly input: "answer" | "continue" | "confirm" | "none";
   readonly offerHelp: boolean;
   /** Only on the reveal step. */

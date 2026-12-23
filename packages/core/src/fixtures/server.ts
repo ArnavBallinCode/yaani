@@ -19,6 +19,7 @@ export const commonScripts = {
     "अच्छा। अब अपने शब्दों में बताइए, ताकि पक्का हो जाए।",
     "छान. आता तुमच्या शब्दांत सांगा, म्हणजे खात्री होईल.",
   ),
+  look: draft("One moment. Look at this line carefully.", "एक मिनट, ये लाइन ध्यान से देखिए।", "एक मिनिट, ही ओळ नीट बघा."),
   dont_know: draft("That's fine. Let me explain it another way.", "कोई बात नहीं। मैं दूसरे तरीक़े से समझाती हूँ।", "काही हरकत नाही. मी वेगळ्या पद्धतीने समजावते."),
   unclear: draft(
     "I couldn't hear that clearly. Try again, or type it.",

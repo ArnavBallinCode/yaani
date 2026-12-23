@@ -1,4 +1,4 @@
-import type { Localized, Quote, Script } from "../types";
+import type { Localized, Pointer, Quote, Script } from "../types";
 
 const indian = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 
@@ -16,6 +16,12 @@ export function locateQuote(terms: string, text: string): Quote {
   if (start === -1) throw new Error(`Quote is not in the terms: "${text}"`);
   if (terms.indexOf(text, start + 1) !== -1) throw new Error(`Quote occurs more than once: "${text}"`);
   return { text, start, end: start + text.length };
+}
+
+/** Points at words in the terms while a line is spoken. The words must occur exactly once. */
+export function pointAt(terms: string, at: Pointer["at"], words: string, mark: Pointer["mark"], note: string | Localized): Pointer {
+  locateQuote(terms, words);
+  return { at, words, mark, note: typeof note === "string" ? { en: note, hi: note, mr: note } : note };
 }
 
 export const percentOf = (percent: number, amount: number): number => (amount * percent) / 100;

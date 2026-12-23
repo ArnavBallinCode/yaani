@@ -1,10 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { serverFixtures, type PrismResult } from "@yaani/core/server";
+import { LANGS } from "@yaani/core";
+import { commonScripts, serverFixtures, type PrismResult } from "@yaani/core/server";
+import { lineFor } from "@/lib/engine";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { agree, answer, clipAllowed, readReceipt, receiptIdFor, ServiceError, start, type Deps, type Input } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
 import { docHash, verify } from "@/lib/tokens";
-import type { View } from "@/lib/view";
+import { MOUTH_FPS, type View } from "@/lib/view";
 
 const ORIGIN = "https://udaan-sample-finance.netlify.app";
 const audio = new Blob(["sound"], { type: "audio/webm" });
@@ -290,4 +292,31 @@ describe("tokens", () => {
 
 test("every line a step can show has a recording's text in each language", () => {
   for (const { scripts } of Object.values(serverFixtures)) for (const { text } of Object.values(scripts)) expect(Object.values(text).every(Boolean)).toBe(true);
+});
+
+describe("the pen", () => {
+  test("every line has a voice timing, and every pointer falls inside its recording", () => {
+    for (const { id, scripts, pointers } of Object.values(serverFixtures)) {
+      for (const lang of LANGS) {
+        for (const key of [...Object.keys(scripts), ...Object.keys(commonScripts)]) {
+          const { mouth, points } = lineFor(id, key, lang);
+          expect(mouth, `${lang}/${key}`).toMatch(/^[a-j]{6,}$/);
+          expect(points.length).toBe((pointers as Record<string, readonly unknown[]>)[key]?.length ?? 0);
+          for (const { at } of points) expect(at, `${lang}/${key}`).toBeLessThan(mouth.length / MOUTH_FPS);
+          expect(points.every(({ at }) => at >= 0)).toBe(true);
+        }
+      }
+    }
+  });
+
+  test("a wrong answer sends it back to the line, and a right one is remembered", async () => {
+    const { deps } = setup();
+    let view = await play(deps, await begin(deps), ...toCheck1, "yes, 80,000");
+    expect(view.verdict).toBe("wrong");
+    expect(view.feedback[0]!.text).toContain("Look at this line carefully");
+    expect(view.feedback[1]!.points.map(({ words }) => words)).toContain("Rs. 3,600");
+    expect(view.understood).toEqual([]);
+    view = await play(deps, view, "1,600");
+    expect(view.understood).toEqual([expect.stringContaining("processing fee of Rs. 3,600")]);
+  });
 });

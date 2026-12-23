@@ -1,9 +1,10 @@
 // Runs one session. Pure apart from Sarvam: it takes a session and an answer and returns the next session.
-import type { AmountQuestion, CheckStep, CheckVersion, DocId, Lang, Localized, PublicDoc, ServerFixture, Step, Verdict } from "@yaani/core";
+import type { AmountQuestion, CheckStep, CheckVersion, DocId, Lang, Localized, Pointer, PublicDoc, ServerFixture, Step, Verdict } from "@yaani/core";
 import { publicDocs, readAmounts } from "@yaani/core";
 import {
   commonScripts, countVerdict, grade, NEW_POINT, readGuess, resultHeadline, serverFixtures, type GradeInput, type GradeResult, type PointCount, type PrismResult,
 } from "@yaani/core/server";
+import cueFile from "../audio/cues.json";
 import { answerQuestion } from "./questions";
 import type { Sarvam } from "./sarvam";
 import type { Line, Result, View } from "./view";
@@ -55,8 +56,14 @@ export const stepOf = (session: Pick<Session, "docId" | "stepIndex">): Step => f
 const scriptText = (docId: DocId, key: string): Localized =>
   (commonScripts as Record<string, { text: Localized }>)[key]?.text ?? serverFixtures[docId].scripts[key]!.text;
 
+/** Timings from scripts/cues.mjs, by language and script. */
+const cues: Readonly<Record<string, { readonly mouth: string; readonly at?: readonly number[] }>> = cueFile;
+
 export function lineFor(docId: DocId, key: string, lang: Lang): Line {
-  return { text: scriptText(docId, key)[lang], clip: key };
+  const { mouth, at = [] } = cues[`${lang}/${key}`]!;
+  const pointers = (serverFixtures[docId].pointers as Partial<Record<string, readonly Pointer[]>>)[key] ?? [];
+  const points = pointers.map(({ words, mark, note }, i) => ({ at: at[i]!, words, mark, note: note[lang] })).sort((a, b) => a.at - b.at);
+  return { text: scriptText(docId, key)[lang], clip: key, mouth, points };
 }
 
 export function newSession(input: { id: string; receiptId: string; siteKey: string; docId: DocId; lang: Lang; amountsOnly: boolean; now: number }): Session {
@@ -122,7 +129,7 @@ function apply(session: Session, step: CheckStep, verdict: Verdict, reply: strin
     case "wrong":
     case "dont_know": {
       const retry: Session = { ...counted, version: "retry", isFollowUp: false };
-      const feedback = verdict === "wrong" && reply ? [reply] : [...(verdict === "dont_know" ? ["dont_know"] : []), step.reexplain];
+      const feedback = verdict === "wrong" ? ["look", reply ?? step.reexplain] : ["dont_know", step.reexplain];
       return say(retry, { verdict, feedback, prompt: questionOf(step, retry).question, quotes });
     }
     case "follow_up": {
@@ -227,7 +234,7 @@ export function viewOf(session: Session, heard: string | null = null): View {
   const line = (key: string) => lineFor(docId, key, lang);
   const readBack = shown.readBack === null ? null : {
     text: READ_BACK[lang](shown.readBack),
-    clip: null,
+    clip: null, mouth: "", points: [],
   };
   const isOver = session.status !== "active";
   return {
@@ -237,6 +244,7 @@ export function viewOf(session: Session, heard: string | null = null): View {
     feedback: shown.feedback.map(line),
     prompt: readBack ?? (shown.prompt ? line(shown.prompt) : null),
     quotes: shown.quotes,
+    understood: steps.flatMap((s) => (s.kind === "check" && session.counts[s.id]?.status === "passed" ? s.quotes.map(({ text }) => text) : [])),
     input: isOver ? "none" : session.pending ? "confirm" : step.kind === "guess" || step.kind === "check" ? "answer" : "continue",
     offerHelp: session.counts[step.id]?.offerHelp ?? false,
     reveal: step.kind === "reveal" ? { guess, truth, right: isRightGuess(session) } : null,
