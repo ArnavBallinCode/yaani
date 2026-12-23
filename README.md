@@ -11,6 +11,7 @@ Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 | What | Where |
 |---|---|
 | Sample loan, the main demo | https://yaani.angarkar.tech/demo/loan |
+| Long agreement with a compact check before signing | https://yaani.angarkar.tech/demo/agreement |
 | Sample gym | https://yaani.angarkar.tech/demo/gym |
 | Yaani website | https://yaani.angarkar.tech |
 | Summary of a page, on made-up terms | https://yaani.angarkar.tech/sample |

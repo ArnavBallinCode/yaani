@@ -1,0 +1,26 @@
+.contract { max-width: 840px; margin: auto; padding: 24px clamp(14px, 4vw, 36px) 100px; color: #192e2b; }
+.contract header { display: flex; align-items: baseline; gap: 10px; color: #516761; font-size: 16px; }
+.contract header strong { font-size: 26px; color: #0a5c55; letter-spacing: -.04em; }
+.contract h1 { margin: 18px 0 6px; font-size: clamp(32px, 6vw, 48px); line-height: 1.05; letter-spacing: -.03em; }
+.contract .paper { border: 1px solid #bfcfca; border-radius: 10px; margin: 20px 0; overflow: hidden; }
+.contract nav { display: flex; flex-wrap: wrap; gap: 6px 20px; background: #edf5f2; padding: 12px 20px; font-size: 16px; }
+.contract a { color: #075d51; text-underline-offset: 3px; }
+.contract article { height: clamp(220px, 36dvh, 460px); overflow: auto; padding: 20px clamp(16px, 4vw, 38px); scroll-padding: 18px; font: 18px/1.6 Georgia, serif; }
+.contract article:focus-visible { outline-offset: -4px; }
+.contract article :is(p, li) { margin: 12px 0 20px; }
+.contract article h2 { font-size: 22px; }
+.contract article ol { padding-left: 22px; }
+.contract form { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.contract .seal { width: min(100%, 380px); border: 1px solid #bcc4cc; border-radius: 8px; background: #f8f9fa; box-shadow: 0 2px 4px #172b2510; text-align: left; }
+.contract .seal:has([aria-expanded=true]) { width: min(100%, 460px); }
+.contract .seal [aria-live] { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; min-height: 68px; gap: 10px; }
+.contract .seal button { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 0; flex: 1; min-height: 64px; font-weight: 600; border: none; background: transparent; }
+.contract .seal button span { flex: none; width: 26px; height: 26px; border: 2px solid #68747c; border-radius: 4px; background: white; text-align: center; line-height: 22px; }
+.contract .seal button:hover span { border-color: var(--pen); }
+.contract .verified { color: var(--good); }
+.contract form > button { width: min(100%, 380px); padding: 14px; background: #0a5c55; color: white; border: none; border-radius: 8px; font-weight: 600; }
+.contract form > button:disabled { background: #e7eceb; color: #56635f; cursor: not-allowed; }
+@media print {
+  .contract article { height: auto; overflow: visible; }
+  .contract form, .contract nav { display: none; }
+}
