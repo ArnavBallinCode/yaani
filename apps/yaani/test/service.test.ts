@@ -31,6 +31,9 @@ function setup({ hears = [], english, prism = {}, prismDown, voiceDown }: Setup 
       if (prismDown) throw new SarvamError("timeout");
       return prism;
     },
+    chat: async () => ({}),
+    score: async () => ({}),
+    speak: async () => new Uint8Array(),
   };
   const deps: Deps = { db: memoryStore(), sarvam, now: () => clock };
   return { deps, judged, pass: (ms: number) => { clock += ms; } };

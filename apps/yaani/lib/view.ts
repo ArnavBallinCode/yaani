@@ -52,7 +52,8 @@ export interface View {
 }
 
 export type ErrorCode =
-  | "bad_request" | "not_found" | "not_allowed" | "too_many" | "old_turn" | "voice_unavailable" | "voice_paused" | "not_passed" | "server";
+  | "bad_request" | "not_found" | "not_allowed" | "too_many" | "old_turn" | "voice_unavailable" | "voice_paused" | "not_passed" | "server"
+  | "nothing_to_read" | "summary_unavailable" | "summary_paused";
 
 export interface Failure {
   readonly error: ErrorCode;

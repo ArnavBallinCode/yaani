@@ -22,8 +22,8 @@ export async function handle(request: Request, limit: keyof typeof LIMITS | null
   }
 }
 
-export async function readJson(request: Request): Promise<Record<string, unknown>> {
-  if (Number(request.headers.get("content-length") ?? 0) > 20_000) throw new ServiceError("bad_request", 413);
+export async function readJson(request: Request, maxBytes = 20_000): Promise<Record<string, unknown>> {
+  if (Number(request.headers.get("content-length") ?? 0) > maxBytes) throw new ServiceError("bad_request", 413);
   const body: unknown = await request.json().catch(() => null);
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw new ServiceError("bad_request", 400);
   return body as Record<string, unknown>;

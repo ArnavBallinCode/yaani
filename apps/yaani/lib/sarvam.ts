@@ -1,4 +1,5 @@
 import type { Lang } from "@yaani/core";
+import type { SummaryLang } from "./summary-view";
 import { PRISM_LABELS, type PrismLabel, type PrismResult } from "@yaani/core/server";
 
 const BASE = "https://api.sarvam.ai";
@@ -19,6 +20,12 @@ export interface Transcripts {
 export interface Sarvam {
   transcribe(audio: Blob, lang: Lang): Promise<Transcripts>;
   judge(input: { question: string; answer: string; rubric: string | null }): Promise<PrismResult>;
+  /** One quick reply as JSON. Anything else comes back as an empty object. */
+  chat(system: string, user: string): Promise<Record<string, unknown>>;
+  /** Prism's score from 0 to 1 for each question about the given text. */
+  score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
+  /** An MP3 of the text. */
+  speak(text: string, lang: SummaryLang): Promise<Uint8Array<ArrayBuffer>>;
 }
 
 interface Options {
@@ -28,6 +35,7 @@ interface Options {
   readonly wait?: (ms: number) => Promise<unknown>;
 }
 
+const VOICES: Record<SummaryLang, string> = { en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance" };
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export const languageCode = (lang: Lang) => `${lang}-IN`;
 
@@ -72,6 +80,42 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
   };
 
   return {
+    async chat(system, user) {
+      // The full model thinks before it answers, which takes too long here. This variant never does.
+      const result = await call("/v2/chat/completions", () => JSON.stringify({
+        model: "sarvam-105b-conversations", temperature: 0.1, max_tokens: 2_000,
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      }));
+      const content = (result.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content;
+      if (typeof content !== "string") throw new SarvamError("failed");
+      try {
+        const reply: unknown = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
+        return typeof reply === "object" && reply !== null ? (reply as Record<string, unknown>) : {};
+      } catch {
+        return {};
+      }
+    },
+    async score(state, questions) {
+      const names = Object.keys(questions) as (keyof typeof questions)[];
+      const result = await call("/v2/systemone", () => JSON.stringify({
+        model: "sarvam-prism", state, questions: Object.fromEntries(names.map((name) => [name, { type: "noul", instructions: questions[name] }])),
+      }));
+      const answers = result.answers as Record<string, { noul?: unknown }> | undefined;
+      const scores: Partial<Record<(typeof names)[number], number>> = {};
+      for (const name of names) {
+        const value = answers?.[name]?.noul;
+        if (typeof value === "number") scores[name] = value;
+      }
+      return scores;
+    },
+    async speak(text, lang) {
+      const { audios } = await call("/text-to-speech", () => JSON.stringify({
+        text, target_language_code: `${lang}-IN`, model: "bulbul:v4-flash", speaker: VOICES[lang], output_audio_codec: "mp3", speech_sample_rate: 24000,
+      }));
+      const audio = (audios as unknown[] | undefined)?.[0];
+      if (typeof audio !== "string") throw new SarvamError("failed");
+      return new Uint8Array(Buffer.from(audio, "base64"));
+    },
     async transcribe(audio, lang) {
       const [original, english] = await Promise.all([listen(audio, lang, "transcribe"), listen(audio, lang, "translate")]);
       return { original, english };
