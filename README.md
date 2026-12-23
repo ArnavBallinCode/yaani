@@ -22,6 +22,8 @@ Udaan and Dumroo are made-up companies. No money moves.
 
 On the loan page, pick Hindi, Marathi or English and guess how much reaches your bank. Then try answering a question with "yes, I understood": Yaani asks again.
 
+**What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's pen walks through the document as it talks, circles the amounts and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line.
+
 ## Progress
 
 As of 23 December 2026.
@@ -32,6 +34,7 @@ As of 23 December 2026.
 | Gym check | Live |
 | Hindi, Marathi and English, speaking or typing | Live. The Hindi and Marathi still need a fluent speaker's review |
 | One script tag for any site, with one-time passes checked by the site's server | Live |
+| A pen that points at the exact words while it explains, and goes back to them after a wrong answer | Live |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |

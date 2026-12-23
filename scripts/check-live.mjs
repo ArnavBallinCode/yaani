@@ -13,7 +13,7 @@ const json = (body) => ({ method: "POST", headers: { "content-type": "applicatio
 const samples = [["loan", "udaan-loan-v1"], ["gym", "dumroo-gym-v1"]];
 
 await Promise.all([
-  ...["/", "/docs", "/sample", "/privacy", "/v1.js", "/summary.js", "/yaani-extension.zip"].map((path) => check(path, path, {}, (r) => r.ok)),
+  ...["/", "/docs", "/sample", "/privacy", "/v1.js", "/pen.js", "/summary.js", "/yaani-extension.zip"].map((path) => check(path, path, {}, (r) => r.ok)),
   check("agreement starts locked", "/demo/agreement", {}, async (r) => r.ok && /<button[^>]*disabled[^>]*>I understand and sign/.test(await r.text())),
   check("agreement refuses a missing pass", "/demo/agreement/apply", { method: "POST" }, (r) => r.status === 403),
   ...samples.flatMap(([name, docId]) => [

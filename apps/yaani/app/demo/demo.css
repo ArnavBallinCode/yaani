@@ -30,7 +30,7 @@
 .gym .agree :focus-visible { outline-color: var(--brand); }
 
 @media (min-width: 900px) {
-  .demo .page { grid-template-columns: 1fr 440px; column-gap: 64px; align-items: start; }
+  .demo .page { grid-template: auto 1fr / 1fr 440px; column-gap: 64px; align-items: start; }
   .demo :is(.offer, .terms) { grid-column: 1; }
   .demo .agree { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
 }

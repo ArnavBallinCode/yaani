@@ -28,6 +28,7 @@ mark { color: inherit; background: linear-gradient(100deg, transparent 0.2em, va
 /* Widget */
 .widget { padding: 20px 22px 18px; display: grid; gap: 20px; background: var(--paper); }
 .bar { display: flex; align-items: center; gap: 16px; min-height: 40px; }
+.seat { flex: none; width: 26px; height: 46px; margin: 0 -2px 0 -8px; }
 .steps { flex: 1; display: flex; gap: 5px; }
 .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background 0.3s; }
 .steps i[data-on] { background: var(--ink); }
@@ -67,6 +68,9 @@ mark { color: inherit; background: linear-gradient(100deg, transparent 0.2em, va
 .quote figcaption { font-size: 15px; color: var(--soft); }
 .quote blockquote { font-size: 16px; line-height: 1.65; }
 .quote mark { animation-delay: 0.25s; }
+/* Room for the pen's note, so it never covers the line or a button. */
+.quote[data-note] { padding-bottom: 92px; }
+.quote[data-note] mark { background-image: linear-gradient(#fff3a8, #fff3a8); }
 
 .dock { display: grid; gap: 14px; }
 .primary, .plain, .lang { min-height: 56px; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 19px; border: 1.5px solid var(--ink); background: var(--paper); transition: background 0.15s, transform 0.1s; }

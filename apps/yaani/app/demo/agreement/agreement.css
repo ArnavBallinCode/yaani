@@ -20,6 +20,21 @@
 .contract .verified { color: var(--good); }
 .contract form > button { width: min(100%, 380px); padding: 14px; background: #0a5c55; color: white; border: none; border-radius: 8px; font-weight: 600; }
 .contract form > button:disabled { background: #e7eceb; color: #56635f; cursor: not-allowed; }
+/* The agreement stays in view during the check, so the pen can walk through it. */
+@media (max-width: 999px) {
+  .contract:has([aria-expanded=true]) .paper { position: sticky; top: 0; z-index: 2; background: var(--paper); box-shadow: 0 10px 20px -14px #172b2588; }
+  .contract:has([aria-expanded=true]) nav { display: none; }
+  .contract:has([aria-expanded=true]) article { height: 32dvh; }
+  .contract form { scroll-margin-top: calc(32dvh + 12px); }
+}
+@media (min-width: 1000px) {
+  .contract { max-width: 1240px; display: grid; grid-template: auto auto auto 1fr / 1fr 440px; column-gap: 40px; }
+  .contract > :is(header, h1, h1 + p) { grid-column: 1 / -1; }
+  .contract article { height: calc(100dvh - 270px); min-height: 380px; }
+  .contract .paper { align-self: start; position: sticky; top: 16px; }
+  .contract form { align-self: start; margin-top: 20px; }
+  .contract .seal, .contract .seal:has([aria-expanded=true]), .contract form > button { width: 100%; }
+}
 @media print {
   .contract article { height: auto; overflow: visible; }
   .contract form, .contract nav { display: none; }

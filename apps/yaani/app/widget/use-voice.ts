@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MOUTH_FPS, type Line } from "@/lib/view";
 
 const MAX_MS = 25_000;
 const QUIET_MS = 1_500;
@@ -120,4 +121,81 @@ export function usePlayer() {
 
   useEffect(() => stop, [stop]);
   return { speaking, play, stop, unlock };
+}
+
+/** A line to say. Without `url` it runs silently for as long as the voice would take, so the pen still points. */
+export interface Track {
+  readonly url: string | null;
+  readonly line: Line;
+}
+
+export type Playing = "off" | "on" | "paused";
+const BEAT_MS = 70;
+
+/** Says lines one after another and reports where it is, so the pen can keep up. */
+export function useNarrator(onBeat: (track: Track | null, seconds: number) => void) {
+  const element = useRef<HTMLAudioElement | null>(null);
+  const run = useRef(0);
+  const isPaused = useRef(false);
+  const [playing, setPlaying] = useState<Playing>("off");
+
+  const stop = useCallback(() => {
+    run.current++;
+    isPaused.current = false;
+    element.current?.pause();
+    setPlaying("off");
+  }, []);
+
+  /** Call inside a tap. */
+  const unlock = useCallback(() => {
+    element.current ??= new Audio();
+    element.current.src = SILENCE;
+    void element.current.play().catch(() => {});
+  }, []);
+
+  const pause = useCallback((paused: boolean) => {
+    isPaused.current = paused;
+    setPlaying(paused ? "paused" : "on");
+    const audio = element.current;
+    if (paused) audio?.pause();
+    else if (audio?.src && !audio.ended) void audio.play().catch(() => {});
+  }, []);
+
+  const play = useCallback(async (tracks: readonly Track[]) => {
+    stop();
+    const mine = run.current;
+    const audio = (element.current ??= new Audio());
+    if (tracks.length > 0) setPlaying("on");
+    for (const track of tracks) {
+      let sounding = false;
+      if (track.url) {
+        audio.src = track.url;
+        sounding = await audio.play().then(() => true, () => false);
+        if (run.current !== mine) return;
+      }
+      // If sound is off, or the browser blocks it, a clock stands in for the recording.
+      const length = track.line.mouth.length / MOUTH_FPS;
+      let clock = 0;
+      let before = performance.now();
+      await new Promise<void>((resolve) => {
+        // A timer, because browsers stop animation frames in a frame that is scrolled off screen.
+        const timer = setInterval(() => {
+          const now = performance.now();
+          if (!isPaused.current) clock += (now - before) / 1000;
+          before = now;
+          const done = sounding ? audio.ended || audio.error !== null : clock >= length;
+          if (run.current !== mine || done) {
+            clearInterval(timer);
+            resolve();
+          } else if (!isPaused.current) onBeat(track, sounding ? audio.currentTime : clock);
+        }, BEAT_MS);
+      });
+      if (run.current !== mine) return;
+    }
+    setPlaying("off");
+    onBeat(null, 0);
+  }, [stop, onBeat]);
+
+  useEffect(() => stop, [stop]);
+  return { playing, play, pause, stop, unlock };
 }
