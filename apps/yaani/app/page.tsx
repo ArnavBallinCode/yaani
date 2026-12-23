@@ -84,7 +84,7 @@ export default function Home() {
 
       <footer className="site foot">
         <p>Udaan, Dumroo and Taal are made-up companies for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn&apos;t in its marked line.</p>
-        <p>Yaani shows evidence that someone understood. It isn&apos;t legal proof, and it never tells you whether to sign.</p>
+        <p>Yaani shows evidence that someone understood. It isn&apos;t legal proof, and it never tells you whether to sign. <a href="/privacy">What Yaani reads and keeps</a></p>
       </footer>
     </>
   );

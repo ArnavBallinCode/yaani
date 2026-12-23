@@ -143,6 +143,14 @@ button:disabled { opacity: 0.55; cursor: default; }
   .pages { grid-template-columns: 1fr 1fr; }
 }
 
+/* Privacy */
+.privacy { display: grid; gap: 36px; padding-block: 28px 96px; }
+.privacy h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 650; text-wrap: balance; max-width: 15em; }
+.privacy .lead { font-size: 21px; line-height: 1.45; max-width: 32em; margin-top: -16px; }
+.privacy section { display: grid; gap: 12px; }
+.privacy h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
+.privacy section p { max-width: 38em; }
+
 /* Receipt */
 .receipt { max-width: 520px; margin: 0 auto; padding: 32px 22px 64px; display: grid; gap: 24px; }
 .receipt h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.025em; font-weight: 650; }
