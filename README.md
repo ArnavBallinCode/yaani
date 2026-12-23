@@ -81,6 +81,12 @@ npm run build
 npm run dev -w @yaani/web   # http://localhost:3000, with the samples at /demo/loan and /demo/gym
 ```
 
+## Deploy
+
+Merge to `main`. When the tests, types and build pass, GitHub Actions deploys to https://yaani.angarkar.tech and then runs `node scripts/check-live.mjs`, which fails the run if the live site is broken. To deploy again without a change, press "Run workflow" on the CI action.
+
+It uses one GitHub secret, `NETLIFY_AUTH_TOKEN`. The app's own secrets stay in Netlify. To go back, open the site's Deploys page in Netlify and publish an earlier one.
+
 ## Layout
 
 | Path | Purpose |
