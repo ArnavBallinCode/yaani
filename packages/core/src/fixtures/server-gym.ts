@@ -1,6 +1,6 @@
 // Server only: holds truths and lines that reveal them.
-import type { AmountQuestion, CheckVersion, Fact, Script, ServerFixture } from "../types";
-import { draft, exitFee, formatNumber as n, locateQuote, percentOf, rupees as rs } from "./calc";
+import type { AmountQuestion, CheckVersion, Fact, Localized, Pointer, Script, ServerFixture } from "../types";
+import { draft, exitFee, formatNumber as n, locateQuote, percentOf, pointAt, rupees as rs } from "./calc";
 import { publicDocs } from "./public";
 
 const { id, terms } = publicDocs["dumroo-gym-v1"];
@@ -208,11 +208,50 @@ const checkRetry: CheckVersion<Key> = {
   prismOutage: amountRetry,
 };
 
+const say = (en: string, hi: string, mr: string): Localized => ({ en, hi, mr });
+const point = (at: Pointer["at"], words: string, mark: Pointer["mark"], note: string | Localized) => pointAt(terms, at, words, mark, note);
+
+const HALF = "50% of the membership fees";
+const half = say("half", "आधी", "अर्धी");
+const yearOfFees = termMonths * monthlyFee;
+const seeMonthsLeft = (used: number, left: number, at: Localized) => point(at, "for the remaining months", "underline", `${termMonths} − ${used} = ${left}`);
+const seeHalf = (all: number, pay: number) => point(n(pay), HALF, "circle", `${n(all)} ÷ 2 = ${n(pay)}`);
+
+const pointers: Partial<Record<Key, readonly Pointer[]>> = {
+  "gym.guess": [point(n(monthlyFee), "Rs. 1,500 per month", "underline", say("Every month", "हर महीने", "दर महिन्याला"))],
+  "gym.reveal_wrong": [
+    point(n(monthlyFee), "Rs. 1,500 per month", "circle", `${termMonths} × ${n(monthlyFee)} = ${n(yearOfFees)}`),
+    point(n(joiningFee), "joining fee of Rs. 1,000", "circle", `${n(yearOfFees)} + ${n(joiningFee)} = ${n(firstYearTotal)}`),
+  ],
+  "gym.reveal_right": [point(n(joiningFee), "joining fee of Rs. 1,000", "circle", `${n(yearOfFees)} + ${n(joiningFee)} = ${n(firstYearTotal)}`)],
+  "gym.term": [point(String(termMonths), "minimum of 12 months", "circle", say("At least this long", "कम से कम इतना", "कमीत कमी इतके"))],
+  "gym.leave": [
+    point(say("before that", "उससे पहले", "त्याआधी"), "cancels before the minimum term ends", "underline", say("Leaving early", "बीच में छोड़ना", "मध्येच सोडणे")),
+    point(half, HALF, "circle", say("Half", "आधी फ़ीस", "अर्धी फी")),
+  ],
+  "gym.renew": [
+    point(say("another 12 months", "12 महीने और", "आणखी 12"), "renews for a further 12 months", "underline", say("Keeps going", "चलती रहेगी", "चालू राहील")),
+    point(String(noticeDays), "at least 30 days before", "circle", say("Cancel before this", "इससे पहले रद्द करें", "याआधी रद्द करा")),
+  ],
+  "gym.check1_mistake_all_remaining": [seeHalf(allRemaining.first, fee.first)],
+  "gym.check1_reexplain": [
+    seeMonthsLeft(monthsUsed.first, monthsLeft.first, say("9 are left", "9 महीने बचे", "9 महिने उरले")),
+    seeHalf(allRemaining.first, fee.first),
+  ],
+  "gym.check1_retry_mistake_all_remaining": [seeHalf(allRemaining.retry, fee.retry)],
+  "gym.check1_retry_mistake_first_answer": [seeHalf(allRemaining.retry, fee.retry)],
+  "gym.check1_answer": [
+    seeMonthsLeft(monthsUsed.retry, monthsLeft.retry, say("6 are left", "6 महीने बचे", "6 महिने उरले")),
+    seeHalf(allRemaining.retry, fee.retry),
+  ],
+};
+
 export const gymFixture = {
   id,
   terms,
   facts,
   scripts,
+  pointers,
   steps: [
     { id: "guess", kind: "guess", question: "gym.guess", truth: firstYearTotal, quotedAmounts: [monthlyFee] },
     { id: "reveal", kind: "reveal", right: "gym.reveal_right", wrong: "gym.reveal_wrong", quotes: [quotes.joining, quotes.monthly] },

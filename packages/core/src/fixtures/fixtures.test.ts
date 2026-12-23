@@ -93,6 +93,39 @@ describe("terms and quotes", () => {
   });
 });
 
+describe("pointers", () => {
+  const all = fixtures.flatMap((fixture) => Object.entries(fixture.pointers).flatMap(([key, pointers]) => pointers!.map((pointer) => ({ fixture, key, pointer }))));
+
+  it("start from words that are said once in each language, and point at words in the terms", () => {
+    for (const { fixture, key, pointer } of all) {
+      expect(fixture.terms.split(pointer.words), key).toHaveLength(2);
+      for (const lang of LANGS) {
+        const at = typeof pointer.at === "string" ? pointer.at : pointer.at[lang];
+        expect(fixture.scripts[key]!.text[lang], `${key} ${lang}`).toContain(at);
+      }
+    }
+  });
+
+  it("write sums that add up", () => {
+    const sums = all.flatMap(({ key, pointer }) => LANGS.map((lang) => ({ note: pointer.note[lang], key })))
+      .filter(({ note }) => note.includes("="));
+    expect(sums.length).toBeGreaterThan(20);
+    for (const { note, key } of sums) {
+      const [, a, op, b, c] = /^([\d,]+) ([−+×÷]) ([\d,]+) = ([\d,]+)$/.exec(note)!;
+      const [x, y, z] = [a, b, c].map((text) => Number(text!.replaceAll(",", ""))) as [number, number, number];
+      expect({ "−": x - y, "+": x + y, "×": x * y, "÷": x / y }[op!], `${key}: ${note}`).toBe(z);
+    }
+  });
+
+  it.each(allChecks)("$name never writes the retry answer before the retry", ({ fixture, step }) => {
+    const after = new Set([step.finalAnswer, ...step.retry.knownMistakes.map(({ reply }) => reply)]);
+    for (const [key, pointers] of Object.entries(fixture.pointers)) {
+      if (after.has(key)) continue;
+      for (const { note } of pointers!) expect(numbersIn(Object.values(note).join(" ")), key).not.toContain(step.retry.truth);
+    }
+  });
+});
+
 describe("public data", () => {
   it.each(fixtures)("$id shows no figure that its terms do not state", (fixture) => {
     const { terms, id, steps, ...rest } = publicDocs[fixture.id];

@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "vite";
+import { makeCues } from "./cues.mjs";
 
 const key = process.env.SARVAM_API_KEY;
 if (!key) throw new Error("Set SARVAM_API_KEY");
@@ -59,6 +60,7 @@ async function record({ clip, lang, said }) {
 const queue = [...due];
 await Promise.all(Array.from({ length: 5 }, async () => { for (let line; (line = queue.shift()); ) await record(line); }));
 await writeFile(`${OUT}/manifest.json`, `${JSON.stringify(Object.fromEntries(Object.entries(manifest).sort()), null, 2)}\n`);
+await makeCues(serverFixtures, commonScripts, Object.keys(VOICES), OUT);
 await vite.close();
 console.log(problems.length ? "Check these by ear, the amounts came back different:" : "Every amount came back the same.");
 for (const problem of problems) console.log(problem);

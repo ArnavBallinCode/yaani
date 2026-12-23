@@ -1,6 +1,6 @@
 // Server only: holds truths and lines that reveal them.
-import type { AmountQuestion, CheckVersion, Fact, Script, ServerFixture } from "../types";
-import { draft, formatNumber as n, locateQuote, percentOf, rupees as rs, yearlyCostPercent } from "./calc";
+import type { AmountQuestion, CheckVersion, Fact, Localized, Pointer, Script, ServerFixture } from "../types";
+import { draft, formatNumber as n, locateQuote, percentOf, pointAt, rupees as rs, yearlyCostPercent } from "./calc";
 import { publicDocs } from "./public";
 
 const { id, terms } = publicDocs["udaan-loan-v1"];
@@ -78,9 +78,9 @@ const scripts = {
     `हे कर्ज ${n(amount)} रुपयांचं आहे. तुमच्या मते बँक खात्यात किती पैसे येतील?`,
   ),
   "loan.reveal_wrong": draft(
-    `Actually, ${rs(received)} will reach you. A ${rs(fee)} fee is cut before the money is sent.`,
-    `असल में आपके खाते में ${n(received)} रुपये आएँगे। ${n(fee)} रुपये की फ़ीस पहले ही कट जाएगी।`,
-    `खरं तर तुमच्या खात्यात ${n(received)} रुपये येतील. ${n(fee)} रुपये फी आधीच कापली जाते.`,
+    `The loan is for ${rs(amount)}. But a ${rs(fee)} fee is cut first. So ${rs(received)} reaches you.`,
+    `लोन ${n(amount)} रुपये का है। लेकिन ${n(fee)} रुपये की फ़ीस पहले ही कट जाएगी। इसलिए आपके खाते में ${n(received)} रुपये आएँगे।`,
+    `कर्ज ${n(amount)} रुपयांचं आहे. पण ${n(fee)} रुपये फी आधीच कापली जाते. म्हणून तुमच्या खात्यात ${n(received)} रुपये येतील.`,
   ),
   "loan.reveal_right": draft(
     `That's right, ${rs(received)}. The ${rs(fee)} fee is cut first.`,
@@ -300,14 +300,64 @@ const amountCheck = (question: AmountQuestion<Key>): CheckVersion<Key> => ({
   prismOutage: question,
 });
 
+const say = (en: string, hi: string, mr: string): Localized => ({ en, hi, mr });
+const point = (at: Pointer["at"], words: string, mark: Pointer["mark"], note: string | Localized) => pointAt(terms, at, words, mark, note);
+
+const cutFirst = say("Cut first", "पहले कटेगी", "आधीच कापतात");
+const seeLoan = point(n(amount), "Rs. 80,000", "underline", say("The loan", "लोन", "कर्ज"));
+const seeFee = point(n(fee), "Rs. 3,600", "circle", cutFirst);
+const seeReceived = point(n(received), "Rs. 76,400", "circle", `${n(amount)} − ${n(fee)} = ${n(received)}`);
+const seeInstalments = (at: Pointer["at"]) => point(at, "Rs. 5,258 each", "underline", say("You owe these anyway", "ये तो देनी ही हैं", "हे तर भरायचेच आहेत"));
+const seeOneCharge = (at: Pointer["at"]) => point(at, "Rs. 500", "circle", say("For one missed date", "एक तारीख़ चूकने पर", "एक तारीख चुकल्यास"));
+const everyMiss = say("Every time", "हर बार", "प्रत्येक वेळी");
+const seeCharges = (missed: number) =>
+  point(n(missed * lateCharge), "for every instalment not received", "underline", `${missed} × ${n(lateCharge)} = ${n(missed * lateCharge)}`);
+const theCharge = say("charge for one", "एक किस्त का चार्ज", "एका हप्त्याचा चार्ज");
+
+const pointers: Partial<Record<Key, readonly Pointer[]>> = {
+  "loan.guess": [seeLoan],
+  "loan.reveal_wrong": [seeLoan, seeFee, seeReceived],
+  "loan.reveal_right": [seeReceived, seeFee],
+  "loan.total": [
+    point(n(instalment), "Rs. 5,258 each", "underline", say("Every month", "हर महीने", "दर महिन्याला")),
+    point(n(totalRepaid), "Rs. 94,644", "circle", `${months} × ${n(instalment)} = ${n(totalRepaid)}`),
+  ],
+  "loan.late": [
+    point(say("miss a payment date", "तारीख़ चूकने", "तारीख चुकली"), "not received by its due date", "underline", everyMiss),
+    point(n(lateCharge), "Rs. 500", "circle", `+ ${n(lateCharge)}`),
+  ],
+  "loan.close": [
+    point(say("close the loan early", "जल्दी बंद", "लवकर बंद"), "repays the loan in full before the end of the term", "underline", say("Closing early", "जल्दी बंद करना", "लवकर बंद करणे")),
+    point(say("you pay", "हर 100", "दर 100"), "4% of the outstanding principal", "circle", say("₹4 on every ₹100", "हर 100 पर 4 रुपये", "दर 100 वर 4 रुपये")),
+  ],
+  "loan.check1_mistake_full_amount": [seeLoan, seeFee, seeReceived],
+  "loan.check1_reexplain": [
+    point(n(fee), "Rs. 3,600", "circle", say("The lender keeps this", "ये कंपनी रखती है", "हे कंपनी ठेवते")),
+    point(n(received), "Rs. 76,400", "circle", say("This reaches you", "ये आपको मिलेंगे", "हे तुम्हाला मिळतील")),
+  ],
+  "loan.check1_retry_mistake_fee": [seeFee, seeReceived],
+  "loan.check1_answer": [seeReceived],
+  "loan.check2_mistake_one_charge": [seeOneCharge(theCharge), seeCharges(first.missed)],
+  "loan.check2_mistake_instalments": [seeInstalments(say("two instalments", "दो किस्तें", "दोन हप्ते")), seeCharges(first.missed)],
+  "loan.check2_reexplain": [
+    point(say("Every missed date", "उतनी बार", "तितक्या वेळा"), "for every instalment", "underline", everyMiss),
+    point(n(charges.first), "Rs. 500", "circle", `${first.missed} × ${n(lateCharge)} = ${n(charges.first)}`),
+  ],
+  "loan.check2_retry_mistake_one_charge": [seeOneCharge(theCharge), seeCharges(retry.missed)],
+  "loan.check2_retry_mistake_two_charges": [seeCharges(retry.missed)],
+  "loan.check2_retry_mistake_instalments": [seeInstalments(say("three instalments", "तीन किस्तें", "तीन हप्ते")), seeCharges(retry.missed)],
+  "loan.check2_answer": [seeCharges(retry.missed)],
+};
+
 export const loanFixture = {
   id,
   terms,
   facts,
   scripts,
+  pointers,
   steps: [
     { id: "guess", kind: "guess", question: "loan.guess", truth: received, quotedAmounts: [amount] },
-    { id: "reveal", kind: "reveal", right: "loan.reveal_right", wrong: "loan.reveal_wrong", quotes: [quotes.fee] },
+    { id: "reveal", kind: "reveal", right: "loan.reveal_right", wrong: "loan.reveal_wrong", quotes: [quotes.amount, quotes.fee] },
     { id: "explain_total", kind: "explain", script: "loan.total", quotes: [quotes.repayment] },
     { id: "explain_late", kind: "explain", script: "loan.late", quotes: [quotes.late] },
     { id: "explain_close", kind: "explain", script: "loan.close", quotes: [quotes.close] },

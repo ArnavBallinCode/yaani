@@ -110,7 +110,7 @@ The Hindi is a draft. **A fluent speaker must read it aloud and correct it befor
 | Key | English | Hindi (draft) |
 |---|---|---|
 | `loan.guess` | This loan is for ₹80,000. How much do you think will reach your bank account? | ये लोन 80,000 रुपये का है। आपके हिसाब से बैंक खाते में कितने पैसे आएँगे? |
-| `loan.reveal_wrong` | Actually, ₹76,400 will reach you. A ₹3,600 fee is cut before the money is sent. | असल में आपके खाते में 76,400 रुपये आएँगे। 3,600 रुपये की फ़ीस पहले ही कट जाएगी। |
+| `loan.reveal_wrong` | The loan is for ₹80,000. But a ₹3,600 fee is cut first. So ₹76,400 reaches you. | लोन 80,000 रुपये का है। लेकिन 3,600 रुपये की फ़ीस पहले ही कट जाएगी। इसलिए आपके खाते में 76,400 रुपये आएँगे। |
 | `loan.reveal_right` | That's right, ₹76,400. The ₹3,600 fee is cut first. | बिल्कुल सही, 76,400 रुपये। 3,600 रुपये की फ़ीस पहले कट जाती है। |
 | `loan.total` | You'll pay ₹5,258 every month for 18 months. That's ₹94,644 in total. | आपको 18 महीने तक हर महीने 5,258 रुपये देने होंगे। कुल मिलाकर 94,644 रुपये। |
 | `loan.late` | Each time you miss a payment date, ₹500 is added. | हर बार किस्त की तारीख़ चूकने पर 500 रुपये और लगेंगे। |
@@ -128,7 +128,7 @@ The loan and gym checks both work in Marathi. The lines below are the main ones,
 | Key | Marathi (draft) |
 |---|---|
 | `loan.guess` | हे कर्ज 80,000 रुपयांचं आहे. तुमच्या मते बँक खात्यात किती पैसे येतील? |
-| `loan.reveal_wrong` | खरं तर तुमच्या खात्यात 76,400 रुपये येतील. 3,600 रुपये फी आधीच कापली जाते. |
+| `loan.reveal_wrong` | कर्ज 80,000 रुपयांचं आहे. पण 3,600 रुपये फी आधीच कापली जाते. म्हणून तुमच्या खात्यात 76,400 रुपये येतील. |
 | `loan.reveal_right` | अगदी बरोबर, 76,400 रुपये. 3,600 रुपये फी आधी कापली जाते. |
 | `loan.total` | तुम्हाला 18 महिने दर महिन्याला 5,258 रुपये भरावे लागतील. एकूण 94,644 रुपये. |
 | `loan.late` | प्रत्येक वेळी हप्त्याची तारीख चुकली की 500 रुपये जास्त लागतील. |
