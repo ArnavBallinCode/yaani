@@ -77,6 +77,11 @@
     CSS.highlights.set("yaani", new Highlight(...ranges));
     // On a phone the terms are above the widget, so scrolling there would take the question away.
     const line = ranges[0].getBoundingClientRect();
+    if (terms.hasAttribute("data-yaani-scroll")) {
+      // Move only the document pane. Keep the question and controls in place.
+      terms.scrollTop += line.top - terms.getBoundingClientRect().top - terms.clientHeight / 3;
+      return;
+    }
     if (innerWidth >= 900 && (line.top < 0 || line.bottom > innerHeight)) {
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       scrollBy({ top: line.top - innerHeight / 3, behavior: calm ? "auto" : "smooth" });

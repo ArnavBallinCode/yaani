@@ -25,7 +25,7 @@ export default function Home() {
           <div>
             <h1>Know what you&apos;re agreeing to, before you agree.</h1>
             <p className="lead">Yaani explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it checks you really understood. Only then does the Agree button work.</p>
-            <div className="actions"><a className="button" href="/demo/loan">Try it on a loan</a><a className="button second" href="/demo/gym">Try it on a gym</a></div>
+            <div className="actions"><a className="button" href="/demo/loan">Try it on a loan</a><a className="button second" href="/demo/gym">Try it on a gym</a><a className="button second" href="/demo/agreement">Review a long agreement</a></div>
           </div>
           <div className="clause">
             <p aria-label="Part of a sample loan agreement">{before}<mark>{FEE_LINE}</mark>{after!.split("Repayment.")[0]}</p>
