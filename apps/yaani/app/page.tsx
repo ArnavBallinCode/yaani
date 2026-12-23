@@ -62,6 +62,13 @@ export default function Home() {
           <h3>Your own site</h3>
           <p>One line, no sign-up. Your visitors get an &ldquo;Explain this page&rdquo; button.</p>
           <pre className="snippet" tabIndex={0}><code>{SUMMARY_SNIPPET}</code></pre>
+          <h3>Any other site, with the Chrome extension</h3>
+          <ol>
+            <li><a href="/yaani-extension.zip" download>Download the extension</a> and unzip it.</li>
+            <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
+            <li>Choose &ldquo;Load unpacked&rdquo; and pick the unzipped folder.</li>
+            <li>Open any page with terms and press the Yaani button.</li>
+          </ol>
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 node_modules/
 .next/
+apps/yaani/public/yaani-extension.zip
 next-env.d.ts
 *.tsbuildinfo
 .vercel/
