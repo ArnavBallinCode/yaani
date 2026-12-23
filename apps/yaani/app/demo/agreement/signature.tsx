@@ -51,7 +51,7 @@ export function Signature({ lifetime }: { lifetime: number }) {
   }
 
   useEffect(() => {
-    if (state === "open") form.current?.scrollIntoView({ block: "start" });
+    if (state === "open") form.current?.scrollIntoView({ block: innerWidth < 1000 ? "start" : "nearest" });
     if (state === "passed") form.current?.querySelector<HTMLElement>(".verified")?.focus();
   }, [state]);
 

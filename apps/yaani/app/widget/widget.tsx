@@ -4,7 +4,8 @@ import { publicDocs, publicLabels, type DocId, type Lang } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { errorText, uiText } from "@/lib/ui-text";
 import type { ErrorCode, Failure, View } from "@/lib/view";
-import { usePlayer, useRecorder } from "./use-voice";
+import { usePen } from "./use-pen";
+import { useNarrator, useRecorder, type Track } from "./use-voice";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
 const LANG_ORDER = ["hi", "mr", "en"] as const satisfies readonly Lang[];
@@ -27,7 +28,7 @@ async function post<T>(path: string, body?: FormData | Record<string, unknown>):
 
 /** Amounts stand out from the sentence around them. */
 function Spoken({ text }: { text: string }) {
-  return text.split(/(₹[\d,]+|\d[\d,]* रुपये)/).map((part, i) => (i % 2 ? <b className="amount" key={i}>{part}</b> : part));
+  return text.split(/(₹[\d,]+|\d[\d,]* रुप[\u0900-\u097f]+)/).map((part, i) => (i % 2 ? <b className="amount" key={i}>{part}</b> : part));
 }
 
 export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; docId: DocId; parent: string; isDemo: boolean }) {
@@ -43,25 +44,32 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   const [receipt, setReceipt] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const player = usePlayer();
   const t = uiText[lang];
 
   const tell = useCallback((message: Record<string, unknown>) => {
     if (window.parent !== window) window.parent.postMessage({ source: "yaani", ...message }, parent);
   }, [parent]);
+  const pen = usePen(root, tell, parent, lang);
+  const player = useNarrator(pen.beat);
 
   useEffect(() => {
     const observer = new ResizeObserver(() => tell({ type: "height", height: Math.ceil(root.current!.getBoundingClientRect().height) }));
     observer.observe(root.current!);
     return () => observer.disconnect();
   }, [tell]);
-  useEffect(() => tell({ type: "quotes", quotes: view?.quotes ?? [] }), [tell, view]);
+  // Runs before the first beat of the new step, so the old marks are gone by the time the pen sets off.
+  useEffect(() => {
+    pen.clear();
+    tell({ type: "quotes", quotes: view?.quotes ?? [], understood: view?.understood ?? [] });
+  }, [tell, view, pen.clear]);
 
-  const clips = (v: View) => [...v.feedback, ...(v.prompt ? [v.prompt] : [])].flatMap(({ clip }) => (clip ? [`/api/v1/audio/${clip}?s=${v.id}`] : []));
+  const tracks = (v: View, aloud: boolean): Track[] =>
+    [...v.feedback, ...(v.prompt ? [v.prompt] : [])].map((line) => ({ line, url: aloud && line.clip ? `/api/v1/audio/${line.clip}?s=${v.id}` : null }));
   const show = useCallback((next: View, speak: boolean) => {
     setView(next);
     setDraft("");
-    if (speak) void player.play(clips(next));
+    // After React has shown the step, so the lines to mark are there.
+    setTimeout(() => void player.play(tracks(next, speak)));
   }, [player]);
 
   const refused = useCallback((error: unknown) => {
@@ -99,6 +107,12 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
     setNotice(publicLabels.mic_unavailable.text[lang]);
   }, [lang]);
   const recorder = useRecorder(useCallback((audio: Blob) => void send({ audio }), [send]), blocked);
+
+  const quiet = player.playing === "off";
+  const passed = view?.status === "passed";
+  useEffect(() => {
+    if (quiet) pen.face(recorder.recording ? "listening" : busy ? "thinking" : passed ? "happy" : "idle");
+  }, [quiet, recorder.recording, busy, passed, pen.face]);
 
   async function begin(chosen: Lang) {
     player.stop();
@@ -151,7 +165,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   if (!view) {
     return (
       <main className="widget" ref={root} lang={lang}>
-        <header className="bar"><Mark /></header>
+        <header className="bar"><Mark /><Seat hidden={pen.hidden} /></header>
         <h1 className="ask">{t.title}<span lang="hi" className="second">{uiText.hi.title}</span></h1>
         <p className="body">{docId === "dumroo-gym-v1" ? t.introOne : t.intro}</p>
         {notice && <p className="note" role="alert">{notice}</p>}
@@ -168,14 +182,15 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   const company = publicDocs[docId].company;
   const isOver = view.status !== "active";
   const question = view.prompt;
+  const hasPoints = [...view.feedback, ...(question ? [question] : [])].some(({ points }) => points.length > 0);
   return (
     <main className="widget" ref={root} lang={lang} data-step={view.step.kind}>
       <header className="bar">
-        <Mark />
+        <Mark /><Seat hidden={pen.hidden} />
         <span className="steps" role="img" aria-label={fill(t.step, { n: view.step.index + 1, total: view.step.total })}>
           {Array.from({ length: view.step.total }, (_, i) => <i key={i} data-on={i < view.step.index || view.status === "passed" || undefined} data-now={(!isOver && i === view.step.index) || undefined} />)}
         </span>
-        <button className="icon" onClick={toggleSound} aria-pressed={!sound} aria-label={sound ? t.mute : t.unmute} title={sound ? t.mute : t.unmute}><Speaker on={sound} live={player.speaking} /></button>
+        <button className="icon" onClick={toggleSound} aria-pressed={!sound} aria-label={sound ? t.mute : t.unmute} title={sound ? t.mute : t.unmute}><Speaker on={sound} live={player.playing === "on"} /></button>
       </header>
 
       <div className="stage" key={view.turn} aria-live="polite">
@@ -210,7 +225,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
         )}
 
         {view.quotes.length > 0 && !isOver && (
-          <figure className="quote">
+          <figure className="quote" data-note={(!pen.termsVisible && !pen.hidden && hasPoints) || undefined}>
             <figcaption>{t.from}</figcaption>
             {view.quotes.map((quote) => <blockquote key={quote} lang="en"><mark>{quote}</mark></blockquote>)}
           </figure>
@@ -243,7 +258,10 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
           {view.input === "answer" && view.step.kind === "guess" && !recorder.recording && <p className="fine">{t.guessHint}</p>}
           <div className="links">
             {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
-            <button onClick={() => void player.play(clips(view))}>{t.replay}</button>
+            {player.playing === "off"
+              ? <button onClick={() => { player.unlock(); pen.clear(); tell({ type: "quotes", quotes: view.quotes, understood: view.understood }); void player.play(tracks(view, sound)); }}>{t.replay}</button>
+              : <button onClick={() => player.pause(player.playing === "on")}>{player.playing === "on" ? t.pause : t.resume}</button>}
+            <button onClick={() => pen.hide(!pen.hidden)}>{pen.hidden ? t.showPen : t.hidePen}</button>
             {view.step.kind === "check" && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
           </div>
           {ending === "help" && <p className="note">{t.helpBody}</p>}
@@ -299,6 +317,8 @@ function TypeBox({ t, busy, value, onChange, onSend }: { t: (typeof uiText)[Lang
   );
 }
 
+/** Where the pen sits when it is not pointing at something. */
+const Seat = ({ hidden }: { hidden: boolean }) => <span className="seat" data-seat hidden={hidden} aria-hidden="true" />;
 const Mark = () => <span className="wordmark" aria-label="Yaani"><mark>yaani</mark></span>;
 const Mic = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
