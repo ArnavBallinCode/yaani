@@ -1,0 +1,34 @@
+// Checks a deployed Yaani without using any Sarvam credit: node scripts/check-live.mjs [address]
+const base = process.argv[2] ?? "https://yaani.angarkar.tech";
+const failed = [];
+async function check(name, path, init, passes) {
+  try {
+    const response = await fetch(base + path, { ...init, signal: AbortSignal.timeout(20_000) });
+    if (!(await passes(response))) failed.push(`${name} (status ${response.status})`);
+  } catch (error) {
+    failed.push(`${name} (${error.name})`);
+  }
+}
+const json = (body) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const samples = [["loan", "udaan-loan-v1"], ["gym", "dumroo-gym-v1"]];
+
+await Promise.all([
+  ...["/", "/sample", "/privacy", "/v1.js", "/summary.js", "/yaani-extension.zip"].map((path) => check(path, path, {}, (r) => r.ok)),
+  ...samples.flatMap(([name, docId]) => [
+    check(`${name} page`, `/demo/${name}`, {}, async (r) => r.ok && (await r.text()).includes(`data-sitekey="demo_${name}"`)),
+    // A made-up pass must be refused by Yaani itself. "We couldn't reach Yaani" is a failure here.
+    check(`${name} refuses a made-up pass`, `/demo/${name}/apply`, { method: "POST", body: new URLSearchParams({ "yaani-response": "made-up" }) }, async (r) => r.status === 403 && (await r.text()).includes("isn't genuine")),
+    ...["en", "hi", "mr"].map((lang) =>
+      check(`${name} starts in ${lang}`, "/api/v1/sessions", json({ sitekey: `demo_${name}`, docId, lang, parent: base }), async (r) => {
+        const view = await r.json();
+        if (!r.ok || !view.prompt?.clip) return false;
+        const clip = await fetch(`${base}/api/v1/audio/${view.prompt.clip}?s=${view.id}`, { signal: AbortSignal.timeout(20_000) });
+        return clip.ok && (clip.headers.get("content-type") ?? "").startsWith("audio/");
+      })),
+  ]),
+]);
+if (failed.length) {
+  console.error(`Failed on ${base}:\n- ${failed.join("\n- ")}`);
+  process.exit(1);
+}
+console.log(`${base} is working.`);
