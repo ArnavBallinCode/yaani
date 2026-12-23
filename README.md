@@ -6,7 +6,7 @@ Yaani ("in other words") explains the terms that cost people money, aloud and in
 
 Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 
-![A long loan agreement beside Yaani's check in Hindi. A pen circles the Rs. 3,600 fee after a wrong answer.](assets/screenshots/agreement.webp)
+![A long loan agreement beside Yaani's check in Hindi. After a wrong answer, a small hooded helper circles the Rs. 3,600 fee and highlights the Rs. 76,400 that arrives.](assets/screenshots/agreement.webp)
 
 After a wrong answer, Yaani goes back to the exact line, explains it, and asks again with a different amount.
 
@@ -27,7 +27,7 @@ Udaan and Dumroo are made-up companies. No money moves.
 
 On the loan page, pick Hindi, Marathi or English and guess how much reaches your bank. Then try answering a question with "yes, I understood": Yaani asks again.
 
-**What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's pen walks through the document as it talks, circles the amounts and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line.
+**What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's helper walks through the document as it talks, takes out a marker to circle the amounts, and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line.
 
 ## What it looks like
 
@@ -43,7 +43,7 @@ Every company in these pictures is made up.
 
 | On a phone, in Hindi | On a phone, in Marathi |
 |---|---|
-| <img src="assets/screenshots/phone-hindi.webp" width="300" alt="The loan check on a phone in Hindi, with the fee circled."> | <img src="assets/screenshots/phone-marathi.webp" width="300" alt="The loan check on a phone in Marathi, with the pen pointing at the fee."> |
+| <img src="assets/screenshots/phone-hindi.webp" width="300" alt="The loan check on a phone in Hindi, with the helper circling the amount that arrives."> | <img src="assets/screenshots/phone-marathi.webp" width="300" alt="The loan check on a phone in Marathi, with the helper beside the sum 80,000 − 3,600 = 76,400."> |
 
 ## Progress
 
@@ -55,7 +55,7 @@ As of 23 December 2026.
 | Gym check | Live |
 | Hindi, Marathi and English, speaking or typing | Live. The Hindi and Marathi still need a fluent speaker's review |
 | One script tag for any site, with one-time passes checked by the site's server | Live |
-| A pen that points at the exact words while it explains, and goes back to them after a wrong answer | Live |
+| A small helper that marks the exact words while it explains, and goes back to them after a wrong answer | Live |
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
 | Ask your own question, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Built and tested with a stand-in for Sarvam. Real answers not tested yet |
 | Receipt the person can keep or delete | Live |
