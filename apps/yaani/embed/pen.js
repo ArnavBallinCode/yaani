@@ -116,6 +116,19 @@ const circle = ({ left, right, top, bottom }) => {
     + `C${r(x - w * 0.95)} ${r(y + h * 1.15)} ${r(x + w * 0.35)} ${r(y + h * 1.25)} ${r(x + w * 0.9)} ${r(y + h * 0.55)} `
     + `C${r(x + w * 1.22)} ${r(y - h * 0.15)} ${r(x + w * 0.8)} ${r(y - h * 1.05)} ${r(x + w * 0.35)} ${r(y - h * 1.12)}`;
 };
+/** Goes after the words. If the sentence carries on there, a smaller one sits just above their end, off the next word. */
+const tickAt = ({ right, top, bottom }, isTight) => isTight
+  ? `M${r(right - 3)} ${r(top - 2)} l3.5 4 l7 -9.5`
+  : `M${r(right + 8)} ${r(mix(top, bottom, 0.55))} l6 7 l12 -16`;
+/** True if more words follow in the same paragraph. */
+function isFollowed(range) {
+  let block = range.endContainer;
+  while (block.parentElement && (block.nodeType !== 1 || getComputedStyle(block).display.startsWith("inline"))) block = block.parentElement;
+  const rest = document.createRange();
+  rest.selectNodeContents(block);
+  rest.setStart(range.endContainer, range.endOffset);
+  return /[\p{L}\p{N}]/u.test(rest.toString());
+}
 const sweep = ({ left, right, top, bottom }) => `M${r(left - 1)} ${r(mix(top, bottom, 0.56))} L${r(right + 1)} ${r(mix(top, bottom, 0.5))}`;
 
 /**
@@ -166,7 +179,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
     const isTick = mark.mark === "tick";
     const box = lines.at(-1);
     const wanted = isTick
-      ? [[`M${r(box.right + 8)} ${r(mix(box.top, box.bottom, 0.55))} l6 7 l12 -16`, GOOD, 4.5, mark.markDone]]
+      ? [[tickAt(box, mark.isTight), GOOD, mark.isTight ? 3.2 : 4.5, mark.markDone]]
       : [
         ...lines.map((line, i) => [sweep(line), YELLOW, r((line.bottom - line.top) * 0.86), clamp(mark.sweepDone * lines.length - i, 0, 1)]),
         ...(mark.mark === "circle" && lines.length === 1 ? [circle(lines[0])] : lines.map(underline)).map((d, i, all) => [d, INK, 2.4, clamp(mark.markDone * all.length - i, 0, 1)]),
@@ -309,7 +322,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
     const from = position();
     if (now) now.sweepDone = now.markDone = 1;
     choice = 0;
-    now = addMark({ ...point, range, from, start: performance.now(), busy: true });
+    now = addMark({ ...point, range, from, isTight: point.mark === "tick" && isFollowed(range), start: performance.now(), busy: true });
     card.textContent = point.note;
     // A sum on two lines is hard to read.
     style(card, "whiteSpace", point.note.includes("=") ? "nowrap" : "normal");

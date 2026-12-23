@@ -246,6 +246,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
       </div>
 
       {notice && <p className="note" role="alert">{notice}</p>}
+      {player.isSilent && sound && !notice && !isOver && <p className="note" role="status">{t.silent}</p>}
       {view.offerHelp && !isOver && <p className="note">{t.offer}</p>}
 
       {!isOver && (

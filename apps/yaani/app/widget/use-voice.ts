@@ -138,6 +138,7 @@ export function useNarrator(onBeat: (track: Track | null, seconds: number) => vo
   const run = useRef(0);
   const isPaused = useRef(false);
   const [playing, setPlaying] = useState<Playing>("off");
+  const [isSilent, setSilent] = useState(false);
 
   const stop = useCallback(() => {
     run.current++;
@@ -166,12 +167,15 @@ export function useNarrator(onBeat: (track: Track | null, seconds: number) => vo
     const mine = run.current;
     const audio = (element.current ??= new Audio());
     if (tracks.length > 0) setPlaying("on");
+    setSilent(false);
     for (const track of tracks) {
       let sounding = false;
       if (track.url) {
         audio.src = track.url;
         sounding = await audio.play().then(() => true, () => false);
         if (run.current !== mine) return;
+        // An error means there is no recording. A browser that only wants a tap first leaves none.
+        if (audio.error) setSilent(true);
       }
       // If sound is off, or the browser blocks it, a clock stands in for the recording.
       const length = track.line.mouth.length / MOUTH_FPS;
@@ -197,5 +201,5 @@ export function useNarrator(onBeat: (track: Track | null, seconds: number) => vo
   }, [stop, onBeat]);
 
   useEffect(() => stop, [stop]);
-  return { playing, play, pause, stop, unlock };
+  return { playing, isSilent, play, pause, stop, unlock };
 }
