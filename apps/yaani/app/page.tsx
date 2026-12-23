@@ -6,8 +6,8 @@ const FEE_LINE = "A processing fee of Rs. 3,600, which is not refundable, will b
 const SNIPPET = `<script src="https://yaani.angarkar.tech/v1.js" async defer></script>
 
 <form action="/apply" method="post">
-  <div class="yaani" data-sitekey="demo_loan"></div>
-  <button type="submit">Agree</button>
+  <div class="yaani" data-sitekey="YOUR_SITE_KEY"></div>
+  <button type="submit" disabled>Agree</button>
 </form>`;
 
 const SUMMARY_SNIPPET = `<script src="https://yaani.angarkar.tech/summary.js" async></script>`;
@@ -19,7 +19,7 @@ export default function Home() {
       <div className="site">
         <header className="nav">
           <a className="wordmark" href="/"><mark>yaani</mark></a>
-          <nav><a href="#try">Try it</a><a href="#any">Any page</a><a href="#add">Add it to a site</a></nav>
+          <nav><a href="#try">Try it</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a></nav>
         </header>
         <section className="hero">
           <div>
@@ -72,7 +72,7 @@ export default function Home() {
 
       <section className="site block" id="add">
         <h2>Add the check to a page that asks people to agree.</h2>
-        <p className="sub">One script tag and one box. When someone passes, your form gets a one-time token. Your server checks it, so a person can&apos;t skip Yaani by unlocking the button.</p>
+        <p className="sub">Register your site and document first. After a pass, your server checks a one-time token. <a href="/docs#check">See the setup guide</a>.</p>
         <pre className="snippet" tabIndex={0}><code>{SNIPPET}</code></pre>
         <ul className="pages">
           <li><a href="/demo/loan"><strong>Udaan Sample Finance</strong>A ₹80,000 loan with a fee that&apos;s cut first</a></li>
