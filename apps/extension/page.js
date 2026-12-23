@@ -75,7 +75,7 @@ globalThis.yaaniPage ??= (() => {
       bounds,
     });
     // On a phone the panel leaves too little room for a note.
-    pen?.point({ words: "", mark: "underline", note: innerWidth <= 640 ? "" : title.slice(0, 80), lang });
+    pen?.point({ words: "", mark: "underline", note: bounds().bottom < 300 ? "" : title.slice(0, 80), lang });
   }
   function bounds() {
     const beside = panel && panel.top <= 0 && panel.left > 0;
