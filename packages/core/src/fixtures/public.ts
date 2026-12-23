@@ -1,5 +1,5 @@
 // Safe for the browser. Never import the server fixtures here, and never add a figure that the terms do not state.
-import type { DocId, PublicDoc, Script } from "../types";
+import type { PublicDoc, SampleId, Script } from "../types";
 
 const draft = (en: string, hi: string, mr: string): Script => ({ text: { en, hi, mr }, reviewed: false });
 
@@ -16,7 +16,7 @@ const GYM_TERMS = `1. Fees. A joining fee of Rs. 1,000 is payable once at enrolm
 3. Leaving early. A member who cancels before the minimum term ends must pay 50% of the membership fees for the remaining months.
 4. Renewal. The membership renews for a further 12 months unless cancelled at least 30 days before it expires.`;
 
-export const publicDocs: Readonly<Record<DocId, PublicDoc>> = {
+export const publicDocs: Readonly<Record<SampleId, PublicDoc>> = {
   "udaan-loan-v1": {
     id: "udaan-loan-v1",
     company: "Udaan Sample Finance",

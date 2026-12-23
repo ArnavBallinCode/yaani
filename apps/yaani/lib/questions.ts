@@ -1,8 +1,9 @@
-import type { DocId } from "@yaani/core";
-import { serverFixtures } from "@yaani/core/server";
+import type { SampleId } from "@yaani/core";
+import type { CheckDoc } from "@yaani/core/server";
+import { isSample } from "./docs";
 
 /** Words that point to a line of the terms. A question gets the exact line, never a made-up answer. */
-const LOOKUP: Readonly<Record<DocId, readonly (readonly [RegExp, string])[]>> = {
+const LOOKUP: Readonly<Record<SampleId, readonly (readonly [RegExp, string])[]>> = {
   "udaan-loan-v1": [
     [/cancel|return|cooling|रद्द|वापस|परत/i, "coolingOffDays"],
     [/early|close|before|जल्दी|बंद|लवकर/i, "closePercent"],
@@ -20,7 +21,9 @@ const LOOKUP: Readonly<Record<DocId, readonly (readonly [RegExp, string])[]>> = 
   ],
 };
 
-export function answerQuestion(docId: DocId, text: string): string[] {
-  const fact = LOOKUP[docId].find(([pattern]) => pattern.test(text))?.[1];
-  return fact ? serverFixtures[docId].facts[fact]!.quotes.map((quote) => quote.text) : [];
+/** The lines that answer a question. `asked` is the lines being checked: a document from the portal has no word list, so it shows those again. */
+export function answerQuestion({ fixture }: CheckDoc, text: string, asked: readonly string[]): readonly string[] {
+  if (!isSample(fixture.id)) return asked;
+  const fact = LOOKUP[fixture.id].find(([pattern]) => pattern.test(text))?.[1];
+  return fact ? fixture.facts[fact]!.quotes.map((quote) => quote.text) : [];
 }

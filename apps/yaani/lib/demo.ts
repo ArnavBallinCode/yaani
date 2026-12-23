@@ -1,7 +1,7 @@
 // What any website's own server does with Yaani. Shared by the two sample sites. Server only: it uses the site's secret.
 // It goes through the public address with a secret, like any other website, and takes no shortcut into this app.
 import { createHash } from "node:crypto";
-import { publicDocs, type DocId } from "@yaani/core";
+import { publicDocs, type SampleId } from "@yaani/core";
 import { sites } from "./sites";
 
 // Never taken from the request: whoever picked the address would be sent the secret.
@@ -57,7 +57,7 @@ a{display:inline-flex;align-items:center;min-height:52px;margin-top:28px;padding
 }
 
 /** Numbered terms as heading and text. Joined back together they keep the exact words that Yaani quotes. */
-export const clauses = (docId: DocId) =>
+export const clauses = (docId: SampleId) =>
   publicDocs[docId].terms.split("\n").map((line) => {
     const [, heading, text] = /^\d+\. ([^.]+)\. (.+)$/.exec(line)!;
     return { heading: heading!, text: text! };

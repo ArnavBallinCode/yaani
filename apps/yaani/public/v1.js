@@ -151,11 +151,13 @@
       return [node, offset - start];
     };
     return quotes.flatMap((quote) => {
-      const start = text.indexOf(quote);
-      if (!quote || start < 0) return [];
+      // The page may break a line, or indent it, anywhere between two words.
+      const found = quote && new RegExp(quote.trim().split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+")).exec(text);
+      if (!found) return [];
+      const start = found.index;
       const range = new Range();
       range.setStart(...place(start));
-      range.setEnd(...place(start + quote.length - 1));
+      range.setEnd(...place(start + found[0].length - 1));
       range.setEnd(range.endContainer, range.endOffset + 1);
       return [range];
     });

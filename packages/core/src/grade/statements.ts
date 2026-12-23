@@ -129,6 +129,15 @@ const EXIT_FEE: Row[] = [
   ["context", [`(?:there are |${LENDER} (?:count|see) )?${REMAINING}(?: means)?`, "(?:N )?months (?:is|are) (?:still )?remaining", "no refund", "(?:it is |contract is (?:of |for )?)?N months(?: का)? contract(?: है)?", "contract is (?:of |for )?N months", "i (?:have )?used (?:for )?N(?: months)?", LEAVING]],
 ];
 
+// ---- Any amount, for questions built in the portal ----
+
+const PLAIN: Row[] = [
+  ["yes", ["yes"]],
+  ["amount", ["(?:(?:(?:it|that|this|answer|amount|total|वो) )?(?:is|will be|would be|come to|will come to) )?#", "# (?:है|होंगे|हो जाएंगे)"], [...TOTAL]],
+  // Only where the person pays: "76,400 will be charged" is not what reaches them.
+  ["each", [`${PAYER} #`, "(?:i|we) will be charged #", `# (?:लगेंगे(?: है)?|${HINDI_PAY}|(?:will|would) be (?:charged|paid)|${MUST_BE_PAID})`], [...TOTAL, ...TO_ME]],
+];
+
 // ---- Course fee ----
 
 const EARLY = any(
@@ -229,6 +238,7 @@ const KNOWN: Readonly<Record<Topic["kind"], ReturnType<typeof compile>>> = {
   course_fee: compile([...COURSE_FEE, ...COMMON]),
   late_charge: compile([...COMMON, ...LATE_CHARGE]),
   exit_fee: compile([...EXIT_FEE, ...COMMON]),
+  amount: compile(PLAIN),
 };
 
 /** What a clause may be cut after when no pause was written: a Hindi verb that ends a statement. */

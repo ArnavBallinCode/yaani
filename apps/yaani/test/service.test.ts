@@ -1,11 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { LANGS } from "@yaani/core";
+import { LANGS, publicDocs } from "@yaani/core";
 import { commonScripts, serverFixtures, type PrismResult } from "@yaani/core/server";
+import { isSample, sampleDoc } from "@/lib/docs";
 import { lineFor } from "@/lib/engine";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { agree, answer, clipAllowed, readReceipt, receiptIdFor, ServiceError, start, type Deps, type Input } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
-import { docHash, verify } from "@/lib/tokens";
+import { termsHash, verify } from "@/lib/tokens";
 import { MOUTH_FPS, type View } from "@/lib/view";
 
 const ORIGIN = "https://udaan-sample-finance.netlify.app";
@@ -202,7 +203,7 @@ describe("safety", () => {
     // The first answer, 3,600, is the fee and is said aloud. The answers to check 2 and to every retry are not.
     expect(JSON.stringify(view)).not.toMatch(/1,?600\b|1,?000\b|1,?500\b/);
     for (const key of ["loan.check1_answer", "loan.check2_reexplain", "loan.check1_retry"]) expect(await clipAllowed(deps, view.id, key)).toBeNull();
-    expect(await clipAllowed(deps, view.id, "loan.reveal_wrong")).toBe("en");
+    expect(await clipAllowed(deps, view.id, "loan.reveal_wrong")).toEqual({ lang: "en", speak: null });
   });
 
   test("twenty answers at once count once", async () => {
@@ -254,7 +255,7 @@ describe("tokens", () => {
     const { token } = await agree(deps, view.id);
     expect(await check(token, "wrong")).toMatchObject({ success: false, error_codes: ["invalid-input-secret"] });
     expect(await check(token, "local-demo_gym")).toMatchObject({ success: false, error_codes: ["invalid-input-response"] });
-    expect(await check(token)).toMatchObject({ success: true, outcome: "understood", doc_id: "udaan-loan-v1", doc_hash: docHash("udaan-loan-v1"), checks_passed: 2 });
+    expect(await check(token)).toMatchObject({ success: true, outcome: "understood", doc_id: "udaan-loan-v1", doc_hash: termsHash(publicDocs["udaan-loan-v1"].terms), checks_passed: 2 });
     expect(await check(token)).toMatchObject({ success: false, error_codes: ["timeout-or-duplicate"] });
   });
 
@@ -296,10 +297,11 @@ test("every line a step can show has a recording's text in each language", () =>
 
 describe("the pen", () => {
   test("every line has a voice timing, and every pointer falls inside its recording", () => {
-    for (const { id, scripts, pointers } of Object.values(serverFixtures)) {
+    for (const doc of Object.keys(serverFixtures).filter(isSample).map(sampleDoc)) {
+      const { scripts, pointers } = doc.fixture;
       for (const lang of LANGS) {
         for (const key of [...Object.keys(scripts), ...Object.keys(commonScripts)]) {
-          const { mouth, points } = lineFor(id, key, lang);
+          const { mouth, points } = lineFor(doc, key, lang);
           expect(mouth, `${lang}/${key}`).toMatch(/^[a-j]{6,}$/);
           expect(points.length).toBe((pointers as Record<string, readonly unknown[]>)[key]?.length ?? 0);
           for (const { at } of points) expect(at, `${lang}/${key}`).toBeLessThan(mouth.length / MOUTH_FPS);

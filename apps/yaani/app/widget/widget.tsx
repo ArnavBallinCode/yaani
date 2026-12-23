@@ -1,6 +1,6 @@
 "use client";
 
-import { publicDocs, publicLabels, type DocId, type Lang } from "@yaani/core";
+import { publicLabels, type DocId, type Lang } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { errorText, uiText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
@@ -32,7 +32,18 @@ function Spoken({ text }: { text: string }) {
   return text.split(/(₹[\d,]+|\d[\d,]* रुप[\u0900-\u097f]+)/).map((part, i) => (i % 2 ? <b className="amount" key={i}>{part}</b> : part));
 }
 
-export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; docId: DocId; parent: string; isDemo: boolean }) {
+interface Props {
+  sitekey: string;
+  docId: DocId;
+  company: string;
+  /** A made-up company, which has to be labelled as one. */
+  isSample: boolean;
+  questions: number;
+  parent: string;
+  isDemo: boolean;
+}
+
+export function Widget({ sitekey, docId, company, isSample, questions, parent, isDemo }: Props) {
   const [lang, setLang] = useState<Lang>("en");
   const [view, setView] = useState<View | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,6 +58,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const t = uiText[lang];
+  const helpBody = isSample ? t.helpBody : t.helpReal.replace("{company}", company);
 
   const tell = useCallback((message: Record<string, unknown>) => {
     if (window.parent !== window) window.parent.postMessage({ source: "yaani", ...message }, parent);
@@ -169,7 +181,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
       <main className="widget" ref={root} lang={lang}>
         <header className="bar"><Mark /><Seat hidden={pen.hidden} /></header>
         <h1 className="ask">{t.title}<span lang="hi" className="second">{uiText.hi.title}</span></h1>
-        <p className="body">{docId === "dumroo-gym-v1" ? t.introOne : t.intro}</p>
+        <p className="body">{questions === 1 ? t.introOne : questions === 2 ? t.intro : fill(t.introMany, { n: questions })}</p>
         {notice && <p className="note" role="alert">{notice}</p>}
         <div className="langs" role="group" aria-label={t.choose}>
           {LANG_ORDER.map((code) => (
@@ -181,7 +193,6 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
     );
   }
 
-  const company = publicDocs[docId].company;
   const isOver = view.status !== "active";
   const question = view.prompt;
   const hasPoints = [...view.feedback, ...(question ? [question] : [])].some(({ points }) => points.length > 0);
@@ -266,7 +277,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
             <button onClick={() => pen.hide(!pen.hidden)}>{pen.hidden ? t.showPen : t.hidePen}</button>
             {view.step.kind === "check" && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
           </div>
-          {ending === "help" && <p className="note">{t.helpBody}</p>}
+          {ending === "help" && <p className="note">{helpBody}</p>}
         </footer>
       )}
 
@@ -280,14 +291,14 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
             </div>
           )}
           {ending === "think" && <p className="note" role="status">{t.think}</p>}
-          {ending === "help" && <p className="note" role="status">{t.helpBody}</p>}
+          {ending === "help" && <p className="note" role="status">{helpBody}</p>}
           <div className="links">
             {receipt && <a href={receipt} target="_blank" rel="noopener">{t.receipt}</a>}
             <button onClick={() => { player.stop(); setView(null); }}>{t.restart}</button>
           </div>
         </footer>
       )}
-      <p className="fine">{company}. {publicLabels.fictional.text[lang]}</p>
+      <p className="fine">{company}{isSample && `. ${publicLabels.fictional.text[lang]}`}</p>
     </main>
   );
 }
