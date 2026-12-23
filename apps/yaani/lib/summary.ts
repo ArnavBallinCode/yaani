@@ -90,7 +90,7 @@ export function numbersHold(said: string, lang: SummaryLang, source: string): bo
   if (lang === "mr" && MARATHI_NUMBERS.test(said)) return false;
   const allowed = readAmounts(source, /[\u0900-\u097f]/.test(source) ? "hi" : "en");
   const exact = (unit: string) => unit === "INR" || unit === "percent";
-  return readAmounts(said, lang === "en" ? "en" : "hi").every(({ value, unit, unreadable }) =>
+  return readAmounts(said, lang).every(({ value, unit, unreadable }) =>
     !unreadable && allowed.some((a) => a.value === value && (a.unit === unit || a.unit === "none" || unit === "none" || !(exact(unit) || exact(a.unit)))));
 }
 

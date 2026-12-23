@@ -18,7 +18,7 @@ Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 
 Udaan and Dumroo are made-up companies. No money moves.
 
-On the loan page, pick Hindi or English and guess how much reaches your bank. Then try answering a question with "yes, I understood": Yaani asks again.
+On the loan page, pick Hindi, Marathi or English and guess how much reaches your bank. Then try answering a question with "yes, I understood": Yaani asks again.
 
 ## Progress
 
@@ -28,14 +28,13 @@ As of 23 December 2026.
 |---|---|
 | Loan check: guess, reveal, explanations, two questions, agree | Live |
 | Gym check | Live. A full pass has not been tested on the live site |
-| Hindi and English, speaking or typing | Live. The Hindi still needs a fluent speaker's review |
+| Hindi, Marathi and English, speaking or typing | Live. The Hindi and Marathi still need a fluent speaker's review |
 | One script tag for any site, with one-time passes checked by the site's server | Live |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store |
 | Check I understood, on any page | Next |
-| Marathi in the loan and gym checks | Next |
 
 **Tested on the live site:** typed passes in both languages, a spoken Hindi pass using recorded test voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
 

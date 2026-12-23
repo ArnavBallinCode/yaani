@@ -149,7 +149,7 @@ describe("checks", () => {
     const text = spoken(fixture, step.reexplain);
     expect(numbersIn(text)).toContain(step.first.truth);
     // Spelled-out amounts would slip past the digit check above.
-    expect(text).not.toMatch(/hundred|thousand|हज़ार|हजार|सौ/);
+    expect(text).not.toMatch(/hundred|thousand|हज़ार|हजार|सौ|शे(?![\p{L}\p{M}])/u);
     expect(numbersIn(spoken(fixture, step.finalAnswer))).toContain(step.retry.truth);
   });
 
@@ -214,15 +214,15 @@ describe("scripts", () => {
     ]),
   ];
 
-  it("covers English and Hindi", () => expect(LANGS).toEqual(["en", "hi"]));
+  it("covers English, Hindi and Marathi", () => expect(LANGS).toEqual(["en", "hi", "mr"]));
 
   it.each(groups)("%s: every key has every language, with the same figures", (_, scripts) => {
     for (const [key, script] of Object.entries(scripts)) {
       expect(Object.keys(script.text).sort(), key).toEqual([...LANGS].sort());
       for (const lang of LANGS) expect(script.text[lang].trim(), `${key} ${lang}`).not.toBe("");
-      expect(script.text.hi, key).toMatch(/[\u0900-\u097f]/);
+      for (const lang of ["hi", "mr"] as const) expect(script.text[lang], key).toMatch(/[\u0900-\u097f]/);
       const figures = LANGS.map((lang) => [...new Set(numbersIn(script.text[lang]))].sort((a, b) => a - b));
-      expect(figures[1], key).toEqual(figures[0]);
+      for (const other of figures) expect(other, key).toEqual(figures[0]);
       expect(script.reviewed, key).toBe(false);
     }
   });
@@ -232,7 +232,11 @@ describe("scripts", () => {
     const table = spec.slice(spec.indexOf("### Scripts"), spec.indexOf("### Marathi scripts"));
     const rows = [...table.matchAll(/^\| `([^`]+)` \| (.+?) \| (.+?) \|$/gm)];
     expect(rows).toHaveLength(11);
-    for (const [, key, en, hi] of rows) expect(all[key!]?.text, key).toEqual({ en, hi });
+    for (const [, key, en, hi] of rows) expect(all[key!]?.text, key).toMatchObject({ en, hi });
+    const marathi = spec.slice(spec.indexOf("### Marathi scripts"), spec.indexOf("**Marathi amounts to read:**"));
+    const marathiRows = [...marathi.matchAll(/^\| `([^`]+)` \| (.+?) \|$/gm)];
+    expect(marathiRows).toHaveLength(11);
+    for (const [, key, mr] of marathiRows) expect(all[key!]?.text.mr, key).toBe(mr);
   });
 
   it("matches the spec's known-mistake replies", () => {
@@ -257,6 +261,7 @@ describe("result headline", () => {
     expect(result.case).toBe(expected);
     expect(result.text.en).toBe(en);
     expect(numbersIn(result.text.hi)).toEqual(numbersIn(en));
+    expect(numbersIn(result.text.mr)).toEqual(numbersIn(en));
   });
 
   it.each([
@@ -269,5 +274,6 @@ describe("result headline", () => {
     expect(result.case).toBe(expected);
     expect(result.text.en).toBe(en);
     expect(numbersIn(result.text.hi)).toEqual(numbersIn(en));
+    expect(numbersIn(result.text.mr)).toEqual(numbersIn(en));
   });
 });

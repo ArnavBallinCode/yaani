@@ -13,22 +13,25 @@ export const serverFixtures: Readonly<Record<DocId, ServerFixture>> = {
 
 /** Replies that fit any document. */
 export const commonScripts = {
-  correct: draft("That's right.", "बिल्कुल सही।"),
+  correct: draft("That's right.", "बिल्कुल सही।", "अगदी बरोबर."),
   ack_only: draft(
     "Great. Tell me in your own words so we're both sure.",
     "अच्छा। अब अपने शब्दों में बताइए, ताकि पक्का हो जाए।",
+    "छान. आता तुमच्या शब्दांत सांगा, म्हणजे खात्री होईल.",
   ),
-  dont_know: draft("That's fine. Let me explain it another way.", "कोई बात नहीं। मैं दूसरे तरीक़े से समझाती हूँ।"),
+  dont_know: draft("That's fine. Let me explain it another way.", "कोई बात नहीं। मैं दूसरे तरीक़े से समझाती हूँ।", "काही हरकत नाही. मी वेगळ्या पद्धतीने समजावते."),
   unclear: draft(
     "I couldn't hear that clearly. Try again, or type it.",
     "ठीक से सुनाई नहीं दिया। फिर से बोलिए, या लिख दीजिए।",
+    "नीट ऐकू आलं नाही. पुन्हा बोला, किंवा टाइप करा.",
   ),
   /** After `unclear`, when an amount was said but not understood. Code always understands a bare amount. */
-  just_amount: draft("Please say just the amount, in rupees.", "सिर्फ़ रकम बताइए, रुपये में।"),
-  not_covered: draft("This document doesn't say. A person can help you with that.", "इस काग़ज़ में ये नहीं लिखा है। इसमें कोई इंसान आपकी मदद कर सकता है।"),
+  just_amount: draft("Please say just the amount, in rupees.", "सिर्फ़ रकम बताइए, रुपये में।", "फक्त रक्कम सांगा, रुपयांमध्ये."),
+  not_covered: draft("This document doesn't say. A person can help you with that.", "इस काग़ज़ में ये नहीं लिखा है। इसमें कोई इंसान आपकी मदद कर सकता है।", "या कागदात हे लिहिलेलं नाही. यात एखादी व्यक्ती तुमची मदत करू शकते."),
   needs_help: draft(
     "Let's get a person to go through this with you before you agree.",
     "मंज़ूरी देने से पहले, किसी इंसान से ये बात समझ लीजिए।",
+    "मंजुरी देण्याआधी, हे एखाद्या व्यक्तीकडून समजून घ्या.",
   ),
 } as const satisfies Record<string, Script>;
 
@@ -50,12 +53,13 @@ export function resultHeadline(docId: DocId, guess: number | null): { case: Head
     difference = Math.abs(guess - guessStep.truth);
   }
 
-  const { en, hi } = headlines[headline].text;
+  const { en, hi, mr } = headlines[headline].text;
   return {
     case: headline,
     text: {
       en: en.replace("{difference}", () => rupees(difference)),
       hi: hi.replace("{difference}", () => `${formatNumber(difference)} रुपये`),
+      mr: mr.replace("{difference}", () => `${formatNumber(difference)} रुपये`),
     },
   };
 }

@@ -1,4 +1,4 @@
-// The widget's own words. Lines that Yaani speaks are in packages/core. The Hindi is a draft until a fluent speaker checks it.
+// The widget's own words. Lines that Yaani speaks are in packages/core. The Hindi and Marathi are drafts until a fluent speaker checks it.
 import type { Lang } from "@yaani/core";
 import type { ErrorCode } from "./view";
 
@@ -81,7 +81,46 @@ const hi: Text = {
   offer: "मुश्किल लग रहा है? सिर्फ़ रकम लिख दीजिए, या किसी इंसान से बात कीजिए।",
 };
 
-export const uiText: Readonly<Record<Lang, Text>> = { en, hi };
+const mr: Text = {
+  title: "मंजुरी देण्याआधी, अर्थ समजून घ्या.",
+  intro: "ज्या गोष्टींसाठी पैसे लागतात, त्या मी समजावते. मग दोन छोटे प्रश्न विचारते. साधारण दीड मिनिट लागेल.",
+  introOne: "ज्या गोष्टींसाठी पैसे लागतात, त्या मी समजावते. मग एक छोटा प्रश्न विचारते. साधारण एक मिनिट लागेल.",
+  choose: "तुमची भाषा निवडा",
+  next: "पुढे",
+  answer: "दाबून उत्तर द्या",
+  guessHint: "फक्त अंदाज सांगा. याचे गुण कापले जाणार नाहीत.",
+  listening: "ऐकत आहे. बोलून झाल्यावर दाबा.",
+  checking: "तपासत आहे",
+  speaking: "बोलत आहे",
+  type: "टाइप करून सांगा",
+  speak: "बोलून सांगा",
+  send: "पाठवा",
+  placeholder: "तुमचं उत्तर",
+  heard: "मी ऐकलं",
+  typed: "तुम्ही लिहिलं",
+  replay: "पुन्हा ऐका",
+  mute: "आवाज चालू",
+  unmute: "आवाज बंद",
+  yes: "हो",
+  no: "नाही, पुन्हा विचारा",
+  from: "अटींमध्ये लिहिलं आहे",
+  guessed: "तुमचा अंदाज",
+  actual: "खरं तर",
+  right: "बरोबर अंदाज",
+  passed: "आता तुम्हाला माहीत आहे की तुम्ही कशाला मंजुरी देत आहात.",
+  help: "चला, एखाद्या व्यक्तीची मदत घेऊया.",
+  helpBody: "ही कंपनी फक्त नमुना आहे, त्यामुळे फोन कोणी उचलणार नाही. खऱ्या साइटवर या बटणाने कंपनीची हेल्पलाइन उघडेल.",
+  think: "सावकाश विचार करा. अजून कोणतीही मंजुरी दिलेली नाही, आणि काहीही पाठवलं जाणार नाही.",
+  back: "मागे",
+  receipt: "तुमची पावती",
+  agreed: "तुमची मंजुरी पाठवत आहे",
+  demo: "झालं. खऱ्या साइटवर आता तुमची मंजुरी पाठवली गेली असती. हा फक्त नमुना आहे.",
+  restart: "पुन्हा सुरू करा",
+  step: "{total} पैकी {n}",
+  offer: "अवघड वाटतंय? फक्त रक्कम टाइप करा, किंवा एखाद्या व्यक्तीशी बोला.",
+};
+
+export const uiText: Readonly<Record<Lang, Text>> = { en, hi, mr };
 
 const errorsEn: Record<ErrorCode, string> = {
   bad_request: "That didn't go through. Please try again.",
@@ -111,4 +150,55 @@ const errorsHi: Record<ErrorCode, string> = {
   summary_unavailable: "मैं इसे अभी नहीं पढ़ पाई। एक मिनट बाद फिर कोशिश कीजिए।",
   summary_paused: "आज की सीमा पूरी हो गई है। कल फिर कोशिश कीजिए।",
 };
-export const errorText: Readonly<Record<Lang, Record<ErrorCode, string>>> = { en: errorsEn, hi: errorsHi };
+const errorsMr: Record<ErrorCode, string> = {
+  bad_request: "हे पाठवता आलं नाही. पुन्हा प्रयत्न करा.",
+  not_found: "याची वेळ संपली. पुन्हा सुरू करा.",
+  not_allowed: "या वेबसाइटवर Yaani चालू नाही.",
+  too_many: "खूप वेळा प्रयत्न झाला आहे. थोड्या वेळाने या.",
+  old_turn: "हे उत्तर आधीच पाठवलं आहे.",
+  voice_unavailable: "सध्या बोलून उत्तर देता येत नाही. तुमचं उत्तर टाइप करा.",
+  voice_paused: "आजसाठी आवाज बंद आहे. तुमचं उत्तर टाइप करा.",
+  not_passed: "याची वेळ संपली. पुन्हा सुरू करा.",
+  server: "आमच्याकडून काहीतरी चुकलं. पुन्हा प्रयत्न करा.",
+  nothing_to_read: "इथे वाचण्यासारखं काही सापडलं नाही. थोडा मजकूर निवडा आणि पुन्हा प्रयत्न करा.",
+  summary_unavailable: "हे आत्ता वाचता आलं नाही. एका मिनिटाने पुन्हा प्रयत्न करा.",
+  summary_paused: "आजची मर्यादा संपली आहे. उद्या पुन्हा प्रयत्न करा.",
+};
+export const errorText: Readonly<Record<Lang, Record<ErrorCode, string>>> = { en: errorsEn, hi: errorsHi, mr: errorsMr };
+
+/** The words on a saved receipt. */
+export const receiptText: Readonly<Record<Lang, Record<"unfinished" | "guessed" | "actual" | "help" | "first" | "second" | "sample" | "private" | "remove", string>>> = {
+  en: {
+    unfinished: "This one still needs a talk with a person.",
+    guessed: "You guessed",
+    actual: "What it really is",
+    help: "Needs help",
+    first: "Right first time",
+    second: "Right second time",
+    sample: "Sample company, not real. This receipt shows what you understood. It isn't legal proof.",
+    private: "What you said or typed isn't kept here.",
+    remove: "Delete this receipt",
+  },
+  hi: {
+    unfinished: "इस पर किसी इंसान से बात करना बाकी है।",
+    guessed: "आपका अंदाज़ा",
+    actual: "असल में",
+    help: "मदद चाहिए",
+    first: "पहली बार में सही",
+    second: "दूसरी बार में सही",
+    sample: "ये कंपनी सिर्फ़ नमूना है। ये रसीद बताती है कि आपने क्या समझा। ये कानूनी सबूत नहीं है।",
+    private: "आपने जो बोला या लिखा, वो यहाँ नहीं रखा गया है।",
+    remove: "रसीद मिटाएँ",
+  },
+  mr: {
+    unfinished: "याबद्दल एखाद्या व्यक्तीशी बोलणं बाकी आहे.",
+    guessed: "तुमचा अंदाज",
+    actual: "खरं तर",
+    help: "मदत हवी आहे",
+    first: "पहिल्या वेळी बरोबर",
+    second: "दुसऱ्या वेळी बरोबर",
+    sample: "ही कंपनी फक्त नमुना आहे. तुम्हाला काय समजलं ते ही पावती सांगते. हा कायदेशीर पुरावा नाही.",
+    private: "तुम्ही जे बोललात किंवा लिहिलं, ते इथे ठेवलेलं नाही.",
+    remove: "पावती काढून टाका",
+  },
+};

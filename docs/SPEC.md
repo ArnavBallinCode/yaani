@@ -123,7 +123,7 @@ The Hindi is a draft. **A fluent speaker must read it aloud and correct it befor
 
 ### Marathi scripts (P1)
 
-Add these after the Hindi and English loan flow works. They are drafts. **A native speaker must read them aloud and correct them before use.** The voice is `mr-IN`, and typed answers are translated from `mr-IN`.
+The loan and gym checks both work in Marathi. The lines below are the main ones, and the rest are in `packages/core/src/fixtures`. They are drafts. **A native speaker must read them aloud and correct them before use.** The voice is `mr-IN`. Typed answers are graded as typed.
 
 | Key | Marathi (draft) |
 |---|---|
@@ -139,7 +139,7 @@ Add these after the Hindi and English loan flow works. They are drafts. **A nati
 | `dont_know` | काही हरकत नाही. मी वेगळ्या पद्धतीने समजावते. |
 | `unclear` | नीट ऐकू आलं नाही. पुन्हा बोला, किंवा टाइप करा. |
 
-**Marathi amounts to read:** `७६४००`, `76 हजार 400`, `शहात्तर हजार चारशे`, `दीड लाख`, `अडीच हजार`, `साडेपाच हजार`. Marathi number words differ from Hindi, so they need their own table and test answers. The release bar of zero wrong answers passed applies to Marathi on its own.
+**Marathi amounts to read:** `७६४००`, `76 हजार 400`, `शहात्तर हजार चारशे`, `दीड लाख`, `अडीच हजार`, `साडेपाच हजार`. Marathi number words differ from Hindi, so they have their own table and test answers. Marathi words in an answer are then turned into the words the grader already knows (`grade/marathi.ts`), and a word it doesn't know never passes. The release bar of zero wrong answers passed applies to Marathi on its own.
 
 ## 4. Grading
 

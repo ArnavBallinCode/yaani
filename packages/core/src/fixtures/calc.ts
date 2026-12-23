@@ -8,7 +8,7 @@ export const formatNumber = (value: number): string => indian.format(value);
 export const rupees = (value: number): string => `₹${formatNumber(value)}`;
 
 /** Every line is a draft until a fluent speaker has read it aloud. */
-export const draft = (en: string, hi: string): Script => ({ text: { en, hi } satisfies Localized, reviewed: false });
+export const draft = (en: string, hi: string, mr: string): Script => ({ text: { en, hi, mr } satisfies Localized, reviewed: false });
 
 /** Finds the one place `text` occurs in `terms`. Throws if it is missing or ambiguous. */
 export function locateQuote(terms: string, text: string): Quote {

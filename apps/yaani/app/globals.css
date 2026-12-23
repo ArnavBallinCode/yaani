@@ -39,7 +39,7 @@ mark { color: inherit; background: linear-gradient(100deg, transparent 0.2em, va
 .stage { display: grid; gap: 18px; animation: arrive 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .label { font: 600 17px/1.3 var(--sans); color: var(--soft); }
 .ask { font-size: clamp(25px, 7vw, 30px); line-height: 1.22; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
-:lang(hi) .ask, .ask:lang(hi) { line-height: 1.38; letter-spacing: 0; }
+:is(:lang(hi), :lang(mr)) .ask, .ask:is(:lang(hi), :lang(mr)) { line-height: 1.38; letter-spacing: 0; }
 .ask .second { display: block; margin-top: 10px; font-size: 0.72em; line-height: 1.4; font-weight: 500; color: var(--soft); letter-spacing: 0; }
 .ask .amount { white-space: nowrap; font-weight: 750; }
 .body { font-size: 19px; line-height: 1.5; max-width: 34em; }
@@ -76,7 +76,8 @@ mark { color: inherit; background: linear-gradient(100deg, transparent 0.2em, va
 button:active:not(:disabled) { transform: scale(0.985); }
 button:disabled { opacity: 0.55; cursor: default; }
 .pair, .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.lang { font-size: 22px; min-height: 64px; border-color: var(--pen); color: var(--pen); }
+.langs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lang { padding-inline: 8px; font-size: 22px; min-height: 64px; border-color: var(--pen); color: var(--pen); }
 .choices { display: grid; gap: 10px; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .links button, .links a { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 500; color: var(--pen); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

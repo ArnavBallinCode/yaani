@@ -1,12 +1,13 @@
 "use client";
 
-import { LANGS, publicDocs, publicLabels, type DocId, type Lang } from "@yaani/core";
+import { publicDocs, publicLabels, type DocId, type Lang } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { errorText, uiText } from "@/lib/ui-text";
 import type { ErrorCode, Failure, View } from "@/lib/view";
 import { usePlayer, useRecorder } from "./use-voice";
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी" };
+const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
+const LANG_ORDER = ["hi", "mr", "en"] as const satisfies readonly Lang[];
 const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
 
 class Refused extends Error {
@@ -149,7 +150,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
         <p className="body">{docId === "dumroo-gym-v1" ? t.introOne : t.intro}</p>
         {notice && <p className="note" role="alert">{notice}</p>}
         <div className="langs" role="group" aria-label={t.choose}>
-          {[...LANGS].reverse().map((code) => (
+          {LANG_ORDER.map((code) => (
             <button key={code} lang={code} className="lang" disabled={busy} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
           ))}
         </div>

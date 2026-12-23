@@ -8,7 +8,7 @@ import { createServer } from "vite";
 const key = process.env.SARVAM_API_KEY;
 if (!key) throw new Error("Set SARVAM_API_KEY");
 const OUT = "apps/yaani/audio";
-const VOICES = { en: "simran_en_customer", hi: "ritu_hi_customer_warm" };
+const VOICES = { en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance" };
 
 const vite = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "error" });
 const { commonScripts, serverFixtures, readAmounts } = { ...(await vite.ssrLoadModule("/packages/core/src/server.ts")), ...(await vite.ssrLoadModule("/packages/core/src/index.ts")) };
