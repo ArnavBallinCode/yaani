@@ -3,7 +3,9 @@ export const LANGS = ["en", "hi", "mr"] as const;
 export type Lang = (typeof LANGS)[number];
 export type Localized = Readonly<Record<Lang, string>>;
 
-export type DocId = "udaan-loan-v1" | "dumroo-gym-v1";
+/** The two samples that ship with Yaani. Documents built in the portal have ids of their own. */
+export type SampleId = "udaan-loan-v1" | "dumroo-gym-v1";
+export type DocId = string;
 export type YesNo = "yes" | "no";
 export type Verdict = "follow_up" | "correct" | "wrong" | "unclear" | "ack_only" | "dont_know" | "question";
 
@@ -33,7 +35,7 @@ export interface PublicStep {
 export interface PublicDoc {
   readonly id: DocId;
   readonly company: string;
-  readonly fictional: true;
+  readonly fictional: boolean;
   readonly title: Script;
   readonly offer: Script;
   readonly terms: string;
@@ -72,7 +74,9 @@ export interface KnownMistake<K extends string = string> {
 export type Topic =
   | { readonly kind: "course_fee"; readonly loan: number; readonly fee: number; readonly arrives: number; readonly needed: number }
   | { readonly kind: "late_charge"; readonly charge: number; readonly missed: number; readonly instalment: number }
-  | { readonly kind: "exit_fee"; readonly monthlyFee: number; readonly monthsLeft: number; readonly termMonths: number };
+  | { readonly kind: "exit_fee"; readonly monthlyFee: number; readonly monthsLeft: number; readonly termMonths: number }
+  /** Any other amount. Only the bare amount is understood, or, when it is money the person pays, "I will pay 1,000". */
+  | { readonly kind: "amount"; readonly paid: boolean };
 
 /** A question that code grades by its amount. `K` is the fixture's script keys. */
 export interface AmountQuestion<K extends string = string> {

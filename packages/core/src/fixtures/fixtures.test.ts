@@ -8,6 +8,7 @@ import { commonScripts, gymFixture, loanFixture, resultHeadline, serverFixtures 
 
 const spec = readFileSync(new URL("../../../../docs/SPEC.md", import.meta.url), "utf8");
 const fixtures: ServerFixture[] = Object.values(serverFixtures);
+const publicOf = ({ id }: ServerFixture) => publicDocs[id as keyof typeof publicDocs];
 const loan = loanFixture.facts;
 const gym = gymFixture.facts;
 
@@ -67,7 +68,7 @@ describe("figures", () => {
 describe("terms and quotes", () => {
   it.each(fixtures)("$id terms are copied from the spec", (fixture) => {
     expect(spec).toContain("```\n" + fixture.terms + "\n```");
-    expect(fixture.terms).toBe(publicDocs[fixture.id].terms);
+    expect(fixture.terms).toBe(publicOf(fixture).terms);
   });
 
   it.each(fixtures)("$id quotes match their place in the terms", (fixture) => {
@@ -128,13 +129,13 @@ describe("pointers", () => {
 
 describe("public data", () => {
   it.each(fixtures)("$id shows no figure that its terms do not state", (fixture) => {
-    const { terms, id, steps, ...rest } = publicDocs[fixture.id];
+    const { terms, id, steps, ...rest } = publicOf(fixture);
     const shown = numbersIn(JSON.stringify([rest, steps.map((step) => step.label), publicLabels]));
     const stated = numbersIn(terms);
     expect(shown.filter((value) => !stated.includes(value))).toEqual([]);
 
     const answers = checksOf(fixture).flatMap((step) => [step.first, step.retry].flatMap((v) => v.acceptedAmounts));
-    const everything = numbersIn(JSON.stringify(publicDocs[fixture.id]));
+    const everything = numbersIn(JSON.stringify(publicOf(fixture)));
     expect(everything.filter((value) => answers.includes(value) && !stated.includes(value))).toEqual([]);
   });
 
@@ -149,12 +150,12 @@ describe("public data", () => {
   it("imports nothing but types", () => {
     const source = readFileSync(new URL("./public.ts", import.meta.url), "utf8");
     const imports = source.split("\n").filter((line) => /^\s*(import|export)\b.*from|import\(/.test(line));
-    expect(imports).toEqual(['import type { DocId, PublicDoc, Script } from "../types";']);
+    expect(imports).toEqual(['import type { PublicDoc, SampleId, Script } from "../types";']);
   });
 
   it.each(fixtures)("$id lists the same steps as the server", (fixture) => {
     const outline = (steps: readonly { id: string; kind: string }[]) => steps.map(({ id, kind }) => ({ id, kind }));
-    expect(outline(publicDocs[fixture.id].steps)).toEqual(outline(fixture.steps));
+    expect(outline(publicOf(fixture).steps)).toEqual(outline(fixture.steps));
   });
 });
 
@@ -242,8 +243,8 @@ describe("scripts", () => {
       [`${f.id} scripts`, f.scripts],
       [`${f.id} headlines`, f.headlines],
       [`${f.id} fact labels`, Object.fromEntries(Object.entries(f.facts).map(([key, fact]) => [key, fact.label]))],
-      [`${f.id} public steps`, Object.fromEntries(publicDocs[f.id].steps.map((step) => [step.id, step.label]))],
-      [`${f.id} public text`, { title: publicDocs[f.id].title, offer: publicDocs[f.id].offer }],
+      [`${f.id} public steps`, Object.fromEntries(publicOf(f).steps.map((step) => [step.id, step.label]))],
+      [`${f.id} public text`, { title: publicOf(f).title, offer: publicOf(f).offer }],
     ]),
   ];
 
@@ -290,7 +291,7 @@ describe("result headline", () => {
     [null, "no_number", "This loan costs you ₹18,244 in total."],
     [Number.NaN, "no_number", "This loan costs you ₹18,244 in total."],
   ])("loan guess %s", (guess, expected, en) => {
-    const result = resultHeadline("udaan-loan-v1", guess);
+    const result = resultHeadline(loanFixture, guess);
     expect(result.case).toBe(expected);
     expect(result.text.en).toBe(en);
     expect(numbersIn(result.text.hi)).toEqual(numbersIn(en));
@@ -303,7 +304,7 @@ describe("result headline", () => {
     [19000, "right", "You read this one correctly. The first year costs you ₹19,000 in total."],
     [null, "no_number", "The first year costs you ₹19,000 in total."],
   ])("gym guess %s", (guess, expected, en) => {
-    const result = resultHeadline("dumroo-gym-v1", guess);
+    const result = resultHeadline(gymFixture, guess);
     expect(result.case).toBe(expected);
     expect(result.text.en).toBe(en);
     expect(numbersIn(result.text.hi)).toEqual(numbersIn(en));

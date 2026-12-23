@@ -1,12 +1,12 @@
 // Server only: facts, truths, grading data and lines that reveal answers. Never import this from browser code.
-import type { DocId, HeadlineCase, Localized, Script, ServerFixture } from "../types";
+import type { HeadlineCase, Localized, SampleId, Script, ServerFixture } from "../types";
 import { draft, formatNumber, rupees } from "./calc";
 import { gymFixture } from "./server-gym";
 import { loanFixture } from "./server-loan";
 
 export { gymFixture, loanFixture };
 
-export const serverFixtures: Readonly<Record<DocId, ServerFixture>> = {
+export const serverFixtures: Readonly<Record<SampleId, ServerFixture>> = {
   "udaan-loan-v1": loanFixture,
   "dumroo-gym-v1": gymFixture,
 };
@@ -39,15 +39,14 @@ export const commonScripts = {
 /**
  * Compares the guess with the truth and writes the result line.
  * A guess within 1% counts as right: "76 thousand" for ₹76,400, but not ₹75,000, because Yaani tells the person "that's right".
+ * A document without a guess step always gets its `no_number` line.
  */
-export function resultHeadline(docId: DocId, guess: number | null): { case: HeadlineCase; text: Localized } {
-  const { steps, headlines } = serverFixtures[docId];
+export function resultHeadline({ steps, headlines }: Pick<ServerFixture, "steps" | "headlines">, guess: number | null): { case: HeadlineCase; text: Localized } {
   const guessStep = steps.find((step) => step.kind === "guess");
-  if (!guessStep) throw new Error(`No guess step in ${docId}`);
 
   let headline: HeadlineCase;
   let difference = 0;
-  if (guess === null || !Number.isFinite(guess)) headline = "no_number";
+  if (!guessStep || guess === null || !Number.isFinite(guess)) headline = "no_number";
   else if (Math.abs(guess - guessStep.truth) * 100 <= guessStep.truth) headline = "right";
   else {
     headline = guess > guessStep.truth ? "expected_more" : "expected_less";

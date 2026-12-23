@@ -37,7 +37,7 @@ export interface Point {
 export interface Result {
   readonly headline: string;
   readonly guess: string | null;
-  readonly truth: string;
+  readonly truth: string | null;
   readonly facts: readonly Fact[];
 }
 

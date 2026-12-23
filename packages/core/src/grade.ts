@@ -101,7 +101,7 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   if (!situation) {
     // "It covers it, 3,600" has the right number and the wrong idea.
     const wrongSide = EXPECTED_SIDE[question.topic.kind] === "yes" ? "no" : "yes";
-    const contradicts = question.topic.kind !== "late_charge" && readings.some(({ sides }) => sides.has(wrongSide));
+    const contradicts = EXPECTED_SIDE[question.topic.kind] !== null && readings.some(({ sides }) => sides.has(wrongSide));
     if (contradicts && hasAmount) return give("unclear", 15, askAmount);
     if (isAccepted) return give("correct", 7, { matchedAmount: answer });
     if (isNearMiss) return give("unclear", 8, { reply: question.nearMissReply });
@@ -127,7 +127,7 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
 }
 
 /** The side a right answer takes, on amount steps too: the loan does not cover the fee, leaving early costs money. */
-const EXPECTED_SIDE = { course_fee: "no", late_charge: null, exit_fee: "yes" } as const;
+const EXPECTED_SIDE = { course_fee: "no", late_charge: null, exit_fee: "yes", amount: null } as const;
 
 /** The different rupee amounts, without those quoted from the question when another one is present. */
 function amountsSaid(text: AnswerText, question: AmountQuestion): number[] {

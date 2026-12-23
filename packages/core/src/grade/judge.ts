@@ -89,7 +89,8 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
     if (statement.role === "sum") addSum(claims, topic, statement, text);
     else if (topic.kind === "course_fee") courseFee(claims, topic, question, statement, amounts);
     else if (topic.kind === "late_charge") lateCharge(claims, topic, question, statement, amounts, counts);
-    else exitFee(claims, topic, question, statement, amounts, counts);
+    else if (topic.kind === "exit_fee") exitFee(claims, topic, question, statement, amounts, counts);
+    else plainAmount(claims, topic, statement, amounts);
   });
 
   const { answers, steps } = claims;
@@ -282,6 +283,13 @@ function exitFee(claims: Claims, topic: Of<"exit_fee">, question: AmountQuestion
   }
 }
 
+/** Questions built from a business's own terms. Nothing but the amount is read, so a right number with another meaning cannot pass. */
+function plainAmount(claims: Claims, topic: Of<"amount">, { role }: Statement, amounts: readonly number[]): void {
+  if (role === "yes") return;
+  if (role === "amount" || (role === "each" && topic.paid)) return claims.answer(amounts[0]!);
+  claims.reject();
+}
+
 const figuresOf = (topic: Topic): number[] => {
   switch (topic.kind) {
     case "course_fee":
@@ -290,6 +298,8 @@ const figuresOf = (topic: Topic): number[] => {
       return [topic.charge, topic.instalment];
     case "exit_fee":
       return [topic.monthlyFee, topic.monthlyFee * topic.monthsLeft];
+    case "amount":
+      return [];
   }
 };
 
