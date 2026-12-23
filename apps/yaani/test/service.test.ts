@@ -101,10 +101,29 @@ describe("the loan flow", () => {
     expect(await play(deps, view, "blue sky", "blue sky", "blue sky")).toMatchObject({ status: "needs_help" });
   });
 
-  test("a question gets the exact line of the terms", async () => {
+  test("a question gets the same question back, costs nothing, and the answer still goes through", async () => {
     const { deps } = setup();
-    const view = await play(deps, await begin(deps), ...toCheck1, "what is the interest rate?");
-    expect(view).toMatchObject({ verdict: "question", quotes: ["Interest is charged at 22% per annum on a reducing balance basis."], step: { id: "check1" } });
+    const open = await play(deps, await begin(deps), ...toCheck1);
+    const view = await play(deps, open, ...Array<string>(7).fill("what is the interest rate?"));
+    expect(view).toMatchObject({ verdict: "question", heard: "what is the interest rate?", feedback: [], prompt: open.prompt, step: { id: "check1" }, offerHelp: false, points: [{ tries: 0, status: "open" }, {}] });
+    expect(await play(deps, view, "3600 short", "1000")).toMatchObject({ status: "passed" });
+  });
+
+  test("a question is not taken as the guess", async () => {
+    const { deps } = setup();
+    const open = await begin(deps);
+    const view = await play(deps, open, "Can I cancel early?");
+    expect(view).toMatchObject({ verdict: "question", step: { kind: "guess" }, prompt: open.prompt });
+    expect(await play(deps, view, "is it 80,000?")).toMatchObject({ step: { kind: "reveal" }, reveal: { guess: "₹80,000" } });
+  });
+
+  test("asking to hear it again repeats the question and looks nothing up", async () => {
+    const { deps } = setup();
+    const open = await begin(deps);
+    const again = await play(deps, open, "say that again");
+    expect(again).toMatchObject({ verdict: null, step: { kind: "guess" }, prompt: open.prompt });
+    const check = await play(deps, again, ...toCheck1);
+    expect(await play(deps, check, "say that again")).toMatchObject({ verdict: null, prompt: check.prompt, step: { id: "check1" } });
   });
 
   test("the same flow works in Hindi", async () => {
@@ -113,10 +132,10 @@ describe("the loan flow", () => {
     expect(view).toMatchObject({ status: "passed", result: { guess: "₹80,000" } });
   });
 
-  test("both flows work in Marathi, and a question gets the exact line", async () => {
+  test("both flows work in Marathi, and a question is asked again", async () => {
     const { deps } = setup();
     const view = await play(deps, await begin(deps, { lang: "mr" }), "ऐंशी हजार", next, next, next, next, "व्याज किती आहे?");
-    expect(view).toMatchObject({ verdict: "question", quotes: ["Interest is charged at 22% per annum on a reducing balance basis."] });
+    expect(view).toMatchObject({ verdict: "question", step: { id: "check1" } });
     expect(await play(deps, view, "3,600 रुपये", "हजार रुपये")).toMatchObject({ status: "passed", result: { guess: "₹80,000" } });
     const { deps: gym } = setup({ prism: { yes: 0.95, reason_match: 0.95 } });
     const joining = await start(gym, { sitekey: "demo_gym", docId: "dumroo-gym-v1", lang: "mr", parent: "https://dumroo-sample-fitness.netlify.app" });

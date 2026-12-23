@@ -44,7 +44,8 @@ The guess comes first because an answer given after an explanation can be an ech
 | "Yes, I understood" | Ask for their own words. Not counted as wrong. |
 | "I don't know" | Thank them and explain again. A second time on the same point ends in `needs_help`. |
 | Wrong twice on one point | Show the answer and its line, offer human help, end in `needs_help` |
-| Asks a question instead | Answer from the document with its line, or say it isn't covered |
+| Asks a question instead, even on the guess | Answer from the document with its line, or say it isn't there. Then ask the same question again. Not counted. |
+| "Say that again" | Repeat the question |
 | Sarvam unavailable | Say so. Prepared audio and typing continue. Check 1 becomes "How much will be short?" so that code alone can grade it. |
 
 A `needs_help` result keeps the button locked and shows how to reach a person. It is never a dead end.
@@ -224,7 +225,8 @@ The re-explanation gives the rule and the first version's answer, never the retr
 **Counting, for each point:**
 
 - `wrong` and `dont_know` share one counter, including on follow-ups. The second ends the session as `needs_help`.
-- `unclear`, `ack_only` and `question` share another. After three, offer typing and human help. After six, end as `needs_help`.
+- `unclear` and `ack_only` share another. After three, offer typing and human help. After six, end as `needs_help`.
+- `question` counts for nothing.
 
 **When Prism is unavailable**, situation steps become amount steps with the same truth: "How much will be short?" and "How much would you pay to leave after 3 months?"
 
@@ -405,15 +407,15 @@ Start only when both sample sites work. One engine serves the browser extension 
 
 ### Questions from the person
 
-"Ask a question" is on every step of the check and in the summary panel. `apps/yaani/lib/ask.ts` answers only from the document in front of the person.
+A question goes in the same box as an answer. The grader tells them apart (`readAsking` on the guess, rule 6 on a check), the widget looks up the answer, says it, and asks its own question again. A question with a rupee amount in it is treated as an answer, because "is it 80,000?" is one. Steps that ask nothing, and the summary panel, have an "Ask a question" box. `apps/yaani/lib/ask.ts` answers only from the document in front of the person.
 
 1. Sarvam 105B returns one or two exact sentences and a short plain answer. A long page is searched in parts, and the best match wins.
 2. Code drops sentences that are not in the document. With none left, Yaani says the terms do not say, and to ask the company. It never answers from general knowledge.
 3. Prism checks that the sentences answer the question and support the explanation. Code checks that every number in the answer is in those sentences. If a check fails, only the line is shown.
 4. Hindi and Marathi are translated and checked as in the summary.
 
-- **While a guess or check question is open, it shows the line and does not explain it.** Otherwise a person could ask Yaani for the answer. A line that holds the answer to the guess is held back until the guess is made.
-- A question uses no turn, counts as no attempt and can never pass anything.
+- **While a guess or check question is open, it explains everything except what that question is about.** There it shows the line only, or a person could ask Yaani for the answer. A line that holds the answer to the guess is held back until the guess is made.
+- A question counts as no attempt and can never pass anything.
 - It gives the rule and never works out a sum. Only code does arithmetic.
 - If Sarvam is down, the samples still show the line that code knows. Other documents say it is not working.
 

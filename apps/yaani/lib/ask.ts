@@ -65,6 +65,9 @@ async function explain(sarvam: Sarvam, question: string, found: Found | null, la
   return { question, quotes, line: spoken, outcome: spoken ? "answered" : "line_only" };
 }
 
+const flat = (text: string) => text.replace(/\s+/g, " ").trim();
+const overlaps = (a: string, b: string) => flat(a).includes(flat(b)) || flat(b).includes(flat(a));
+
 const readQuestion = (value: unknown): string => {
   if (!isText(value, MAX_QUESTION) || !/[\p{L}\p{N}]/u.test(value)) throw new ServiceError("bad_request", 400);
   return value.trim();
@@ -89,18 +92,22 @@ export async function askInSession(deps: Deps, id: string, input: { question: un
     if (!/[\p{L}\p{N}]/u.test(question)) throw new ServiceError("not_heard", 422);
   } else question = readQuestion(input.question);
 
-  // While Yaani is waiting for an answer it may show the terms, but it must not work the answer out for the person.
+  // While Yaani waits for an answer it explains anything except what it is asking about. That would answer for the person.
   const step = session.status === "active" ? stepOf(doc, session) : null;
-  const isOpen = step?.kind === "check" || step?.kind === "guess";
+  const closed = step?.kind === "check" ? step : step?.kind === "guess" ? doc.fixture.steps.find((next) => next.kind === "reveal") : null;
+  const isClosed = (quotes: readonly string[]) => {
+    const answers = step?.kind === "check" ? [step.first, step.retry].flatMap(({ truth, acceptedAmounts }) => [truth, ...acceptedAmounts]) : [];
+    return quotes.some((quote) => closed?.quotes.some(({ text }) => overlaps(text, quote)) || readAmounts(quote, "en").some(({ value }) => answers.includes(value)));
+  };
+  // A guess is worth something only if the person has not just been shown the answer.
+  const spoils = (quotes: readonly string[]) => step?.kind === "guess" && quotes.some((quote) => readAmounts(quote, "en").some(({ value }) => value === step.truth));
   const lineOnly = (quotes: readonly string[]): Asked => {
-    // A guess is worth something only if the person has not just been shown the answer.
-    const spoils = step?.kind === "guess" && quotes.some((quote) => readAmounts(quote, "en").some(({ value }) => value === step.truth));
-    if (spoils) return { question, quotes: [], line: null, outcome: "wait" };
-    return { question, quotes, line: null, outcome: isOpen ? "question_open" : "line_only" };
+    if (spoils(quotes)) return { question, quotes: [], line: null, outcome: "wait" };
+    return { question, quotes, line: null, outcome: isClosed(quotes) ? "question_open" : "line_only" };
   };
   // Code knows where the samples state each thing, so those still work when Sarvam does not.
   const known = (): Asked | null => {
-    const quotes = isSample(session.docId) ? answerQuestion(doc, question, []) : [];
+    const quotes = isSample(session.docId) ? answerQuestion(doc, question) : [];
     return quotes.length ? lineOnly(quotes) : null;
   };
   if (!(await budget(db, CALLS, now()))) {
@@ -110,7 +117,7 @@ export async function askInSession(deps: Deps, id: string, input: { question: un
   }
   try {
     const found = await find(sarvam, doc.pub.terms, question);
-    if (isOpen && found) return lineOnly(found.quotes);
+    if (found && (isClosed(found.quotes) || spoils(found.quotes))) return lineOnly(found.quotes);
     return await explain(sarvam, question, found, session.lang);
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;

@@ -7,7 +7,7 @@ export const SOFT_FOR_HELP = 6;
 export interface PointCount {
   /** `wrong` and `dont_know` */
   readonly misses: number;
-  /** `unclear`, `ack_only` and `question` */
+  /** `unclear` and `ack_only` */
   readonly soft: number;
   /** Offer typing and human help. */
   readonly offerHelp: boolean;
@@ -22,6 +22,8 @@ export function countVerdict(count: PointCount, verdict: Verdict): PointCount {
   switch (verdict) {
     case "correct":
       return { ...count, status: "passed" };
+    // Asking about the terms is what a careful person does, so it costs nothing.
+    case "question":
     case "follow_up":
       return count;
     case "wrong":
@@ -30,8 +32,7 @@ export function countVerdict(count: PointCount, verdict: Verdict): PointCount {
       return { ...count, misses, status: misses >= MISSES_FOR_HELP ? "needs_help" : "open" };
     }
     case "unclear":
-    case "ack_only":
-    case "question": {
+    case "ack_only": {
       const soft = count.soft + 1;
       return { ...count, soft, offerHelp: soft >= SOFT_TO_OFFER_HELP, status: soft >= SOFT_FOR_HELP ? "needs_help" : "open" };
     }

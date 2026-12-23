@@ -82,7 +82,21 @@ describe("a question beside a check", () => {
     expect((await ask({ hindi: { ...good, text: "लोन में से 6,300 रुपये की फ़ीस कटती है।" } }, "कोई फ़ीस है?", "hi")).asked).toMatchObject({ outcome: "line_only", quotes: [FEE], line: null });
   });
 
-  test("while a question is open it shows the line but never explains it, and nothing is counted", async () => {
+  test("while a question is open, anything it does not ask about is answered in full", async () => {
+    const LATE = /[^.\n]*Rs\. 500[^.\n]*\./.exec(TERMS)![0].trim();
+    const says = { quotes: [LATE], title: "Paying late", text: "Each missed instalment costs Rs. 500." };
+    const { deps } = setup({ says });
+    let view = await at(deps, 5);
+    expect(await askInSession(deps, view.id, { question: "What if I pay late?" })).toMatchObject({ outcome: "answered", line: { text: says.text } });
+    // The next check asks about exactly this, so now it would be the answer.
+    view = await answer(deps, view.id, { turn: view.turn, text: "3600 short" });
+    expect(view.step.id).toBe("check2");
+    expect(await askInSession(deps, view.id, { question: "What if I pay late?" })).toMatchObject({ outcome: "question_open", quotes: [LATE], line: null });
+    const guessing = await at(deps, 0);
+    expect(await askInSession(deps, guessing.id, { question: "What if I pay late?" })).toMatchObject({ outcome: "answered" });
+  });
+
+  test("while a question is open its own line is shown but never explained, and nothing is counted", async () => {
     const { deps } = setup();
     const view = await at(deps, 5);
     expect(view.step.kind).toBe("check");
