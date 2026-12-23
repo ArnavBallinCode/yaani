@@ -17,10 +17,19 @@ export interface SummaryPoint {
   readonly lines: Readonly<Record<SummaryLang, SummaryLine | null>>;
 }
 
+/** How many earlier questions go with a new one. */
+export const MAX_EARLIER = 4;
+
+/** A question asked before this one, and the lines it was answered with. The browser remembers these; the server does not. */
+export interface Earlier {
+  readonly question: string;
+  readonly quotes: readonly string[];
+}
+
 /** What Yaani found for a person's own question. */
 export interface Asked {
   readonly question: string;
-  /** The document's own words, up to two sentences. */
+  /** The document's own words, up to three sentences. */
   readonly quotes: readonly string[];
   readonly line: SummaryLine | null;
   /**

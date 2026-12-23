@@ -77,6 +77,7 @@
         avoid: () => marked.flatMap((range) => [...range.getClientRects()]),
         seat: () => { const { left, top, width } = frame.getBoundingClientRect(); return { x: left + Math.min(140, width / 2), y: top + 18, size: 0.72 }; },
         bounds: visibleTerms,
+        onTap: () => frame.contentWindow?.postMessage({ source: "yaani-page", type: "tap" }, YAANI),
       });
       document.documentElement.toggleAttribute("data-yaani-pen", true);
       tellTerms(true);

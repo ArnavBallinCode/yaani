@@ -1,10 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { publicDocs } from "@yaani/core";
 import { askInSession, askPage, MAX_QUESTION } from "@/lib/ask";
+import { askText } from "@/lib/ask-text";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { answer, start, type Deps } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
 import { speakLine } from "@/lib/summary";
+import { MAX_EARLIER } from "@/lib/summary-view";
 import type { View } from "@/lib/view";
 
 const TERMS = publicDocs["udaan-loan-v1"].terms;
@@ -15,7 +17,7 @@ const failsWith = (code: string) => expect.objectContaining({ code });
 
 interface Setup {
   says?: Record<string, unknown>;
-  scores?: { relevant?: number; supported?: number; same?: number };
+  scores?: { relevant?: number; supported?: number; same?: number; about?: number; asksWhy?: number; givesReason?: number };
   hindi?: { title: string; text: string };
   /** The second try, written from the line alone. */
   again?: { title: string; text: string };
@@ -24,7 +26,8 @@ interface Setup {
 }
 function setup({ says = reply, scores = {}, hindi, again, down, hears = "" }: Setup = {}) {
   const sent: string[] = [];
-  const all = { relevant: 0.9, supported: 0.9, same: 0.9, ...scores };
+  const judged: Record<string, string>[] = [];
+  const all = { relevant: 0.9, supported: 0.9, same: 0.9, about: 0.9, asksWhy: 0.1, givesReason: 0.1, ...scores };
   const sarvam: Sarvam = {
     transcribe: async () => ({ original: hears, english: hears }),
     judge: async () => ({}),
@@ -35,11 +38,11 @@ function setup({ says = reply, scores = {}, hindi, again, down, hears = "" }: Se
       sent.push(user);
       return says;
     },
-    score: async (_, questions) => Object.fromEntries(Object.keys(questions).map((name) => [name, all[name as keyof typeof all]])) as never,
+    score: async (state, questions) => (judged.push(state), Object.fromEntries(Object.keys(questions).map((name) => [name, all[name as keyof typeof all]])) as never),
     speak: async () => new Uint8Array([1]),
   };
   const deps: Deps = { db: memoryStore(), sarvam, now: () => Date.parse("2026-12-27T10:00:00Z") };
-  return { deps, sent };
+  return { deps, sent, judged };
 }
 async function at(deps: Deps, steps: number, lang = "en"): Promise<View> {
   let view = await start(deps, { sitekey: "demo_loan", docId: "udaan-loan-v1", lang, parent: "https://udaan-sample-finance.netlify.app" });
@@ -145,6 +148,78 @@ describe("a question beside a check", () => {
   test("bad questions and unknown sessions are refused", async () => {
     for (const question of ["", "?!", "a".repeat(MAX_QUESTION + 1)]) await expect(ask({}, question)).rejects.toEqual(failsWith("bad_request"));
     await expect(askInSession(setup().deps, "x".repeat(32), { question: "Any fee?" })).rejects.toEqual(failsWith("not_found"));
+  });
+});
+
+describe("memory", () => {
+  const COOLING = /[^.\n]*may cancel within 5 days[^.\n]*\./.exec(TERMS)![0].trim();
+  const earlier = [{ question: "Do I get the fee back if I cancel?", quotes: [FEE] }];
+
+  test("earlier questions, their lines and what Yaani was explaining go with the next question", async () => {
+    const { deps, sent, judged } = setup({ says: { ...reply, asked: "Why is the processing fee charged?" } });
+    const view = await at(deps, 1);
+    await askInSession(deps, view.id, { question: "Why?", earlier });
+    expect(JSON.parse(sent[0]!)).toMatchObject({ question: "Why?", context: { earlier, explaining: view.quotes } });
+    // "Why?" on its own cannot be judged, so the full question is.
+    expect(judged[0]).toMatchObject({ question: "Why is the processing fee charged?" });
+  });
+
+  test("the person sees their own words, and nothing they asked is stored", async () => {
+    const { deps } = setup({ says: { ...reply, asked: "Why is the processing fee charged?" } });
+    const view = await at(deps, 2);
+    expect(await askInSession(deps, view.id, { question: "Why?", earlier })).toMatchObject({ question: "Why?", outcome: "answered" });
+    expect(JSON.stringify(await deps.db.get(`sessions/${view.id}`))).not.toContain("Why?");
+  });
+
+  test("a remembered line that is not in the terms is left out", async () => {
+    const { deps, sent } = setup();
+    const view = await at(deps, 2);
+    await askInSession(deps, view.id, { question: "Why?", earlier: [{ question: "Any fee?", quotes: ["There is no fee at all, ever."] }] });
+    expect(JSON.parse(sent[0]!).context.earlier).toEqual([{ question: "Any fee?", quotes: [] }]);
+  });
+
+  test("memory cannot open a line that is held back", async () => {
+    const { deps } = setup({ says: { ...reply, asked: "What reaches my bank?" } });
+    expect(await askInSession(deps, (await at(deps, 0)).id, { question: "And that?", earlier })).toMatchObject({ outcome: "wait", quotes: [], line: null });
+    expect(await askInSession(deps, (await at(deps, 5)).id, { question: "And that?", earlier })).toMatchObject({ outcome: "question_open", line: null });
+  });
+
+  test("bad memory is refused", async () => {
+    const { deps } = setup();
+    const { id } = await at(deps, 2);
+    for (const bad of ["x", [null], [{ question: "" }], Array(MAX_EARLIER + 1).fill(earlier[0])]) await expect(askInSession(deps, id, { question: "Why?", earlier: bad })).rejects.toEqual(failsWith("bad_request"));
+  });
+
+  test("a spoken question and a question about a page remember too", async () => {
+    const { deps, sent } = setup({ hears: "Why?" });
+    await askInSession(deps, (await at(deps, 2)).id, { audio: new Blob(["sound"]), earlier });
+    await askPage(deps, { text: TERMS, question: "Why?", lang: "en", earlier });
+    for (const user of sent) expect(JSON.parse(user)).toMatchObject({ question: "Why?", context: { earlier } });
+  });
+
+  test("an answer can use a third line, such as a way out", async () => {
+    const LATE = /[^.\n]*Rs\. 500[^.\n]*\./.exec(TERMS)![0].trim();
+    expect((await ask({ says: { ...reply, quotes: [FEE, COOLING, LATE] } })).asked.quotes).toEqual([FEE, COOLING, LATE]);
+  });
+});
+
+describe("why", () => {
+  const why = { asksWhy: 0.9, givesReason: 0.1, relevant: 0.2, about: 0.9 };
+
+  test("says so when the terms give no reason, then says what they do state", async () => {
+    const { asked, deps } = await ask({ scores: why }, "Why is there a fee?");
+    expect(asked).toMatchObject({ outcome: "answered", quotes: [FEE], line: { text: `${askText.en.no_reason} ${reply.text}` } });
+    await expect(speakLine(deps, { lang: "en", ...asked.line! })).resolves.toBeInstanceOf(Uint8Array);
+  });
+
+  test("says it in the person's language", async () => {
+    const hindi = { title: "प्रोसेसिंग फ़ीस", text: "लोन में से 3,600 रुपये की फ़ीस कटती है।" };
+    expect((await ask({ scores: why, hindi }, "फ़ीस क्यों है?", "hi")).asked.line!.text).toBe(`${askText.hi.no_reason} ${hindi.text}`);
+  });
+
+  test("a reason that is in the terms is just given, and a line about something else is still not an answer", async () => {
+    expect((await ask({ scores: { ...why, givesReason: 0.9, relevant: 0.9 } }, "Why?")).asked.line!.text).toBe(reply.text);
+    expect((await ask({ scores: { ...why, about: 0.2 } }, "Why?")).asked.outcome).toBe("not_found");
   });
 });
 

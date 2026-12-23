@@ -58,6 +58,7 @@ As of 23 December 2026.
 | A small helper that marks the exact words while it explains, and goes back to them after a wrong answer | Live |
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
 | Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in all three languages |
+| Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Built. Not yet tried with real Sarvam answers, and the new Hindi and Marathi lines need a fluent speaker's review |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |

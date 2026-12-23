@@ -323,7 +323,8 @@ A small hooded character explains the terms on the page itself. `embed/pen.js` d
 - **It shows its working.** It highlights the exact words, underlines or circles them, and writes a short note with an arrow in the person's language. Tests check that the words are in the terms, that every sum adds up, and that a retry's answer is never written early.
 - **After a wrong answer** it says "Look at this line carefully", goes back to the words and marks them again. After a right one it ticks the line.
 - **Two places.** When the terms are on screen, `v1.js` draws it on the website's page. Otherwise, as on most phones, it marks the quoted lines inside the widget. The website needs only `data-yaani-terms`, plus `data-yaani-scroll` if the terms scroll in their own box.
-- **It stays out of the way.** The note never covers the line being explained. It takes no clicks and never changes the page's HTML. The person can pause it, mute it or hide it. With reduced motion on, it moves without animation. If it cannot load, the plain highlight still works.
+- **It can be interrupted.** A tap on the character, or Enter on it in the widget, stops the voice so the person can ask something. See "Questions from the person".
+- **It stays out of the way.** The note never covers the line being explained. Clicks pass through everything except the character itself, and it never changes the page's HTML. The person can pause it, mute it or hide it. With reduced motion on, it moves without animation. If it cannot load, the plain highlight still works.
 
 ### API
 
@@ -331,14 +332,14 @@ A small hooded character explains the terms on the page itself. `embed/pen.js` d
 |---|---|
 | `POST /api/v1/sessions` | Start: `{sitekey, docId, lang, parent}` |
 | `POST /api/v1/sessions/:id/answers` | Send `{turn, text}`, `{turn, action}` or a form with `turn` and `audio`. Returns the next screen. |
-| `POST /api/v1/sessions/:id/ask` | The person's own question: `{question}` or a form with `audio`. Uses no turn and counts for nothing. |
+| `POST /api/v1/sessions/:id/ask` | The person's own question: `{question}` or a form with `audio`, plus `earlier`, up to four past questions and the lines that answered them. Uses no turn and counts for nothing. |
 | `POST /api/v1/sessions/:id/agree` | A passed session gets a token |
 | `POST /api/v1/sessions/:id/receipt` | The address of a finished session's receipt |
-| `GET /api/v1/audio/:clip?s=session` | Play a prepared clip. Never accepts free text. |
+| `GET /api/v1/audio/:clip?s=session` | Play a prepared clip, or the part of it that a `Range` header asks for. Never accepts free text. |
 | `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
 | `POST /api/v1/summary` | Up to five points from a page or selected text. Limited by size, by visitor and by a daily cap. Nothing is stored. |
-| `POST /api/v1/summary/ask` | A question about a page: `{text, question, lang}` |
+| `POST /api/v1/summary/ask` | A question about a page: `{text, question, lang, earlier}` |
 | `POST /api/v1/summary/speech` | Speaks one of those points. Refuses any line this server did not sign. |
 
 ```json
@@ -408,14 +409,18 @@ Start only when both sample sites work. One engine serves the browser extension 
 
 ### Questions from the person
 
-A question goes in the same box as an answer. The grader tells them apart (`readAsking` on the guess, rule 6 on a check), the widget looks up the answer, says it, and asks its own question again. A question with a rupee amount in it is treated as an answer, because "is it 80,000?" is one. Steps that ask nothing, and the summary panel, have an "Ask a question" box. `apps/yaani/lib/ask.ts` answers only from the document in front of the person.
+A question goes in the same box as an answer. The grader tells them apart (`readAsking` on the guess, rule 6 on a check), the widget looks up the answer, says it, and asks its own question again. A question with a rupee amount in it is treated as an answer, because "is it 80,000?" is one. Steps that ask nothing, and the summary panel, have an "Ask a question" box. Tapping the character opens it too. `apps/yaani/lib/ask.ts` answers only from the document in front of the person.
 
-1. Sarvam 105B returns one or two exact sentences and a short plain answer. A long page is searched in parts, and the best match wins.
+1. Sarvam 105B writes the question out in full, so "why?" becomes "why is the processing fee deducted?". It returns up to three exact sentences, including any that change the answer, and a short plain answer. A long page is searched in parts, and the best match wins.
 2. Code drops sentences that are not in the document. With none left, Yaani says the terms do not say, and to ask the company. It never answers from general knowledge.
 3. Prism checks that the sentences answer the question and support the explanation. Code checks that every number in the answer is in those sentences. If a check fails, 105B writes one more explanation from the line alone, which has to pass the same checks. If that fails too, only the line is shown.
 4. Hindi and Marathi are translated and checked as in the summary.
 
 - **While a guess or check question is open, it explains everything except what that question is about.** There it shows the line only, or a person could ask Yaani for the answer. A line that holds the answer to the guess is held back until the guess is made.
+- **It can be interrupted.** A tap stops the voice mid-sentence. After a spoken answer, the same recording goes on from the last pause before the tap (`lib/resume.ts`). If the answer was not spoken, or the person is typing again, a "Carry on" button does it. While a guess or check question is open, a tap opens the answer box instead, because that box takes questions too.
+- **It remembers the last four questions**, in the open tab only. The browser sends them with the next question, along with the lines that answered them, and the server stores nothing. Code drops any line that is not in the document. Starting again forgets them.
+- **It never makes up a reason.** Prism judges whether the person asked why, and whether the lines say why. If they do not, code adds "I couldn't find a reason for this in the terms, so ask the company why."
+- A tap on the website's page never opens the microphone until the person has used it in the widget, because that tap reaches us through the website's own page.
 - A question counts as no attempt and can never pass anything.
 - It gives the rule and never works out a sum. Only code does arithmetic.
 - If Sarvam is down, the samples still show the line that code knows. Other documents say it is not working.

@@ -29,6 +29,7 @@ mark { color: inherit; background: linear-gradient(100deg, transparent 0.2em, va
 .widget { padding: 20px 22px 18px; display: grid; gap: 20px; background: var(--paper); }
 .bar { display: flex; align-items: center; gap: 16px; min-height: 40px; }
 .seat { flex: none; width: 46px; height: 52px; margin: -4px -4px -4px -2px; }
+button.seat { padding: 0; border: 0; background: none; }
 .steps { flex: 1; display: flex; gap: 5px; }
 .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background 0.3s; }
 .steps i[data-on] { background: var(--ink); }
@@ -97,9 +98,9 @@ button:disabled { opacity: 0.55; cursor: default; }
 .type label { grid-column: 1 / -1; font-size: 17px; font-weight: 600; }
 
 .asking { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.bar + .asking { padding: 0 0 18px; border: 0; border-bottom: 1px solid var(--line); }
 .found { display: grid; gap: 12px; }
 .found:empty { display: none; }
-.stage .found { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .found h2 { font-size: 22px; line-height: 1.25; font-weight: 650; }
 
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
