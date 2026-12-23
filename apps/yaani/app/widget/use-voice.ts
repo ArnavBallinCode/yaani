@@ -96,20 +96,26 @@ export function usePlayer() {
     void element.current.play().catch(() => {});
   }, []);
 
-  const play = useCallback(async (urls: readonly string[]) => {
+  /** True once everything has been heard. False if it was stopped, or the browser wants a tap first. */
+  const play = useCallback(async (urls: readonly string[]): Promise<boolean> => {
     stop();
     const mine = run.current;
     const audio = (element.current ??= new Audio());
-    if (urls.length === 0) return;
+    if (urls.length === 0) return true;
     setSpeaking(true);
     for (const url of urls) {
-      if (run.current !== mine) return;
+      if (run.current !== mine) return false;
       audio.src = url;
       const ended = new Promise<void>((resolve) => { audio.onended = audio.onerror = audio.onpause = () => resolve(); });
-      if (!(await audio.play().then(() => true, () => false))) break;
+      if (!(await audio.play().then(() => true, () => false))) {
+        if (run.current === mine) setSpeaking(false);
+        return false;
+      }
       await ended;
     }
-    if (run.current === mine) setSpeaking(false);
+    if (run.current !== mine) return false;
+    setSpeaking(false);
+    return true;
   }, [stop]);
 
   useEffect(() => stop, [stop]);
