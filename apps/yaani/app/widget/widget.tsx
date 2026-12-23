@@ -3,6 +3,7 @@
 import { publicDocs, publicLabels, type DocId, type Lang } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { errorText, uiText } from "@/lib/ui-text";
+import { useReady } from "@/lib/use-ready";
 import type { ErrorCode, Failure, View } from "@/lib/view";
 import { usePen } from "./use-pen";
 import { useNarrator, useRecorder, type Track } from "./use-voice";
@@ -35,6 +36,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
   const [lang, setLang] = useState<Lang>("en");
   const [view, setView] = useState<View | null>(null);
   const [busy, setBusy] = useState(false);
+  const ready = useReady();
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [byVoice, setByVoice] = useState(false);
@@ -171,7 +173,7 @@ export function Widget({ sitekey, docId, parent, isDemo }: { sitekey: string; do
         {notice && <p className="note" role="alert">{notice}</p>}
         <div className="langs" role="group" aria-label={t.choose}>
           {LANG_ORDER.map((code) => (
-            <button key={code} lang={code} className="lang" disabled={busy} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
+            <button key={code} lang={code} className="lang" disabled={busy || !ready} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
           ))}
         </div>
         <p className="fine">{publicLabels.audio_notice.text.en}</p>
