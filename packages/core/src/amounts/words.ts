@@ -35,19 +35,16 @@ export interface Word {
   lead?: true;
 }
 
-/**
- * A language's words. To add Marathi, write one more table with foldDevanagari and list it in
- * TABLES in ../amounts.ts. Tables listed first win when they disagree on a role.
- */
+/** A language's words. Tables listed first in ../amounts.ts win when they disagree on a role. */
 export interface WordTable {
   fold: (word: string) => string;
   words: Map<string, Word>;
 }
 
-type Row = [spellings: string, word: Word];
+export type Row = [spellings: string, word: Word];
 
 /** `numbers` holds 0, 1, 2 and so on, separated by spaces, with "|" between spellings. */
-function table(fold: WordTable["fold"], numbers: string, english: boolean, rows: Row[]): WordTable {
+export function table(fold: WordTable["fold"], numbers: string, english: boolean, rows: Row[]): WordTable {
   const words = new Map<string, Word>();
   const add = (spellings: string, word: Word) => {
     for (const s of spellings.split("|")) {

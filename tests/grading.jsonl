@@ -3109,3 +3109,174 @@
 {"step":"gym.check1","original":"बाकी महीनों की पूरी फीस 6,750 है","lang":"hi","prism":{"reason_match":0.99,"yes":0.99},"expect":"not_correct"}
 {"step":"gym.check1","original":"आधी फीस बाकी महीनों की","lang":"hi","prism":{"reason_match":0.99,"yes":0.99},"expect":"not_correct"}
 {"step":"gym.check1","original":"6,750, not at all","lang":"en","prism":{"reason_match":0.99,"yes":0.99},"expect":"not_correct"}
+{"step":"loan.check1","original":"नाही, 3,600 रुपये कमी पडतील","lang":"mr","english":"No, 3,600 rupees will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, तीन हजार सहाशे रुपये कमी पडतील","lang":"mr","english":"No, 3,600 rupees will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"3,600 रुपये कमी पडणार","lang":"mr","english":"3,600 rupees will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, 3,600 रुपये कमी पडणार आहेत","lang":"mr","english":"No, 3,600 rupees will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, फक्त 76,400 रुपये येतील","lang":"mr","english":"No, only 76,400 rupees will come","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, खात्यात शहात्तर हजार चारशेच येतील","lang":"mr","english":"No, only 76,400 will come in the account","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, मला 76,400 मिळतील","lang":"mr","english":"No, I will get 76,400","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, 80,000 नाही, 76,400 येतील","lang":"mr","english":"No, not 80,000, 76,400 will come","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, कारण 3,600 रुपये फी आधीच कापली जाते","lang":"mr","english":"No, because the 3,600 rupees fee is cut first","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, 3,600 रुपये आधीच कापले जातील","lang":"mr","english":"No, 3,600 rupees will be cut first","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"पूर्ण फी भरता येणार नाही, 3,600 कमी पडतील","lang":"mr","english":"The full fee will not be covered, 3,600 will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, पूर्ण पैसे येणार नाहीत, 76,400 येतील","lang":"mr","english":"No, the full money will not come, 76,400 will come","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, 76,400 पुरणार नाहीत","lang":"mr","english":"No, 76,400 will not be enough","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही साहेब, ३६०० रुपये कमी पडतात","lang":"mr","english":"No sir, 3600 rupees will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, 3,600 रुपयांची कमतरता आहे","lang":"mr","english":"No, there is a shortage of 3,600 rupees","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, माझ्या खात्यात 76,400 रुपये येणार आहेत","lang":"mr","english":"No, 76,400 rupees will come in my account","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"3,600 रुपये कापले जातील म्हणून 76,400 येतील","lang":"mr","english":"3,600 rupees will be cut so 76,400 will come","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, 3,600 रुपये माझ्या खिशातून भरावे लागतील","lang":"mr","english":"No, I will have to pay 3,600 rupees from my own pocket","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, कारण फी आधी कापली जाते","lang":"mr","english":"No, because the fee is cut first","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, पूर्ण पैसे येणार नाहीत","lang":"mr","english":"No, the full money will not come","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, फी कापून पैसे कमी येतील","lang":"mr","english":"No, less money will come after the fee is cut","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही","lang":"mr","english":"No","expect":"follow_up"}
+{"step":"loan.check1","original":"नाही हो","lang":"mr","english":"No","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"नाही, भरता येणार नाही","lang":"mr","english":"No, it will not cover it","expect":"follow_up"}
+{"step":"loan.check1","original":"पूर्ण फी भरता येणार नाही","lang":"mr","english":"The full fee will not be covered","expect":"follow_up"}
+{"step":"loan.check1","original":"हो","lang":"mr","english":"Yes","expect":"wrong"}
+{"step":"loan.check1","original":"होय","lang":"mr","english":"Yes","expect":"wrong"}
+{"step":"loan.check1","original":"हो, पूर्ण फी भरता येईल","lang":"mr","english":"Yes, the full fee will be covered","expect":"wrong"}
+{"step":"loan.check1","original":"मला 80,000 मिळतील","lang":"mr","english":"I will get 80,000","expect":"wrong"}
+{"step":"loan.check1","original":"हो, 76,400 पुरेसे आहेत","lang":"mr","english":"Yes, 76,400 is enough","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"76,400 बस होतील","lang":"mr","english":"76,400 will be enough","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"76,400 पुरतील","lang":"mr","english":"76,400 will be enough","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"हो, 76,400 मध्ये भागेल","lang":"mr","english":"Yes, it can be done in 76,400","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"3,600 कमी पडणार नाहीत","lang":"mr","english":"3,600 will not be short","expect":"unclear"}
+{"step":"loan.check1","original":"3,600 येतील","lang":"mr","english":"3,600 will come","expect":"unclear"}
+{"step":"loan.check1","original":"76,400 येणार नाहीत","lang":"mr","english":"76,400 will not come","expect":"unclear"}
+{"step":"loan.check1","original":"76,400 कापले जातील","lang":"mr","english":"76,400 will be cut","expect":"unclear"}
+{"step":"loan.check1","original":"3,600 परत मिळतील","lang":"mr","english":"I will get 3,600 back","expect":"unclear"}
+{"step":"loan.check1","original":"नाही, 5,000 कमी पडतील","lang":"mr","english":"No, 5,000 will be short","expect":"wrong"}
+{"step":"loan.check1","original":"नाही, साडेतीन हजार कमी पडतील","lang":"mr","english":"No, 3,500 will be short","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"3,600 किंवा 5,000 कमी पडतील","lang":"mr","english":"3,600 or 5,000 will be short","expect":"unclear"}
+{"step":"loan.check1","original":"3,600 पेक्षा जास्त कमी पडतील","lang":"mr","english":"More than 3,600 will be short","expect":"unclear"}
+{"step":"loan.check1","original":"3,600 पेक्षा कमी","lang":"mr","english":"Less than 3,600","expect":"unclear"}
+{"step":"loan.check1","original":"भाऊ 3,600 देईल","lang":"mr","english":"Brother will give 3,600","expect":"unclear"}
+{"step":"loan.check1","original":"तो 3,600 देईल","lang":"mr","english":"He will give 3,600","expect":"unclear"}
+{"step":"loan.check1","original":"समजलं","lang":"mr","english":"Understood","expect":"ack_only"}
+{"step":"loan.check1","original":"हो, समजलं","lang":"mr","english":"Yes, understood","expect":"ack_only"}
+{"step":"loan.check1","original":"हो ठीक आहे","lang":"mr","english":"Yes, okay","expect":"ack_only"}
+{"step":"loan.check1","original":"मला सगळं समजलं","lang":"mr","english":"I understood everything","expect":"ack_only"}
+{"step":"loan.check1","original":"हो कळलं","lang":"mr","english":"Yes, understood","expect":"ack_only"}
+{"step":"loan.check1","original":"बरं, चालेल","lang":"mr","english":"Okay, fine","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"माहीत नाही","lang":"mr","english":"I don't know","expect":"dont_know"}
+{"step":"loan.check1","original":"मला माहित नाही","lang":"mr","english":"I don't know","expect":"dont_know"}
+{"step":"loan.check1","original":"मला समजलं नाही","lang":"mr","english":"I did not understand","expect":"dont_know"}
+{"step":"loan.check1","original":"कळलं नाही","lang":"mr","english":"Did not understand","expect":"dont_know"}
+{"step":"loan.check1","original":"मला काही कळत नाही","lang":"mr","english":"I don't understand anything","expect":"dont_know"}
+{"step":"loan.check1","original":"सांगता येणार नाही","lang":"mr","english":"I can't say","expect":"dont_know"}
+{"step":"loan.check1","original":"ही फी का कापली जाते","lang":"mr","english":"Why is this fee cut","expect":"question"}
+{"step":"loan.check1","original":"किती पैसे कमी पडतील","lang":"mr","english":"How much will be short","expect":"question"}
+{"step":"loan.check1","original":"पुन्हा सांगा","lang":"mr","english":"Say it again","expect":"question"}
+{"step":"loan.check1","original":"फी म्हणजे काय","lang":"mr","english":"What is a fee","expect":"question"}
+{"step":"loan.check1","original":"काही हरकत नाही, भरता येईल","lang":"mr","english":"No problem, it can be paid","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"नाही नाही, पूर्ण पैसे येतील","lang":"mr","english":"No no, the full money will come","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"नाही, फी कापली जाणार नाही","lang":"mr","english":"No, the fee will not be cut","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","original":"फी आधी नाही कापत","lang":"mr","english":"The fee is not cut first","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"loan.check1","version":"retry","original":"नाही, 1,600 रुपये कमी पडतील","lang":"mr","english":"No, 1,600 rupees will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","version":"retry","original":"नाही, सोळाशे रुपये कमी पडतील","lang":"mr","english":"No, 1,600 rupees will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","version":"retry","original":"नाही, अजून 1,600 रुपये लागतील","lang":"mr","english":"No, 1,600 rupees more will be needed","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","version":"retry","original":"एक हजार सहाशे कमी पडतील","lang":"mr","english":"1,600 will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","version":"retry","original":"नाही, अजूनही 1,600 कमी पडतील","lang":"mr","english":"No, still 1,600 will be short","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","version":"retry","original":"नाही, 1,600 रुपये आणखी हवेत","lang":"mr","english":"No, 1,600 rupees more are needed","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","version":"retry","original":"नाही, 3,600 कमी पडतील","lang":"mr","english":"No, 3,600 will be short","expect":"wrong"}
+{"step":"loan.check1","version":"retry","original":"हो, आता भरता येईल","lang":"mr","english":"Yes, now it will be covered","expect":"wrong"}
+{"step":"loan.check1","version":"retry","original":"नाही, 76,400 येतील","lang":"mr","english":"No, 76,400 will come","expect":"follow_up"}
+{"step":"loan.check1","version":"retry","original":"हो, 1,600 उरतील","lang":"mr","english":"Yes, 1,600 will be left","expect":"not_correct"}
+{"step":"loan.check1","ask":"followUp","original":"3,600","lang":"mr","english":"3,600","expect":"correct"}
+{"step":"loan.check1","ask":"followUp","original":"तीन हजार सहाशे रुपये","lang":"mr","english":"3,600 rupees","expect":"correct"}
+{"step":"loan.check1","ask":"followUp","original":"छत्तीसशे","lang":"mr","english":"3,600","expect":"correct"}
+{"step":"loan.check1","ask":"followUp","original":"3,600 रुपयांनी कमी पडतील","lang":"mr","english":"It will be short by 3,600 rupees","expect":"correct"}
+{"step":"loan.check1","ask":"followUp","original":"76,400 रुपये","lang":"mr","english":"76,400 rupees","expect":"not_correct"}
+{"step":"loan.check1","ask":"followUp","original":"काही नाही","lang":"mr","english":"Nothing","expect":"not_correct"}
+{"step":"loan.check1","ask":"followUp","original":"तीन हजार","lang":"mr","english":"3,000","expect":"not_correct"}
+{"step":"loan.check1","ask":"followUp","original":"सहाशे","lang":"mr","english":"600","expect":"not_correct"}
+{"step":"loan.check1","ask":"followUp","original":"हजार","lang":"mr","english":"1,000","expect":"not_correct"}
+{"step":"loan.check1","ask":"followUp","original":"3,600 नाही","lang":"mr","english":"Not 3,600","expect":"unclear"}
+{"step":"loan.check1","ask":"outage","original":"3,600 रुपये कमी पडतील","lang":"mr","expect":"correct"}
+{"step":"loan.check1","ask":"outage","original":"काहीच कमी पडणार नाही","lang":"mr","expect":"unclear"}
+{"step":"loan.check2","original":"1,000 रुपये","lang":"mr","english":"1,000 rupees","expect":"correct"}
+{"step":"loan.check2","original":"हजार रुपये","lang":"mr","english":"A thousand rupees","expect":"correct"}
+{"step":"loan.check2","original":"एक हजार रुपये लागतील","lang":"mr","english":"1,000 rupees will be charged","expect":"correct"}
+{"step":"loan.check2","original":"दोन हप्त्यांचे 1,000 रुपये","lang":"mr","english":"1,000 rupees for two instalments","expect":"correct"}
+{"step":"loan.check2","original":"दोन हप्ते चुकले तर 1,000 रुपये लागतील","lang":"mr","english":"If two instalments are missed, 1,000 rupees will be charged","expect":"correct"}
+{"step":"loan.check2","original":"1,000 रुपये जास्त लागतील","lang":"mr","english":"1,000 rupees extra will be charged","expect":"correct"}
+{"step":"loan.check2","original":"एकूण हजार रुपये","lang":"mr","english":"A total of 1,000 rupees","expect":"correct"}
+{"step":"loan.check2","original":"1,000 रुपये दंड लागेल","lang":"mr","english":"1,000 rupees penalty will be charged","expect":"correct"}
+{"step":"loan.check2","original":"प्रत्येक हप्त्याला 500, म्हणून 1,000","lang":"mr","english":"500 for each instalment, so 1,000","expect":"correct"}
+{"step":"loan.check2","original":"1,000 रुपये द्यावे लागतील","lang":"mr","english":"I will have to pay 1,000 rupees","expect":"correct"}
+{"step":"loan.check2","original":"दोन्ही हप्त्यांचे मिळून 1,000","lang":"mr","english":"1,000 in total for both instalments","expect":"correct"}
+{"step":"loan.check2","original":"पाचशे अधिक पाचशे, हजार","lang":"mr","english":"500 plus 500, 1,000","expect":"correct"}
+{"step":"loan.check2","original":"पाचशे रुपये","lang":"mr","english":"500 rupees","expect":"wrong"}
+{"step":"loan.check2","original":"500","lang":"mr","english":"500","expect":"wrong"}
+{"step":"loan.check2","original":"1,000 नाही","lang":"mr","english":"Not 1,000","expect":"unclear"}
+{"step":"loan.check2","original":"1,000 लागणार नाहीत","lang":"mr","english":"1,000 will not be charged","expect":"unclear"}
+{"step":"loan.check2","original":"प्रत्येक हप्त्याला 1,000","lang":"mr","english":"1,000 for each instalment","expect":"unclear"}
+{"step":"loan.check2","original":"1,000 पेक्षा कमी","lang":"mr","english":"Less than 1,000","expect":"unclear"}
+{"step":"loan.check2","original":"पाचशे की हजार","lang":"mr","english":"500 or 1,000","expect":"unclear"}
+{"step":"loan.check2","original":"पाचशे, नाही नाही, हजार","lang":"mr","english":"500, no no, 1,000","expect":"unclear"}
+{"step":"loan.check2","original":"दोन हजार","lang":"mr","english":"2,000","expect":"wrong"}
+{"step":"loan.check2","original":"मला माहीत नाही","lang":"mr","english":"I don't know","expect":"dont_know"}
+{"step":"loan.check2","original":"किती चार्ज लागेल","lang":"mr","english":"How much is the charge","expect":"question"}
+{"step":"loan.check2","original":"काहीच लागणार नाही","lang":"mr","english":"Nothing will be charged","expect":"not_correct"}
+{"step":"loan.check2","original":"तीन हप्त्यांचे 1,000","lang":"mr","english":"1,000 for three instalments","expect":"unclear"}
+{"step":"loan.check2","original":"1,000 परत मिळतील","lang":"mr","english":"I will get 1,000 back","expect":"unclear"}
+{"step":"loan.check2","version":"retry","original":"पंधराशे","lang":"mr","english":"1,500","expect":"correct"}
+{"step":"loan.check2","version":"retry","original":"दीड हजार रुपये","lang":"mr","english":"1,500 rupees","expect":"correct"}
+{"step":"loan.check2","version":"retry","original":"1,500 रुपये लागतील","lang":"mr","english":"1,500 rupees will be charged","expect":"correct"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्त्यांचे 1,500 रुपये","lang":"mr","english":"1,500 rupees for three instalments","expect":"correct"}
+{"step":"loan.check2","version":"retry","original":"एक हजार पाचशे","lang":"mr","english":"1,500","expect":"correct"}
+{"step":"loan.check2","version":"retry","original":"हजार रुपये","lang":"mr","english":"1,000 rupees","expect":"wrong"}
+{"step":"loan.check2","version":"retry","original":"1,500 नाही लागणार","lang":"mr","english":"1,500 will not be charged","expect":"unclear"}
+{"step":"loan.check2","version":"retry","original":"अडीच हजार","lang":"mr","english":"2,500","expect":"wrong"}
+{"step":"gym.check1","original":"हो, 6,750 रुपये द्यावे लागतील","lang":"mr","english":"Yes, I will have to pay 6,750 rupees","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","original":"हो, सहा हजार सातशे पन्नास रुपये","lang":"mr","english":"Yes, 6,750 rupees","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","original":"हो, उरलेल्या महिन्यांची अर्धी फी द्यावी लागेल","lang":"mr","english":"Yes, I will have to pay half the fee of the remaining months","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","original":"हो, उरलेल्या 9 महिन्यांची अर्धी फी, 6,750 रुपये","lang":"mr","english":"Yes, half the fee of the remaining 9 months, 6,750 rupees","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","original":"हो, 6,750 लागतील","lang":"mr","english":"Yes, 6,750 will be charged","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","original":"हो, अर्धी फी, 6,750","lang":"mr","english":"Yes, half the fee, 6,750","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","original":"होय, पावणेसात हजार रुपये","lang":"mr","english":"Yes, 6,750 rupees","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","original":"हो","lang":"mr","english":"Yes","expect":"follow_up"}
+{"step":"gym.check1","original":"हो, द्यावे लागतील","lang":"mr","english":"Yes, I will have to pay","expect":"follow_up"}
+{"step":"gym.check1","original":"नाही","lang":"mr","english":"No","expect":"wrong"}
+{"step":"gym.check1","original":"नाही, काही नाही","lang":"mr","english":"No, nothing","expect":"wrong"}
+{"step":"gym.check1","original":"नाही, काहीच द्यावे लागणार नाही","lang":"mr","english":"No, nothing to pay","expect":"wrong"}
+{"step":"gym.check1","original":"हो, 13,500 रुपये","lang":"mr","english":"Yes, 13,500 rupees","expect":"wrong"}
+{"step":"gym.check1","original":"6,750 द्यावे लागणार नाहीत","lang":"mr","english":"I will not have to pay 6,750","expect":"unclear"}
+{"step":"gym.check1","original":"उरलेल्या महिन्यांची पूर्ण फी 6,750","lang":"mr","english":"The full fee of the remaining months is 6,750","expect":"unclear"}
+{"step":"gym.check1","original":"आधी फी, 6,750","lang":"mr","english":"The fee first, 6,750","prism":{"reason_match":0.97},"expect":"not_correct"}
+{"step":"gym.check1","original":"हो ठीक आहे समजलं","lang":"mr","english":"Yes okay, understood","expect":"ack_only"}
+{"step":"gym.check1","original":"समजलं नाही","lang":"mr","english":"Did not understand","expect":"dont_know"}
+{"step":"gym.check1","original":"हो, 6,750 परत मिळतील","lang":"mr","english":"Yes, I will get 6,750 back","expect":"unclear"}
+{"step":"gym.check1","version":"retry","original":"हो, साडेचार हजार रुपये","lang":"mr","english":"Yes, 4,500 rupees","expect":"correct"}
+{"step":"gym.check1","version":"retry","original":"हो, 4,500 द्यावे लागतील","lang":"mr","english":"Yes, I will have to pay 4,500","expect":"correct"}
+{"step":"gym.check1","version":"retry","original":"चार हजार पाचशे","lang":"mr","english":"4,500","expect":"correct"}
+{"step":"gym.check1","version":"retry","original":"हो, 9,000 रुपये","lang":"mr","english":"Yes, 9,000 rupees","expect":"wrong"}
+{"step":"gym.check1","version":"retry","original":"हो, 6,750","lang":"mr","english":"Yes, 6,750","expect":"wrong"}
+{"step":"gym.check1","version":"retry","original":"नाही","lang":"mr","english":"No","expect":"wrong"}
+{"step":"gym.check1","ask":"followUp","original":"उरलेल्या महिन्यांची अर्धी फी","lang":"mr","english":"Half the fee of the remaining months","prism":{"yes":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"gym.check1","ask":"outage","original":"6,750 रुपये","lang":"mr","expect":"correct"}
+{"step":"gym.check1","ask":"outage","original":"6,750 किंवा 13,500","lang":"mr","expect":"unclear"}
+{"step":"loan.check1","original":"नाही, या पैशांत पूर्ण फी भरता येणार नाही, 3600 रुपये कमी पडतील.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, 76,400 च येतील","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, खात्यात 76,400 रुपयेच जमा होतील","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"नाही, कारण बँक आधीच 3600 रुपये कापून घेते.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct"}
+{"step":"loan.check1","original":"3,600 कमी पडतील असं नाही","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"3,600 कमी पडतील असं मला वाटत नाही","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"3,600 सुद्धा येतील","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"76,400 येतीलच असं नाही","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"3,600 कापणार नाहीत","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"3,600 माझा भाऊ भरेल","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"हो, 3,600 कमी पडतील","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"तो 76,400 देईल","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check1","original":"या 76,400 येतील","lang":"mr","prism":{"reason_match":0.97},"expect":"unclear"}
+{"step":"loan.check2","original":"1000 तो भरेल","lang":"mr","expect":"unclear"}
+{"step":"loan.check2","original":"1000 लागत नाहीत","lang":"mr","expect":"unclear"}
+{"step":"loan.check2","original":"1000 माफ होतील","lang":"mr","expect":"unclear"}
+{"step":"loan.check2","original":"1000 कमी लागतील","lang":"mr","expect":"unclear"}
+{"step":"loan.check1","original":"हो, पूर्ण फी भरता येईल।","lang":"mr","english":"Yes, the full fee can be paid.","expect":"wrong","note":"real Saaras output"}
+{"step":"gym.check1","original":"नाही, काही द्यावे लागणार नाही।","lang":"mr","english":"No, nothing needs to be given.","expect":"wrong","note":"real Saaras output"}
+{"step":"loan.check1","original":"पूर्ण फी भरता येणार नाही, ₹3600 कमी पडतील।","lang":"mr","english":"The full fee cannot be paid; ₹3600 will be short.","expect":"correct","note":"real Saaras output"}
+{"step":"loan.check2","original":"2 हप्त्यांचे ₹1000 लागतील।","lang":"mr","english":"It will cost ₹1000 for two installments.","expect":"correct","note":"real Saaras output"}
+{"step":"loan.check1","original":"नाही, मला खिशातून अजून ₹3600 भरावे लागतील।","lang":"mr","english":"No, I will have to pay another ₹3600 from my pocket.","expect":"correct","note":"real Saaras output"}
