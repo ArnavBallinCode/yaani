@@ -9,6 +9,8 @@ const GOOD = "#0b6b46";
 const GLIDE = 460;
 const MARK = 420;
 const PARK = 380;
+/** Lifting the marker from the end of one stroke to the start of the next. */
+const LIFT = 170;
 /** Leans back while marking, so the body stays under the line and off the words being marked. */
 const TILT = 10;
 /** A thin, soft edge, so the white hood still shows on a white page. */
@@ -23,7 +25,8 @@ const SIZE = 0.86;
 const GAP = 30;
 
 const clamp = (value, low, high) => Math.max(low, Math.min(Math.max(low, high), value));
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+/** How a person's hand travels: a gentle start, quickest in the middle, a gentle stop. */
+const ease = (t) => t * t * t * (10 - 15 * t + 6 * t * t);
 const mix = (a, b, t) => a + (b - a) * t;
 
 /** Finds words inside an element, even when they run across several tags. */
@@ -84,8 +87,8 @@ function lean({ x, y, size }, turn) {
 export const STILL = { swing: 0, swingPace: 0, stretch: 0, stretchPace: 0, step: 0, speed: 0, vx: 0, vy: 0 };
 /** Pixels per millisecond that count as full speed. */
 const FAST = 0.8;
-const MAX_SWING = 20;
-const MAX_STRETCH = 0.1;
+const MAX_SWING = 14;
+const MAX_STRETCH = 0.06;
 /** Springs: how hard they pull back, and how soon they stop. Loose enough to overshoot once, as a real body does. */
 const PULL = 170;
 const DRAG = 13;
@@ -227,20 +230,81 @@ function drawFace(parent, paint) {
   };
 }
 
-/** What it does with its head, free arm and eyes in each mood. Angles are in degrees; `look` moves the eyes. */
-function gesture(mood, level, now) {
+/** Moves a value towards another as a muscle does: it speeds up gently, slows down gently and never overshoots. */
+export function follow({ at, pace }, to, ms, quick = 0.013) {
+  const pull = pace + quick * (at - to);
+  const left = Math.exp(-quick * ms);
+  return { at: to + (at - to + pull * ms) * left, pace: (pace - quick * pull * ms) * left };
+}
+
+/**
+ * One pose. The hand and elbow are places on the drawing. `aim` is where the fingers point: 0 is right and -90 is up.
+ * `index` and `fingers` are 1 when straight and 0 when curled. `tilt` moves the hand that holds the highlighter.
+ */
+const pose = (handX, handY, elbowX, elbowY, aim, index, fingers, head = 0, look = 0, tilt = 0) =>
+  ({ handX, handY, elbowX, elbowY, aim, index, fingers, head, lookX: look, lookY: 0, tilt });
+/** What people do with a hand while they explain something. */
+const EXPLAIN = [
+  pose(50, 47, 47, 58, -25, 1, 1, 3, 0, -2), // an open palm: "see, this is"
+  pose(35, 54, 48, 60, -180, 0.7, 0.7, -2), // a hand on the chest: "I'd say"
+  pose(52, 39, 55, 51, -90, 1, 0, -4, 0, -3), // one finger up: "one thing"
+  pose(50, 54, 50, 47, 10, 1, 1, 4, 0, -1), // palm down: "that's settled"
+  pose(50, 49, 46, 58, 0, 1, 0, 5, 2.5), // pointing at the note beside it
+  pose(51, 42, 52, 55, -60, 1, 1, -4, 0, -5), // both hands apart: "all of it"
+];
+const ORDER = [0, 2, 5, 3, 1, 4, 0, 5, 2, 4];
+/** How long it holds each one. People change about once a phrase, not once a word. */
+const PHRASE = 900;
+
+/** What it does with its hands, head and eyes in each mood. `ground` is 1 when it is standing. */
+export function gesture(mood, level, now, ground) {
   const wave = (ms, size) => Math.sin(now / ms) * size;
-  if (mood === "happy") return { head: wave(170, 7), arm: wave(85, 20), look: [0, 0] };
-  if (mood === "listening") return { head: 8 + wave(700, 2), arm: 0, look: [0, 0] };
-  if (mood === "thinking") return { head: -6 + wave(600, 3), arm: -24 + wave(240, 7), look: [3 + wave(600, 0.8), -2.5] };
-  // Looks up at the tip while marking.
-  if (mood === "pointing") return { head: -5, arm: wave(300, 6), look: [-3, -2.5] };
-  if (mood === "talking") return { head: wave(330, 3.5), arm: -14 + wave(210, 10 + level * 14), look: [0, 0] };
+  if (mood === "happy") return { ...pose(53, 34, 57, 47, -80 + wave(95, 38), 1, 1, wave(170, 7)), tilt: wave(170, 4) };
+  // A hand behind the ear.
+  if (mood === "listening") return pose(52, 32, 57, 46, -105, 1, 1, 8 + wave(700, 2));
+  // A finger tapping its chin.
+  if (mood === "thinking") return { ...pose(37, 45 + wave(200, 0.9), 50, 58, -125, 1, 0, -6 + wave(600, 3), 3 + wave(600, 0.8)), lookY: -2.5 };
+  if (mood === "pointing") {
+    // Standing, it points up at the line. Marking, its free hand hangs back for balance and its eyes stay on the tip.
+    const hand = ground > 0.5 ? pose(52, 40, 55, 52, -110, 1, 0, -5, -3) : pose(50, 55, 51, 48, 40, 0.6, 0.6, -5, -3);
+    return { ...hand, lookY: -2.5 };
+  }
+  if (mood === "talking") {
+    const hand = EXPLAIN[ORDER[Math.floor(now / PHRASE) % ORDER.length]];
+    // The hand beats and the head nods with the voice.
+    return { ...hand, handY: hand.handY - level * 2.5 + wave(150, 0.6), head: hand.head + level * 3 + wave(330, 1), tilt: hand.tilt - level * 2 };
+  }
   // Now and then it looks round, and at the person the rest of the time.
   const part = now % 7000;
   const look = part > 2600 && part < 3400 ? 3 : part > 3400 && part < 4200 ? -3 : 0;
-  return { head: wave(1100, 1.5) + look * 1.6, arm: wave(900, 4), look: [look, 0] };
+  return pose(49 + wave(900, 0.6), 58, 50, 51, 75, 0.35, 0.35, wave(1100, 1.5) + look * 1.6, look, wave(1300, 1));
 }
+
+/** The free arm and its hand, which bend and point. Returns a function that places them. */
+function drawFreeArm(parent) {
+  const arm = element("g", {}, parent);
+  const sleeve = [[EDGE, 11], ["#b9c0e2", 9.4], ["#fff", 5]].map(([stroke, width], i) =>
+    element("path", { fill: "none", stroke, "stroke-width": width, "stroke-linecap": "round", ...(i === 2 && { transform: "translate(-0.4 -1.3)" }) }, arm));
+  const hand = element("g", {}, arm);
+  // A light edge under the dark glove, so it shows in front of the visor too.
+  const layers = [["#8b92c2", 4.2], ["#24273a", 2.9]].map(([stroke, width]) => {
+    const glove = element("g", { fill: "none", stroke, "stroke-width": width, "stroke-linecap": "round" }, hand);
+    element("circle", { cx: 0.5, cy: 0, r: width > 3 ? 3.1 : 3, fill: stroke }, glove);
+    element("path", { d: "M0 -2.5 L2.2 -5.6" }, glove);
+    return [-2.6, 0.1, 2.7].map((y) => ({ y, node: element("path", {}, glove) }));
+  });
+  element("circle", { cx: -0.6, cy: -1.2, r: 1.5, fill: "#6d7399", opacity: 0.8 }, hand);
+
+  return ({ handX, handY, elbowX, elbowY, aim, index, fingers }) => {
+    for (const path of sleeve) set(path, "d", `M42 50 Q${r(elbowX)} ${r(elbowY)} ${r(handX)} ${r(handY)}`);
+    set(hand, "transform", `translate(${r(handX)} ${r(handY)}) rotate(${r(aim)})`);
+    for (const nodes of layers) nodes.forEach(({ y, node }, i) => {
+      const long = 2.5 + (i === 0 ? index * 6 : fingers * (i === 1 ? 5.8 : 4.8));
+      set(node, "d", `M1.5 ${r(y * 0.8)} L${r(long)} ${r(y * (0.8 + long * 0.06))}`);
+    });
+  };
+}
+
 /** How often it spins the highlighter in its hand while it has nothing to do, and for how long. */
 const TWIRL_EVERY = 8000;
 const TWIRL = 640;
@@ -251,26 +315,27 @@ function drawPen(parent) {
   const paint = addPaints(pen);
   const shadow = element("ellipse", { cx: FEET.x, cy: FEET.y, rx: 21, ry: 3.4, fill: paint.shadow }, pen);
   const figure = element("g", {}, pen);
-  const down = drawArm(figure, paint, "M41 50 Q48 52 49 56", [49.5, 58]);
-  const up = drawArm(figure, paint, "M41 50 Q50 50 54 44", [55, 42]);
   const legs = [24.5, 38.5].map((x) => ({ x, node: drawLeg(figure, paint, x) }));
   drawHoodie(figure, paint);
   const head = element("g", {}, figure);
   const hood = drawHead(head, paint);
   const showFace = drawFace(head, paint);
-  const marker = element("g", {}, figure);
+  const grip = element("g", {}, figure);
+  const marker = element("g", {}, grip);
   drawMarker(marker, paint);
-  drawArm(figure, paint, "M21 51 Q12 53 4 46", [1, 43]);
-  let pose = { head: 0, arm: 0, look: [0, 0] };
+  drawArm(grip, paint, "M21 51 Q12 53 4 46", [1, 43]);
+  const placeArm = drawFreeArm(figure);
+  let muscles = Object.fromEntries(Object.entries(gesture("idle", 0, 0, 1)).map(([part, at]) => [part, { at, pace: 0 }]));
   let shown = 0;
 
   // `ground` is 1 when it stands on something and 0 in the air, where it has no shadow. `idle` is true when it may play.
   return ({ x, y, turn, size, side = 1, ground = 1 }, mood, level, now, { motion, calm, idle }) => {
-    // Eases from one gesture to the next instead of jumping.
-    const soon = calm ? 1 : 1 - Math.exp(-clamp(now - shown, 0, 64) / 80);
+    // Each part eases from one gesture to the next instead of jumping.
+    const ms = calm ? 1e4 : clamp(now - shown, 0, 64);
     shown = now;
-    const next = gesture(mood, level, calm ? 0 : now);
-    pose = { head: mix(pose.head, next.head, soon), arm: mix(pose.arm, next.arm, soon), look: pose.look.map((value, i) => mix(value, next.look[i], soon)) };
+    const next = gesture(mood, level, calm ? 0 : now, ground);
+    muscles = Object.fromEntries(Object.entries(next).map(([part, to]) => [part, follow(muscles[part], to, ms)]));
+    const at = Object.fromEntries(Object.entries(muscles).map(([part, { at: value }]) => [part, value]));
 
     const { swing, stretch, step, speed } = motion;
     // Standing, it leans from its feet. In the air it hangs from the tip, which stays exactly on the words.
@@ -283,9 +348,11 @@ function drawPen(parent) {
 
     const run = Math.sin(step) * speed;
     legs.forEach(({ x: hip, node }, i) => set(node, "transform", `translate(0 ${r(-Math.max(0, i ? run : -run) * 2.5)}) rotate(${r((i ? run : -run) * 38)} ${hip} 56)`));
-    for (const arm of [down, up]) set(arm, "transform", `rotate(${r(pose.arm - speed * 30 + run * 22)} 41 50)`);
+    placeArm({ ...at, handX: at.handX + run * 3, handY: at.handY - speed * 3 - Math.abs(run) * 2 });
+    // The hand with the highlighter moves too while it stands. While it marks, the tip must stay on the words.
+    set(grip, "transform", `rotate(${r(at.tilt * ground)} 21 51)`);
     // The head follows a little late, and the hood's point flies out behind.
-    set(head, "transform", `translate(0 ${r(calm ? 0 : Math.sin(now / 620 - 0.6) * 0.7 * ground - Math.abs(run) * 1.2)}) rotate(${r(pose.head - swing * 0.45)} 31 43)`);
+    set(head, "transform", `translate(0 ${r(calm ? 0 : Math.sin(now / 620 - 0.6) * 0.7 * ground - Math.abs(run) * 1.2)}) rotate(${r(at.head - swing * 0.45)} 31 43)`);
     const flutter = calm ? 0 : Math.sin(now / (speed > 0.15 ? 55 : 480)) * (0.8 + speed * 2);
     set(hood, "d", hoodPath(r(clamp(-swing * 0.3, -3, 5) + speed * 2), r(flutter - speed * 5)));
 
@@ -294,9 +361,7 @@ function drawPen(parent) {
     set(marker, "transform", spin > 0 ? `translate(0 ${r(-Math.sin(spin * Math.PI) * 7)}) scale(${r(Math.cos(spin * Math.PI * 4) * 100) / 100} 1)` : "");
 
     style(shadow, "opacity", String(r(ground)));
-    style(up, "display", mood === "happy" ? "inline" : "none");
-    style(down, "display", mood === "happy" ? "none" : "inline");
-    showFace(mood, level, now, pose.look);
+    showFace(mood, level, now, [at.lookX, at.lookY]);
   };
 }
 
@@ -356,6 +421,21 @@ function isFollowed(range) {
 }
 const sweep = ({ left, right, top, bottom }) => `M${r(left - 1)} ${r(mix(top, bottom, 0.56))} L${r(right + 1)} ${r(mix(top, bottom, 0.5))}`;
 
+/** The strokes drawn over the highlight: round the words, under them, or a tick after them. */
+function inkOf({ mark, isTight }, lines) {
+  if (mark === "tick") return [tickAt(lines.at(-1), isTight)];
+  return mark === "circle" && lines.length === 1 ? [circle(lines[0])] : lines.map(underline);
+}
+/** The share of a stroke's time spent bringing the hand back from the end of the one before. */
+const BACK = 0.55;
+/** Extra time for each further line, so the hand has time to come back. */
+const NEXT_LINE = 300;
+/** How much of stroke `i` is drawn when `done` of all `count` strokes is. */
+function drawn(done, count, i) {
+  const back = i > 0 ? BACK : 0;
+  return ease(clamp((done * count - i - back) / (1 - back), 0, 1));
+}
+
 /**
  * find(words): where the words are now, or null.
  * avoid(): boxes of the lines being explained. The note never goes on top of them.
@@ -372,10 +452,12 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
   const penLayer = element("svg", { "aria-hidden": "true", style: `${layer}z-index:2147483002` });
   const card = document.createElement("div");
   card.setAttribute("aria-hidden", "true");
-  card.style.cssText = "all:initial;position:fixed;left:0;top:0;box-sizing:border-box;min-height:52px;width:max-content;max-width:min(340px,calc(100vw - 16px));display:flex;align-items:center;padding:8px 16px 8px 62px;border:2px solid #15171c;border-radius:14px 16px 13px 17px;background:#fff;color:#15171c;"
+  card.style.cssText = "all:initial;position:fixed;left:0;top:0;box-sizing:border-box;min-height:52px;width:max-content;max-width:min(340px,calc(100vw - 16px));display:flex;align-items:center;padding:8px 16px 8px 68px;border:2px solid #15171c;border-radius:14px 16px 13px 17px;background:#fff;color:#15171c;"
     + "font:650 clamp(15px,5.2vw,19px)/1.25 var(--sans, system-ui, 'Noto Sans Devanagari', sans-serif);font-variant-numeric:tabular-nums;pointer-events:none;z-index:2147483001;opacity:0;box-shadow:0 8px 22px -10px rgb(21 23 28 / .5)";
   document.body.append(card, penLayer);
   const arrow = element("path", { fill: "none", stroke: INK, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1, "stroke-dasharray": "1 2" }, penLayer);
+  /** Never seen. It only measures strokes, so the tip can follow them exactly. */
+  const probe = element("path", { visibility: "hidden", fill: "none" }, penLayer);
   const sparks = drawSparks(penLayer);
   const body = element("g", {}, penLayer);
   const show = drawPen(body);
@@ -402,15 +484,30 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
     return { ...point, group, strokes: [], sweepDone: 0, markDone: 0 };
   }
 
+  /** The place `done` of the way along a stroke. */
+  function pointOn(d, done) {
+    set(probe, "d", d);
+    const { x, y } = probe.getPointAtLength(probe.getTotalLength() * done);
+    return { x, y };
+  }
+  /** Lifts the marker off the page and sets it down somewhere else, as a hand does between strokes. */
+  const carry = (from, to, t) => ({ x: mix(from.x, to.x, ease(t)), y: mix(from.y, to.y, ease(t)) - Math.sin(t * Math.PI) * 5 });
+  /** Where the tip is while it draws these strokes one after another. */
+  function tipOn(strokes, done) {
+    const i = Math.min(strokes.length - 1, Math.floor(done * strokes.length));
+    const spent = done * strokes.length - i;
+    if (i > 0 && spent < BACK) return carry(pointOn(strokes[i - 1], 1), pointOn(strokes[i], 0), spent / BACK);
+    return pointOn(strokes[i], drawn(done, strokes.length, i));
+  }
+
   function drawMark(mark, lines) {
     const { group, strokes } = mark;
     const isTick = mark.mark === "tick";
-    const box = lines.at(-1);
     const wanted = isTick
-      ? [[tickAt(box, mark.isTight), GOOD, mark.isTight ? 3.2 : 4.5, mark.markDone]]
+      ? [[inkOf(mark, lines)[0], GOOD, mark.isTight ? 3.2 : 4.5, drawn(mark.markDone, 1, 0)]]
       : [
-        ...lines.map((line, i) => [sweep(line), YELLOW, r((line.bottom - line.top) * 0.86), clamp(mark.sweepDone * lines.length - i, 0, 1)]),
-        ...(mark.mark === "circle" && lines.length === 1 ? [circle(lines[0])] : lines.map(underline)).map((d, i, all) => [d, INK, 2.4, clamp(mark.markDone * all.length - i, 0, 1)]),
+        ...lines.map((line, i) => [sweep(line), YELLOW, r((line.bottom - line.top) * 0.86), drawn(mark.sweepDone, lines.length, i)]),
+        ...inkOf(mark, lines).map((d, i, all) => [d, INK, 2.4, drawn(mark.markDone, all.length, i)]),
       ];
     while (strokes.length < wanted.length) strokes.push(element("path", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, group));
     while (strokes.length > wanted.length) strokes.pop().remove();
@@ -447,7 +544,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
   function drawArrow({ x, y, w, h, below, box }, done) {
     const to = { x: clamp((box.left + box.right) / 2, x + 30, x + w + 60), y: below ? box.bottom + 7 : box.top - 7 };
     to.x = clamp(to.x, box.left + 6, box.right - 6);
-    const from = { x: clamp(to.x + 34, x + 70, x + w - 16), y: below ? y - 3 : y + h + 3 };
+    const from = { x: clamp(to.x + 34, x + 76, x + w - 16), y: below ? y - 3 : y + h + 3 };
     const way = below ? 1 : -1;
     const bend = { x: from.x + 4, y: to.y + way * 6 };
     const angle = Math.atan2(to.y - bend.y, to.x - bend.x);
@@ -470,26 +567,25 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
       const spent = time - now.start;
       const length = lines.reduce((sum, { left, right }) => sum + right - left, 0);
       const isTick = now.mark === "tick";
-      const SWEEP = isTick ? 0 : clamp(length * 2, 260, 700);
+      const more = isTick ? 0 : Math.max(0, lines.length - 1) * NEXT_LINE;
+      const SWEEP = isTick ? 0 : clamp(length * 2, 260, 700) + more;
+      const INKING = MARK + more;
       const part = (from, ms) => (speed ? clamp((spent - from) / ms, 0, 1) : 1);
       const inView = lines.length > 0 && lines[0].top > area.top - 4 && lines.at(-1).bottom < area.bottom + 4;
       if (lines.length > 0) {
         now.sweepDone = isTick ? 1 : part(GLIDE, SWEEP);
-        now.markDone = part(GLIDE + SWEEP, MARK);
-        const parked = isTick ? 0 : ease(part(GLIDE + SWEEP + MARK, PARK));
-        const first = lines[0];
+        const inkAt = GLIDE + SWEEP + (isTick ? 0 : LIFT);
+        now.markDone = part(inkAt, INKING);
+        const parked = isTick ? 0 : ease(part(inkAt + INKING, PARK));
         const end = lines.at(-1);
         const glide = ease(part(0, GLIDE));
-        // Along the words while highlighting, then round them.
-        const line = lines[Math.min(lines.length - 1, Math.floor(now.sweepDone * lines.length))];
-        const along = now.sweepDone === 1 ? 1 : (now.sweepDone * lines.length) % 1;
-        let tip = isTick ? { x: end.right + 14, y: end.bottom + 2 } : { x: mix(line.left, line.right, along), y: mix(first.top, first.bottom, 0.8) + line.top - first.top };
-        if (now.markDone > 0 && now.markDone < 1 && !isTick) {
-          const turn = -0.8 - now.markDone * Math.PI * 2;
-          tip = now.mark === "circle" && lines.length === 1
-            ? { x: (first.left + first.right) / 2 + Math.cos(turn) * ((first.right - first.left) / 2 + 9), y: (first.top + first.bottom) / 2 + Math.sin(turn) * 16 }
-            : { x: mix(end.left, end.right, now.markDone), y: end.bottom + 2 };
-        }
+        // Along the words while highlighting, then along the ink itself.
+        const [sweeps, ink] = [lines.map(sweep), inkOf(now, lines)];
+        const lifted = isTick ? 1 : part(GLIDE + SWEEP, LIFT);
+        let tip = tipOn(ink, now.markDone);
+        if (lifted < 1) tip = now.sweepDone < 1 ? tipOn(sweeps, now.sweepDone) : carry(pointOn(sweeps.at(-1), 1), tip, lifted);
+        // After a tick it steps aside, off the words that follow.
+        if (isTick) tip = carry(tip, { x: end.right + 14, y: end.bottom + 2 }, part(inkAt + INKING, PARK));
         const start = now.from;
         at = { x: mix(start.x, tip.x, glide), y: mix(start.y, tip.y, glide) - Math.sin(glide * Math.PI) * 26, turn: mix(start.turn, TILT, glide), size: mix(start.size, SIZE, glide), opacity: 1, ground: 1 - glide };
         // Turns round near the right edge, as on a phone, so its face stays on the screen.
@@ -502,7 +598,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
           at = { ...at, x: mix(at.x, rest.x, parked), y: mix(at.y, rest.y, parked), turn: mix(at.turn, sway, parked), side: mix(at.side, 1, parked), ground: Math.max(at.ground, parked) };
           cardShown = parked;
           style(card, "transform", `translate(${r(spot.x)}px, ${r(spot.y + (1 - parked) * 8)}px)`);
-          drawArrow(spot, ease(part(GLIDE + SWEEP + MARK + PARK * 0.6, PARK)));
+          drawArrow(spot, ease(part(inkAt + INKING + PARK * 0.6, PARK)));
         }
         // Scrolled away by the person: do not float over some other line.
         if (!inView && glide === 1 && !(isTick && spent < 1200)) {
@@ -542,7 +638,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
       shownAt = time;
       const middle = { x: at.x + FEET.x * at.size, y: at.y + 42 * at.size };
       const spread = Math.sin(time * 7.3);
-      if (visible && motion.speed > 0.4) sparks.add(time, 70, { x: middle.x, y: middle.y + spread * 14, dx: -motion.vx * 40, dy: -motion.vy * 40, size: 0.8 });
+      if (visible && motion.speed > 0.4) sparks.add(time, 110, { x: middle.x, y: middle.y + spread * 14, dx: -motion.vx * 40, dy: -motion.vy * 40, size: 0.8 });
       if (visible && !now && mood === "happy" && !calm.matches) sparks.add(time, 150, { x: middle.x + spread * 12, y: at.y + 14 * at.size, dx: spread * 26, dy: -16, size: 0.7 });
       last = at;
       const face = now ? (now.busy ? "pointing" : mood === "idle" || mood === "talking" ? (Math.floor(time / 1600) % 3 === 0 ? "pointing" : mood) : mood) : mood;

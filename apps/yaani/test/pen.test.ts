@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { nextMotion, STILL } from "../embed/pen.js";
+import { follow, gesture, nextMotion, STILL } from "../embed/pen.js";
 
 const FRAME = 16;
 /** Moves at one speed, in pixels per millisecond, for some frames. */
@@ -43,5 +43,35 @@ describe("the character's body while it moves", () => {
     const before = { ...STILL };
     nextMotion(STILL, { vx: 1, vy: 1 }, FRAME);
     expect(STILL).toEqual(before);
+  });
+});
+
+describe("its hands while it explains", () => {
+  const times = Array.from({ length: 1200 }, (_, i) => i * 25);
+  const moods = ["idle", "talking", "listening", "thinking", "happy", "pointing"];
+
+  test.each(moods)("its free hand stays clear of the note beside it: %s", (mood) => {
+    for (const now of times) for (const level of [0, 1]) for (const ground of [0, 1]) {
+      const { handX, handY, aim } = gesture(mood, level, now, ground);
+      const fingertip = handX + 9 * Math.cos((aim * Math.PI) / 180);
+      expect(Math.max(handX + 4, fingertip)).toBeLessThanOrEqual(63);
+      expect(handY).toBeGreaterThanOrEqual(28);
+    }
+  });
+
+  test("it uses several different gestures while it talks, and holds each long enough to see", () => {
+    const shapes = times.map((now) => { const { aim, index, fingers } = gesture("talking", 0, now, 1); return [aim, index, fingers].join(); });
+    expect(new Set(shapes).size).toBeGreaterThanOrEqual(5);
+    const changes = shapes.filter((shape, i) => i > 0 && shape !== shapes[i - 1]).length;
+    expect(times.at(-1)! / changes).toBeGreaterThan(700);
+  });
+
+  test("a hand starts gently, does not overshoot and arrives, even when a frame comes late", () => {
+    let hand = { at: 0, pace: 0 };
+    const path = Array.from({ length: 60 }, () => (hand = follow(hand, 10, 16)).at);
+    expect(path[0]).toBeLessThan(path[3]! - path[2]!);
+    expect(Math.max(...path)).toBeLessThanOrEqual(10);
+    expect(path.at(-1)).toBeCloseTo(10, 1);
+    expect(follow({ at: 0, pace: 0 }, 10, 5000).at).toBeCloseTo(10, 5);
   });
 });
