@@ -1,4 +1,4 @@
-// Yaani's pen: a small hooded character with a highlighter. It walks through the terms, marks the exact words and writes a short note.
+// Yaani's pen: a small hooded character. It takes out a highlighter, walks through the terms, marks the exact words and writes a short note.
 // Used on the website that shows the terms (by v1.js) and inside the widget when the terms are not on screen.
 // It only draws on top of the page. It never changes the page's HTML and never takes a click.
 
@@ -151,17 +151,6 @@ function drawMarker(parent, paint) {
   element("path", { d: "M-4 22 V38", fill: "none", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", opacity: 0.75 }, parent);
 }
 
-/** A round sleeve with a glove at its end. */
-function drawArm(parent, paint, d, [x, y]) {
-  const line = { d, fill: "none", "stroke-linecap": "round" };
-  const arm = element("g", {}, parent);
-  element("path", { ...line, stroke: EDGE, "stroke-width": 11 }, arm);
-  element("path", { ...line, stroke: "#b9c0e2", "stroke-width": 9.4 }, arm);
-  element("path", { ...line, stroke: "#fff", "stroke-width": 5, transform: "translate(-0.4 -1.3)" }, arm);
-  element("circle", { cx: x, cy: y, r: 5.4, fill: paint.dark }, arm);
-  return arm;
-}
-
 const clothOf = (paint) => ({ fill: paint.cloth, stroke: EDGE, "stroke-width": 1, "stroke-linejoin": "round" });
 
 /** One leg with its shoe, on its own so that it can run. */
@@ -237,55 +226,90 @@ export function follow({ at, pace }, to, ms, quick = 0.013) {
   return { at: to + (at - to + pull * ms) * left, pace: (pace - quick * pull * ms) * left };
 }
 
-/**
- * One pose. The hand and elbow are places on the drawing. `aim` is where the fingers point: 0 is right and -90 is up.
- * `index` and `fingers` are 1 when straight and 0 when curled. `tilt` moves the hand that holds the highlighter.
- */
-const pose = (handX, handY, elbowX, elbowY, aim, index, fingers, head = 0, look = 0, tilt = 0) =>
-  ({ handX, handY, elbowX, elbowY, aim, index, fingers, head, lookX: look, lookY: 0, tilt });
-/** What people do with a hand while they explain something. */
+/** One arm: where its hand and elbow are, where its fingers point (0 is right, -90 is up), and how straight they are, from 0 to 1. */
+const arm = (x, y, elbowX, elbowY, aim, index, fingers) => ({ x, y, elbowX, elbowY, aim, index, fingers });
+/** Both arms with the head and eyes. `tilt` shifts its weight from one foot to the other. */
+const pose = (right, left, head = 0, look = 0, tilt = 0) => ({
+  handX: right.x, handY: right.y, elbowX: right.elbowX, elbowY: right.elbowY, aim: right.aim, index: right.index, fingers: right.fingers,
+  leftX: left.x, leftY: left.y, leftElbowX: left.elbowX, leftElbowY: left.elbowY, leftAim: left.aim, leftIndex: left.index, leftFingers: left.fingers,
+  head, lookX: look, lookY: 0, tilt,
+});
+const HANGING = arm(13, 59, 11, 52, 105, 0.35, 0.35);
+const ON_HIP = arm(18, 58, 5, 56, 20, 0.3, 0.3);
+/** What people do with their hands while they explain something. */
 const EXPLAIN = [
-  pose(50, 47, 47, 58, -25, 1, 1, 3, 0, -2), // an open palm: "see, this is"
-  pose(35, 54, 48, 60, -180, 0.7, 0.7, -2), // a hand on the chest: "I'd say"
-  pose(52, 39, 55, 51, -90, 1, 0, -4, 0, -3), // one finger up: "one thing"
-  pose(50, 54, 50, 47, 10, 1, 1, 4, 0, -1), // palm down: "that's settled"
-  pose(50, 49, 46, 58, 0, 1, 0, 5, 2.5), // pointing at the note beside it
-  pose(51, 42, 52, 55, -60, 1, 1, -4, 0, -5), // both hands apart: "all of it"
+  pose(arm(50, 47, 47, 58, -25, 1, 1), arm(20, 58, 9, 57, 15, 0.7, 0.7), 3, 0, 1.5), // an open palm: "see, this is"
+  pose(arm(35, 54, 48, 60, -180, 0.7, 0.7), arm(10, 50, 11, 59, -150, 1, 1), -2, 0, -1), // a hand on the chest: "I'd say"
+  pose(arm(52, 39, 55, 51, -90, 1, 0), arm(20, 58, 8, 56, 15, 0.4, 0.4), -4, 0, -1.5), // one finger up: "one thing"
+  pose(arm(50, 54, 50, 47, 10, 1, 1), arm(12, 54, 11, 47, 170, 1, 1), 4), // both palms down: "that's settled"
+  pose(arm(50, 49, 46, 58, 0, 1, 0), ON_HIP, 5, 2.5, 2), // pointing at the note beside it
+  pose(arm(51, 42, 52, 55, -60, 1, 1), arm(10, 42, 10, 55, -120, 1, 1), -4), // hands apart: "all of it"
+  pose(arm(37, 51, 50, 60, -180, 1, 0), arm(25, 55, 11, 61, 0, 1, 1), 3, -1.5, -1), // counting on the other palm: "first, then"
+  pose(arm(48, 54, 48, 60, -20, 1, 1), arm(14, 54, 14, 60, -160, 1, 1), -3, 0, 1), // both palms up: "so what's left?"
 ];
-const ORDER = [0, 2, 5, 3, 1, 4, 0, 5, 2, 4];
+const ORDER = [0, 6, 2, 5, 3, 7, 4, 1, 5, 6, 0, 3, 2, 7];
 /** How long it holds each one. People change about once a phrase, not once a word. */
-const PHRASE = 900;
+const PHRASE = 1000;
+/** Its left hand follows the right one a moment later. Two hands moving as one look like a machine. */
+const LAG = 110;
+/** How often it waves at the person while it waits. */
+const HELLO_EVERY = 9000;
 
-/** What it does with its hands, head and eyes in each mood. `ground` is 1 when it is standing. */
-export function gesture(mood, level, now, ground) {
+/** What it does with its hands, head and eyes in each mood. `ground` is 1 when it is standing, and `isWaiting` is true when it has nothing to do. */
+export function gesture(mood, level, now, ground, isWaiting = false) {
   const wave = (ms, size) => Math.sin(now / ms) * size;
-  if (mood === "happy") return { ...pose(53, 34, 57, 47, -80 + wave(95, 38), 1, 1, wave(170, 7)), tilt: wave(170, 4) };
+  if (mood === "happy") return pose(arm(53, 34, 57, 47, -80 + wave(95, 38), 1, 1), arm(8, 35, 5, 47, -100 - wave(95, 38), 1, 1), wave(170, 7), 0, wave(170, 2));
   // A hand behind the ear.
-  if (mood === "listening") return pose(52, 32, 57, 46, -105, 1, 1, 8 + wave(700, 2));
-  // A finger tapping its chin.
-  if (mood === "thinking") return { ...pose(37, 45 + wave(200, 0.9), 50, 58, -125, 1, 0, -6 + wave(600, 3), 3 + wave(600, 0.8)), lookY: -2.5 };
+  if (mood === "listening") return pose(arm(52, 32, 57, 46, -105, 1, 1), ON_HIP, 8 + wave(700, 2), 0, 2);
+  // A finger tapping its chin, with the other hand holding that elbow.
+  if (mood === "thinking") return { ...pose(arm(37, 45 + wave(200, 0.9), 50, 58, -125, 1, 0), arm(38, 58, 18, 63, 0, 0.6, 0.6), -6 + wave(600, 3), 3 + wave(600, 0.8), -1), lookY: -2.5 };
   if (mood === "pointing") {
     // Standing, it points up at the line. Marking, its free hand hangs back for balance and its eyes stay on the tip.
-    const hand = ground > 0.5 ? pose(52, 40, 55, 52, -110, 1, 0, -5, -3) : pose(50, 55, 51, 48, 40, 0.6, 0.6, -5, -3);
-    return { ...hand, lookY: -2.5 };
+    const right = ground > 0.5 ? arm(52, 40, 55, 52, -110, 1, 0) : arm(50, 55, 51, 48, 40, 0.6, 0.6);
+    return { ...pose(right, ON_HIP, -5, -3), lookY: -2.5 };
   }
   if (mood === "talking") {
-    const hand = EXPLAIN[ORDER[Math.floor(now / PHRASE) % ORDER.length]];
-    // The hand beats and the head nods with the voice.
-    return { ...hand, handY: hand.handY - level * 2.5 + wave(150, 0.6), head: hand.head + level * 3 + wave(330, 1), tilt: hand.tilt - level * 2 };
+    const phrase = (time) => EXPLAIN[ORDER[Math.floor(Math.max(0, time) / PHRASE) % ORDER.length]];
+    const [hand, late] = [phrase(now), phrase(now - LAG)];
+    // The hands beat and the head nods with the voice.
+    return {
+      ...hand, leftX: late.leftX, leftY: late.leftY - level * 2 + wave(170, 0.5), leftElbowX: late.leftElbowX, leftElbowY: late.leftElbowY, leftAim: late.leftAim, leftIndex: late.leftIndex, leftFingers: late.leftFingers,
+      handY: hand.handY - level * 2.5 + wave(150, 0.6), head: hand.head + level * 3 + wave(330, 1),
+    };
   }
+  const part = now % HELLO_EVERY;
+  if (isWaiting && part > HELLO_EVERY - 1500) return pose(arm(53, 35, 57, 48, -80 + wave(110, 32), 1, 1), HANGING, 5, 0, 1.5);
   // Now and then it looks round, and at the person the rest of the time.
-  const part = now % 7000;
   const look = part > 2600 && part < 3400 ? 3 : part > 3400 && part < 4200 ? -3 : 0;
-  return pose(49 + wave(900, 0.6), 58, 50, 51, 75, 0.35, 0.35, wave(1100, 1.5) + look * 1.6, look, wave(1300, 1));
+  return pose(arm(49 + wave(900, 0.6), 58, 50, 51, 75, 0.35, 0.35), { ...HANGING, x: HANGING.x - wave(900, 0.6) }, wave(1100, 1.5) + look * 1.6, look, wave(1300, 0.8));
 }
 
-/** The free arm and its hand, which bend and point. Returns a function that places them. */
-function drawFreeArm(parent) {
-  const arm = element("g", {}, parent);
+/** Where the hand is on the marker when the tip is at 0,0, and the pocket behind its back where the marker stays. */
+const GRIP = { x: 1, y: 43 };
+const POCKET = arm(15, 58, 4, 54, 20, 0.2, 0.2);
+/** The part of the time it spends reaching for the marker, before it comes out. */
+const REACHING = 0.35;
+
+/**
+ * The left arm while it takes the marker out, holds it and puts it back. `held` is 0 when the marker is away and 1 when it marks.
+ * `wrist` turns the marker about its tip, which stays where it is. `out` is how far out of the pocket the marker is.
+ */
+export function hold(at, held, wrist) {
+  const reach = ease(clamp(held / REACHING, 0, 1));
+  const out = ease(clamp((held - REACHING) / (1 - REACHING), 0, 1));
+  const angle = (wrist * Math.PI) / 180;
+  const grip = arm(GRIP.x * Math.cos(angle) - GRIP.y * Math.sin(angle), GRIP.x * Math.sin(angle) + GRIP.y * Math.cos(angle), 11, 55, wrist, 0.3, 0.3);
+  const free = arm(at.leftX, at.leftY, at.leftElbowX, at.leftElbowY, at.leftAim, at.leftIndex, at.leftFingers);
+  const part = (name) => mix(mix(free[name], POCKET[name], reach), grip[name], out);
+  return { leftX: part("x"), leftY: part("y"), leftElbowX: part("elbowX"), leftElbowY: part("elbowY"), leftAim: part("aim"), leftIndex: part("index"), leftFingers: part("fingers"), out };
+}
+
+/** An arm and its hand, which bend and point. `flip` is -1 for the left hand, whose thumb is on the other side. Returns a function that places them. */
+function drawArm(parent, shoulder, flip) {
+  const limb = element("g", {}, parent);
   const sleeve = [[EDGE, 11], ["#b9c0e2", 9.4], ["#fff", 5]].map(([stroke, width], i) =>
-    element("path", { fill: "none", stroke, "stroke-width": width, "stroke-linecap": "round", ...(i === 2 && { transform: "translate(-0.4 -1.3)" }) }, arm));
-  const hand = element("g", {}, arm);
+    element("path", { fill: "none", stroke, "stroke-width": width, "stroke-linecap": "round", ...(i === 2 && { transform: "translate(-0.4 -1.3)" }) }, limb));
+  const hand = element("g", {}, limb);
   // A light edge under the dark glove, so it shows in front of the visor too.
   const layers = [["#8b92c2", 4.2], ["#24273a", 2.9]].map(([stroke, width]) => {
     const glove = element("g", { fill: "none", stroke, "stroke-width": width, "stroke-linecap": "round" }, hand);
@@ -295,52 +319,48 @@ function drawFreeArm(parent) {
   });
   element("circle", { cx: -0.6, cy: -1.2, r: 1.5, fill: "#6d7399", opacity: 0.8 }, hand);
 
-  return ({ handX, handY, elbowX, elbowY, aim, index, fingers }) => {
-    for (const path of sleeve) set(path, "d", `M42 50 Q${r(elbowX)} ${r(elbowY)} ${r(handX)} ${r(handY)}`);
-    set(hand, "transform", `translate(${r(handX)} ${r(handY)}) rotate(${r(aim)})`);
-    for (const nodes of layers) nodes.forEach(({ y, node }, i) => {
+  return ({ x, y, elbowX, elbowY, aim, index, fingers }) => {
+    for (const path of sleeve) set(path, "d", `M${shoulder} 50 Q${r(elbowX)} ${r(elbowY)} ${r(x)} ${r(y)}`);
+    set(hand, "transform", `translate(${r(x)} ${r(y)}) rotate(${r(aim)}) scale(1 ${flip})`);
+    for (const nodes of layers) nodes.forEach(({ y: across, node }, i) => {
       const long = 2.5 + (i === 0 ? index * 6 : fingers * (i === 1 ? 5.8 : 4.8));
-      set(node, "d", `M1.5 ${r(y * 0.8)} L${r(long)} ${r(y * (0.8 + long * 0.06))}`);
+      set(node, "d", `M1.5 ${r(across * 0.8)} L${r(long)} ${r(across * (0.8 + long * 0.06))}`);
     });
   };
 }
 
-/** How often it spins the highlighter in its hand while it has nothing to do, and for how long. */
-const TWIRL_EVERY = 8000;
-const TWIRL = 640;
-
-/** The character, drawn with its highlighter's tip at 0,0 and its body below and to the right. `side` is -1 when it faces the other way. */
+/** The character, drawn with the tip of its highlighter at 0,0 and its body below and to the right. `side` is -1 when it faces the other way. */
 function drawPen(parent) {
   const pen = element("g", {}, parent);
   const paint = addPaints(pen);
   const shadow = element("ellipse", { cx: FEET.x, cy: FEET.y, rx: 21, ry: 3.4, fill: paint.shadow }, pen);
   const figure = element("g", {}, pen);
+  // Behind the body, so it comes out from behind its back.
+  const marker = element("g", {}, figure);
+  drawMarker(marker, paint);
   const legs = [24.5, 38.5].map((x) => ({ x, node: drawLeg(figure, paint, x) }));
   drawHoodie(figure, paint);
   const head = element("g", {}, figure);
   const hood = drawHead(head, paint);
   const showFace = drawFace(head, paint);
-  const grip = element("g", {}, figure);
-  const marker = element("g", {}, grip);
-  drawMarker(marker, paint);
-  drawArm(grip, paint, "M21 51 Q12 53 4 46", [1, 43]);
-  const placeArm = drawFreeArm(figure);
+  const [placeLeft, placeRight] = [drawArm(figure, 21, -1), drawArm(figure, 42, 1)];
   let muscles = Object.fromEntries(Object.entries(gesture("idle", 0, 0, 1)).map(([part, at]) => [part, { at, pace: 0 }]));
   let shown = 0;
 
-  // `ground` is 1 when it stands on something and 0 in the air, where it has no shadow. `idle` is true when it may play.
-  return ({ x, y, turn, size, side = 1, ground = 1 }, mood, level, now, { motion, calm, idle }) => {
+  // `ground` is 1 when it stands on something and 0 in the air, where it has no shadow.
+  return ({ x, y, turn, size, side = 1, ground = 1, held = 0 }, mood, level, now, { motion, calm, isWaiting }) => {
     // Each part eases from one gesture to the next instead of jumping.
     const ms = calm ? 1e4 : clamp(now - shown, 0, 64);
     shown = now;
-    const next = gesture(mood, level, calm ? 0 : now, ground);
+    const next = gesture(mood, level, calm ? 0 : now, ground, isWaiting && !calm);
     muscles = Object.fromEntries(Object.entries(next).map(([part, to]) => [part, follow(muscles[part], to, ms)]));
     const at = Object.fromEntries(Object.entries(muscles).map(([part, { at: value }]) => [part, value]));
 
     const { swing, stretch, step, speed } = motion;
     // Standing, it leans from its feet. In the air it hangs from the tip, which stays exactly on the words.
-    const rock = lean({ x: 0, y: 0, size }, swing);
-    set(pen, "transform", `translate(${r(x + rock.x * ground)} ${r(y + rock.y * ground)}) rotate(${r((turn + swing) * side)}) scale(${r(size * side * 100) / 100} ${r(size * 100) / 100})`);
+    const sway = swing + at.tilt * ground;
+    const rock = lean({ x: 0, y: 0, size }, sway);
+    set(pen, "transform", `translate(${r(x + rock.x * ground)} ${r(y + rock.y * ground)}) rotate(${r((turn + sway) * side)}) scale(${r(size * side * 100) / 100} ${r(size * 100) / 100})`);
     const breath = calm ? 0 : Math.sin(now / 620) * 0.008 * ground;
     const tall = 1 + stretch + breath;
     const wide = 1 - stretch * 0.7 - breath;
@@ -348,17 +368,16 @@ function drawPen(parent) {
 
     const run = Math.sin(step) * speed;
     legs.forEach(({ x: hip, node }, i) => set(node, "transform", `translate(0 ${r(-Math.max(0, i ? run : -run) * 2.5)}) rotate(${r((i ? run : -run) * 38)} ${hip} 56)`));
-    placeArm({ ...at, handX: at.handX + run * 3, handY: at.handY - speed * 3 - Math.abs(run) * 2 });
-    // The hand with the highlighter moves too while it stands. While it marks, the tip must stay on the words.
-    set(grip, "transform", `rotate(${r(at.tilt * ground)} 21 51)`);
+    placeRight({ ...at, x: at.handX + run * 3, y: at.handY - speed * 3 - Math.abs(run) * 2 });
+    // The wrist keeps the marker steady while the body swings under it.
+    const { out, ...left } = hold({ ...at, leftX: at.leftX - run * 3, leftY: at.leftY - Math.abs(run) * 2 }, held, -swing * 0.6);
+    placeLeft({ x: left.leftX, y: left.leftY, elbowX: left.leftElbowX, elbowY: left.leftElbowY, aim: left.leftAim, index: left.leftIndex, fingers: left.leftFingers });
+    style(marker, "display", out > 0 ? "inline" : "none");
+    set(marker, "transform", `translate(${r(left.leftX)} ${r(left.leftY)}) rotate(${r(-swing * 0.6 - (1 - out) * 120)}) scale(${r((0.3 + out * 0.7) * 100) / 100}) translate(${-GRIP.x} ${-GRIP.y})`);
     // The head follows a little late, and the hood's point flies out behind.
     set(head, "transform", `translate(0 ${r(calm ? 0 : Math.sin(now / 620 - 0.6) * 0.7 * ground - Math.abs(run) * 1.2)}) rotate(${r(at.head - swing * 0.45)} 31 43)`);
     const flutter = calm ? 0 : Math.sin(now / (speed > 0.15 ? 55 : 480)) * (0.8 + speed * 2);
     set(hood, "d", hoodPath(r(clamp(-swing * 0.3, -3, 5) + speed * 2), r(flutter - speed * 5)));
-
-    // Spins it like a coin, so it needs no more room than it has.
-    const spin = idle && !calm ? clamp((now % TWIRL_EVERY) - (TWIRL_EVERY - TWIRL), 0, TWIRL) / TWIRL : 0;
-    set(marker, "transform", spin > 0 ? `translate(0 ${r(-Math.sin(spin * Math.PI) * 7)}) scale(${r(Math.cos(spin * Math.PI * 4) * 100) / 100} 1)` : "");
 
     style(shadow, "opacity", String(r(ground)));
     showFace(mood, level, now, [at.lookX, at.lookY]);
@@ -587,7 +606,9 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
         // After a tick it steps aside, off the words that follow.
         if (isTick) tip = carry(tip, { x: end.right + 14, y: end.bottom + 2 }, part(inkAt + INKING, PARK));
         const start = now.from;
-        at = { x: mix(start.x, tip.x, glide), y: mix(start.y, tip.y, glide) - Math.sin(glide * Math.PI) * 26, turn: mix(start.turn, TILT, glide), size: mix(start.size, SIZE, glide), opacity: 1, ground: 1 - glide };
+        at = { x: mix(start.x, tip.x, glide), y: mix(start.y, tip.y, glide) - Math.sin(glide * Math.PI) * 26, turn: mix(start.turn, TILT, glide), size: mix(start.size, SIZE, glide), opacity: 1, ground: 1 - glide, held: mix(start.held ?? 0, 1, glide) };
+        // It puts the marker away once the tick is made.
+        if (isTick) at.held *= 1 - ease(part(inkAt + INKING, PARK));
         // Turns round near the right edge, as on a phone, so its face stays on the screen.
         const side = clamp((innerWidth - REACH * SIZE - at.x) / 8, -1, 1);
         at.side = mix(1, side, glide);
@@ -595,7 +616,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
           const spot = placeCard(lines);
           const sway = calm.matches ? 0 : Math.sin(time / 420) * (level > 0.08 ? 3 : 1.5);
           const rest = lean({ x: spot.x + 10, y: spot.y + spot.h - 6 - FEET.y * SIZE, size: SIZE }, sway);
-          at = { ...at, x: mix(at.x, rest.x, parked), y: mix(at.y, rest.y, parked), turn: mix(at.turn, sway, parked), side: mix(at.side, 1, parked), ground: Math.max(at.ground, parked) };
+          at = { ...at, x: mix(at.x, rest.x, parked), y: mix(at.y, rest.y, parked), turn: mix(at.turn, sway, parked), side: mix(at.side, 1, parked), ground: Math.max(at.ground, parked), held: at.held * (1 - parked) };
           cardShown = parked;
           style(card, "transform", `translate(${r(spot.x)}px, ${r(spot.y + (1 - parked) * 8)}px)`);
           drawArrow(spot, ease(part(inkAt + INKING + PARK * 0.6, PARK)));
@@ -616,7 +637,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
         const hop = mood === "happy" && !calm.matches ? Math.abs(Math.sin(time / 170)) * 5 : 0;
         const sway = calm.matches ? 0 : mood === "listening" ? 5 : mood === "talking" ? Math.sin(time / 380) * 3 : Math.sin(time / 900) * 2;
         const tip = lean(place, sway);
-        at = { x: mix(from.x, tip.x, t), y: mix(from.y, tip.y, t) - Math.sin(t * Math.PI) * 26 - hop, turn: mix(from.turn, sway, t), size: mix(from.size, place.size, t), opacity: stays ? 1 : 1 - t, ground: hop > 0 ? 0.6 : t };
+        at = { x: mix(from.x, tip.x, t), y: mix(from.y, tip.y, t) - Math.sin(t * Math.PI) * 26 - hop, turn: mix(from.turn, sway, t), size: mix(from.size, place.size, t), opacity: stays ? 1 : 1 - t, ground: hop > 0 ? 0.6 : t, held: (from.held ?? 0) * (1 - t) };
         if (back === 1) leftFrom = null;
       }
     }
@@ -642,7 +663,7 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
       if (visible && !now && mood === "happy" && !calm.matches) sparks.add(time, 150, { x: middle.x + spread * 12, y: at.y + 14 * at.size, dx: spread * 26, dy: -16, size: 0.7 });
       last = at;
       const face = now ? (now.busy ? "pointing" : mood === "idle" || mood === "talking" ? (Math.floor(time / 1600) % 3 === 0 ? "pointing" : mood) : mood) : mood;
-      show(at, face, level, time, { motion, calm: calm.matches, idle: !now && !leftFrom && mood === "idle" });
+      show(at, face, level, time, { motion, calm: calm.matches, isWaiting: !now && !leftFrom });
     }
     sparks.show(time, !hidden && !away);
     // Ink has to follow the page as it scrolls, so it keeps going while there is anything to see.

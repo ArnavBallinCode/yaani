@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { follow, gesture, nextMotion, STILL } from "../embed/pen.js";
+import { follow, gesture, hold, nextMotion, STILL } from "../embed/pen.js";
 
 const FRAME = 16;
 /** Moves at one speed, in pixels per millisecond, for some frames. */
@@ -50,9 +50,11 @@ describe("its hands while it explains", () => {
   const times = Array.from({ length: 1200 }, (_, i) => i * 25);
   const moods = ["idle", "talking", "listening", "thinking", "happy", "pointing"];
 
-  test.each(moods)("its free hand stays clear of the note beside it: %s", (mood) => {
+  test.each(moods)("its hands stay clear of the note and the wordmark beside it: %s", (mood) => {
     for (const now of times) for (const level of [0, 1]) for (const ground of [0, 1]) {
-      const { handX, handY, aim } = gesture(mood, level, now, ground);
+      const { handX, handY, aim, leftX, leftY, leftAim } = gesture(mood, level, now, ground);
+      expect(Math.min(leftX - 4, leftX + 9 * Math.cos((leftAim * Math.PI) / 180))).toBeGreaterThanOrEqual(-8);
+      expect(leftY).toBeGreaterThanOrEqual(28);
       const fingertip = handX + 9 * Math.cos((aim * Math.PI) / 180);
       expect(Math.max(handX + 4, fingertip)).toBeLessThanOrEqual(63);
       expect(handY).toBeGreaterThanOrEqual(28);
@@ -61,9 +63,21 @@ describe("its hands while it explains", () => {
 
   test("it uses several different gestures while it talks, and holds each long enough to see", () => {
     const shapes = times.map((now) => { const { aim, index, fingers } = gesture("talking", 0, now, 1); return [aim, index, fingers].join(); });
+    const left = times.map((now) => { const { leftAim, leftIndex, leftFingers } = gesture("talking", 0, now, 1); return [leftAim, leftIndex, leftFingers].join(); });
+    expect(new Set(left).size).toBeGreaterThanOrEqual(5);
     expect(new Set(shapes).size).toBeGreaterThanOrEqual(5);
     const changes = shapes.filter((shape, i) => i > 0 && shape !== shapes[i - 1]).length;
     expect(times.at(-1)! / changes).toBeGreaterThan(700);
+  });
+
+  test("the marker is in its hand only while it marks", () => {
+    const free = gesture("talking", 0, 0, 1);
+    // Put away: the hand is free to explain.
+    expect(hold(free, 0, 0)).toMatchObject({ leftX: free.leftX, leftY: free.leftY, leftAim: free.leftAim });
+    // Marking: the hand is exactly where it holds the marker, whatever it was doing before.
+    const holding = hold(free, 1, 0);
+    expect(hold(gesture("happy", 1, 500, 1), 1, 0)).toMatchObject({ leftX: holding.leftX, leftY: holding.leftY, leftAim: holding.leftAim });
+    expect(holding.leftX).not.toBe(free.leftX);
   });
 
   test("a hand starts gently, does not overshoot and arrives, even when a frame comes late", () => {
