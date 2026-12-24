@@ -38,3 +38,21 @@ test("audio is heard twice: as spoken and in English", async () => {
   expect(await sarvam.transcribe(new Blob(["a"], { type: "audio/mp4" }), "hi")).toEqual({ original: "hello", english: "hello" });
   expect(sent.map(({ body }) => (body as FormData).get("mode")).sort()).toEqual(["transcribe", "translate"]);
 });
+
+test("a photo is sent once, then waited for, and its blocks come back in reading order", async () => {
+  const block = (text: string, reading_order: number, layout_tag = "paragraph") => ({ text, reading_order, layout_tag });
+  const replies = [
+    { job_id: "a-1" }, { status: "pending" }, { status: "completed" },
+    { documents: [{ pages: [{ page_num: 2, blocks: [block("Last.", 1)] }, { page_num: 1, blocks: [block("Second  line.", 2), block("First.", 1), block("Page 1 of 2", 3, "page-footer"), block("<table><tr><td>Fee</td><td>Rs. 500</td></tr></table>", 4, "table")] }] }] },
+  ];
+  const sent: [string, string | undefined][] = [];
+  const send = (async (url: string, init: RequestInit) => (sent.push([url.split("/job/")[1]!, init.method]), Response.json(replies.shift()))) as unknown as typeof fetch;
+  const text = await createSarvam({ key: "k", fetch: send, wait: async () => {} }).read(new Blob(["x"]), "paper.jpg");
+  expect(text.split("\n").map((line) => line.replace(/ +/g, " ").trim())).toEqual(["First.", "Second line.", "Fee Rs. 500", "Last."]);
+  expect(sent).toEqual([["parse", "POST"], ["a-1/status", "GET"], ["a-1/status", "GET"], ["a-1/results", "GET"]]);
+});
+
+test.each([[{ status: "failed" }, "failed"], [{ status: "pending" }, "timeout"]])("a photo that ends as %j is an error", async (status, code) => {
+  const send = (async (url: string) => Response.json(url.endsWith("parse") ? { job_id: "a" } : status)) as unknown as typeof fetch;
+  await expect(createSarvam({ key: "k", fetch: send, wait: async () => {} }).read(new Blob(["x"]), "a.png")).rejects.toMatchObject({ code });
+});

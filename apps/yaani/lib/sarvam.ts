@@ -26,6 +26,8 @@ export interface Sarvam {
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** An MP3 of the text. */
   speak(text: string, lang: SummaryLang): Promise<Uint8Array<ArrayBuffer>>;
+  /** The words on a photo or a scan, one block to a line. Empty if there are none. */
+  read(file: Blob, name: string): Promise<string>;
 }
 
 interface Options {
@@ -35,21 +37,28 @@ interface Options {
   readonly wait?: (ms: number) => Promise<unknown>;
 }
 
+/** A page takes one or two seconds. The person is waiting, so it gives up well before the server does. */
+const READ_EVERY = 700;
+const READ_TRIES = 50;
+/** Parts of a page that hold no terms. */
+const NOT_TEXT = /image|figure|header|footer|page-number|logo|signature/i;
+
 const VOICES: Record<SummaryLang, string> = { en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance" };
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const listed = <T>(value: unknown): T[] => (Array.isArray(value) ? value : []);
 export const languageCode = (lang: Lang) => `${lang}-IN`;
 
 export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait = sleep }: Options): Sarvam {
-  async function call(path: string, body: () => FormData | string): Promise<Record<string, unknown>> {
+  async function call(path: string, body: (() => FormData | string) | null): Promise<Record<string, unknown>> {
     if (!key) throw new SarvamError("no_key");
     for (let attempt = 0; ; attempt++) {
-      const data = body();
+      const data = body?.();
       let response: Response;
       try {
         response = await send(BASE + path, {
-          method: "POST",
+          method: data === undefined ? "GET" : "POST",
           headers: { "api-subscription-key": key, ...(typeof data === "string" ? { "content-type": "application/json" } : {}) },
-          body: data,
+          ...(data === undefined ? {} : { body: data }),
           signal: AbortSignal.timeout(timeoutMs),
         });
       } catch (error) {
@@ -115,6 +124,28 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
       const audio = (audios as unknown[] | undefined)?.[0];
       if (typeof audio !== "string") throw new SarvamError("failed");
       return new Uint8Array(Buffer.from(audio, "base64"));
+    },
+    async read(file, name) {
+      const { job_id: id } = await call("/doc-ai/v1/job/parse", () => {
+        const form = new FormData();
+        form.append("file", file, name);
+        form.append("output_format", "md");
+        return form;
+      });
+      if (typeof id !== "string" || !/^[\w-]+$/.test(id)) throw new SarvamError("failed");
+      for (let tries = 0; tries < READ_TRIES; tries++) {
+        await wait(READ_EVERY);
+        const { status } = await call(`/doc-ai/v1/job/${id}/status`, null);
+        if (status === "failed" || status === "rejected") throw new SarvamError("failed");
+        if (status !== "completed" && status !== "partially_completed") continue;
+        const { documents } = await call(`/doc-ai/v1/job/${id}/results`, null);
+        return listed<{ pages?: unknown }>(documents).flatMap(({ pages }) => listed<{ page_num?: number; blocks?: unknown }>(pages))
+          .toSorted((a, b) => (a.page_num ?? 0) - (b.page_num ?? 0))
+          .flatMap(({ blocks }) => listed<{ text?: unknown; layout_tag?: unknown; reading_order?: number }>(blocks).toSorted((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)))
+          .flatMap(({ text, layout_tag: tag }) => (typeof text === "string" && !NOT_TEXT.test(String(tag)) ? [text.replace(/<br\s*\/?>|<\/(?:tr|p|li)>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/[^\S\n]+/g, " ").trim()] : []))
+          .filter(Boolean).join("\n");
+      }
+      throw new SarvamError("timeout");
     },
     async transcribe(audio, lang) {
       const [original, english] = await Promise.all([listen(audio, lang, "transcribe"), listen(audio, lang, "translate")]);

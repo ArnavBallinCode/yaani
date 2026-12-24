@@ -160,6 +160,7 @@ const errorsEn: Record<ErrorCode, string> = {
   not_heard: "I didn't catch that. Try again, or type your question.",
   no_mic: "I can't use the microphone here. Please type your question.",
   summary_unavailable: "I couldn't read this just now. Please try again in a minute.",
+  bad_file: "Use a photo or a PDF under 4 MB.",
   summary_paused: "Summaries have reached today's limit. Please try again tomorrow.",
 };
 const errorsHi: Record<ErrorCode, string> = {
@@ -176,6 +177,7 @@ const errorsHi: Record<ErrorCode, string> = {
   not_heard: "ठीक से सुनाई नहीं दिया। फिर से बोलिए, या सवाल लिख दीजिए।",
   no_mic: "यहाँ माइक नहीं चल रहा। अपना सवाल लिख दीजिए।",
   summary_unavailable: "मैं इसे अभी नहीं पढ़ पाई। एक मिनट बाद फिर कोशिश कीजिए।",
+  bad_file: "4 MB से छोटी फ़ोटो या PDF चुनिए।",
   summary_paused: "आज की सीमा पूरी हो गई है। कल फिर कोशिश कीजिए।",
 };
 const errorsMr: Record<ErrorCode, string> = {
@@ -192,6 +194,7 @@ const errorsMr: Record<ErrorCode, string> = {
   not_heard: "नीट ऐकू आलं नाही. पुन्हा बोला, किंवा प्रश्न टाइप करा.",
   no_mic: "इथे माइक चालत नाही. तुमचा प्रश्न टाइप करा.",
   summary_unavailable: "हे आत्ता वाचता आलं नाही. एका मिनिटाने पुन्हा प्रयत्न करा.",
+  bad_file: "4 MB पेक्षा लहान फोटो किंवा PDF निवडा.",
   summary_paused: "आजची मर्यादा संपली आहे. उद्या पुन्हा प्रयत्न करा.",
 };
 export const errorText: Readonly<Record<Lang, Record<ErrorCode, string>>> = { en: errorsEn, hi: errorsHi, mr: errorsMr };

@@ -340,6 +340,7 @@ A small hooded character explains the terms on the page itself. `embed/pen.js` d
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
 | `POST /api/v1/summary` | Up to five points from a page or selected text. Limited by size, by visitor and by a daily cap. Nothing is stored. |
 | `POST /api/v1/summary/ask` | A question about a page: `{text, question, lang, earlier}` |
+| `POST /api/v1/paper` | Reads a photo (JPEG or PNG), a scan or a PDF up to 4 MB, sent as the body, and returns `{text}`. A PDF with its own text is read without Sarvam. The file is not kept. |
 | `POST /api/v1/summary/speech` | Speaks one of those points. Refuses any line this server did not sign. |
 
 ```json
