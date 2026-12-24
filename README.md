@@ -12,7 +12,7 @@ After a wrong answer, Yaani goes back to the exact line, explains it, and asks a
 
 ## Try it
 
-[Watch the 80-second loan demo](assets/yaani-loan-demo.mp4) · [Reproduce the walkthrough](docs/SUBMISSION.md)
+[Watch the loan film (1:22)](https://yaani.angarkar.tech/#film) · [Reproduce the walkthrough](docs/SUBMISSION.md)
 
 | What | Where |
 |---|---|
