@@ -277,3 +277,31 @@ describe("money that goes the wrong way", () => {
     expect(await askInSession(deps, (await at(deps, 1)).id, { question: "Why?" })).toMatchObject({ outcome: "answered", line: { text: `${askText.en.no_reason} They take a fee of Rs. 3,600.` } });
   });
 });
+
+describe("a good answer that says a little too much", () => {
+  const COOLING = /The borrower may cancel[^\n]*/.exec(TERMS)![0].trim();
+  const only = (wanted: string): Partial<Sarvam> => ({
+    score: async (state, questions) => Object.fromEntries(Object.keys(questions).map((name) => [name, name === "supported" ? (state.explanation === wanted ? 0.9 : 0.1) : name === "asksWhy" ? 0.1 : 0.9])) as never,
+  });
+  test("keeps its first sentence", async () => {
+    const { deps } = setup({ says: { quotes: [FEE], title: "Fee", text: "No, you do not get the fee back. You can also cancel within 5 days." } });
+    Object.assign(deps.sarvam, only("No, you do not get the fee back."));
+    expect(await askInSession(deps, (await at(deps, 1)).id, { question: "Do I get it back?" })).toMatchObject({ outcome: "answered", line: { text: "No, you do not get the fee back." } });
+  });
+  test("does not cut a sentence at Rs.", async () => {
+    const { deps } = setup({ says: { quotes: [FEE], title: "Fee", text: "They take Rs. 3,600 from the loan. You can also cancel." } });
+    Object.assign(deps.sarvam, only("They take Rs. 3,600 from the loan."));
+    expect(await askInSession(deps, (await at(deps, 1)).id, { question: "What is taken?" })).toMatchObject({ line: { text: "They take Rs. 3,600 from the loan." } });
+  });
+  const after = { asked: "Can I cancel after 10 days?", quotes: [COOLING], title: "Cancelling", text: "No. You cannot cancel after 10 days, only within 5 days." };
+  test.each(["And after 10 days?", "और दस दिन बाद?"])("may repeat the time in: %s", async (question) => {
+    const { deps } = setup({ says: after });
+    expect(await askInSession(deps, (await at(deps, 1)).id, { question })).toMatchObject({ outcome: "answered", line: { text: after.text } });
+  });
+  test("but not a time or an amount that nobody gave", async () => {
+    for (const [question, text] of [["And later?", after.text], ["And after 10 days for 500?", "You must pay Rs. 500."]]) {
+      const { deps } = setup({ says: { ...after, text } });
+      expect(await askInSession(deps, (await at(deps, 1)).id, { question })).toMatchObject({ outcome: "line_only", line: null });
+    }
+  });
+});
