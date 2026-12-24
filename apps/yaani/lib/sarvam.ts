@@ -20,7 +20,7 @@ export interface Transcripts {
 export interface Sarvam {
   transcribe(audio: Blob, lang: Lang): Promise<Transcripts>;
   judge(input: { question: string; answer: string; rubric: string | null }): Promise<PrismResult>;
-  /** One quick reply as JSON. Anything else comes back as an empty object. */
+  /** One quick reply as JSON. If it cannot be read twice in a row, that is a failure. */
   chat(system: string, user: string): Promise<Record<string, unknown>>;
   /** Prism's score from 0 to 1 for each question about the given text. */
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
@@ -47,6 +47,16 @@ const VOICES: Record<SummaryLang, string> = { en: "simran_en_customer", hi: "rit
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const listed = <T>(value: unknown): T[] => (Array.isArray(value) ? value : []);
 export const languageCode = (lang: Lang) => `${lang}-IN`;
+
+/** The JSON object in a reply, which may have words around it. Null if there is none. */
+function objectIn(content: string): Record<string, unknown> | null {
+  try {
+    const reply: unknown = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
+    return typeof reply === "object" && reply !== null ? (reply as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait = sleep }: Options): Sarvam {
   async function call(path: string, body: (() => FormData | string) | null): Promise<Record<string, unknown>> {
@@ -90,19 +100,18 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
 
   return {
     async chat(system, user) {
-      // The full model thinks before it answers, which takes too long here. This variant never does.
-      const result = await call("/v2/chat/completions", () => JSON.stringify({
-        model: "sarvam-105b-conversations", temperature: 0.1, max_tokens: 2_000,
-        messages: [{ role: "system", content: system }, { role: "user", content: user }],
-      }));
-      const content = (result.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content;
-      if (typeof content !== "string") throw new SarvamError("failed");
-      try {
-        const reply: unknown = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
-        return typeof reply === "object" && reply !== null ? (reply as Record<string, unknown>) : {};
-      } catch {
-        return {};
+      // An unreadable reply is not an empty one. "I found nothing" must never be said because of it.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        // The full model thinks before it answers, which takes too long here. This variant never does.
+        const result = await call("/v2/chat/completions", () => JSON.stringify({
+          model: "sarvam-105b-conversations", temperature: 0.1, max_tokens: 2_000,
+          messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        }));
+        const content = (result.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content;
+        const reply = typeof content === "string" ? objectIn(content) : null;
+        if (reply) return reply;
       }
+      throw new SarvamError("failed");
     },
     async score(state, questions) {
       const names = Object.keys(questions) as (keyof typeof questions)[];
