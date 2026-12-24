@@ -14,10 +14,11 @@ const MAX_QUOTES = 2;
 /** People say "FD hai". */
 const SHORTEST = 3;
 const SURE = 0.6;
-/** A true promise scores 0.3 or less for surprise. */
-const CALM = 0.45;
-/** A true version of the person's words scores 0.19 or more, and a changed one 0.04 or less. */
-const FAITHFUL = 0.15;
+/** In our samples a false promise scores 0.56 or more for surprise, and a true one 0.33 or less. */
+const SURPRISED = 0.5;
+const CALM = 0.4;
+/** In our samples a true version of the person's words scores 0.73 or more, and a changed one 0.14 or less. */
+const FAITHFUL = 0.45;
 /** Below this the line is about something else, so it is not shown. */
 const ABOUT = 0.3;
 /** A shorter line than this is hard to understand alone, so the person gets the paragraph around it. */
@@ -36,7 +37,7 @@ For each claim, find the sentences of the paper about the same thing, whether th
 - "id": the claim's id.
 - "quotes": one or two sentences copied word for word from the paper, up to 60 words each. Choose the ones that best show whether the claim is true: the kind of product for what it is, the payment sentence for how much or how long they pay, the sentence with the final amount for how much the money grows, the leaving or surrender sentence for taking money out. If the paper never mentions it, such as a gift or a loan, return an empty list.
 - "title": 2 to 5 plain words.
-- "text": the quotes alone in one or two short sentences of simple everyday English, at most 25 words, for somebody who never heard the claim. Never answer the claim, so no "so", "not as told" or "does not match". Start with the fact, never "They say" or "The paper says". Use "you". The company is "they". A policy "surrendered" is one that you gave up early. A number only if it is in the quotes, in digits. Do not calculate or advise.
+- "text": the quotes alone in one or two short sentences of simple everyday English, at most 25 words, for somebody who never heard the claim. Never answer the claim, so no "so", "not as told" or "does not match". Start with the fact, never "They say" or "The paper says". Use "you". The company is "they" or "them". A policy "surrendered" is one that you gave up early. A number only if it is in the quotes, in digits. Do not calculate or advise.
 Reply with JSON only: {"lines":[{"id":0,"quotes":["..."],"title":"...","text":"..."}]}`;
 
 interface Claim {
@@ -57,17 +58,24 @@ interface Judged {
 }
 const NOTHING: Judged = { verdict: "missing", quotes: [], said: null, refused: null, sure: 0 };
 
+/** A reply without its list is a failure. "The paper doesn't say" must never come from one. */
+async function listed(sarvam: Sarvam, prompt: string, user: string, name: string): Promise<unknown[]> {
+  const found = (await sarvam.chat(prompt, user))[name];
+  if (!Array.isArray(found)) throw new SarvamError("failed");
+  return found as unknown[];
+}
+
 /** The claims, in the person's own words. One that they did not say, or that changed in English, is dropped. */
 async function claimsIn(sarvam: Sarvam, told: string): Promise<Claim[]> {
   const page = { text: told, ...squash(told) };
-  const found = listOf(await sarvam.chat(CLAIMS, told), "claims").slice(0, MAX_CLAIMS).flatMap((value) => {
+  const found = (await listed(sarvam, CLAIMS, told, "claims")).slice(0, MAX_CLAIMS).flatMap((value) => {
     const next = value as Partial<Claim> | null;
     const said = isText(next?.said, 400) ? findQuote(page, next.said, SHORTEST) : null;
     return said && isText(next?.claim, 300) ? [{ said, claim: next.claim.trim() }] : [];
   });
   const kept = await Promise.all(found.map(async (next) => {
     const { faithful = 0 } = await sarvam.score({ told: next.said, english: next.claim }, {
-      faithful: "Is the English sentence a correct translation of what the person was told?",
+      faithful: "Does what the person was told state the fact in the English sentence?",
     });
     return faithful >= FAITHFUL ? [next] : [];
   }));
@@ -90,7 +98,7 @@ async function judge(sarvam: Sarvam, { claim }: Claim, part: string, value: unkn
   if (Math.max(agrees, about) < ABOUT) return NOTHING;
   // "The same" needs every amount, rate and period of the claim to be in the line.
   // The surprise comes first: Prism has "confirmed" that you can leave at any time by a line that keeps 65% of your money.
-  const verdict = surprise >= SURE ? "different" : agrees >= SURE && surprise < CALM && numbersHold(claim, "en", lines) ? "same" : "missing";
+  const verdict = surprise >= SURPRISED ? "different" : agrees >= SURE && surprise < CALM && numbersHold(claim, "en", lines) ? "same" : "missing";
   const good = own && supported >= SUPPORTED && isTrue(own, lines);
   return { verdict, quotes, said: good ? own : null, refused: good ? null : own, sure: Math.max(agrees, surprise) };
 }
@@ -130,7 +138,7 @@ export async function compare({ db, sarvam, now }: Deps, input: Record<string, u
     if (claims.length === 0) return { points: [], partial: false };
     const asked = claims.map(({ claim }, id) => ({ id, claim }));
     const judged = await Promise.all(parts.map(async (part) => {
-      const lines = listOf(await sarvam.chat(LINES, JSON.stringify({ claims: asked, paper: part })), "lines") as ({ id?: unknown } | null)[];
+      const lines = (await listed(sarvam, LINES, JSON.stringify({ claims: asked, paper: part }), "lines")) as ({ id?: unknown } | null)[];
       return Promise.all(claims.map((claim, id) => {
         const found = lines.find((next) => next?.id === id);
         return found ? judge(sarvam, claim, part, found) : NOTHING;

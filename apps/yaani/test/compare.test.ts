@@ -57,7 +57,7 @@ test("a surprise wins over agreement, so a costly exit is never called the same"
   expect(points[0]!.verdict).toBe("different");
 });
 test("half a surprise is not agreement either", async () => {
-  const { points } = await run({ claims: [anyTime], lines: [leave], scores: { [anyTime.claim]: { agrees: 0.8, surprise: 0.5 } } });
+  const { points } = await run({ claims: [anyTime], lines: [leave], scores: { [anyTime.claim]: { agrees: 0.8, surprise: 0.45 } } });
   expect(points[0]).toMatchObject({ verdict: "missing", quotes: [LEAVE] });
 });
 test("the same needs every number to be in the line", async () => {
@@ -106,12 +106,25 @@ test("small talk has no promises, bad input is refused, and a failure is said", 
   }
   await expect(run({ down: true })).rejects.toEqual(failsWith("summary_unavailable"));
 });
+test("a reply without its list is a failure, not a paper that says nothing", async () => {
+  const { deps } = setup({ claims: [years] });
+  const chat = deps.sarvam.chat;
+  deps.sarvam.chat = async (system, user) => { const reply = await chat(system, user); return "lines" in reply ? {} : reply; };
+  await expect(compare(deps, { told: TOLD, paper: PAPER, lang: "en" })).rejects.toEqual(failsWith("summary_unavailable"));
+});
 test("hears what the person was told, or says that it could not", async () => {
   const audio = new Blob(["x"], { type: "audio/webm" });
   expect(await hearTold(setup({ hears: "ये एफडी है" }).deps, audio, "hi")).toEqual({ text: "ये एफडी है" });
   await expect(hearTold(setup({ hears: " … " }).deps, audio, "hi")).rejects.toEqual(failsWith("not_heard"));
   await expect(hearTold(setup({ down: true }).deps, audio, "hi")).rejects.toEqual(failsWith("voice_unavailable"));
   await expect(hearTold(setup({}).deps, "x", "hi")).rejects.toEqual(failsWith("bad_request"));
+});
+test("a second try says who leaves and writes the year in words", async () => {
+  const { points } = await run({
+    claims: [anyTime], lines: [{ quotes: [LEAVE] }], scores: { [anyTime.claim]: { surprise: 0.9 } },
+    again: { title: "Leaving early", text: "If they surrender the policy in the 3rd year, you get 35% of what you paid." },
+  });
+  expect(points[0]!.line?.text).toBe("If you surrender the policy in the third year, you get 35% of what you paid.");
 });
 test("knows a limit that the line does not have", () => {
   expect(addsLimit("You get up to 35%.", "It pays 35% of premiums.")).toBe(true);
