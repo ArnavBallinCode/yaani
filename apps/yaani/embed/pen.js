@@ -21,6 +21,8 @@ const FEET = { x: 31, y: 70 };
 const REACH = 56;
 /** Its size on the page: 60px tall, about two and a half lines of text. */
 const SIZE = 0.86;
+/** Smaller while it marks, so it hides less of the line. */
+const MARKING_SIZE = 0.56;
 /** Space between the words and the note, where the arrow goes. */
 const GAP = 30;
 
@@ -612,17 +614,17 @@ export function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow 
         // After a tick it steps aside, off the words that follow.
         if (isTick) tip = carry(tip, { x: end.right + 14, y: end.bottom + 2 }, part(inkAt + INKING, PARK));
         const start = now.from;
-        at = { x: mix(start.x, tip.x, glide), y: mix(start.y, tip.y, glide) - Math.sin(glide * Math.PI) * 26, turn: mix(start.turn, TILT, glide), size: mix(start.size, SIZE, glide), opacity: 1, ground: 1 - glide, held: mix(start.held ?? 0, 1, glide) };
+        at = { x: mix(start.x, tip.x, glide), y: mix(start.y, tip.y, glide) - Math.sin(glide * Math.PI) * 26, turn: mix(start.turn, TILT, glide), size: mix(start.size, MARKING_SIZE, glide), opacity: 1, ground: 1 - glide, held: mix(start.held ?? 0, 1, glide) };
         // It puts the marker away once the tick is made.
         if (isTick) at.held *= 1 - ease(part(inkAt + INKING, PARK));
         // Turns round near the right edge, as on a phone, so its face stays on the screen.
-        const side = clamp((innerWidth - REACH * SIZE - at.x) / 8, -1, 1);
+        const side = clamp((innerWidth - REACH * MARKING_SIZE - at.x) / 8, -1, 1);
         at.side = mix(1, side, glide);
         if (!isTick && now.note) {
           const spot = placeCard(lines);
           const sway = calm.matches ? 0 : Math.sin(time / 420) * (level > 0.08 ? 3 : 1.5);
           const rest = lean({ x: spot.x + 10, y: spot.y + spot.h - 6 - FEET.y * SIZE, size: SIZE }, sway);
-          at = { ...at, x: mix(at.x, rest.x, parked), y: mix(at.y, rest.y, parked), turn: mix(at.turn, sway, parked), side: mix(at.side, 1, parked), ground: Math.max(at.ground, parked), held: at.held * (1 - parked) };
+          at = { ...at, x: mix(at.x, rest.x, parked), y: mix(at.y, rest.y, parked), turn: mix(at.turn, sway, parked), size: mix(at.size, SIZE, parked), side: mix(at.side, 1, parked), ground: Math.max(at.ground, parked), held: at.held * (1 - parked) };
           cardShown = parked;
           style(card, "transform", `translate(${r(spot.x)}px, ${r(spot.y + (1 - parked) * 8)}px)`);
           drawArrow(spot, ease(part(inkAt + INKING + PARK * 0.6, PARK)));
