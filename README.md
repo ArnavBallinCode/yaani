@@ -66,12 +66,18 @@ As of 24 December 2026.
 | One script tag that adds the summary to any site | Live |
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
 | Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
-| Loan cost: the true yearly rate, fees missing from the Key Facts Statement, and the letter asking for them back | Works. Code does all the sums. The Hindi and Marathi need a fluent speaker's review |
+| Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
 | Check I understood, on any page | Next |
 
 **Tested on the live site:** typed passes in all three languages, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
 
 **Not tested yet:** speaking on a real iPhone or Android phone, and real people's voices.
+
+### Check a loan
+
+Open `/loan` or use **Is this a loan? Check its cost** in `/compare` to reuse the paper in the same tab. Type four figures, paste terms or add a photo or PDF. Hide personal details before uploading. Yaani may send files to Sarvam to read them.
+
+Check each suggested figure against its highlighted line and the actual bank credit. Fill in missing numbers. The quoted rate and total fees listed in the Key Facts Statement are optional and always entered by hand. You can practise with your figures, copy the letter or download a private text report with a follow-up date and status. Download before leaving the calculator. Yaani doesn't save the report, send the letter or schedule reminders.
 
 ## Add the summary to a site
 
