@@ -19,7 +19,7 @@ const SUPPORTED = 0.6;
 const RELEVANT = 0.5;
 /** From here up, Prism has said yes. */
 const YES = 0.5;
-/** One to find it, two to judge it, two for a second try, one to translate and one to check that. */
+/** One to find it, one to judge it, one for its first sentence, two for a second try, one to translate and one to check that. */
 const CALLS = 7;
 
 const PROMPT = `You answer a question from an ordinary person in India about one document, using only that document.
@@ -28,8 +28,9 @@ The user message is JSON with the "question", in English, Hindi or Marathi, and 
 - "asked": the question as one full English sentence. If it leans on the context, as "why?", "and after that?" or "do I get it back?" do, put in what it means: what they asked last if it fits, or else what they were being told. Name the thing instead of leaving "it" or "this": after a line about a processing fee, "do I get it back if I cancel?" is "Do I get the processing fee back if I cancel the loan?". Otherwise only translate it. In Marathi, "का" before the verb, or alone, means "why", never "when". Never add a detail that the person did not give.
 - "quotes": the sentences of the document that answer "asked", up to three, copied word for word, up to 60 words each. Add another sentence only if it changes the answer to this question, such as an exception, a time limit or a way to get out. If they ask why, and no sentence gives the reason, use the sentence about that thing. Do not fix, shorten or join anything. If the document does not answer the question, return an empty list. Never use a sentence that is only loosely related.
 - "title": 2 to 5 plain words.
-- "text": the answer in one or two short sentences of simple everyday English, at most 50 words. Use "you". The company is "they", never "we", because you are not the company. Say only what the quotes say, and keep limits such as "at least" or "up to". Use a number only if it is in the quotes, in digits. Never calculate, advise, guess or add general knowledge. If the person asks for a sum, give the rule from the document instead. Never make up a reason, and never say "because" unless the quote gives the reason.
-- Keep who pays whom. "The borrower may cancel by returning the principal" means that you must give the money back to them. It does not mean that you get money back.
+- "text": the answer in one or two short sentences of simple everyday English, at most 30 words. Answer first, and leave out anything they did not ask about. Use "you". The company is "they", never "we", because you are not the company. Say only what the quotes say: never mention a rule without quoting its sentence too. Keep limits such as "at least" or "up to". Use a number only if it is in the quotes, in digits. Never calculate, advise, guess or add general knowledge. If the person asks for a sum, give the rule from the document instead. Never make up a reason, and never say "because" unless the quote gives the reason.
+- Keep who pays whom. "The borrower may cancel by returning the principal" means that you must give the money back to them. It does not mean that you get money back. "An instalment not received by its due date" means that they did not get your payment in time.
+- If they ask about a time after a limit in the quotes, say that the limit is over by then, and what the limit is. Example: "No. You can cancel only within 5 days of receiving the money."
 
 Reply with JSON only: {"asked":"...","quotes":["..."],"title":"...","text":"..."}`;
 
@@ -48,6 +49,10 @@ const IS_SUPPORTED = "Is everything the explanation says stated by the term, wit
 interface Found {
   readonly quotes: readonly string[];
   readonly said: { readonly title: string; readonly text: string } | null;
+  /** The model's own answer when it failed. Its first sentence may still be right. */
+  readonly refused: { readonly title: string; readonly text: string } | null;
+  /** What numbers may come from: the lines, and a time that the person asked about. */
+  readonly source: string;
   readonly relevant: number;
   /** They asked why, and these lines do not say. */
   readonly noReason: boolean;
@@ -67,9 +72,10 @@ async function look(sarvam: Sarvam, part: string, question: string, context: Con
   const page = { text: part, ...squash(part) };
   const quotes = [...new Set(listOf(reply, "quotes").flatMap((quote) => (isText(quote, 1_200) ? (findQuote(page, quote) ?? []) : [])))].slice(0, MAX_QUOTES);
   if (quotes.length === 0) return null;
-  const source = quotes.join(" ");
+  const lines = quotes.join(" ");
+  const source = [lines, ...timesIn(asked, question)].join(" ");
   const said = isText(reply.title, 80) && isText(reply.text, 500) ? { title: reply.title, text: reply.text } : null;
-  const { relevant = 0, supported = 0, about = 0, asksWhy = 0, givesReason = 1 } = await sarvam.score({ question: asked, term: source, explanation: said?.text ?? "" }, {
+  const { relevant = 0, supported = 0, about = 0, asksWhy = 0, givesReason = 1 } = await sarvam.score({ question: asked, term: lines, explanation: said?.text ?? "" }, {
     relevant: "Does the term answer the question that was asked?",
     supported: IS_SUPPORTED,
     about: "Is the term about the same thing as the question?",
@@ -79,35 +85,45 @@ async function look(sarvam: Sarvam, part: string, question: string, context: Con
   const noReason = asksWhy >= YES && givesReason < YES;
   // A line without the reason does not answer "why?", but it is still the one to show.
   if ((noReason ? Math.max(about, relevant) : relevant) < RELEVANT) return null;
-  if (said && supported >= SUPPORTED && isTrue(said.text, source, noReason) && numbersHold(`${said.title}. ${said.text}`, "en", source)) return { quotes, said, relevant, noReason };
-  return { quotes, said: null, relevant, noReason };
+  if (said && supported >= SUPPORTED && isTrue(said, source, noReason)) return { quotes, said, refused: null, source, relevant, noReason };
+  return { quotes, said: null, refused: said, source, relevant, noReason };
 }
 
-/** What code can tell for itself: no refund and no reason that the lines do not give. */
-const isTrue = (text: string, source: string, noReason: boolean) => !promisesMoneyBack(text, source) && !(noReason && GIVES_REASON.test(text));
+/** What code can tell for itself: no number, refund or reason that the lines do not give. */
+const isTrue = ({ title, text }: { title: string; text: string }, source: string, noReason: boolean) =>
+  numbersHold(`${title}. ${text}`, "en", source) && !promisesMoneyBack(text, source) && !(noReason && GIVES_REASON.test(text));
+
+/** "And after 10 days?" may be answered with "10 days". Only times count, never money, and only a number that the person gave. */
+function timesIn(asked: string, question: string): string[] {
+  const given = (["en", "hi", "mr"] as const).flatMap((lang) => readAmounts(question, lang)).map(({ value }) => value);
+  return (asked.match(/\b\d{1,3} (?:day|week|month|year)s?\b/gi) ?? []).filter((time) => given.includes(Number.parseInt(time, 10)));
+}
 
 async function find(sarvam: Sarvam, text: string, question: string, context: Context): Promise<Found | null> {
   const found = await Promise.all(chunks(text).map((part) => look(sarvam, part, question, context)));
   return found.reduce((best, next) => (next && (!best || next.relevant > best.relevant) ? next : best), null);
 }
 
-/** The best answer's explanation, or a plainer one written from its lines alone. Null if neither passes. */
-async function sayIt(sarvam: Sarvam, { quotes, said, noReason }: Found): Promise<Found["said"]> {
+/** The best answer's explanation, or its first sentence, or a plainer one written from its lines alone. Null if none passes. */
+async function sayIt(sarvam: Sarvam, { quotes, said, refused, source, noReason }: Found): Promise<Found["said"]> {
   if (said) return said;
-  const source = quotes.join(" ");
-  const plain = await restate(sarvam, source);
-  if (!plain || !isTrue(plain.text, source, noReason)) return null;
-  const { supported = 0 } = await sarvam.score({ term: source, explanation: plain.text }, { supported: IS_SUPPORTED });
-  return supported >= SUPPORTED ? plain : null;
+  const lines = quotes.join(" ");
+  const passes = async (next: { title: string; text: string }) =>
+    isTrue(next, source, noReason) && ((await sarvam.score({ term: lines, explanation: next.text }, { supported: IS_SUPPORTED })).supported ?? 0) >= SUPPORTED;
+  // It often answers well, then adds a rule that it did not quote.
+  const first = refused && /^.{12,}?[a-z)]\.(?= [A-Z])/.exec(refused.text)?.[0];
+  if (first && (await passes({ title: refused.title, text: first }))) return { title: refused.title, text: first };
+  const plain = await restate(sarvam, lines);
+  return plain && (await passes(plain)) ? plain : null;
 }
 
 async function explain(sarvam: Sarvam, question: string, found: Found | null, lang: SummaryLang): Promise<Asked> {
   if (!found) return { question, quotes: [], line: null, outcome: "not_found" };
-  const { quotes } = found;
+  const { quotes, source } = found;
   const said = await sayIt(sarvam, found);
   const spoken = !said ? null
     : lang === "en" ? line("en", said.title, said.text)
-    : (await translate(sarvam, [{ ...said, quote: quotes.join(" ") }], lang))[0] ?? null;
+    : (await translate(sarvam, [{ ...said, quote: source }], lang))[0] ?? null;
   if (!spoken) return { question, quotes, line: null, outcome: "line_only" };
   // Our own words, added after the checks. The model never says that a reason is missing, or makes one up.
   return { question, quotes, line: found.noReason ? line(lang, spoken.title, `${askText[lang].no_reason} ${spoken.text}`) : spoken, outcome: "answered" };
