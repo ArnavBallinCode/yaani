@@ -1,13 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { savedLang, saveLang } from "@/lib/saved-lang";
 import { summaryText, type SummaryText } from "@/lib/summary-text";
-import { SUMMARY_LANGS, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "@/lib/summary-view";
+import { LANG_NAMES, SUMMARY_LANGS, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "@/lib/summary-view";
 import { Ask } from "../widget/ask";
 import { usePlayer } from "../widget/use-voice";
 
-const NAMES: Record<SummaryLang, string> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
-const SAVED = "yaani-language";
 
 interface Job {
   readonly kind: SummaryKind;
@@ -18,16 +17,6 @@ type State =
   | { readonly is: "reading"; readonly words: number }
   | { readonly is: "done"; readonly summary: Summary }
   | { readonly is: "failed"; readonly why: keyof SummaryText["errors"] };
-
-/** Blocked storage must not stop the panel. */
-function savedLang(): SummaryLang {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(SAVED);
-  } catch { /* Private windows can refuse it. */ }
-  const wanted = [saved, ...navigator.languages.map((tag) => tag.slice(0, 2))];
-  return wanted.find((lang): lang is SummaryLang => SUMMARY_LANGS.includes(lang as SummaryLang)) ?? "en";
-}
 
 const linesIn = (summary: Summary, lang: SummaryLang) => summary.points.flatMap(({ quote, lines }) => (lines[lang] ? [{ quote, line: lines[lang] }] : []));
 
@@ -127,9 +116,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
     unlock();
     langNow.current = next;
     setLang(next);
-    try {
-      localStorage.setItem(SAVED, next);
-    } catch { /* The choice then lasts only until the panel closes. */ }
+    saveLang(next);
     if (state.is === "done") void speak(state.summary, next, 0);
   }
 
@@ -140,7 +127,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
       <header className="bar">
         <span className="wordmark" aria-label="Yaani"><mark>yaani</mark></span>
         <div className="tongues" role="group" aria-label={t.language}>
-          {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} onClick={() => choose(code)}>{NAMES[code]}</button>)}
+          {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} onClick={() => choose(code)}>{LANG_NAMES[code]}</button>)}
         </div>
         {!parent.startsWith("chrome-extension:") && (
           <button className="icon" onClick={() => tell({ type: "close" })} aria-label={t.close} title={t.close}>

@@ -1,6 +1,7 @@
 // What the server tells the summary panel. Safe for the browser.
 export const SUMMARY_LANGS = ["en", "hi", "mr"] as const;
 export type SummaryLang = (typeof SUMMARY_LANGS)[number];
+export const LANG_NAMES: Readonly<Record<SummaryLang, string>> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
 export type SummaryKind = "page" | "selection";
 
 export interface SummaryLine {
