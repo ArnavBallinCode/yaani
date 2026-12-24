@@ -6,7 +6,7 @@ import { askText } from "@/lib/ask-text";
 import { errorText, uiText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
 import type { ErrorCode, Failure, View } from "@/lib/view";
-import { Answered, Ask, useAsk } from "./ask";
+import { Answered, AskForm, Mic, useAsk } from "./ask";
 import { usePen } from "./use-pen";
 import { useNarrator, useRecorder, type Track } from "./use-voice";
 
@@ -67,13 +67,16 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   const tell = useCallback((message: Record<string, unknown>) => {
     if (window.parent !== window) window.parent.postMessage({ source: "yaani", ...message }, parent);
   }, [parent]);
-  const pen = usePen(root, tell, parent, lang);
+  const interrupt = useRef<(isOnPage: boolean) => void>(() => {});
+  const pen = usePen(root, tell, parent, lang, useCallback((isOnPage: boolean) => interrupt.current(isOnPage), []));
   const player = useNarrator(pen.beat);
-  // A question typed or spoken in the answer box. Yaani answers it, then asks its own again.
+  // The person's own questions, from the answer box or after an interruption. Yaani answers, then goes back to what it was doing.
   const aside = useAsk({
     lang, path: `/api/v1/sessions/${view?.id}/ask`, sound,
     onAnswer: ({ quotes }) => tell({ type: "quotes", quotes, understood: view?.understood ?? [] }),
   });
+  /** They have used the microphone for a question here, so a tap may open it again. */
+  const hasSpoken = useRef(false);
   const isLoud = useRef(sound);
   useEffect(() => { isLoud.current = sound; }, [sound]);
   const hush = () => { aside.stop(); player.stop(); };
@@ -97,8 +100,8 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     aside.clear();
     // After React has shown the step, so the lines to mark are there.
     setTimeout(async () => {
-      const isAsking = next.verdict === "question" && next.status === "active" && next.heard;
-      if (isAsking && !(await aside.send(isAsking.slice(0, 300)))) return;
+      const wondered = next.verdict === "question" && next.status === "active" && next.heard;
+      if (wondered && !(await aside.send(wondered.slice(0, 300)))) return;
       void player.play(tracks(next, isLoud.current));
     });
   }, [player, aside]);
@@ -139,12 +142,32 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     setNotice(publicLabels.mic_unavailable.text[lang]);
   }, [lang]);
   const recorder = useRecorder(useCallback((audio: Blob) => void send({ audio }), [send]), blocked);
+  const ask = useRef<(question: string | Blob) => void>(() => {});
+  const asker = useRecorder(useCallback((audio: Blob) => ask.current(audio), []), useCallback(() => { setWantsMic(false); aside.setNotice(errorText[lang].no_mic); }, [aside.setNotice, lang]));
+  const isDrafting = useRef(false);
+  /** A line was cut off, so there is something to go back to. */
+  const isHeld = useRef(false);
+  useEffect(() => { isHeld.current = player.playing === "paused"; }, [player.playing]);
+  /** Set as soon as the microphone is asked for, which is a moment before it records. */
+  const [wantsMic, setWantsMic] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  const isAsking = view !== null && askingAt === view.turn;
+  // The character may have been tapped far below the box.
+  useEffect(() => { if (isAsking) panel.current?.scrollIntoView({ block: "nearest" }); }, [isAsking]);
+  // A new step closes the question box, so it must not go on recording behind it.
+  const turn = view?.turn;
+  useEffect(() => {
+    isDrafting.current = false;
+    setWantsMic(false);
+    return () => asker.stop(false);
+  }, [turn, asker.stop]);
 
-  const quiet = player.playing === "off";
+  const quiet = player.playing !== "on";
+  const hears = recorder.recording || asker.recording;
   const passed = view?.status === "passed";
   useEffect(() => {
-    if (quiet) pen.face(recorder.recording ? "listening" : busy || aside.busy ? "thinking" : passed ? "happy" : "idle");
-  }, [quiet, recorder.recording, busy, aside.busy, passed, pen.face]);
+    if (quiet) pen.face(hears ? "listening" : busy || aside.busy ? "thinking" : aside.speaking ? "talking" : passed ? "happy" : "idle", 0.5);
+  }, [quiet, hears, busy, aside.busy, aside.speaking, passed, pen.face]);
 
   async function begin(chosen: Lang) {
     player.stop();
@@ -154,7 +177,9 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     setNotice(null);
     setEnding("choose");
     try {
-      show(await post<View>("/sessions", { sitekey, docId, lang: chosen, parent }));
+      const first = await post<View>("/sessions", { sitekey, docId, lang: chosen, parent });
+      aside.forget();
+      show(first);
       setReceipt(null);
     } catch (error) {
       setNotice(errorText[chosen][error instanceof Refused ? error.code : "server"]);
@@ -195,6 +220,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   }
 
   if (!view) {
+    interrupt.current = () => {};
     return (
       <main className="widget" ref={root} lang={lang}>
         <header className="bar"><Mark /><Seat hidden={pen.hidden} /></header>
@@ -211,31 +237,88 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     );
   }
 
-  const asking = askingAt === view.turn;
-  function toggleAsk() {
-    player.stop();
-    recorder.stop(false);
-    pen.clear();
-    if (asking) tell({ type: "quotes", quotes: view!.quotes, understood: view!.understood });
-    setAskingAt(asking ? null : view!.turn);
-  }
-  const askBox = asking && (
-    <Ask lang={lang} path={`/api/v1/sessions/${view.id}/ask`} canSpeak sound={sound} onAnswer={({ quotes }) => tell({ type: "quotes", quotes, understood: view.understood })} />
-  );
-  const askLink = <button aria-expanded={asking} onClick={toggleAsk}>{asking ? askText[lang].close : askText[lang].open}</button>;
   const isOver = view.status !== "active";
+  const asking = isAsking;
+  /** Yaani stops mid-sentence and turns to the person. The same line goes on from there after the answer. */
+  function openAsk() {
+    if (busy) return;
+    recorder.stop(false);
+    aside.stop();
+    aside.unlock();
+    if (player.playing === "on") player.pause(true);
+    pen.attend();
+    setAskingAt(view!.turn);
+  }
+  function listen() {
+    aside.stop();
+    aside.unlock();
+    aside.setNotice(null);
+    hasSpoken.current = true;
+    setWantsMic(true);
+    void asker.start();
+  }
+  interrupt.current = (isOnPage) => {
+    if (busy || wantsMic || recorder.recording || ending === "agreed") return;
+    // A tap on the website's page reaches us through that page, so it may not be a person's. It never opens the microphone first.
+    const canListen = !typing && (!isOnPage || hasSpoken.current);
+    // The answer box already tells a question from an answer, so a tap there takes either.
+    if (view.input === "answer") {
+      hush();
+      aside.unlock();
+      pen.attend();
+      if (canListen) void recorder.start();
+      return;
+    }
+    openAsk();
+    if (canListen) listen();
+  };
+  function carryOn() {
+    setWantsMic(false);
+    asker.stop(false);
+    aside.stop();
+    setAskingAt(null);
+    isDrafting.current = false;
+    pen.clear();
+    tell({ type: "quotes", quotes: view!.quotes, understood: view!.understood });
+    heading.current?.focus({ preventScroll: true });
+    player.carryOn();
+  }
+  ask.current = async (question) => {
+    setWantsMic(false);
+    asker.stop(false);
+    const end = await aside.send(question);
+    // If nothing was said aloud they are still reading, and a button carries on instead.
+    if (end === "spoken" && !isDrafting.current && isHeld.current) carryOn();
+  };
+  const askLink = !asking && <button onClick={openAsk}>{askText[lang].open}</button>;
   const question = view.prompt;
-  const isAside = !isOver && (aside.busy || aside.asked !== null || aside.notice !== null);
+  const isAside = aside.busy || aside.asked !== null || aside.notice !== null;
   const hasPoints = [...view.feedback, ...(question ? [question] : [])].some(({ points }) => points.length > 0);
   return (
     <main className="widget" ref={root} lang={lang} data-step={view.step.kind}>
       <header className="bar">
-        <Mark /><Seat hidden={pen.hidden} />
+        <Mark /><Seat hidden={pen.hidden} label={askText[lang].interrupt} onTap={() => interrupt.current(false)} />
         <span className="steps" role="img" aria-label={fill(t.step, { n: view.step.index + 1, total: view.step.total })}>
           {Array.from({ length: view.step.total }, (_, i) => <i key={i} data-on={i < view.step.index || view.status === "passed" || undefined} data-now={(!isOver && i === view.step.index) || undefined} />)}
         </span>
         <button className="icon" onClick={toggleSound} aria-pressed={!sound} aria-label={sound ? t.mute : t.unmute} title={sound ? t.mute : t.unmute}><Speaker on={sound} live={player.playing === "on"} /></button>
       </header>
+
+      {view.input === "continue" && !pen.hidden && !asking && !isAside && <p className="fine">{askText[lang].tap}</p>}
+      {(asking || isAside) && (
+        <section className="asking" ref={panel} aria-label={askText[lang].label}>
+          {asking && (
+            <AskForm
+              lang={lang} busy={aside.busy} onDraft={(isDraft) => { isDrafting.current = isDraft; }}
+              onAsk={(question) => { aside.unlock(); ask.current(question); }}
+              mic={{ on: wantsMic, meter: asker.meter, toggle: () => { if (wantsMic) asker.stop(); else listen(); } }}
+            />
+          )}
+          <Answered lang={lang} busy={aside.busy} asked={aside.asked} notice={aside.notice} />
+          {asking && !wantsMic && <button className="plain" onClick={carryOn}>{askText[lang].carry_on}</button>}
+          {asking && <p className="fine">{askText[lang].limits}</p>}
+        </section>
+      )}
 
       <div className="stage" key={view.turn} aria-live="polite">
         {view.heard && !aside.asked && <p className="heard"><span>{byVoice ? t.heard : t.typed}</span> {view.heard}</p>}
@@ -263,8 +346,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           </>
         ) : (
           <>
-            {isAside && <Answered lang={lang} busy={aside.busy} asked={aside.asked} notice={aside.notice} />}
-            <p className="label">{isAside ? askText[lang].again : view.step.label}</p>
+            <p className="label">{isAside && view.input === "answer" ? askText[lang].again : view.step.label}</p>
             <h1 className="ask" ref={heading} tabIndex={-1}><Spoken text={question!.text} /></h1>
           </>
         )}
@@ -295,7 +377,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           ) : (
             <button
               className="mic" ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
-              onClick={() => { hush(); aside.unlock(); if (recorder.recording) recorder.stop(); else void recorder.start(); }}
+              onClick={() => { hush(); aside.unlock(); hasSpoken.current = true; if (recorder.recording) recorder.stop(); else void recorder.start(); }}
             >
               <span className="disc"><Mic /></span>
               <span role="status">{busy ? `${t.checking}…` : recorder.recording ? t.listening : t.answer}</span>
@@ -304,7 +386,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           {view.input === "answer" && !recorder.recording && <p className="fine">{view.step.kind === "guess" && `${t.guessHint} `}{askText[lang].hint}</p>}
           <div className="links">
             {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
-            {player.playing === "off"
+            {asking ? null : player.playing === "off"
               ? <button onClick={() => { setAskingAt(null); aside.stop(); player.unlock(); pen.clear(); tell({ type: "quotes", quotes: aside.asked?.quotes ?? view.quotes, understood: view.understood }); void player.play(tracks(view, sound)); }}>{t.replay}</button>
               : <button onClick={() => player.pause(player.playing === "on")}>{player.playing === "on" ? t.pause : t.resume}</button>}
             {view.input === "continue" && askLink}
@@ -312,7 +394,6 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
             {view.step.kind === "check" && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
           </div>
           {ending === "help" && <p className="note">{helpBody}</p>}
-          {askBox}
         </footer>
       )}
 
@@ -332,7 +413,6 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
             {receipt && <a href={receipt} target="_blank" rel="noopener">{t.receipt}</a>}
             <button onClick={() => { player.stop(); setAskingAt(null); setView(null); }}>{t.restart}</button>
           </div>
-          {ending !== "agreed" && askBox}
         </footer>
       )}
       <p className="fine">{company}{isSample && `. ${publicLabels.fictional.text[lang]}`}</p>
@@ -368,11 +448,11 @@ function TypeBox({ t, busy, value, onChange, onSend }: { t: (typeof uiText)[Lang
 }
 
 /** Where the pen sits when it is not pointing at something. */
-const Seat = ({ hidden }: { hidden: boolean }) => <span className="seat" data-seat hidden={hidden} aria-hidden="true" />;
+function Seat({ hidden, label, onTap }: { hidden: boolean; label?: string; onTap?: () => void }) {
+  if (!onTap) return <span className="seat" data-seat hidden={hidden} aria-hidden="true" />;
+  return <button type="button" className="seat" data-seat hidden={hidden} aria-label={label} title={label} onClick={onTap} />;
+}
 const Mark = () => <span className="wordmark" aria-label="Yaani"><mark>yaani</mark></span>;
-const Mic = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-);
 const Tick = () => <svg className="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const Speaker = ({ on, live }: { on: boolean; live: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" data-live={live || undefined}>

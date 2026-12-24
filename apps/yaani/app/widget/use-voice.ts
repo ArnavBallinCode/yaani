@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { resumeAt } from "@/lib/resume";
 import { MOUTH_FPS, type Line } from "@/lib/view";
 
 const MAX_MS = 25_000;
@@ -137,12 +138,15 @@ export function useNarrator(onBeat: (track: Track | null, seconds: number) => vo
   const element = useRef<HTMLAudioElement | null>(null);
   const run = useRef(0);
   const isPaused = useRef(false);
+  /** Winds the line back to a whole phrase. */
+  const rewind = useRef<(() => void) | null>(null);
   const [playing, setPlaying] = useState<Playing>("off");
   const [isSilent, setSilent] = useState(false);
 
   const stop = useCallback(() => {
     run.current++;
     isPaused.current = false;
+    rewind.current = null;
     element.current?.pause();
     setPlaying("off");
   }, []);
@@ -162,6 +166,14 @@ export function useNarrator(onBeat: (track: Track | null, seconds: number) => vo
     else if (audio?.src && !audio.ended) void audio.play().catch(() => {});
   }, []);
 
+  /** Goes on after an interruption. False if nothing was interrupted. */
+  const carryOn = useCallback((): boolean => {
+    if (!isPaused.current || !rewind.current) return false;
+    rewind.current();
+    pause(false);
+    return true;
+  }, [pause]);
+
   const play = useCallback(async (tracks: readonly Track[]) => {
     stop();
     const mine = run.current;
@@ -176,11 +188,18 @@ export function useNarrator(onBeat: (track: Track | null, seconds: number) => vo
         if (run.current !== mine) return;
         // An error means there is no recording. A browser that only wants a tap first leaves none.
         if (audio.error) setSilent(true);
+        // It may have been interrupted while the recording was loading.
+        if (isPaused.current) audio.pause();
       }
       // If sound is off, or the browser blocks it, a clock stands in for the recording.
       const length = track.line.mouth.length / MOUTH_FPS;
       let clock = 0;
       let before = performance.now();
+      rewind.current = () => {
+        const from = resumeAt(track.line.mouth, sounding ? audio.currentTime : clock);
+        if (sounding) audio.currentTime = from;
+        else clock = from;
+      };
       await new Promise<void>((resolve) => {
         // A timer, because browsers stop animation frames in a frame that is scrolled off screen.
         const timer = setInterval(() => {
@@ -196,10 +215,11 @@ export function useNarrator(onBeat: (track: Track | null, seconds: number) => vo
       });
       if (run.current !== mine) return;
     }
+    rewind.current = null;
     setPlaying("off");
     onBeat(null, 0);
   }, [stop, onBeat]);
 
   useEffect(() => stop, [stop]);
-  return { playing, isSilent, play, pause, stop, unlock };
+  return { playing, isSilent, play, pause, carryOn, stop, unlock };
 }

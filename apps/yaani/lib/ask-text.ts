@@ -3,7 +3,6 @@ import type { SummaryLang } from "./summary-view";
 
 const en = {
   open: "Ask a question",
-  close: "Close the question",
   label: "Ask anything about these terms",
   placeholder: "Can I cancel early?",
   ask: "Ask",
@@ -18,13 +17,16 @@ const en = {
   question_open: "This is the part about it. I'll explain it once you've answered your question.",
   wait: "That would give away the answer. Make your guess first, then ask me again.",
   not_found: "I couldn't find this in the terms. Ask the company before you agree.",
+  no_reason: "I couldn't find a reason for this in the terms, so ask the company why.",
+  interrupt: "Stop and ask a question",
+  tap: "Tap me any time to ask something.",
+  carry_on: "Carry on",
   limits: "I answer only from these terms. This is not advice.",
 };
 export type AskText = typeof en;
 
 const hi: AskText = {
   open: "कुछ पूछिए",
-  close: "सवाल बंद कीजिए",
   label: "इन शर्तों के बारे में कुछ भी पूछिए",
   placeholder: "क्या इसे जल्दी बंद किया जा सकता है?",
   ask: "पूछिए",
@@ -39,12 +41,15 @@ const hi: AskText = {
   question_open: "इसके बारे में यहाँ लिखा है। पहले आप सवाल का जवाब दे दीजिए, फिर मैं इसे समझाऊँगी।",
   wait: "ये बता दिया तो जवाब पता चल जाएगा। पहले अंदाज़ा लगाइए, फिर मुझसे दोबारा पूछिए।",
   not_found: "ये बात मुझे शर्तों में नहीं मिली। मंज़ूरी देने से पहले कंपनी से पूछ लीजिए।",
+  no_reason: "शर्तों में मुझे इसकी वजह नहीं मिली, इसलिए कंपनी से वजह पूछ लीजिए।",
+  interrupt: "रोककर सवाल पूछिए",
+  tap: "कुछ पूछना हो तो कभी भी मुझ पर टैप कीजिए।",
+  carry_on: "आगे बताइए",
   limits: "मैं सिर्फ़ इन्हीं शर्तों से जवाब देती हूँ। ये सलाह नहीं है।",
 };
 
 const mr: AskText = {
   open: "काहीतरी विचारा",
-  close: "प्रश्न बंद करा",
   label: "या अटींबद्दल काहीही विचारा",
   placeholder: "मला लवकर बंद करता येईल का?",
   ask: "विचारा",
@@ -59,6 +64,10 @@ const mr: AskText = {
   question_open: "त्याबद्दल इथे लिहिलं आहे. आधी तुम्ही प्रश्नाचं उत्तर द्या, मग मी हे समजावून सांगेन.",
   wait: "हे सांगितलं तर उत्तर कळेल. आधी अंदाज लावा, मग मला पुन्हा विचारा.",
   not_found: "हे मला अटींमध्ये सापडलं नाही. होकार देण्याआधी कंपनीला विचारा.",
+  no_reason: "मला अटींमध्ये याचं कारण सापडलं नाही, म्हणून कंपनीला कारण विचारा.",
+  interrupt: "थांबवून प्रश्न विचारा",
+  tap: "काही विचारायचं असेल तर कधीही माझ्यावर टॅप करा.",
+  carry_on: "पुढे सांगा",
   limits: "मी फक्त याच अटींमधून उत्तर देते. हा सल्ला नाही.",
 };
 

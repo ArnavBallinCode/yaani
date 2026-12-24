@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { askText } from "@/lib/ask-text";
-import type { Asked, SummaryLang } from "@/lib/summary-view";
+import { MAX_EARLIER, type Asked, type Earlier, type SummaryLang } from "@/lib/summary-view";
 import { errorText } from "@/lib/ui-text";
 import type { ErrorCode } from "@/lib/view";
-import { usePlayer, useRecorder } from "./use-voice";
+import { usePlayer } from "./use-voice";
 
 interface Source {
   lang: SummaryLang;
@@ -17,12 +17,18 @@ interface Source {
   onAnswer: (asked: Asked) => void;
 }
 
-/** Looks up a person's own question and says the answer. */
+/** How a question ended: `false` if something else began first, `shown` if nothing was said aloud. */
+export type AskEnd = "spoken" | "shown" | false;
+
+/** Looks up a person's own question and says the answer. It remembers the last few, so "why?" makes sense. */
 export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState<Asked | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const { play, stop: hush, unlock } = usePlayer();
+  const { play, stop: hush, unlock, speaking } = usePlayer();
+  /** Kept only here, in the tab. It goes with the next question and is gone when the check starts again. */
+  const memory = useRef<readonly Earlier[]>([]);
+  const forget = useCallback(() => { memory.current = []; }, []);
   const run = useRef(0);
   // Sound can be turned off while the answer is on its way.
   const isLoud = useRef(sound);
@@ -41,15 +47,15 @@ export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
   }, [stop]);
   useEffect(() => () => { run.current++; }, []);
 
-  /** True once the answer, or the reason there is none, has been shown and said. False if something else began first. */
-  const send = async (question: string | Blob): Promise<boolean> => {
+  const send = async (question: string | Blob): Promise<AskEnd> => {
     clear();
     const mine = run.current;
     setBusy(true);
-    let init: RequestInit = { headers: { "content-type": "application/json" }, body: JSON.stringify({ ...extra?.(), question, lang }) };
+    let init: RequestInit = { headers: { "content-type": "application/json" }, body: JSON.stringify({ ...extra?.(), question, lang, earlier: memory.current }) };
     if (question instanceof Blob) {
       const body = new FormData();
       body.append("audio", question);
+      body.append("earlier", JSON.stringify(memory.current));
       init = { body };
     }
     const response = await fetch(path, { method: "POST", ...init }).catch(() => null);
@@ -58,19 +64,21 @@ export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
     setBusy(false);
     if (!response?.ok || !reply) {
       setNotice(errorText[lang][reply?.error ?? "server"]);
-      return true;
+      return "shown";
     }
     setAsked(reply);
+    memory.current = [...memory.current, { question: reply.question, quotes: reply.quotes }].slice(-MAX_EARLIER);
     onAnswer(reply);
-    if (!reply.line || !isLoud.current) return true;
+    if (!reply.line || !isLoud.current) return "shown";
     const speech = await fetch("/api/v1/summary/speech", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, ...reply.line }) }).catch(() => null);
     const url = speech?.ok ? URL.createObjectURL(await speech.blob()) : null;
     // The answer is on screen either way.
-    if (url && run.current === mine && isLoud.current) await play([url]);
+    const isSaid = url !== null && run.current === mine && isLoud.current && (await play([url]));
     if (url) URL.revokeObjectURL(url);
-    return run.current === mine;
+    if (run.current !== mine) return false;
+    return isSaid ? "spoken" : "shown";
   };
-  return { busy, asked, notice, setNotice, send, stop, clear, unlock };
+  return { busy, speaking, asked, notice, setNotice, send, stop, clear, forget, unlock };
 }
 
 export function Answered({ lang, busy, asked, notice }: { lang: SummaryLang; busy: boolean; asked: Asked | null; notice: string | null }) {
@@ -95,40 +103,63 @@ export function Answered({ lang, busy, asked, notice }: { lang: SummaryLang; bus
   );
 }
 
-/** A question of the person's own, on a step that asks nothing. It never counts towards the check. */
-export function Ask({ canSpeak = false, ...source }: Source & {
-  /** The panel sits in pages that have not given it the microphone. */
-  canSpeak?: boolean;
-}) {
-  const { lang } = source;
+interface FormProps {
+  lang: SummaryLang;
+  busy: boolean;
+  onAsk: (question: string) => void;
+  /** Whether something is typed and not sent yet. */
+  onDraft?: (isDraft: boolean) => void;
+  /** Absent in the panel, which sits in pages that have not given it the microphone. */
+  mic?: { readonly on: boolean; readonly meter: RefObject<HTMLButtonElement | null>; readonly toggle: () => void };
+}
+
+export const Mic = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+);
+
+/** Where a person types or speaks their own question. */
+export function AskForm({ lang, busy, onAsk, onDraft, mic }: FormProps) {
   const t = askText[lang];
   const [draft, setDraft] = useState("");
-  const { busy, asked, notice, setNotice, send, stop, unlock } = useAsk(source);
-
-  const recorder = useRecorder((audio) => void send(audio), useCallback(() => setNotice(errorText[lang].no_mic), [lang, setNotice]));
+  function change(value: string) {
+    setDraft(value);
+    onDraft?.(value.trim() !== "");
+  }
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!draft.trim()) return;
-    recorder.stop(false);
-    unlock();
-    void send(draft.trim());
-    setDraft("");
+    onAsk(draft.trim());
+    change("");
   }
-
+  // While it listens there is no text box, because a keyboard would cover half a phone.
+  if (mic?.on) {
+    return (
+      <button className="mic" ref={mic.meter} data-live onClick={mic.toggle}>
+        <span className="disc"><Mic /></span><span role="status">{t.listening}</span>
+      </button>
+    );
+  }
   return (
-    <section className="asking" aria-label={t.label}>
+    <>
       <form className="type" onSubmit={submit}>
         <label htmlFor="yaani-ask">{t.label}</label>
-        <input id="yaani-ask" placeholder={t.placeholder} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={300} autoComplete="off" autoFocus={canSpeak} enterKeyHint="send" />
+        <input id="yaani-ask" placeholder={t.placeholder} value={draft} onChange={(event) => change(event.target.value)} maxLength={300} autoComplete="off" autoFocus={mic !== undefined} enterKeyHint="send" />
         <button className="primary" disabled={busy || !draft.trim()}>{t.ask}</button>
       </form>
-      {canSpeak && !busy && (
-        <div className="links">
-          <button ref={recorder.meter} onClick={() => { unlock(); if (recorder.recording) recorder.stop(); else { stop(); void recorder.start(); } }}>{recorder.recording ? t.listening : t.speak}</button>
-        </div>
-      )}
+      {mic && !busy && <div className="links"><button onClick={mic.toggle}>{t.speak}</button></div>}
+    </>
+  );
+}
+
+/** A question about a page, in the summary panel. */
+export function Ask(source: Source) {
+  const { lang } = source;
+  const { busy, asked, notice, send, unlock } = useAsk(source);
+  return (
+    <section className="asking" aria-label={askText[lang].label}>
+      <AskForm lang={lang} busy={busy} onAsk={(question) => { unlock(); void send(question); }} />
       <Answered lang={lang} busy={busy} asked={asked} notice={notice} />
-      <p className="fine">{t.limits}</p>
+      <p className="fine">{askText[lang].limits}</p>
     </section>
   );
 }

@@ -466,8 +466,10 @@ function drawn(done, count, i) {
  * bounds(): the visible part of the document. Nothing is drawn outside it.
  * onlyBelow: whether the note must go under the lines, where room is kept for it.
  * stays: whether it stays on its seat when it has nothing to show.
+ * onTap(): the person tapped the character. Without it, it lets every click through.
+ * @param {{ find: any, avoid: any, seat: any, bounds: any, stays?: boolean, onlyBelow?: boolean, onTap?: (() => void) | null }} options
  */
-function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false }) {
+function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false, onTap = null }) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const layer = "all:initial;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;";
   // The highlighter's ink darkens what is under it, as real ink does, so the words stay readable.
@@ -484,6 +486,10 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
   const sparks = drawSparks(penLayer);
   const body = element("g", {}, penLayer);
   const show = drawPen(body);
+  if (onTap) {
+    body.addEventListener("click", onTap);
+    style(body, "cursor", "pointer");
+  }
 
   let marks = [];
   let ticks = [];
@@ -653,6 +659,8 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     }
     const visible = at && !hidden && !away && at.opacity > 0.01;
     style(body, "opacity", visible ? String(r(at.opacity * 100) / 100) : "0");
+    // Seen or not, a click must never land on a character that is not there.
+    style(body, "pointerEvents", onTap && visible ? "auto" : "none");
     style(card, "opacity", hidden || away ? "0" : String(r(cardShown * 100) / 100));
     style(arrow, "opacity", hidden || away || cardShown < 0.6 ? "0" : "1");
     if (at) {
@@ -743,6 +751,7 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     hide(value) {
       hidden = value;
       for (const node of [card, body, arrow]) style(node, "opacity", "0");
+      style(body, "pointerEvents", "none");
       sparks.show(0, false);
       wake();
     },
