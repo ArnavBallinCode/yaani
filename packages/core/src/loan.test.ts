@@ -33,3 +33,16 @@ test.each([
   [{ received: 120_000 }, "received_more"], [{ instalment: 5_000 }, "pays_too_little"], [{ months: 0 }, "out_of_range"], [{ months: 1.5 }, "out_of_range"],
   [{ borrowed: Number.NaN }, "out_of_range"], [{ told: -1 }, "out_of_range"], [{ listed: -5 }, "out_of_range"], [{ instalment: 1e12 }, "out_of_range"],
 ])("%j is refused as %s", (change, why) => { expect(loanCost({ ...flat, ...change })).toBe(why); });
+
+test("payment totals, deductions and gaps retain exact paise", () => {
+  expect(loanCost({ ...flat, received: 95_500.50, instalment: 9_333.25, listed: 4_499.49 })).toMatchObject({
+    paid: 111_999, cost: 16_498.50, cut: 4_499.50, unlisted: 0.01,
+  });
+  expect(loanCost({ borrowed: 1, received: 0.87, instalment: 0.29, months: 3 })).toMatchObject({
+    paid: 0.87, cost: 0, cut: 0.13,
+  });
+});
+
+test.each(["borrowed", "received", "instalment", "listed"])("refuses fractional paise in %s", (field) => {
+  expect(loanCost({ ...flat, [field]: 123.456 })).toBe("out_of_range");
+});

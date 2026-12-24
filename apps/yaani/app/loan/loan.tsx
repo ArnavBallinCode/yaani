@@ -1,9 +1,9 @@
 "use client";
 
-import { readAmounts } from "@yaani/core";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { compareText } from "@/lib/compare-text";
 import { extractLoan } from "@/lib/loan-extract";
+import { readLoanInput } from "@/lib/loan-input";
 import { paperText, readPage } from "@/lib/loan-paper";
 import { initialFollowUp, reportText, type ReportData } from "@/lib/loan-report";
 import { loanText, money, type LoanText } from "@/lib/loan-text";
@@ -24,14 +24,6 @@ type Values = Record<Field, string>;
 const OPTIONAL: ReadonlySet<Field> = new Set(["told", "listed"]);
 const EMPTY: Values = { borrowed: "", received: "", instalment: "", months: "", told: "", listed: "" };
 const SAMPLE: Values = { borrowed: "1,00,000", received: "95,500", instalment: "9,333", months: "12", told: "12", listed: "2,500" };
-
-/** Reads "1 lakh" and "₹50,000" alike. Null unless there is exactly one clear number. */
-function read(text: string, lang: SummaryLang): number | null {
-  const plain = text.replace(/[₹,\s%]/g, "");
-  if (/^\d+(?:\.\d+)?$/.test(plain)) return Number(plain);
-  const [only, ...others] = readAmounts(text, lang);
-  return only && others.length === 0 && !only.unreadable ? only.value : null;
-}
 
 type Entered = ReportData["entered"];
 const format = (value: number) => value.toLocaleString("en-IN", { maximumFractionDigits: 20 });
@@ -110,7 +102,7 @@ export function LoanCostPage({ initialPaper = "", initialLang, onBack }: LoanPro
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || (hasPaper && !confirmed)) return;
-    const entered = Object.fromEntries(FIELDS.map((field) => [field, read(values[field], lang)])) as Record<Field, number | null>;
+    const entered = Object.fromEntries(FIELDS.map((field) => [field, readLoanInput(values[field], lang, field)])) as Record<Field, number | null>;
     const wrong = FIELDS.filter((field) => entered[field] === null && !(OPTIONAL.has(field) && !values[field].trim()));
     setBad(new Set(wrong));
     if (wrong[0]) return document.getElementById(wrong[0])?.focus();
@@ -146,7 +138,7 @@ export function LoanCostPage({ initialPaper = "", initialLang, onBack }: LoanPro
   const sources: ReportData["sources"] = {};
   for (const field of REQUIRED) {
     const match = suggestions[field];
-    if (match && match.value === (done ? done.entered[field] : read(values[field], lang))) sources[field] = match.line;
+    if (match && match.value === (done ? done.entered[field] : readLoanInput(values[field], lang, field))) sources[field] = match.line;
   }
 
   return (
@@ -196,9 +188,9 @@ export function LoanCostPage({ initialPaper = "", initialLang, onBack }: LoanPro
                     <input
                       id={field} disabled={!!busy} inputMode="decimal" autoComplete="off" value={values[field]} maxLength={40}
                       aria-invalid={bad.has(field) || undefined} aria-describedby={description || undefined}
-                      onChange={(event) => reset({ ...draft, isSample: false, values: { ...values, [field]: event.target.value } })}
+                      onChange={(event) => reset({ ...draft, values: { ...values, [field]: event.target.value } })}
                       onBlur={() => {
-                        const value = read(values[field], lang);
+                        const value = readLoanInput(values[field], lang, field);
                         if (value !== null && field !== "told" && field !== "months") setDraft({ ...draft, values: { ...values, [field]: format(value) } });
                       }}
                     />

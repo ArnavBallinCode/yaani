@@ -30,17 +30,21 @@ export interface LoanCost {
 
 export type LoanProblem = "received_more" | "pays_too_little" | "out_of_range";
 
-const amount = (value: number, max: number) => Number.isFinite(value) && value > 0 && value <= max;
+// Round only binary floating-point noise. A fraction of a paise fails the round trip.
+const paise = (value: number) => Math.round(value * 100);
+const amount = (value: number) => value >= 0 && value <= 1e9 && paise(value) / 100 === value;
 
 /** The value today of `months` payments of one rupee, at a monthly rate. */
 const worth = (rate: number, months: number) => (rate === 0 ? months : (1 - (1 + rate) ** -months) / rate);
 
 export function loanCost({ borrowed, received, instalment, months, told, listed }: Loan): LoanCost | LoanProblem {
-  if (!amount(borrowed, 1e9) || !amount(received, 1e9) || !amount(instalment, 1e9) || !Number.isInteger(months) || months < 1 || months > 480) return "out_of_range";
-  if ((told !== undefined && !(told >= 0 && told <= 500)) || (listed !== undefined && !(listed >= 0 && listed <= 1e9))) return "out_of_range";
+  if (![borrowed, received, instalment].every((value) => value > 0 && amount(value)) || !Number.isInteger(months) || months < 1 || months > 480) return "out_of_range";
+  if ((told !== undefined && !(told >= 0 && told <= 500)) || (listed !== undefined && !amount(listed))) return "out_of_range";
   if (received > borrowed) return "received_more";
-  const paid = instalment * months;
-  if (paid < received) return "pays_too_little";
+  // Even at the upper bounds, 480 payments fit safely in integer paise.
+  const receivedPaise = paise(received);
+  const paidPaise = paise(instalment) * months;
+  if (paidPaise < receivedPaise) return "pays_too_little";
 
   // The higher the rate, the less the instalments are worth today, so halving the range always closes in on it.
   let [low, high] = [0, 10];
@@ -49,15 +53,15 @@ export function loanCost({ borrowed, received, instalment, months, told, listed 
     if (instalment * worth(middle, months) > received) low = middle;
     else high = middle;
   }
-  const cut = borrowed - received;
+  const cutPaise = paise(borrowed) - receivedPaise;
   const fairly = told === undefined ? null : borrowed / worth(told / 1200, months);
   // Flat: interest on the whole loan for the whole time, even after part of it is paid back.
   const flat = told === undefined ? 0 : borrowed / months + (borrowed * told) / 1200;
   return {
-    paid: Math.round(paid),
-    cost: Math.round(paid - received),
-    cut: Math.round(cut),
-    unlisted: listed === undefined ? null : Math.max(0, Math.round(cut - listed)),
+    paid: paidPaise / 100,
+    cost: (paidPaise - receivedPaise) / 100,
+    cut: cutPaise / 100,
+    unlisted: listed === undefined ? null : Math.max(0, cutPaise - paise(listed)) / 100,
     rate: Math.round(low * 12_000) / 10,
     fair: fairly === null ? null : {
       instalment: Math.round(fairly),
