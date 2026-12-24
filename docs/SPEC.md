@@ -420,6 +420,7 @@ A question goes in the same box as an answer. The grader tells them apart (`read
 - **It can be interrupted.** A tap stops the voice mid-sentence. After a spoken answer, the same recording goes on from the last pause before the tap (`lib/resume.ts`). If the answer was not spoken, or the person is typing again, a "Carry on" button does it. While a guess or check question is open, a tap opens the answer box instead, because that box takes questions too.
 - **It remembers the last four questions**, in the open tab only. The browser sends them with the next question, along with the lines that answered them, and the server stores nothing. Code drops any line that is not in the document. Starting again forgets them.
 - **It never makes up a reason.** Prism judges whether the person asked why, and whether the lines say why. If they do not, code adds "I couldn't find a reason for this in the terms, so ask the company why."
+- **It never turns a payment into a refund.** Prism reads "by returning the principal" as money coming back to the person. So code rejects an English explanation that promises money back when its lines do not (`promisesMoneyBack`), and Yaani explains the lines again or shows them alone.
 - A tap on the website's page never opens the microphone until the person has used it in the widget, because that tap reaches us through the website's own page.
 - A question counts as no attempt and can never pass anything.
 - It gives the rule and never works out a sum. Only code does arithmetic.

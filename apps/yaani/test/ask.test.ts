@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { publicDocs } from "@yaani/core";
-import { askInSession, askPage, MAX_QUESTION } from "@/lib/ask";
+import { askInSession, askPage, MAX_QUESTION, promisesMoneyBack } from "@/lib/ask";
 import { askText } from "@/lib/ask-text";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { answer, start, type Deps } from "@/lib/service";
@@ -243,5 +243,37 @@ describe("a question about any page", () => {
     const { deps } = setup();
     for (const input of [{ question: "Any fee?", lang: "en" }, { text: LEAVE, question: "Any fee?", lang: "fr" }, { text: LEAVE, lang: "en" }]) await expect(askPage(deps, input)).rejects.toEqual(failsWith("bad_request"));
     await expect(askPage(setup({ down: true }).deps, { text: LEAVE, question: "Any fee?", lang: "en" })).rejects.toEqual(failsWith("summary_unavailable"));
+  });
+});
+
+describe("money that goes the wrong way", () => {
+  const COOLING = /The borrower may cancel[^\n]*/.exec(TERMS)![0].trim();
+  // Real replies from Sarvam. Prism passed all of them.
+  test.each([
+    "If you cancel within 5 days of receiving the money, you get back the principal plus interest for the days used, and no other charge applies.",
+    "If you cancel within 5 days of receiving the money, you get the principal back but must pay interest for the days you used it.",
+    "If you cancel, the principal will be refunded.",
+  ])("is caught: %s", (text) => expect(promisesMoneyBack(text, COOLING)).toBe(true));
+  test.each([
+    ["You must return the principal with interest for the days used.", COOLING],
+    ["You can cancel within 5 days of receiving the money by returning the principal.", COOLING],
+    ["You will not get the processing fee of Rs. 3,600 back because it is not refundable.", FEE],
+    ["You get the full Rs. 999 back.", "If you cancel within 7 days, we will refund the full fee of Rs. 999."],
+    ["You get your deposit back.", "The deposit will be returned to the customer within 30 days."],
+  ])("is not seen in: %s", (text, source) => expect(promisesMoneyBack(text, source)).toBe(false));
+  test("a line that is not refundable is no promise of a refund", () => expect(promisesMoneyBack("You get the fee back.", FEE)).toBe(true));
+
+  const wrong = { quotes: [COOLING], title: "Cancelling", text: "If you cancel within 5 days, you get the principal back." };
+  test("such an answer is written again from the line", async () => {
+    const { deps } = setup({ says: wrong, again: { title: "Cancelling", text: "You can cancel within 5 days by returning the principal." } });
+    expect(await askInSession(deps, (await at(deps, 1)).id, { question: "Can I cancel?" })).toMatchObject({ outcome: "answered", line: { text: "You can cancel within 5 days by returning the principal." } });
+  });
+  test("and only the line is shown if the second try says it too", async () => {
+    const { deps } = setup({ says: wrong, again: wrong });
+    expect(await askInSession(deps, (await at(deps, 1)).id, { question: "Can I cancel?" })).toMatchObject({ outcome: "line_only", quotes: [COOLING], line: null });
+  });
+  test("a made-up reason is dropped when the terms give none", async () => {
+    const { deps } = setup({ says: { ...reply, text: "They take the fee because it is not refundable." }, scores: { asksWhy: 0.9, about: 0.4 }, again: { title: "Processing fee", text: "They take a fee of Rs. 3,600." } });
+    expect(await askInSession(deps, (await at(deps, 1)).id, { question: "Why?" })).toMatchObject({ outcome: "answered", line: { text: `${askText.en.no_reason} They take a fee of Rs. 3,600.` } });
   });
 });
