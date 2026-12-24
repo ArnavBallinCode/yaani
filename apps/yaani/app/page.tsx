@@ -19,7 +19,7 @@ export default function Home() {
       <div className="site">
         <header className="nav">
           <a className="wordmark" href="/"><mark>yaani</mark></a>
-          <nav><a href="#try">Try it</a><a href="/compare">Compare</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a><a href="/portal">Portal</a></nav>
+          <nav><a href="#try">Try it</a><a href="/compare">Compare</a><a href="/loan">Loan cost</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a><a href="/portal">Portal</a></nav>
         </header>
         <section className="hero">
           <div>
@@ -60,6 +60,12 @@ export default function Home() {
         <div className="actions"><a className="button" href="/compare">Compare a promise</a></div>
       </section>
 
+      <section className="site block" id="loan">
+        <h2>They said 12%. It costs you 30.5%.</h2>
+        <p className="sub">Already have the loan? Type six numbers from your messages. Yaani works out the true yearly rate, finds fees that aren&apos;t in the Key Facts Statement, and writes the letter asking for them back.</p>
+        <div className="actions"><a className="button" href="/loan">Check a loan</a></div>
+      </section>
+
       <section className="site block any" id="any">
         <div>
           <h2>Too long to read? Hear what matters.</h2>
@@ -92,7 +98,7 @@ export default function Home() {
       </section>
 
       <footer className="site foot">
-        <p>Udaan, Dumroo, Taal and the insurance policy above are made up for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn&apos;t in its marked line.</p>
+        <p>Udaan, Dumroo, Taal and the insurance policy and loan figures above are made up for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn&apos;t in its marked line.</p>
         <p>Yaani shows evidence that someone understood. It isn&apos;t legal proof, and it never tells you whether to sign. <a href="/privacy">What Yaani reads and keeps</a></p>
       </footer>
     </>

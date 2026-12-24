@@ -22,6 +22,7 @@ After a wrong answer, Yaani goes back to the exact line, explains it, and asks a
 | Yaani website | https://yaani.angarkar.tech |
 | Summary of a page, on made-up terms | https://yaani.angarkar.tech/sample |
 | Compare what a seller said with what the paper says | https://yaani.angarkar.tech/compare |
+| What a loan really costs, with the letter to send | https://yaani.angarkar.tech/loan |
 | Chrome extension | https://yaani.angarkar.tech/yaani-extension.zip |
 
 Udaan and Dumroo are made-up companies. No money moves.
@@ -65,6 +66,7 @@ As of 24 December 2026.
 | One script tag that adds the summary to any site | Live |
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
 | Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
+| Loan cost: the true yearly rate, fees missing from the Key Facts Statement, and the letter asking for them back | Works. Code does all the sums. The Hindi and Marathi need a fluent speaker's review |
 | Check I understood, on any page | Next |
 
 **Tested on the live site:** typed passes in all three languages, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
