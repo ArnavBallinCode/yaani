@@ -433,9 +433,13 @@ Start only when both sample sites work. One engine serves the browser extension 
 | Mode | Behaviour | Result |
 |---|---|---|
 | `summary` | Speak and highlight each point | None. It never creates a token, a pass or a receipt that says "understood". |
-| `check` | The same, then one or two questions from templates, graded as in section 4 | The person sees which points they explained correctly. No token, because no website asked for one. |
+| `check` | The same, then a situation from a template with two possible terms | The person sees which term applies and its source. No token, because no website asked for one. |
 
 `check` needs at least two points. With fewer, offer the summary only.
+
+The shared panel offers one situation when two checked lines in the selected language cover distinct, supported topics. Code chooses the scenario from the source and English explanation. The person can tap the relevant term or type 1 or 2, including Devanagari digits. Acknowledgements and ambiguous choices prompt another try. A wrong choice shows the relevant line and offers a different situation. The answer stays in the panel. Opening practice pauses questions and preserves the current draft and history.
+
+On phones and desktops, `/read` accepts pasted terms. The page sends the text to the same panel after an explicit action. Editing returns to the original text, clearing discards it, and neither action puts it in a URL or browser storage.
 
 ### Questions from the person
 
