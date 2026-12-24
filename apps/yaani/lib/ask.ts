@@ -15,7 +15,7 @@ import { MAX_EARLIER, SUMMARY_LANGS, type Asked, type Earlier, type SummaryLang 
 export const MAX_QUESTION = 300;
 const MAX_QUOTES = 3;
 /** Below these scores the person sees the line without an explanation, or is told the terms do not say. */
-const SUPPORTED = 0.6;
+export const SUPPORTED = 0.6;
 const RELEVANT = 0.5;
 /** From here up, Prism has said yes. */
 const YES = 0.5;
@@ -41,10 +41,16 @@ const THEY_REFUND = /\brefund|\breimburse|\b(?:returned|repaid|paid back|credite
 const parts = (text: string) => text.split(/[.,;:!?](?=\s|$)|\bbut\b|\bhowever\b/i);
 /** True if an English explanation promises money back and its lines do not. */
 export const promisesMoneyBack = (text: string, source: string) =>
-  parts(text).some((part) => MONEY_BACK.test(part) && !NO.test(part)) && !parts(source).some((part) => THEY_REFUND.test(part) && !NO.test(part));
+  parts(text).some((part) => MONEY_BACK.test(part) && !NO.test(part)) && !parts(source).some((part) => (THEY_REFUND.test(part) || MONEY_BACK.test(part)) && !NO.test(part));
+const UP_TO = /\bup to\b|\bat most\b|\bmaximum\b/i;
+const AT_LEAST = /\bat least\b|\bminimum\b/i;
+/** True if an explanation turns an exact figure into a limit: "35%" is not "up to 35%". */
+export const addsLimit = (text: string, source: string) =>
+  (UP_TO.test(text) && !/\bup ?to\b|\bat most\b|\bmaximum\b|\bnot? (?:more|later) than\b|\bexceed|\bwithin\b/i.test(source)) ||
+  (AT_LEAST.test(text) && !/\bat least\b|\bminimum\b|\bnot? (?:less|fewer|earlier) than\b|\bor more\b/i.test(source));
 const GIVES_REASON = /\b(?:because|due to|that is why|that's why|the reason)\b/i;
 
-const IS_SUPPORTED = "Is everything the explanation says stated by the term, with nothing added, changed, calculated or reversed?";
+export const IS_SUPPORTED = "Is everything the explanation says stated by the term, with nothing added, changed, calculated or reversed?";
 
 interface Found {
   readonly quotes: readonly string[];
@@ -89,9 +95,9 @@ async function look(sarvam: Sarvam, part: string, question: string, context: Con
   return { quotes, said: null, refused: said, source, relevant, noReason };
 }
 
-/** What code can tell for itself: no number, refund or reason that the lines do not give. */
+/** What code can tell for itself: no number, limit, refund or reason that the lines do not give. */
 const isTrue = ({ title, text }: { title: string; text: string }, source: string, noReason: boolean) =>
-  numbersHold(`${title}. ${text}`, "en", source) && !promisesMoneyBack(text, source) && !(noReason && GIVES_REASON.test(text));
+  numbersHold(`${title}. ${text}`, "en", source) && !addsLimit(text, source) && !promisesMoneyBack(text, source) && !(noReason && GIVES_REASON.test(text));
 
 /** "And after 10 days?" may be answered with "10 days". Only times count, never money, and only a number that the person gave. */
 function timesIn(asked: string, question: string): string[] {
@@ -104,12 +110,12 @@ async function find(sarvam: Sarvam, text: string, question: string, context: Con
   return found.reduce((best, next) => (next && (!best || next.relevant > best.relevant) ? next : best), null);
 }
 
-/** The best answer's explanation, or its first sentence, or a plainer one written from its lines alone. Null if none passes. */
-async function sayIt(sarvam: Sarvam, { quotes, said, refused, source, noReason }: Found): Promise<Found["said"]> {
-  if (said) return said;
-  const lines = quotes.join(" ");
-  const passes = async (next: { title: string; text: string }) =>
-    isTrue(next, source, noReason) && ((await sarvam.score({ term: lines, explanation: next.text }, { supported: IS_SUPPORTED })).supported ?? 0) >= SUPPORTED;
+type Said = { readonly title: string; readonly text: string };
+
+/** A second try when an explanation fails its checks: its first sentence, or a plainer one written from the lines alone. */
+export async function sayAgain(sarvam: Sarvam, refused: Said | null, lines: string, holds: (next: Said, lines: string) => boolean): Promise<Said | null> {
+  const passes = async (next: Said) =>
+    holds(next, lines) && ((await sarvam.score({ term: lines, explanation: next.text }, { supported: IS_SUPPORTED })).supported ?? 0) >= SUPPORTED;
   // It often answers well, then adds a rule that it did not quote.
   const first = refused && /^.{12,}?[a-z)]\.(?= [A-Z])/.exec(refused.text)?.[0];
   if (first && (await passes({ title: refused.title, text: first }))) return { title: refused.title, text: first };
@@ -120,7 +126,7 @@ async function sayIt(sarvam: Sarvam, { quotes, said, refused, source, noReason }
 async function explain(sarvam: Sarvam, question: string, found: Found | null, lang: SummaryLang): Promise<Asked> {
   if (!found) return { question, quotes: [], line: null, outcome: "not_found" };
   const { quotes, source } = found;
-  const said = await sayIt(sarvam, found);
+  const said = found.said ?? (await sayAgain(sarvam, found.refused, quotes.join(" "), (next) => isTrue(next, source, found.noReason)));
   const spoken = !said ? null
     : lang === "en" ? line("en", said.title, said.text)
     : (await translate(sarvam, [{ ...said, quote: source }], lang))[0] ?? null;
