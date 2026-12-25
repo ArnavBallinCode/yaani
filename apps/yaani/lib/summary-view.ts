@@ -1,6 +1,14 @@
 // What the server tells the summary panel. Safe for the browser.
 export const SUMMARY_LANGS = ["en", "hi", "mr"] as const;
 export type SummaryLang = (typeof SUMMARY_LANGS)[number];
+/** Translated only when a person picks one. These are Sarvam's codes: Odia is "od" there and "or" everywhere else. */
+export const MORE_LANGS = ["bn", "gu", "kn", "ml", "od", "pa", "ta", "te"] as const;
+export type MoreLang = (typeof MORE_LANGS)[number];
+export type ReadLang = SummaryLang | MoreLang;
+export const READ_LANGS: readonly ReadLang[] = [...SUMMARY_LANGS, ...MORE_LANGS];
+export const isMore = (lang: ReadLang): lang is MoreLang => (MORE_LANGS as readonly string[]).includes(lang);
+/** The code a browser knows the language by. */
+export const htmlLang = (lang: ReadLang): string => (lang === "od" ? "or" : lang);
 export type SummaryKind = "page" | "selection";
 
 export interface SummaryLine {
@@ -13,8 +21,8 @@ export interface SummaryLine {
 export interface SummaryPoint {
   /** The page's own words. */
   readonly quote: string;
-  /** Null where a translation did not pass its checks. */
-  readonly lines: Readonly<Record<SummaryLang, SummaryLine | null>>;
+  /** Null where a translation did not pass its checks. Missing where nobody has asked for that language yet. */
+  readonly lines: Readonly<Record<SummaryLang, SummaryLine | null> & Partial<Record<MoreLang, SummaryLine | null>>>;
 }
 
 /** How many earlier questions go with a new one. */

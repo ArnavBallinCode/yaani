@@ -6,13 +6,13 @@ import { spendOnSummaries } from "./limits";
 import { SarvamError, type Sarvam } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { sign, signed } from "./signature";
-import { SUMMARY_LANGS, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "./summary-view";
+import { READ_LANGS, type ReadLang, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "./summary-view";
 
 export const MAX_PAGE = 150_000;
 const MAX_SELECTION = 6_000;
 const MIN_TEXT = 20;
 const CHUNK = 25_000;
-const MAX_POINTS = 5;
+export const MAX_POINTS = 5;
 /** Below these scores a point is dropped. A missing point is better than a wrong one. */
 const SUPPORTED = 0.6;
 const HARMFUL = 0.4;
@@ -151,18 +151,22 @@ export async function translate(sarvam: Sarvam, points: readonly Omit<Found, "ha
     const said = replies[i] as { title?: unknown; text?: unknown } | null;
     if (!isText(said?.title, 120) || !isText(said.text, 600) || !/[\u0900-\u097f]/.test(said.title) || !/[\u0900-\u097f]/.test(said.text)) return null;
     if (!numbersHold(`${said.title}. ${said.text}`, lang, point.quote)) return null;
-    const { same } = await sarvam.score({ english: point.text, translation: said.text }, {
-      same: "Does the translation mean the same as the English, with nothing added, left out or reversed?",
-    });
-    return same !== undefined && same >= SAME_MEANING ? line(lang, said.title, said.text) : null;
+    return (await sameMeaning(sarvam, point.text, said.text)) ? line(lang, said.title, said.text) : null;
   }));
 }
 
-export function line(lang: SummaryLang, title: string, text: string): SummaryLine {
+export async function sameMeaning(sarvam: Sarvam, english: string, translation: string): Promise<boolean> {
+  const { same } = await sarvam.score({ english, translation }, {
+    same: "Does the translation mean the same as the English, with nothing added, left out or reversed?",
+  });
+  return same !== undefined && same >= SAME_MEANING;
+}
+
+export function line(lang: ReadLang, title: string, text: string): SummaryLine {
   const clean = { title: title.trim().replace(/[.।]$/, ""), text: text.trim() };
   return { ...clean, signature: sign(lang, spoken(clean)) };
 }
-const spoken = ({ title, text }: { title: string; text: string }) => `${title}. ${text}`;
+export const spoken = ({ title, text }: { title: string; text: string }) => `${title}. ${text}`;
 
 export async function summarise({ db, sarvam, now }: Deps, input: Record<string, unknown>): Promise<Summary> {
   const { text: given, kind } = input;
@@ -217,12 +221,12 @@ export async function summarise({ db, sarvam, now }: Deps, input: Record<string,
 /** Speaks a line only if this server wrote it. */
 export async function speakLine({ db, sarvam, now }: Deps, input: Record<string, unknown>): Promise<Uint8Array<ArrayBuffer>> {
   const { lang, title, text, signature } = input;
-  if (!SUMMARY_LANGS.includes(lang as SummaryLang) || !isText(title, 120) || !isText(text, 600) || typeof signature !== "string") throw new ServiceError("bad_request", 400);
+  if (!READ_LANGS.includes(lang as ReadLang) || !isText(title, 120) || !isText(text, 600) || typeof signature !== "string") throw new ServiceError("bad_request", 400);
   const said = spoken({ title, text });
-  if (!signed(lang as SummaryLang, said, signature)) throw new ServiceError("not_allowed", 403);
+  if (!signed(lang as ReadLang, said, signature)) throw new ServiceError("not_allowed", 403);
   if (!(await spendOnSummaries(db, 1, now()))) throw new ServiceError("voice_paused", 503);
   try {
-    return await sarvam.speak(said, lang as SummaryLang);
+    return await sarvam.speak(said, lang as ReadLang);
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

@@ -178,7 +178,15 @@ button:disabled { opacity: 0.55; cursor: default; }
 .summary .bar { position: sticky; top: 0; z-index: 1; margin: -20px -22px 0; padding: 14px 22px; background: var(--paper); border-bottom: 1px solid var(--line); gap: 10px; }
 .tongues { flex: 1; display: flex; justify-content: flex-end; gap: 2px; }
 .tongues button { min-height: 44px; padding: 0 9px; border: 0; background: none; font-size: 16px; font-weight: 500; color: var(--pen); }
+.tongues select { min-height: 44px; max-width: 8.5em; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 500; color: var(--pen); cursor: pointer; }
+.tongues select[data-on] { font-weight: 700; color: var(--ink); box-shadow: inset 0 -3px var(--ink); }
+.tongues option { color: var(--ink); background: var(--paper); }
 .tongues [aria-pressed="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--ink); }
+/* A phone, and the 420px panel on a desktop, have no room for the languages beside the name and the close button. */
+@media (max-width: 459px) {
+  .summary .bar { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
+  .tongues { order: 1; flex: 1 0 100%; justify-content: space-between; margin: 0 -9px; }
+}
 .summary .stage { align-content: start; }
 .listen { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .listen svg { width: 22px; }

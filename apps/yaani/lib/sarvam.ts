@@ -1,5 +1,5 @@
 import type { Lang } from "@yaani/core";
-import type { SummaryLang } from "./summary-view";
+import type { MoreLang, ReadLang } from "./summary-view";
 import { PRISM_LABELS, type PrismLabel, type PrismResult } from "@yaani/core/server";
 
 const BASE = "https://api.sarvam.ai";
@@ -24,8 +24,10 @@ export interface Sarvam {
   chat(system: string, user: string): Promise<Record<string, unknown>>;
   /** Prism's score from 0 to 1 for each question about the given text. */
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
+  /** An English line in another language, by Mayura. Numbers stay in 0 to 9. */
+  translate(text: string, lang: MoreLang): Promise<string>;
   /** An MP3 of the text. */
-  speak(text: string, lang: SummaryLang): Promise<Uint8Array<ArrayBuffer>>;
+  speak(text: string, lang: ReadLang): Promise<Uint8Array<ArrayBuffer>>;
   /** The words on a photo or a scan, one block to a line. Empty if there are none. */
   read(file: Blob, name: string): Promise<string>;
 }
@@ -43,7 +45,11 @@ const READ_TRIES = 50;
 /** Parts of a page that hold no terms. */
 const NOT_TEXT = /image|figure|header|footer|page-number|logo|signature/i;
 
-const VOICES: Record<SummaryLang, string> = { en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance" };
+const VOICES: Record<ReadLang, string> = {
+  en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance",
+  bn: "roopa_bn_conversational", gu: "pooja_gu_customer", kn: "spoorthi_kn_customer", ml: "sreejith_ml_customer",
+  od: "ipsita_or_customer", pa: "anand_pa_customer", ta: "nila_ta_customer", te: "bindu_te_customer",
+};
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const listed = <T>(value: unknown): T[] => (Array.isArray(value) ? value : []);
 export const languageCode = (lang: Lang) => `${lang}-IN`;
@@ -125,6 +131,13 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
         if (typeof value === "number") scores[name] = value;
       }
       return scores;
+    },
+    async translate(text, lang) {
+      const { translated_text: said } = await call("/translate", () => JSON.stringify({
+        input: text, source_language_code: "en-IN", target_language_code: `${lang}-IN`, model: "mayura:v1", mode: "modern-colloquial", numerals_format: "international",
+      }));
+      if (typeof said !== "string" || !said.trim()) throw new SarvamError("failed");
+      return said.trim();
     },
     async speak(text, lang) {
       const { audios } = await call("/text-to-speech", () => JSON.stringify({

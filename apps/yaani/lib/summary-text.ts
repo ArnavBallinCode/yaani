@@ -21,6 +21,7 @@ const en = {
   privacy: "The page's text goes to Yaani and Sarvam to be read. Yaani doesn't keep it.",
   close: "Close",
   language: "Language",
+  more: "More",
   missing: "Some points aren't shown, because their translation wasn't exact enough. See them in English.",
   errors: {
     nothing_to_read: "I can't find any text to read here. Select some text and try again.",
@@ -52,6 +53,7 @@ const hi: SummaryText = {
   privacy: "पढ़ने के लिए पेज का टेक्स्ट Yaani और Sarvam को जाता है। Yaani उसे नहीं रखती।",
   close: "बंद कीजिए",
   language: "भाषा",
+  more: "और",
   missing: "कुछ बातें यहाँ नहीं दिखाई गई हैं, क्योंकि उनका अनुवाद पूरी तरह सही नहीं था। उन्हें English में देखिए।",
   errors: {
     nothing_to_read: "यहाँ पढ़ने के लिए कुछ नहीं मिला। थोड़ा टेक्स्ट चुनकर फिर कोशिश कीजिए।",
@@ -82,6 +84,7 @@ const mr: SummaryText = {
   privacy: "वाचण्यासाठी पेजवरचा मजकूर Yaani आणि Sarvam कडे जातो. Yaani तो ठेवत नाही.",
   close: "बंद करा",
   language: "भाषा",
+  more: "आणखी",
   missing: "काही गोष्टी इथे दाखवलेल्या नाहीत, कारण त्यांचं भाषांतर पुरेसं अचूक नव्हतं. त्या English मध्ये पाहा.",
   errors: {
     nothing_to_read: "इथे वाचण्यासारखं काही सापडलं नाही. थोडा मजकूर निवडून पुन्हा प्रयत्न करा.",
