@@ -42,3 +42,23 @@ On 25 December the production build passed typechecking and 1,128 automated test
 A first run on ten public pages returned 39 points. Of those, 38 quotes matched literally. The matcher normalises whitespace. A separate repeat using whitespace normalisation matched all 32 quotes returned across eight successful pages. Other requests encountered provider rate limits. This checks source matching only. Human evaluation of the explanations is outstanding.
 
 The loan journey passed at 360 pixels wide in Chrome and WebKit. The unpacked extension panel was tested with simulated responses. Real phone microphones, real speakers and fluent review of the Hindi and Marathi copy remain outstanding. Yaani provides evidence of understanding and does not certify legal compliance.
+
+## Try the smaller EMI
+
+1. Open [Compare offers](https://yaani.angarkar.tech/offers), choose the fictional example and check both sets of figures. Both offers deliver ₹76,400. B asks for ₹1,058 less each month but costs ₹6,156 more over the full term. The comparison assumes equal monthly payments with no separate charges.
+2. Open the simulator under A. Type “What if I miss three payments?” and check the count. Select the cited ₹500 charge. Total cost changes from ₹18,244 to ₹19,744 with other terms fixed. Early settlement and extensions require an actual quote.
+3. Request a waiver, edit the draft, then keep A and replace B with a revised offer. No message is sent. Only compare totals directly when the money received matches.
+4. Try [document questions](https://yaani.angarkar.tech/lens) with redacted terms. Keyword matches are a starting point and can miss conditions. Ask a follow-up and check the original lines. The pay-later form calculates cash versus instalment cost from confirmed entries.
+5. [Money records](https://yaani.angarkar.tech/savings) are optional. Potential differences are separate from user-reported refunds. Identical amounts in a category on the same day count once. Cancellation dates have no background notifications.
+
+## Reproduce the comparison checks
+
+With Chrome installed, run `YAANI_ALLOW_LOCALHOST=1 npm run build` from the repository root. From apps/yaani run `YAANI_ALLOW_LOCALHOST=1 node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000`. In another terminal at the root, install the test driver outside the checkout and run
+
+```bash
+driver=$(mktemp -d)
+npm install --prefix "$driver" playwright-core@1.66.1
+NODE_PATH="$driver/node_modules" node scripts/check-offers.cjs
+```
+
+This uses disposable Chrome contexts at 360 and 1280 pixels, including two generated text PDFs. No Sarvam calls are required for the scripted checks. Separate local checks exercised live transcription, quoted answers, a follow-up and speech playback with fictional terms. An injected prerecorded question tested microphone restart and stop in Chrome. Real phone acoustics remain untested.

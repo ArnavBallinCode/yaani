@@ -33,3 +33,27 @@ export function simulate(o: Loan, mode: Scenario, count: number | null, amount: 
   if (before + change < 0) return null;
   return { before: before / 100, after: (before + change) / 100, change: change / 100 };
 }
+
+import { readAmounts } from "@yaani/core";
+import type { SummaryLang } from "./summary-view";
+import { readLoanInput } from "./loan-input";
+
+// Never treat a rupee amount, fraction, alternative or relative extension as a term.
+export function suggestedCount(text: string, lang: SummaryLang) {
+  if (/[₹%\-]|[.,]\d|\b(?:rupees?|more|extra|by|or|rs)\b|रुप|अतिरिक्त|या |किंवा/u.test(text.toLowerCase())) return "";
+  const numbers = readAmounts(text, lang);
+  if (numbers.length !== 1) return "";
+  const n = numbers[0]!;
+  return !n.unreadable && Number.isInteger(n.value) && n.value > 0 && n.value <= 480 ? String(n.value) : "";
+}
+
+export function fixedPenalty(paper: string) {
+  const candidates = paper.split(/\r?\n/).filter((l) => /late (?:charge|fee)|missed instal|due date|penalt/i.test(l));
+  if (candidates.length !== 1) return null;
+  const line = candidates[0]!;
+  const m = /^\s*late (?:charge|fee):\s*((?:₹|Rs\.?)?\s*[\d,]+(?:\.\d{1,2})?) per missed instal{1,2}ment\.?\s*$/i.exec(
+    line,
+  );
+  const amount = m && readLoanInput(m[1]!, "en", "received");
+  return amount && amount > 0 ? { line, amount } : null;
+}

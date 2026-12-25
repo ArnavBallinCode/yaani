@@ -1,13 +1,14 @@
 "use client";
 import { useState } from "react";
 import type { Loan } from "@yaani/core";
-import { intent, simulate, type Scenario } from "@/lib/scenarios";
+import { suggestedCount, fixedPenalty, intent, simulate, type Scenario } from "@/lib/scenarios";
 import { readLoanInput } from "@/lib/loan-input";
 import { money } from "@/lib/loan-text";
 import type { SummaryLang } from "@/lib/summary-view";
 import { useRecorder } from "../widget/use-voice";
 
-export function Simulator({ loan, lang }: { loan: Loan; lang: SummaryLang }) {
+export function Simulator({ loan, lang, paper = "" }: { loan: Loan; lang: SummaryLang; paper?: string }) {
+  const penalty = fixedPenalty(paper);
   const [mode, select] = useState<Scenario>("miss"),
     [count, setCount] = useState(""),
     [amount, setAmount] = useState("");
@@ -56,8 +57,7 @@ export function Simulator({ loan, lang }: { loan: Loan; lang: SummaryLang }) {
       return;
     }
     choose(m);
-    const numbers = q.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 2406)).match(/\d+/g);
-    if (m !== "waive" && numbers?.length === 1 && !/[.,]\d|₹|%|-/.test(q)) setCount(numbers[0]!);
+    if (m !== "waive") setCount(suggestedCount(q, lang));
   }
   const failed = () => warn(tr("Voice unavailable. Type instead.", "आवाज़ उपलब्ध नहीं। लिखें।", "आवाज उपलब्ध नाही. लिहा."));
   const mic = useRecorder(async (audio) => {
@@ -79,7 +79,12 @@ export function Simulator({ loan, lang }: { loan: Loan; lang: SummaryLang }) {
   }, failed);
   const result = simulate(loan, mode, readLoanInput(count, lang, "months"), readLoanInput(amount, lang, "received"));
   return (
-    <details className="scenario">
+    <details
+      className="scenario"
+      onToggle={(e) => {
+        if (!e.currentTarget.open) mic.stop(false);
+      }}
+    >
       <summary>{tr("What if I change the plan?", "अगर योजना बदलूँ?", "योजना बदलली तर?")}</summary>
       <p>
         {tr(
@@ -129,6 +134,14 @@ export function Simulator({ loan, lang }: { loan: Loan; lang: SummaryLang }) {
         {labels[mode][2]} (₹)
         <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </label>
+      {mode === "miss" && penalty && (
+        <p>
+          <mark>{penalty.line}</mark>{" "}
+          <button className="link" onClick={() => setAmount(String(penalty.amount))}>
+            {tr("Use this fee", "यह शुल्क लें", "हे शुल्क वापरा")}
+          </button>
+        </p>
+      )}
       <p role="status">
         {result ? (
           <>

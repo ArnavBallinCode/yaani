@@ -16,6 +16,9 @@ After a wrong answer, Yaani goes back to the exact line, explains it, and asks a
 
 | What | Where |
 |---|---|
+| Compare two loan offers and try a change | https://yaani.angarkar.tech/offers |
+| Ask about paperwork or compare pay-later costs | https://yaani.angarkar.tech/lens |
+| Optional money records in this browser | https://yaani.angarkar.tech/savings |
 | Sample loan, the main demo | https://yaani.angarkar.tech/demo/loan |
 | Long agreement with a compact check before signing | https://yaani.angarkar.tech/demo/agreement |
 | Sample gym | https://yaani.angarkar.tech/demo/gym |

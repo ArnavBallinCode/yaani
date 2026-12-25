@@ -14,9 +14,18 @@ export function Conversation({ lang, text }: { lang: SummaryLang; text: string }
     [pending, wait] = useState(false),
     [loop, repeat] = useState(false);
   const panel = useRef<HTMLElement>(null);
+  const hasLine = useRef(false);
   const active = useRef(false),
     epoch = useRef(0);
-  const a = useAsk({ lang, path: "/api/v1/summary/ask", extra: () => ({ text }), sound: true, onAnswer: () => {} });
+  const a = useAsk({
+    lang,
+    path: "/api/v1/summary/ask",
+    extra: () => ({ text }),
+    sound: true,
+    onAnswer: (answer) => {
+      hasLine.current = !!answer.line;
+    },
+  });
   const mic = useRecorder(
     (audio) => void hear(audio),
     () => {
@@ -53,9 +62,11 @@ export function Conversation({ lang, text }: { lang: SummaryLang; text: string }
   async function submit(question: string) {
     const turn = epoch.current;
     wait(true);
+    hasLine.current = false;
     const end = await a.send(question);
     if (epoch.current !== turn) return;
     wait(false);
+    if (end === "shown" && hasLine.current) a.setNotice(loanText[lang].voiceDown);
     if (end === "spoken" && active.current && !document.hidden) void mic.start();
     else {
       active.current = false;
@@ -148,15 +159,6 @@ export function Conversation({ lang, text }: { lang: SummaryLang; text: string }
         </div>
       </form>
       <Answered lang={lang} busy={a.busy} asked={a.asked} notice={a.notice} />
-      {a.asked?.line && !a.speaking && !pending && (
-        <small>
-          {tr(
-            "If audio is unavailable, read the answer or type a follow-up.",
-            "आवाज़ न आए तो पढ़ें या लिखें।",
-            "आवाज न आल्यास वाचा किंवा लिहा.",
-          )}
-        </small>
-      )}
       <p>{t.limits}</p>
     </section>
   );
