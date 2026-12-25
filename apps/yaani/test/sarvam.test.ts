@@ -29,6 +29,15 @@ test.each([[403, "wrong_key"], [402, "no_credits"], [422, "failed"], [[429, "sea
   expect(sent).toHaveLength(1);
 });
 
+test("an unreadable reply is asked for once more, then it is a failure and never an empty answer", async () => {
+  const says = (content: string): [number, string] => [200, JSON.stringify({ choices: [{ message: { content } }] })];
+  const ok = fake(says("Sorry"), says('Here it is: {"points":[]}'));
+  expect(await ok.sarvam.chat("s", "u")).toEqual({ points: [] });
+  const bad = fake(says('{"points":['), says(""), says("{}"));
+  await expect(bad.sarvam.chat("s", "u")).rejects.toMatchObject({ code: "failed" });
+  expect(bad.sent).toHaveLength(2);
+});
+
 test("no key fails without a call", async () => {
   await expect(createSarvam({}).judge(input)).rejects.toMatchObject({ code: "no_key" });
 });
