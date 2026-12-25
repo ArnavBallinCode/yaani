@@ -259,6 +259,7 @@ describe("money that goes the wrong way", () => {
     ["You can cancel within 5 days of receiving the money by returning the principal.", COOLING],
     ["You will not get the processing fee of Rs. 3,600 back because it is not refundable.", FEE],
     ["You get the full Rs. 999 back.", "If you cancel within 7 days, we will refund the full fee of Rs. 999."],
+    ["You get the premium back.", "You may return the policy within 30 days and get the premium back."],
     ["You get your deposit back.", "The deposit will be returned to the customer within 30 days."],
   ])("is not seen in: %s", (text, source) => expect(promisesMoneyBack(text, source)).toBe(false));
   test("a line that is not refundable is no promise of a refund", () => expect(promisesMoneyBack("You get the fee back.", FEE)).toBe(true));

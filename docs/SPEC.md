@@ -326,6 +326,15 @@ A small hooded character explains the terms on the page itself. `embed/pen.js` d
 - **It can be interrupted.** A tap on the character, or Enter on it in the widget, stops the voice so the person can ask something. See "Questions from the person".
 - **It stays out of the way.** The note never covers the line being explained. Clicks pass through everything except the character itself, and it never changes the page's HTML. The person can pause it, mute it or hide it. With reduced motion on, it moves without animation. If it cannot load, the plain highlight still works.
 
+### Told and written
+
+A person says or types what they were told about a deal, in their own words, and gives the paper as text, a photo or a PDF. Yaani shows each promise beside the paper's own line. Nobody else is recorded, and Yaani never says that anyone lied.
+
+1. The model splits what they said into up to six promises, each with their exact words and one English sentence. Code drops any whose words they did not say, and Prism drops any whose English means something else.
+2. For each promise, the model points at up to two sentences of the paper. Code drops any that are not in the paper.
+3. Prism compares the two. `different` means the line would be an unpleasant surprise to someone who believed the promise. `same` needs the line to confirm it, almost no surprise, and every number of the promise to be in the line. Anything else is `missing`: the paper does not settle it. Surprise is tested first, so a costly exit is never called the same as "leave any time".
+4. An explanation passes the same checks as a summary, and may not add "up to" or "at least" to an exact figure. If none passes, the person sees the line alone.
+
 ### API
 
 | Route | Purpose |
@@ -341,6 +350,8 @@ A small hooded character explains the terms on the page itself. `embed/pen.js` d
 | `POST /api/v1/summary` | Up to five points from a page or selected text. Limited by size, by visitor and by a daily cap. Nothing is stored. |
 | `POST /api/v1/summary/ask` | A question about a page: `{text, question, lang, earlier}` |
 | `POST /api/v1/paper` | Reads a photo (JPEG or PNG), a scan or a PDF up to 4 MB, sent as the body, and returns `{text}`. A PDF with its own text is read without Sarvam. The file is not kept. |
+| `POST /api/v1/compare` | What a person was told, beside what the paper says: `{told, paper, lang}`. See "Told and written". |
+| `POST /api/v1/compare/told` | Turns the person's own voice into text for them to check: a form with `audio` and `lang`. The recording is not kept. |
 | `POST /api/v1/summary/speech` | Speaks one of those points. Refuses any line this server did not sign. |
 
 ```json
