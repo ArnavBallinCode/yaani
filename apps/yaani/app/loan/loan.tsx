@@ -1,4 +1,5 @@
 "use client";
+import {Actions} from "../offers/actions";
 import {Simulator} from "../offers/simulator";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -267,6 +268,7 @@ function Result({ t, lang, priced, entered, heading, isSample, sources, tracker,
       <Simulator loan={{borrowed:entered.borrowed,received:entered.received,months:entered.months,instalment:entered.instalment}} lang={lang}/>
       <LoanPractice lang={lang} {...entered} />
       <Message title={cost.unlisted ? t.askRefund : t.ask} sub={t.askSub} text={letter} copy={t.copy} copied={t.copied} />
+      <Actions lang={lang} sample={isSample} loan={{borrowed:entered.borrowed,received:entered.received,months:entered.months,instalment:entered.instalment}}/>
       <LoanReport {...{ lang, priced, entered, letter, isSample, sources, tracker }} />
       <section className="next">
         <h2>{t.next}</h2>

@@ -1,0 +1,100 @@
+"use client";
+import { useState } from "react";
+import type { Loan } from "@yaani/core";
+import type { SummaryLang } from "@/lib/summary-view";
+import { loanText, money } from "@/lib/loan-text";
+
+export function Actions({ lang, loan, sample }: { lang: SummaryLang; loan: Loan; sample: boolean }) {
+  const tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
+  const t = loanText[lang],
+    deduction = money((Math.round(loan.borrowed * 100) - Math.round(loan.received * 100)) / 100);
+  const context = [
+    sample ? t.sampleNote : "",
+    t.fields.borrowed[0] + " " + money(loan.borrowed),
+    t.fields.received[0] + " " + money(loan.received),
+    money(loan.instalment) + " × " + loan.months,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const drafts = [
+    [
+      tr("Clarify", "स्पष्टीकरण", "स्पष्टीकरण"),
+      tr(
+        `Please confirm these figures and explain the difference of ${deduction} in writing.`,
+        `कृपया इन आँकड़ों की पुष्टि करें और ${deduction} का अंतर लिखकर समझाएँ।`,
+        `कृपया आकडे तपासून ${deduction} चा फरक लेखी समजावून सांगा.`,
+      ),
+    ],
+    [
+      tr("Itemise fees", "शुल्क विवरण", "शुल्क तपशील"),
+      tr(
+        "Please list each fee, tax and deduction and the exact clause for each.",
+        "हर शुल्क, कर और कटौती की सूची और संबंधित धारा भेजें।",
+        "प्रत्येक शुल्क, कर आणि कपात यांची यादी व संबंधित कलम पाठवा.",
+      ),
+    ],
+    [
+      tr("Request a waiver", "छूट माँगें", "सवलत मागा"),
+      tr(
+        "Can you waive any fees and send the revised net amount, EMI and repayment schedule?",
+        "क्या आप शुल्क में छूट देकर नई शुद्ध राशि, किस्त और भुगतान तालिका भेज सकते हैं?",
+        "शुल्क कमी करून नवीन निव्वळ रक्कम, हप्ता आणि परतफेड वेळापत्रक पाठवाल का?",
+      ),
+    ],
+  ];
+  const [kind, choose] = useState(0),
+    [edited, set] = useState<string | null>(null),
+    [status, notify] = useState("");
+  const message = edited ?? context + "\n" + drafts[kind]![1];
+  return (
+    <details className="scenario">
+      <summary>{tr("Write to the lender", "ऋणदाता को लिखें", "कर्जदात्याला लिहा")}</summary>
+      <div className="tools">
+        {drafts.map(([name], i) => (
+          <button
+            className="link"
+            key={i}
+            aria-pressed={i === kind}
+            onClick={() => {
+              choose(i);
+              set(null);
+              notify("");
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <label>
+        {tr(
+          "Edit for WhatsApp or email. Only you send it.",
+          "WhatsApp या ईमेल के लिए बदलें। आप खुद भेजें।",
+          "WhatsApp किंवा ईमेलसाठी बदला. स्वतः पाठवा.",
+        )}
+        <textarea
+          value={message}
+          rows={6}
+          onChange={(e) => {
+            set(e.target.value);
+            notify("");
+          }}
+        />
+      </label>
+      <button
+        className="plain"
+        disabled={!message.trim()}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(message);
+            notify(t.copied);
+          } catch {
+            notify(tr("Select and copy manually.", "खुद कॉपी करें।", "स्वतः कॉपी करा."));
+          }
+        }}
+      >
+        {t.copy}
+      </button>
+      <span role="status">{status}</span>
+    </details>
+  );
+}
