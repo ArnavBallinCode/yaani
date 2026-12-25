@@ -1,4 +1,5 @@
 "use client";
+import { PayLater } from "./pay-later";
 import { useState, useEffect } from "react";
 import { readPage } from "@/lib/loan-paper";
 import { errorText } from "@/lib/ui-text";
@@ -157,6 +158,7 @@ export default function Lens() {
             {tr("Clear", "हटाएँ", "पुसा")}
           </button>
         </div>
+        {topic === 0 && <PayLater lang={lang} />}
         {error && <p role="alert">{error}</p>}
       </main>
     </div>
