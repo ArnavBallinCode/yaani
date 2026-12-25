@@ -6,7 +6,7 @@ import { line, speakLine } from "@/lib/summary";
 import { digitsHold, translateMore } from "@/lib/summary-more";
 import { summaryText } from "@/lib/summary-text";
 import { moreText } from "@/lib/summary-text-more";
-import { MORE_LANGS, READ_LANGS, SUMMARY_LANGS, type MoreLang } from "@/lib/summary-view";
+import { dirOf, hasVoice, MORE_LANGS, READ_LANGS, SUMMARY_LANGS, type MoreLang } from "@/lib/summary-view";
 
 const FEE = { title: "Fee to leave", text: "You pay Rs. 999 if you leave within 12 months." };
 const RENEW = { title: "Renews by itself", text: "You keep paying every month until you cancel." };
@@ -37,7 +37,7 @@ function setup({ says = (text: string) => TAMIL[text] ?? "", same = 0.9, down = 
 }
 const english = (...points: { title: string; text: string }[]) => points.map(({ title, text }) => line("en", title, text));
 
-describe("a summary in one of the eight other languages", () => {
+describe("a summary in one of the languages made on request", () => {
   test("translates the lines this server wrote, and each can be spoken", async () => {
     const { deps, asked, spoken } = setup();
     const { lines } = await translateMore(deps, { lang: "ta", lines: english(FEE, RENEW) });
@@ -58,6 +58,27 @@ describe("a summary in one of the eight other languages", () => {
     const { deps } = setup({ says: (said) => (said === FEE.text ? text : TAMIL[said]!) });
     const { lines } = await translateMore(deps, { lang: "ta", lines: english(FEE, RENEW) });
     expect(lines).toMatchObject([null, { title: TAMIL[RENEW.title] }]);
+  });
+
+  test.each([
+    ["as", "12 মাহৰ ভিতৰত এৰিলে আপুনি 999 টকা দিব লাগিব।", true],
+    ["as", "12 মাসের মধ্যে ছাড়লে আপনাকে 999 টাকা দিতে হবে।", false],
+    ["mai", "12 महीनाक भीतर छोड़लापर अहाँकेँ 999 टाका देबय पड़त।", true],
+    ["ur", "12 مہینوں کے اندر چھوڑنے پر آپ کو 999 روپے دینے ہوں گے۔", true],
+    ["ur", "12 महीने में छोड़ने पर 999 रुपये देने होंगे।", false],
+  ])("%s is told apart from its neighbours: %s", async (lang, text, ok) => {
+    const { deps } = setup({ says: () => text });
+    // The title has no numbers of its own, so the numbers are only in the text here.
+    const point = { title: FEE.text, text: FEE.text };
+    const { lines } = await translateMore(deps, { lang, lines: english(point) });
+    expect(lines[0] !== null).toBe(ok);
+  });
+
+  test("a language Sarvam has no voice for is never sent to be spoken", async () => {
+    const { deps, spoken } = setup();
+    expect(MORE_LANGS.filter((lang) => !hasVoice(lang))).toEqual(["as", "mai", "ur"]);
+    for (const lang of ["as", "mai", "ur"] as const) await expect(speakLine(deps, { lang, ...line(lang, "a", "b") })).rejects.toMatchObject({ code: "bad_request" });
+    expect(spoken).toEqual([]);
   });
 
   test("a line whose meaning changed is not shown", async () => {
@@ -102,6 +123,8 @@ describe("a summary in one of the eight other languages", () => {
 test.each([
   ["the same digits in another order", "Pay Rs. 3,600 in 5 days.", "5 நாட்களில் ரூ. 3600", true],
   ["the language's own digits", "Pay Rs. 999.", "৯৯৯ টাকা দিন", true],
+  ["Urdu's digits", "Pay Rs. 3,600 at 2.5%.", "۳٬۶۰۰ روپے ۲٫۵٪", true],
+  ["Devanagari digits", "Pay Rs. 999.", "९९९ टाका", true],
   ["a decimal", "2.5% a month", "மாதம் 2.5%", true],
   ["a moved decimal point", "2.5% a month", "மாதம் 25%", false],
   ["a percentage turned into rupees", "2% a month", "மாதம் ₹2", false],
@@ -124,6 +147,9 @@ test("Mayura and Bulbul are asked in the chosen language, with Sarvam's own code
   await sarvam.speak("ନମସ୍କାର", "od");
   expect(sent[0]).toMatchObject({ url: "https://api.sarvam.ai/translate", body: { input: "Hello", source_language_code: "en-IN", target_language_code: "od-IN", model: "mayura:v1", numerals_format: "international" } });
   expect(sent[1]!.body).toMatchObject({ target_language_code: "od-IN", speaker: "ipsita_or_customer" });
+  // Mayura does not know these three. Sarvam Translate does, and only in its formal style.
+  for (const lang of ["as", "mai", "ur"] as const) await sarvam.translate("Hello", lang);
+  expect(sent.slice(2).map(({ body }) => [body.target_language_code, body.model, body.mode])).toEqual(["as", "mai", "ur"].map((lang) => [`${lang}-IN`, "sarvam-translate:v1", "formal"]));
 });
 
 test("a translation that did not come back is a failure, never an empty line", async () => {
@@ -137,21 +163,32 @@ describe("the panel's own words", () => {
   const SCRIPT: Record<MoreLang, RegExp> = {
     bn: /\p{Script=Bengali}/u, gu: /\p{Script=Gujarati}/u, kn: /\p{Script=Kannada}/u, ml: /\p{Script=Malayalam}/u,
     od: /\p{Script=Oriya}/u, pa: /\p{Script=Gurmukhi}/u, ta: /\p{Script=Tamil}/u, te: /\p{Script=Telugu}/u,
+    as: /\p{Script=Bengali}/u, mai: /\p{Script=Devanagari}/u, ur: /\p{Script=Arabic}/u,
   };
 
-  test("ten Indian languages and English can be read", () => {
+  test("thirteen Indian languages and English can be read", () => {
     expect(READ_LANGS).toEqual([...SUMMARY_LANGS, ...MORE_LANGS]);
-    expect(new Set(READ_LANGS).size).toBe(11);
+    expect(new Set(READ_LANGS).size).toBe(14);
   });
 
   test.each(MORE_LANGS)("%s has every phrase, in its own script and no other, with its blanks kept", (lang) => {
     const theirs = new Map(flat(moreText[lang]));
-    const others = MORE_LANGS.filter((other) => other !== lang).map((other) => SCRIPT[other]);
+    const others = Object.values(SCRIPT).filter((script) => script.source !== SCRIPT[lang].source);
     for (const [path, words] of flat(summaryText.en)) {
       const said = theirs.get(path);
       expect(said, path).toMatch(SCRIPT[lang]);
-      expect(others.some((script) => script.test(said!)) || /\p{Script=Devanagari}/u.test(said!.replace(/[।॥]/g, "")), path).toBe(false);
+      expect(others.some((script) => script.test(said!.replace(/[।॥]/g, ""))), path).toBe(false);
       expect(said!.includes("{n}"), path).toBe(words.includes("{n}"));
     }
+  });
+
+  test("Assamese and Bengali each use their own letter for r", () => {
+    expect(JSON.stringify(moreText.as)).not.toMatch(/\u09b0/);
+    expect(JSON.stringify(moreText.bn)).not.toMatch(/\u09f0/);
+  });
+
+  test("a language without a voice says so, and only Urdu runs right to left", () => {
+    for (const lang of MORE_LANGS) expect(Boolean(moreText[lang].noVoice), lang).toBe(!hasVoice(lang));
+    expect(READ_LANGS.filter((lang) => dirOf(lang) === "rtl")).toEqual(["ur"]);
   });
 });

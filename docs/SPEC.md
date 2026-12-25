@@ -352,7 +352,7 @@ A person says or types what they were told about a deal, in their own words, and
 | `POST /api/v1/paper` | Reads a photo (JPEG or PNG), a scan or a PDF up to 4 MB, sent as the body, and returns `{text}`. A PDF with its own text is read without Sarvam. The file is not kept. |
 | `POST /api/v1/compare` | What a person was told, beside what the paper says: `{told, paper, lang}`. See "Told and written". |
 | `POST /api/v1/compare/told` | Turns the person's own voice into text for them to check: a form with `audio` and `lang`. The recording is not kept. |
-| `POST /api/v1/summary/translate` | `{lang, lines}`: up to five of those points in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil or Telugu. Takes only English lines this server signed, so it cannot be used to translate anything else. |
+| `POST /api/v1/summary/translate` | `{lang, lines}`: up to five of those points in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu, Assamese, Maithili or Urdu. Takes only English lines this server signed, so it cannot be used to translate anything else. |
 | `POST /api/v1/summary/speech` | Speaks one of those points. Refuses any line this server did not sign. |
 
 ```json
@@ -388,7 +388,7 @@ Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December
 | [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) `saaras:v4` | Hears answers | Up to 30 seconds per request. `transcribe` and `codemix` write digits; `verbatim` and `translit` write words. |
 | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) `bulbul:v4-flash` | Speaks | Set the model, because the default is v3. 2,500 characters per request. 11 languages. |
 | [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) `sarvam-prism` | Judges meaning | Do not send `temperature`, `max_tokens` or `stream`; they return 422. |
-| Translate `mayura:v1` | Summaries of any page, in eight languages | 1,000 characters per request. Not used for grading. |
+| Translate `mayura:v1`, `sarvam-translate:v1` | Summaries of any page, in eight languages and in three more | 1,000 characters per request. Not used for grading. |
 | Sarvam 105B `sarvam-105b` | Finds terms on a page | Validate its output in code |
 | Document AI | P2: reads PDFs | Runs as a background job |
 
@@ -408,7 +408,7 @@ Start only when both sample sites work. One engine serves the browser extension 
 4. Code drops any item with a number that is not in its quote, or that is a different kind of number, such as ₹2 for 2%.
 5. Ask Prism whether the line supports the sentence. If it does not, 105B explains the line once more without seeing the rest of the page, because the first try often borrows from the next sentence. Drop the item if that fails too.
 6. Translate the sentence into Hindi and Marathi. Code checks the numbers and Prism checks the meaning. A translation that fails is not shown.
-   Eight more languages are made only when a person picks one, so nobody pays for a language that is not read: Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu. Mayura translates the checked English line. Our amount reader does not know number words in these languages, so code compares digits instead: a line with a number missing, added or changed is not shown, and neither is one whose amount is partly in words, such as "5 lakh". Prism checks the meaning (`lib/summary-more.ts`). If Sarvam fails, the panel says so and offers to try again. Questions to Yaani work only in English, Hindi and Marathi so far, and the panel says that too.
+   Eleven more languages are made only when a person picks one, so nobody pays for a language that is not read. Mayura translates the checked English line into Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu. Sarvam Translate does Assamese, Maithili and Urdu, which can be read but not heard, because Bulbul has no voice for them; the panel says so. Sarvam supports neither Bhojpuri nor Haryanvi, so they are not offered. Our amount reader does not know number words in these languages, so code compares digits instead: a line with a number missing, added or changed is not shown, and neither is one whose amount is partly in words, such as "5 lakh". Prism checks the meaning (`lib/summary-more.ts`). If Sarvam fails, the panel says so and offers to try again. Questions to Yaani work only in English, Hindi and Marathi so far, and the panel says that too.
 7. Show the points as "Read automatically. Check the highlighted line."
 8. If no point is left, say that no clear money terms were found. That does not mean there are none.
 

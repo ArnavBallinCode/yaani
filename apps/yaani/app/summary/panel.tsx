@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { summaryText, type SummaryText } from "@/lib/summary-text";
 import { moreText } from "@/lib/summary-text-more";
-import { htmlLang, isMore, MORE_LANGS, READ_LANGS, SUMMARY_LANGS, type MoreLang, type ReadLang, type Summary, type SummaryKind, type SummaryLine } from "@/lib/summary-view";
+import { dirOf, hasVoice, htmlLang, isMore, MORE_LANGS, READ_LANGS, SUMMARY_LANGS, type MoreLang, type ReadLang, type Summary, type SummaryKind, type SummaryLine } from "@/lib/summary-view";
 import { Ask } from "../widget/ask";
 import { usePlayer } from "../widget/use-voice";
 
 const NAMES: Record<ReadLang, string> = {
   en: "English", hi: "हिन्दी", mr: "मराठी",
-  bn: "বাংলা", gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", od: "ଓଡ଼ିଆ", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்", te: "తెలుగు",
+  bn: "বাংলা", gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", od: "ଓଡ଼ିଆ", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்", te: "తెలుగు", as: "অসমীয়া", mai: "मैथिली", ur: "اردو",
 };
 const SAVED = "yaani-language";
 
@@ -93,15 +93,18 @@ export function SummaryPanel({ parent }: { parent: string }) {
     const mine = turn.current;
     setVoiceDown(false);
     const lines = linesIn(summary, as);
-    for (let i = from; i < (to ?? lines.length); i++) {
+    // Without a voice there is nothing to wait for, so only the first line is marked. A tap marks another.
+    const end = hasVoice(as) ? (to ?? lines.length) : Math.min(from + 1, lines.length);
+    for (let i = from; i < end; i++) {
       const { line, quote } = lines[i]!;
       setActive(i);
       tell({ type: "quote", quote, title: line.title, lang: htmlLang(as) });
+      if (!hasVoice(as)) return;
       const next = lines[i + 1];
       const url = await clip(line, as);
       if (turn.current !== mine) return;
       if (!url) return setVoiceDown(true);
-      if (next && i + 1 < (to ?? lines.length)) void clip(next.line, as);
+      if (next && i + 1 < end) void clip(next.line, as);
       // False when the browser wants a tap first. The Listen button is there for that.
       if (!(await play([url])) || turn.current !== mine) return;
     }
@@ -179,8 +182,8 @@ export function SummaryPanel({ parent }: { parent: string }) {
   const selection = state.is === "done" && state.summary.kind === "selection";
   const translating = state.is === "done" && isUnread(state.summary, lang);
   return (
-    <main className="widget summary" lang={htmlLang(lang)}>
-      <header className="bar">
+    <main className="widget summary" lang={htmlLang(lang)} dir={dirOf(lang)}>
+      <header className="bar" dir="ltr">
         <span className="wordmark" aria-label="Yaani"><mark>yaani</mark></span>
         <div className="tongues" role="group" aria-label={t.language}>
           {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} onClick={() => choose(code)}>{NAMES[code]}</button>)}
@@ -233,12 +236,13 @@ export function SummaryPanel({ parent }: { parent: string }) {
             {state.summary.points.length === 0 ? (selection ? t.noneSelection : t.none) : selection ? t.selection : (lines.length || state.summary.points.length) === 1 ? t.page.one : t.page.many.replace("{n}", String(lines.length || state.summary.points.length))}
           </h1>
           {state.summary.points.length === 0 && <p className="body">{selection ? t.noneSelectionSub : t.noneSub}</p>}
-          {lines.length > 0 && (
+          {lines.length > 0 && hasVoice(lang) && (
             <button className="primary listen" onClick={() => { if (player.speaking) quiet(); else { unlock(); void speak(state.summary, lang, 0); } }}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{player.speaking ? <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /> : <path d="M8 5v14l11-7z" fill="currentColor" />}</svg>
               {player.speaking ? t.stop : t.listen}
             </button>
           )}
+          {lines.length > 0 && more?.noVoice && <p className="note">{more.noVoice}</p>}
           {voiceDown && <p className="note" role="status">{t.errors.voice}</p>}
           <ol className="points">
             {lines.map(({ quote, line }, i) => (
@@ -248,7 +252,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
                   <span>{line.text}</span>
                 </button>
                 {i === active && (
-                  <figure className="quote"><figcaption>{t.line}</figcaption><blockquote lang="und"><mark>{quote}</mark></blockquote></figure>
+                  <figure className="quote"><figcaption>{t.line}</figcaption><blockquote lang="und" dir="auto"><mark>{quote}</mark></blockquote></figure>
                 )}
               </li>
             ))}

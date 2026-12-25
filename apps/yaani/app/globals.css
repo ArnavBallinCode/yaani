@@ -188,15 +188,17 @@ button:disabled { opacity: 0.55; cursor: default; }
   .tongues { order: 1; flex: 1 0 100%; justify-content: space-between; margin: 0 -9px; }
 }
 .summary .stage { align-content: start; }
+/* Urdu letters join, so they must not be pulled together, and they need more height. */
+.summary .ask:lang(ur) { letter-spacing: 0; line-height: 1.5; }
 .listen { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .listen svg { width: 22px; }
 .points { list-style: none; counter-reset: point; margin: 0; padding: 0; }
 .points li { counter-increment: point; border-top: 1px solid var(--line); }
-.points li > button { position: relative; display: grid; gap: 4px; width: 100%; padding: 16px 0 16px 38px; border: 0; background: none; text-align: left; font-size: 18px; line-height: 1.5; }
-.points li > button::before { content: counter(point); position: absolute; left: 0; top: 14px; font-size: 22px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
+.points li > button { position: relative; display: grid; gap: 4px; width: 100%; padding-block: 16px; padding-inline: 38px 0; border: 0; background: none; text-align: start; font-size: 18px; line-height: 1.5; }
+.points li > button::before { content: counter(point); position: absolute; inset-inline-start: 0; top: 14px; font-size: 22px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
 .points [data-now] > button::before { color: var(--ink); }
 .points strong { font-size: 20px; line-height: 1.3; font-weight: 650; }
-.points .quote { margin: 0 0 18px 38px; padding: 0; border: 0; gap: 4px; }
+.points .quote { margin-block: 0 18px; margin-inline: 38px 0; padding: 0; border: 0; gap: 4px; }
 .points .quote blockquote { max-height: 11em; overflow: auto; overflow-wrap: anywhere; }
 .small { display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--soft); align-self: end; }
 .scan { display: grid; gap: 12px; }

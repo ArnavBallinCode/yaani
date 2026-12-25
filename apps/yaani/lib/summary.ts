@@ -6,7 +6,7 @@ import { spendOnSummaries } from "./limits";
 import { SarvamError, type Sarvam } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { sign, signed } from "./signature";
-import { READ_LANGS, type ReadLang, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "./summary-view";
+import { hasVoice, READ_LANGS, type ReadLang, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "./summary-view";
 
 export const MAX_PAGE = 150_000;
 const MAX_SELECTION = 6_000;
@@ -220,13 +220,14 @@ export async function summarise({ db, sarvam, now }: Deps, input: Record<string,
 
 /** Speaks a line only if this server wrote it. */
 export async function speakLine({ db, sarvam, now }: Deps, input: Record<string, unknown>): Promise<Uint8Array<ArrayBuffer>> {
-  const { lang, title, text, signature } = input;
-  if (!READ_LANGS.includes(lang as ReadLang) || !isText(title, 120) || !isText(text, 600) || typeof signature !== "string") throw new ServiceError("bad_request", 400);
+  const { title, text, signature } = input;
+  const lang = READ_LANGS.find((code) => code === input.lang);
+  if (!lang || !hasVoice(lang) || !isText(title, 120) || !isText(text, 600) || typeof signature !== "string") throw new ServiceError("bad_request", 400);
   const said = spoken({ title, text });
-  if (!signed(lang as ReadLang, said, signature)) throw new ServiceError("not_allowed", 403);
+  if (!signed(lang, said, signature)) throw new ServiceError("not_allowed", 403);
   if (!(await spendOnSummaries(db, 1, now()))) throw new ServiceError("voice_paused", 503);
   try {
-    return await sarvam.speak(said, lang as ReadLang);
+    return await sarvam.speak(said, lang);
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

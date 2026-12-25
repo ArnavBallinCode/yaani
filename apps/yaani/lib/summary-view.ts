@@ -2,11 +2,16 @@
 export const SUMMARY_LANGS = ["en", "hi", "mr"] as const;
 export type SummaryLang = (typeof SUMMARY_LANGS)[number];
 /** Translated only when a person picks one. These are Sarvam's codes: Odia is "od" there and "or" everywhere else. */
-export const MORE_LANGS = ["bn", "gu", "kn", "ml", "od", "pa", "ta", "te"] as const;
+export const MORE_LANGS = ["bn", "gu", "kn", "ml", "od", "pa", "ta", "te", "as", "mai", "ur"] as const;
 export type MoreLang = (typeof MORE_LANGS)[number];
 export type ReadLang = SummaryLang | MoreLang;
 export const READ_LANGS: readonly ReadLang[] = [...SUMMARY_LANGS, ...MORE_LANGS];
 export const isMore = (lang: ReadLang): lang is MoreLang => (MORE_LANGS as readonly string[]).includes(lang);
+/** Sarvam can write these but has no voice for them, so they are only read. */
+const SILENT_LANGS = ["as", "mai", "ur"] as const;
+export type SpokenLang = Exclude<ReadLang, (typeof SILENT_LANGS)[number]>;
+export const hasVoice = (lang: ReadLang): lang is SpokenLang => !(SILENT_LANGS as readonly string[]).includes(lang);
+export const dirOf = (lang: ReadLang): "ltr" | "rtl" => (lang === "ur" ? "rtl" : "ltr");
 /** The code a browser knows the language by. */
 export const htmlLang = (lang: ReadLang): string => (lang === "od" ? "or" : lang);
 export type SummaryKind = "page" | "selection";
