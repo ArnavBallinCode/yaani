@@ -78,3 +78,9 @@
 .next { display: grid; gap: 8px; margin-top: 20px; max-width: 40em; }
 @media (min-width: 700px) { .numbers { grid-template-columns: 1fr 1fr; } .numbers .all, .numbers .go { grid-column: 1 / -1; } }
 @media (min-width: 900px) { .split { grid-template-columns: 5fr 7fr; } }
+
+.scenario { width: 100%; border-top: 1px solid var(--line); padding-block: 16px; }
+.scenario summary { cursor: pointer; color: var(--pen); font-weight: 600; }
+.scenario > :not(summary) { margin-top: 16px; }
+.scenario label { display: grid; gap: 6px; }
+.scenario input, .scenario select { width: 100%; min-width: 0; background: var(--paper); font: inherit; border: 1px solid var(--ink); padding: 10px; border-radius: 10px; }
