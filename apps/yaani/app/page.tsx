@@ -83,7 +83,7 @@ export default function Home() {
         <div>
           <h2>Too long to read? Hear what matters.</h2>
           <p className="sub">Yaani reads the page you&apos;re on and tells you up to five things that could cost you money or make it hard to leave, in English, Hindi or Marathi. It marks the exact line for each one. Select any part to have just that explained.</p>
-          <div className="actions"><a className="button" href="/read">Paste your own terms</a><a className="button second" href="/sample">Try it on sample terms</a></div>
+          <div className="actions"><a className="button" href="/read">Paste your own terms</a><a className="button second" href="/lens">Scan and ask</a><a className="button second" href="/sample">Try it on sample terms</a></div>
         </div>
         <div className="ways">
           <h3>Your own site</h3>
