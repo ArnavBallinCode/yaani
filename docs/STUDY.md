@@ -15,3 +15,13 @@ This is a **study protocol**. It contains no participant results. The [exercise]
 Count one completed pair per consenting participant. Exclude test runs and repeated attempts. Record dropouts as a count only, with permission. Do not infer unique people from downloads. Keep no contact details or individual files after tallying. Do not publish participant files or small groups that might identify someone.
 
 For each topic, report how many answered correctly before and after out of the same number of pairs. Keep “unsure” separate from incorrect. Report how many improved, stayed the same or declined out of three, median time on each sheet, how many needed help, and how many completed both sheets independently. State both order counts and any unevenness, failures or missing data. A small volunteer sample, multiple-choice guessing, reading practice and differences between sheets can all affect these results.
+
+## Tally consented summaries offline
+
+Keep the files outside the repository. Remove trial runs, copies and repeat attempts before running the command. The script catches repeated file references but cannot tell whether two files came from the same person.
+
+```sh
+node scripts/tally-study.mjs /private/consented/*.json
+```
+
+Use `--dropouts N` before the paths only if you recorded that count with permission. The script validates every pair before printing any aggregate. Check the group size before sharing results and delete the individual files after tallying.
