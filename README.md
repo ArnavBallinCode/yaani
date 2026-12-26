@@ -69,6 +69,7 @@ All of these calls are in [`apps/yaani/lib/sarvam.ts`](apps/yaani/lib/sarvam.ts)
 | | Hear what could cost you, in English or 13 Indian languages | [/read](https://yaani.angarkar.tech/read) |
 | | Compare two loan offers | [/offers](https://yaani.angarkar.tech/offers) |
 | | Ask questions about rent, insurance, gym or card terms | [/lens](https://yaani.angarkar.tech/lens) |
+| | Practise with a pushy, made-up loan agent, and find the three costs it hides until you ask | [/practice](https://yaani.angarkar.tech/practice) |
 | After you sign | What a loan really costs, with the letter to send | [/loan](https://yaani.angarkar.tech/loan) |
 | | Days left to cancel, with the last safe day for your calendar | [/cancel](https://yaani.angarkar.tech/cancel) |
 | | Money records kept in your browser | [/savings](https://yaani.angarkar.tech/savings) |
@@ -125,6 +126,7 @@ Every company in these pictures is made up.
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
 | Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
 | On that page, Dictate tidies what you say, and a second AI model reads the paper again before Yaani says that a promise isn't in it | Live. Tried once with real Sarvam answers and a computer voice |
+| Practise with a made-up loan agent | Typing works with a fixed script, and code decides which questions were asked. The voice call is built but switched off: it hasn't been tried with Sarvam yet. [How to set it up](docs/PRACTICE-CALL.md). The Hindi and Marathi need a fluent speaker's review |
 | Find the line that lets you cancel, count the days left and add the last safe day to a calendar | Code reads the line and counts the days. It uses the strictest count, and leaves out anything unclear. The Hindi and Marathi need a fluent speaker's review |
 | Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
 | Check I understood on a page or pasted terms | Available when two distinct terms support a clear question in the chosen language |

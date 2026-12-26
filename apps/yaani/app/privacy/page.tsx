@@ -23,6 +23,10 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
   ["What a loan costs", [
     "The numbers you type go to Yaani's server, which works out the cost and doesn't keep them. If you press Listen, the sentences with those numbers go to Sarvam AI to be spoken. The letter is written on your own screen, and your name and loan number are yours to add after copying it.",
   ]],
+  ["The practice call", [
+    "In a voice practice call, your voice goes straight from your browser to Sarvam AI, which plays the made-up loan agent. Sarvam may keep a recording and a transcript. Don't say your name, phone number or bank details. Yaani's server doesn't receive or keep either one.",
+    "When you practise by typing, what you type stays in your browser.",
+  ]],
   ["Checks on a company's page", [
     "When you answer by voice, the recording goes to Sarvam AI to be turned into text. Yaani doesn't keep the recording, and doesn't keep what you said or typed. If you ask a question of your own, it goes to Sarvam AI with the terms, and Yaani doesn't keep it.",
     "Yaani saves your progress so the check can finish: which step you're on, your guess and how many tries each question took. It doesn't hold your words, and it can't be opened after two hours.",
@@ -57,7 +61,7 @@ export default function PrivacyPage() {
           {lines.map((line) => <p key={line}>{line}</p>)}
         </section>
       ))}
-      <p className="fine">Last changed on 25 December 2026.</p>
+      <p className="fine">Last changed on 26 December 2026.</p>
     </main>
   );
 }

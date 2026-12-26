@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.15",
+    "@sarvam/voice-agents-sdk": "0.0.42",
     "@yaani/core": "*",
     "next": "^16.5.3",
     "react": "^19.3.1",

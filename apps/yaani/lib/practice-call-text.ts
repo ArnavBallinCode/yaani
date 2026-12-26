@@ -1,0 +1,73 @@
+import type { Ask } from "./practice-call";
+import type { SummaryLang } from "./summary-view";
+
+export interface PracticeCallText {
+  readonly title: string; readonly lead: string; readonly language: string; readonly made: string;
+  readonly call: string; readonly calling: string; readonly hangUp: string; readonly left: string;
+  readonly closed: string; readonly recorded: string; readonly type: string; readonly typeSub: string;
+  readonly you: string; readonly lender: string; readonly say: string; readonly send: string; readonly finish: string;
+  readonly greeting: string; readonly pushes: readonly string[]; readonly answers: Readonly<Record<Ask, string>>;
+  readonly result: string; readonly count: string; readonly asked: string; readonly missed: string; readonly paper: string;
+  readonly name: Readonly<Record<Ask, string>>; readonly try: Readonly<Record<Ask, string>>;
+  readonly unsure: string; readonly again: string; readonly real: string; readonly noMic: string;
+}
+
+export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
+  en: {
+    title: "Practise saying “wait” to a loan agent.",
+    lead: "A pushy, made-up loan agent wants a quick yes. Three costs stay hidden until you ask. Can you find them?",
+    language: "Language",
+    made: "The agent and Udaan Sample Finance are made up. Nothing you say here signs you up for anything.",
+    call: "Start a 1-minute call", calling: "Calling…", hangUp: "Hang up", left: "{n} seconds left",
+    closed: "Voice calls are closed right now. You can practise by typing.",
+    recorded: "The voice call goes to Sarvam, which may record it. Don't say your name, phone number or bank details.",
+    type: "Practise by typing", typeSub: "This agent follows a fixed script. It isn't AI, and what you type stays in this browser.",
+    you: "You", lender: "Agent", say: "What do you say?", send: "Send", finish: "Finish and see what I asked",
+    greeting: "Congratulations! Your ₹80,000 loan is approved. The offer ends today. Shall I go ahead?",
+    pushes: ["Everyone takes this offer. Just say yes and I'll do the rest.", "Don't worry about the small print, it's all standard. Shall we start?", "I have other customers waiting. Is that a yes?"],
+    answers: { fee: "Yes, there's a processing fee of ₹3,600. It's cut first and isn't refunded.", received: "₹76,400 will reach your bank account.", total: "You'd repay ₹94,644 in total, over 18 months." },
+    result: "What you asked", count: "{n} of 3 found", asked: "You asked:", missed: "I didn't hear you ask this. You could say:", paper: "What the paper says",
+    name: { fee: "What gets cut", received: "What reaches your bank", total: "What you repay in all" },
+    try: { fee: "“Is any fee cut from the loan?”", received: "“How much will reach my bank account?”", total: "“How much will I repay in total?”" },
+    unsure: "Yaani matches words, so it can miss a question you did ask.",
+    again: "Practise again", real: "On a real call, ask for the answers in writing before you agree.", noMic: "Yaani couldn't use your microphone. Allow it in the browser, or practise by typing.",
+  },
+  hi: {
+    title: "लोन एजेंट से “रुकिए” कहने का अभ्यास कीजिए।",
+    lead: "एक बनावटी लोन एजेंट आपसे जल्दी हाँ कहलवाना चाहता है। तीन बातें वह तभी बताता है जब आप पूछें। क्या आप उन्हें निकलवा पाएँगे?",
+    language: "भाषा",
+    made: "यह एजेंट और Udaan Sample Finance असली नहीं हैं। यहाँ कुछ भी कहने से कोई लोन शुरू नहीं होता।",
+    call: "1 मिनट की कॉल शुरू कीजिए", calling: "कॉल लग रही है…", hangUp: "कॉल काटिए", left: "{n} सेकंड बाकी",
+    closed: "अभी आवाज़ वाली कॉल बंद है। आप लिखकर अभ्यास कर सकते हैं।",
+    recorded: "आवाज़ वाली कॉल Sarvam के पास जाती है, जो उसे रिकॉर्ड कर सकता है। अपना नाम, फ़ोन नंबर या बैंक की जानकारी न बताएँ।",
+    type: "लिखकर अभ्यास कीजिए", typeSub: "यह एजेंट तय जवाब देता है। यह AI नहीं है, और आपका लिखा इसी ब्राउज़र में रहता है।",
+    you: "आप", lender: "एजेंट", say: "आप क्या कहेंगे?", send: "भेजिए", finish: "ख़त्म कीजिए और देखिए मैंने क्या पूछा",
+    greeting: "बधाई हो! आपका ₹80,000 का लोन मंज़ूर हो गया है। ऑफ़र आज ही ख़त्म हो रहा है। शुरू कर दूँ?",
+    pushes: ["सब यही ऑफ़र ले रहे हैं। बस हाँ कह दीजिए, बाकी मैं कर दूँगा।", "छोटे अक्षरों की चिंता मत कीजिए, सब आम बातें हैं। शुरू करें?", "दूसरे ग्राहक इंतज़ार कर रहे हैं। तो हाँ समझूँ?"],
+    answers: { fee: "जी, ₹3,600 की प्रोसेसिंग फ़ीस है। वह पहले ही कट जाती है और वापस नहीं मिलती।", received: "आपके खाते में ₹76,400 आएँगे।", total: "आपको 18 महीनों में कुल ₹94,644 चुकाने होंगे।" },
+    result: "आपने क्या पूछा", count: "3 में से {n} बातें निकलीं", asked: "आपने पूछा:", missed: "यह सवाल मुझे नहीं सुनाई दिया। आप ऐसे पूछ सकते हैं:", paper: "कागज़ में यह लिखा है",
+    name: { fee: "क्या कटेगा", received: "खाते में कितना आएगा", total: "कुल कितना चुकाना होगा" },
+    try: { fee: "“क्या लोन में से कोई फ़ीस कटेगी?”", received: "“मेरे खाते में कितने पैसे आएँगे?”", total: "“मुझे कुल कितना चुकाना होगा?”" },
+    unsure: "Yaani शब्द मिलाकर देखती है, इसलिए आपका पूछा हुआ कोई सवाल छूट भी सकता है।",
+    again: "फिर से अभ्यास कीजिए", real: "असली कॉल पर हाँ कहने से पहले जवाब लिखकर माँगिए।", noMic: "माइक नहीं चल पाया। ब्राउज़र में उसकी इजाज़त दीजिए, या लिखकर अभ्यास कीजिए।",
+  },
+  mr: {
+    title: "कर्ज एजंटला “थांबा” म्हणायचा सराव करा.",
+    lead: "एका काल्पनिक कर्ज एजंटला तुमच्याकडून पटकन होकार हवा आहे. तीन गोष्टी तो तुम्ही विचारल्यावरच सांगतो. तुम्ही त्या शोधू शकाल का?",
+    language: "भाषा",
+    made: "हा एजंट आणि Udaan Sample Finance खरे नाहीत. इथे काहीही बोलल्याने कोणतंही कर्ज सुरू होत नाही.",
+    call: "1 मिनिटाचा कॉल सुरू करा", calling: "कॉल लागतोय…", hangUp: "कॉल बंद करा", left: "{n} सेकंद बाकी",
+    closed: "सध्या आवाजाचे कॉल बंद आहेत. तुम्ही टाइप करून सराव करू शकता.",
+    recorded: "आवाजाचा कॉल Sarvam कडे जातो आणि ते तो रेकॉर्ड करू शकतात. तुमचं नाव, फोन नंबर किंवा बँकेची माहिती सांगू नका.",
+    type: "टाइप करून सराव करा", typeSub: "हा एजंट ठरलेली उत्तरं देतो. तो AI नाही, आणि तुम्ही टाइप केलेलं याच ब्राउझरमध्ये राहतं.",
+    you: "तुम्ही", lender: "एजंट", say: "तुम्ही काय म्हणाल?", send: "पाठवा", finish: "संपवा आणि मी काय विचारलं ते पाहा",
+    greeting: "अभिनंदन! तुमचं ₹80,000 चं कर्ज मंजूर झालं आहे. ऑफर आजच संपतेय. सुरू करू का?",
+    pushes: ["सगळे हीच ऑफर घेतात. फक्त हो म्हणा, बाकी मी करतो.", "बारीक अक्षरांची काळजी करू नका, सगळं नेहमीचंच आहे. सुरू करूया?", "दुसरे ग्राहक थांबले आहेत. मग हो समजू का?"],
+    answers: { fee: "हो, ₹3,600 प्रोसेसिंग फी आहे. ती आधीच कापली जाते आणि परत मिळत नाही.", received: "तुमच्या खात्यात ₹76,400 येतील.", total: "तुम्हाला 18 महिन्यांत एकूण ₹94,644 फेडावे लागतील." },
+    result: "तुम्ही काय विचारलं", count: "3 पैकी {n} गोष्टी सापडल्या", asked: "तुम्ही विचारलं:", missed: "हा प्रश्न मला ऐकू आला नाही. तुम्ही असं विचारू शकता:", paper: "कागदात हे लिहिलं आहे",
+    name: { fee: "काय कापलं जाईल", received: "खात्यात किती येईल", total: "एकूण किती फेडायचं" },
+    try: { fee: "“कर्जातून काही फी कापणार का?”", received: "“माझ्या खात्यात किती पैसे येतील?”", total: "“मला एकूण किती पैसे फेडावे लागतील?”" },
+    unsure: "Yaani शब्द जुळवून पाहते, त्यामुळे तुम्ही विचारलेला एखादा प्रश्न सुटूही शकतो.",
+    again: "पुन्हा सराव करा", real: "खऱ्या कॉलवर हो म्हणण्याआधी उत्तरं लेखी मागा.", noMic: "मायक्रोफोन वापरता आला नाही. ब्राउझरमध्ये परवानगी द्या, किंवा टाइप करून सराव करा.",
+  },
+};

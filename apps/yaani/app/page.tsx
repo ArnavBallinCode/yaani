@@ -66,6 +66,7 @@ export default function Home() {
               <li><a href="/compare">They promised. What does the paper say?</a><p>Say what you were told and add a photo of the paper. See each promise beside its line.</p></li>
               <li><a href="/read">Hear what could cost you</a><p>Paste any terms. Get up to five points in English or any of 13 Indian languages.</p></li>
               <li><a href="/offers">Which loan costs less?</a><p>Put two offers side by side and see what you&apos;d really repay.</p></li>
+              <li><a href="/practice">Practise with a pushy loan agent</a><p>Three costs stay hidden until you ask. See which ones you find.</p></li>
               <li><a href="/lens">Ask the paper a question</a><p>Rent, insurance, gym or card terms. Every answer shows its line.</p></li>
             </ul>
           </div>
