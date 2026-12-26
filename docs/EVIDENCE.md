@@ -6,25 +6,25 @@ Code writes this page from the saved answers. A test fails if the page and the c
 
 | Check | Result |
 | --- | --- |
-| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,605** opened it |
-| Right answers, in English, Hindi and Marathi | 1,869 of 1,942 opened it at once. The others are asked again, and none is told that it's wrong |
+| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,859** opened it |
+| Right answers, in English, Hindi and Marathi | 2,093 of 2,192 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 
-## 5,547 labelled answers
+## 6,051 labelled answers
 
 Each answer in [grading.jsonl](../tests/grading.jsonl) is labelled with what it should do. All of them are graded again before every deploy.
 
 | Language | Should not open it | Opened it anyway | Should open it | Opened it at once | Asked again |
 | --- | --- | --- | --- | --- | --- |
-| English | 2,312 | **0** | 976 | 943 | 33 |
-| Hindi | 871 | **0** | 660 | 637 | 23 |
-| Marathi | 422 | **0** | 306 | 289 | 17 |
+| English | 2,398 | **0** | 1,059 | 1,017 | 42 |
+| Hindi | 967 | **0** | 746 | 718 | 28 |
+| Marathi | 494 | **0** | 387 | 358 | 29 |
 
 Most were written while building Yaani, many with an AI assistant's help, and the grader was improved on them. So they show that a fixed mistake stays fixed. They don't show how Yaani does with words it has never seen. The next section does.
 
-**The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the 3,605 answers that should fail four times:
+**The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the 3,859 answers that should fail four times:
 
 | What we pretended Prism said | Opened the button |
 | --- | --- |
