@@ -1,4 +1,5 @@
 "use client";
+import { Save } from "../savings/save";
 import { Actions } from "../offers/actions";
 import { Conversation } from "../lens/conversation";
 import { Simulator } from "../offers/simulator";
@@ -102,6 +103,7 @@ export function Offers() {
         </p>
         <nav className="tools">
           <a href="/loan">{tr("One loan", "एक ऋण", "एक कर्ज")}</a>
+          <a href="/lens">{tr("Other documents", "अन्य दस्तावेज़", "इतर कागदपत्रे")}</a>
           <a href="/read">{tr("Read terms", "शर्तें पढ़ें", "अटी वाचा")}</a>
           <a href="/compare">{tr("Check a promise", "वादा जाँचें", "वचन तपासा")}</a>
         </nav>
@@ -129,7 +131,12 @@ export function Offers() {
               </button>
             </div>
             <p>
-              {p.privacy} {p.review}
+              {p.privacy} {p.review}{" "}
+              {tr(
+                "Confirmed numbers go to Yaani for calculation. Asking about a document sends its text to Sarvam.",
+                "पुष्ट अंक गणना के लिए Yaani को जाते हैं। प्रश्न करने पर दस्तावेज़ Sarvam को भेजा जाता है।",
+                "तपासलेले आकडे गणनेसाठी Yaani कडे जातात. प्रश्न विचारल्यास मजकूर Sarvam कडे जातो.",
+              )}
             </p>
             <div className="sides">
               {ids.map((i) => {
@@ -202,6 +209,9 @@ export function Offers() {
                 {t.edit}
               </button>
             </div>
+            {!data.a.sample && !data.b.sample && result.delta !== null && (
+              <Save amount={Math.abs(result.delta)} kind="comparison" lang={lang} />
+            )}
             {reader.voiceDown && <p role="alert">{t.voiceDown}</p>}
             <div className="sides">
               {ids.map((i) => {

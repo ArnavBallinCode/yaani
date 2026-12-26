@@ -1,4 +1,5 @@
 "use client";
+import {Save} from "../savings/save";
 import {Actions} from "../offers/actions";
 import {Simulator} from "../offers/simulator";
 
@@ -268,6 +269,7 @@ function Result({ t, lang, priced, entered, heading, isSample, sources, tracker,
       <Simulator loan={{borrowed:entered.borrowed,received:entered.received,months:entered.months,instalment:entered.instalment}} lang={lang}/>
       <LoanPractice lang={lang} {...entered} />
       <Message title={cost.unlisted ? t.askRefund : t.ask} sub={t.askSub} text={letter} copy={t.copy} copied={t.copied} />
+      {!isSample&&cost.cut>0&&<Save amount={cost.cut} kind="charge" lang={lang}/>}
       <Actions lang={lang} sample={isSample} loan={{borrowed:entered.borrowed,received:entered.received,months:entered.months,instalment:entered.instalment}}/>
       <LoanReport {...{ lang, priced, entered, letter, isSample, sources, tracker }} />
       <section className="next">

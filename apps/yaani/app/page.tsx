@@ -76,7 +76,7 @@ export default function Home() {
       <section className="site block" id="loan">
         <h2>They said 12%. It costs you 30.5%.</h2>
         <p className="sub">Already have the loan? Type six numbers from your messages. Yaani works out the true yearly rate, finds fees that aren&apos;t in the Key Facts Statement, and writes the letter asking for them back.</p>
-        <div className="actions"><a className="button" href="/loan">Check a loan</a><a className="button second" href="/offers">Compare two offers</a></div>
+        <div className="actions"><a className="button" href="/loan">Check a loan</a><a className="button second" href="/offers">Compare two offers</a><a className="button second" href="/savings">My money records</a></div>
       </section>
 
       <section className="site block any" id="any">

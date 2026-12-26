@@ -15,6 +15,11 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "Photos are made smaller on your phone first, which also leaves out hidden details such as where they were taken. Cover your name, policy number and ID before you take one.",
     "Record only yourself, saying what you were told. Yaani never asks you to record anyone else.",
   ]],
+  ["Comparing offers and keeping personal records", [
+    "Yaani sends confirmed offer figures to its server to calculate costs. Files may go to Sarvam for text recognition. When you ask about a document, the question, its recent context and the terms go to Sarvam. Hands-free mode reopens the microphone after a spoken answer until you stop it or leave the panel.",
+    "What-if calculations and pay-later arithmetic run in this tab. Copying a draft puts it on your clipboard. Only you send a message. Downloaded reports can contain private terms.",
+    "Saving a money record writes its kind, amount and date to this browser only. People sharing the browser can see these records. Remove an entry or erase all on My money records. Clearing site data also removes them.",
+  ]],
   ["What a loan costs", [
     "The numbers you type go to Yaani's server, which works out the cost and doesn't keep them. If you press Listen, the sentences with those numbers go to Sarvam AI to be spoken. The letter is written on your own screen, and your name and loan number are yours to add after copying it.",
   ]],
@@ -52,7 +57,7 @@ export default function PrivacyPage() {
           {lines.map((line) => <p key={line}>{line}</p>)}
         </section>
       ))}
-      <p className="fine">Last changed on 24 December 2026.</p>
+      <p className="fine">Last changed on 25 December 2026.</p>
     </main>
   );
 }

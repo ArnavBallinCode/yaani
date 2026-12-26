@@ -20,7 +20,7 @@ await Promise.all([
     }
     return Buffer.from(await r.arrayBuffer()).toString("ascii", 4, 8) === "ftyp";
   }),
-  ...["/", "/docs", "/sample", "/compare", "/loan", "/privacy", "/v1.js", "/pen.js", "/summary.js", "/yaani-extension.zip"].map((path) => check(path, path, {}, (r) => r.ok)),
+  ...["/", "/docs", "/sample", "/compare", "/loan", "/offers", "/savings", "/lens", "/read", "/privacy", "/v1.js", "/pen.js", "/summary.js", "/yaani-extension.zip"].map((path) => check(path, path, {}, (r) => r.ok)),
   check("agreement starts locked", "/demo/agreement", {}, async (r) => r.ok && /<button[^>]*disabled[^>]*>I understand and sign/.test(await r.text())),
   check("agreement refuses a missing pass", "/demo/agreement/apply", { method: "POST" }, (r) => r.status === 403),
   ...samples.flatMap(([name, docId]) => [
