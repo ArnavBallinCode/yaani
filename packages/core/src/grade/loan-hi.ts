@@ -11,6 +11,18 @@ const fullFee = "(?:course का )?(?:पूरे )?fee";
 const usingLoan = "(?:इससे|(?:इस )?loan से)";
 
 export const fee: Row[] = [
+  // Hinglish mixes English amount words with Hindi verbs. Keep the verb
+  // attached to its amount so a fee cannot do duty as the deposit.
+  ["cut", [
+    "# (?:सबसे|sabse) पहले काट लेंगे(?: है)?", "# पहले कट (?:jaate|जाते)",
+    "# processing fee लग जाएंगे", "# processing fee cut होते before पैसे (?:hit|hits|reach) (?:my )?account",
+  ]],
+  ["arrives", [
+    "# आएंगे ultimately", "# come होते है", "loan amount # आएंगे after # (?:processing fee )?cut",
+  ]],
+  ["denied", ["# से कम रह जाएंगे", "# पूरे नहीं", "# का जगह"]],
+  ["no", ["full fee नहीं (?:दे|de) पाएगी", "पूरे नहीं होते"]],
+  ["reason", ["वो काट लेंगे (?:ना )?पहले", "वो काटेंगे"]],
   ["disbursed", ["# का जगह # (?:आएंगे|मिलेंगे)(?: है)?"]],
   ["no", ["पूरे fee नहीं (?:भरा|भरी) जाएंगे", "loan पूरे नहीं भरता"]],
   ["short", [

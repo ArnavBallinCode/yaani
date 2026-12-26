@@ -238,7 +238,7 @@ Code writes this table, and a test fails when it stops being true. [See every fa
 | [153 synthetic recordings](docs/LOAN-AUDIO.md), replayed after we taught it their words | 55 of 62, up from 14 | **0 of 91** |
 | The remaining recordings, on the live site | 6 of 8 | **0 of 15** |
 | Typed answers it had never seen, first set | 25 of 41, then 41 of 41 after we taught it the misses | **0 of 35** both times |
-| [Typed answers it had never seen](tests/new-wording.jsonl), second and larger set | 106 of 250 on the first run, then 163 of 250 after checking deductions, per-instalment charges and totals | **0 of 163** both times |
+| [Typed answers it had never seen](tests/new-wording.jsonl), second and larger set | 106 of 250 on the first run, then 179 of 250 after checking fee deductions, mixed-language replies and per-instalment totals | **0 of 163** both times |
 
 An AI wrote all of these answers. We still need uncoached speakers on real phones.
 

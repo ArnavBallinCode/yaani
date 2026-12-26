@@ -118,7 +118,10 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
         return;
       }
       said.push(word);
-      const known = Object.hasOwn(SYMBOLS, word) ? SYMBOLS[word]! : canonical(word, isHindi);
+      // In "76,400 reaches me, 80,000 nahi", me is an English pronoun.
+      // Keep the preposition in "account me" and never turn "mein" into "me".
+      const pronoun = word === "me" && tokens.at(-1) === "reach";
+      const known = Object.hasOwn(SYMBOLS, word) ? SYMBOLS[word]! : canonical(word, isHindi && !pronoun);
       if (known !== null) tokens.push(known);
     });
   };
