@@ -30,7 +30,7 @@ export function Learn({ content }: { content: Record<SummaryLang, Lessons> }) {
         <h1>{tr("What will you really pay?", "असल में कितना देना होगा?", "खरं तर किती द्यावे लागतील?")}</h1>
         <nav aria-label={tr("Money lessons", "पैसों के पाठ", "पैशांचे धडे")}>
           {topics.map(({ id, name }, i) => (
-            <a key={id} id={id} href={`#${id}`} aria-current={id === lesson.id ? "step" : undefined}>{i + 1} · {name}</a>
+            <a key={id} href={`#${id}`} aria-current={id === lesson.id ? "step" : undefined}>{i + 1} · {name}</a>
           ))}
         </nav>
         <Example key={lang + lesson.id} lesson={lesson} lang={lang} />

@@ -1,4 +1,6 @@
 /* The small tab that hangs from the top of every page. It stays there while the page scrolls. */
+/* Keep focused controls and fragment links clear of the fixed microphone tab. */
+html:has(.ask-tab) { scroll-padding-top: 52px; }
 .ask-tab { position: fixed; z-index: 2147483050; top: 0; left: 50%; translate: -50% 0; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 16px 6px 12px; border: 0; border-radius: 0 0 14px 14px; background: var(--pen); color: #fff; font-size: 16px; line-height: 1.35; font-weight: 600; white-space: nowrap; }
 .ask-tab:hover { background: var(--pen-deep); }
 .ask-tab:disabled { opacity: 1; }

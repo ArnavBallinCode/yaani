@@ -35,6 +35,11 @@ export default async function Home() {
   const t = homeText[below];
   const first = more ? homeTextMore[more] : t;
   const guide = guideText[below];
+  const links = {
+    en: { demo: "Try the full example", study: "Join the loan study", results: "Check our results" },
+    hi: { demo: "पूरा उदाहरण आज़माएँ", study: "लोन अध्ययन में भाग लें", results: "हमारे नतीजे देखें (अंग्रेज़ी)" },
+    mr: { demo: "पूर्ण उदाहरण पाहा", study: "कर्जाच्या अभ्यासात सहभागी व्हा", results: "आमचे निकाल पाहा (इंग्रजी)" },
+  }[below];
   const menu = menuText[lang];
   const about = (name: ToolName) => {
     const topic = more && (Object.keys(PAGE) as Topic[]).find((key) => PAGE[key] === `/${name}`);
@@ -94,6 +99,7 @@ export default async function Home() {
           <div>
             <h2 id="guide-title">{guide.title}</h2>
             <p className="sub">{guide.sub}</p>
+            <a className="button second" href="/demo">{links.demo} →</a>
             <details>
               <summary>{guide.read}</summary>
               {guide.lines.map((line) => <p key={line}>{line}</p>)}
@@ -147,6 +153,7 @@ export default async function Home() {
         <footer className="site foot">
           <p>{t.foot[0]}</p>
           <p>{t.foot[1]} <a href="/privacy">{t.privacy}</a></p>
+          <p className="foot-links"><a href="/benchmarks">{links.results}</a> <a href="/impact">{links.study}</a></p>
           <p className="foot-links"><a href="/docs">{menuText[below].docs}</a> <a href="/portal">{menuText[below].portal}</a></p>
         </footer>
       </div>

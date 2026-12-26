@@ -319,6 +319,7 @@ export function Offers() {
           )}
         </p>
         <nav className="tools">
+          <a href="/learn#emi">{tr("When a smaller EMI costs more", "छोटी किस्त कब महँगी पड़ती है", "लहान हप्ता कधी महाग पडतो")}</a>
           <a href="/loan">{tr("One loan", "एक ऋण", "एक कर्ज")}</a>
           <a href="/lens">{tr("Other documents", "अन्य दस्तावेज़", "इतर कागदपत्रे")}</a>
           <a href="/read">{tr("Read terms", "शर्तें पढ़ें", "अटी वाचा")}</a>

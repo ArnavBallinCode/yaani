@@ -194,6 +194,7 @@ export default function Lens() {
         </p>
         {topic === 0 && <PayLater lang={lang} />}
         <nav className="tools">
+          <a href="/learn#cash">{tr("The cost of losing a cash discount", "नकद छूट खोने की कीमत", "रोख सवलत गमावण्याची किंमत")}</a>
           <a href="/offers">{tr("Compare loans", "ऋण तुलना", "कर्ज तुलना")}</a>
           <a href="/read">{tr("Explain pasted terms", "शर्तें समझें", "अटी समजून घ्या")}</a>
         </nav>

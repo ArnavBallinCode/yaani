@@ -13,6 +13,8 @@ You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only �
 
 [Watch the film (1:54)](https://yaani.angarkar.tech/film) · [Talk to it about a sample loan](https://yaani.angarkar.tech/demo/loan)
 
+[Try a loan step by step](https://yaani.angarkar.tech/demo) · [Challenge the grader](https://yaani.angarkar.tech/benchmarks) · [Three money lessons](https://yaani.angarkar.tech/learn)
+
 ## Try it in 30 seconds
 
 1. Open **https://yaani.angarkar.tech** and tap **I agree**. It stays locked.
@@ -199,6 +201,8 @@ Code writes this table, and a test fails when it stops being true. [See every fa
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |
+
+[Try the voluntary loan study](https://yaani.angarkar.tech/impact) to compare your own answers on two fictional examples. [Study protocol](docs/STUDY.md) · [Phone test checklist](docs/PHONE-QA.md). We have no measured participant outcomes yet.
 
 ## What it can't do yet
 
