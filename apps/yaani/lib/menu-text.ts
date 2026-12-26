@@ -18,7 +18,7 @@ export const menuText: Record<SummaryLang, MenuText> = {
       compare: ["They promised. What does the paper say?", "Say what you were told and add a photo of the paper. See each promise beside its line."],
       read: ["Hear what could cost you", "Paste any terms. Get up to five points in English or any of 13 Indian languages."],
       offers: ["Which loan costs less?", "Put two offers side by side and see what you'd really repay."],
-      practice: ["Practise with a pushy loan agent", "Three costs stay hidden until you ask. See which ones you find."],
+      practice: ["Practise with a pushy loan agent", "Five offers to practise on. Three things stay hidden until you ask."],
       lens: ["Ask the paper a question", "Rent, insurance, gym or card terms. Every answer shows its line."],
       loan: ["What is my loan really costing?", "In our example they said 12%, and it costs 30.5%. Yaani writes the letter asking about fees you weren't told of."],
       cancel: ["Can I still cancel?", "See the days left, and put the last safe day in your calendar."],

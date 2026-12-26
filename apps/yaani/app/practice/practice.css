@@ -2,6 +2,16 @@
 .practice-call:focus { outline: none; }
 .ways-in { display: grid; gap: 28px; }
 .ways-in > div { display: grid; gap: 10px; justify-items: start; }
+.ways-in > div:has(.offers-list) { justify-items: stretch; }
+.ways-in h2 { font-size: 26px; line-height: 1.2; }
+.offers-list { list-style: none; margin: 6px 0 4px; padding: 0; border-top: 2px solid var(--ink); }
+.offers-list li { position: relative; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.offers-list button { padding: 0; border: 0; background: none; color: var(--pen); font: inherit; font-size: 21px; line-height: 1.3; font-weight: 600; text-align: left; cursor: pointer; }
+/* The whole row can be pressed, not only the words. */
+.offers-list button::after { content: ""; position: absolute; inset: 0; }
+.offers-list button:hover { text-decoration: underline; }
+.offers-list button:disabled { opacity: 0.5; }
+.offers-list p { margin-top: 2px; }
 .on-call { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 16px; border-block: 2px solid var(--ink); }
 .on-call strong { font-variant-numeric: tabular-nums; }
 .on-call .hang-up { margin-left: auto; }
@@ -32,3 +42,4 @@
 .own-offer { display: grid; gap: 14px; }
 .own-offer > label { font-size: 20px; font-weight: 600; }
 .own-offer textarea { width: 100%; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: inherit; font: inherit; font-size: 18px; line-height: 1.5; resize: vertical; }
+.found-out .rule { padding: 16px 18px; border-radius: 12px; background: var(--desk); }

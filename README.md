@@ -34,7 +34,7 @@ Every company in the samples is made up. No money moves.
 
 <a href="https://www.sarvam.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-white.svg"><img src="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-black.svg" width="190" alt="Sarvam"></picture></a>
 
-Yaani uses ten Sarvam products and models. On [/compare](https://yaani.angarkar.tech/compare), six of them work on one question: is what you were told really in the paper?
+Yaani uses eleven Sarvam products and models. On [/compare](https://yaani.angarkar.tech/compare), six of them work on one question: is what you were told really in the paper?
 
 ![Dictate tidies what you were promised, Document AI reads the photo, Sarvam 105B finds the line, Sarvam Prism scores whether it agrees, Token Factory asks a second reader before Yaani says a promise isn't there, and Bulbul reads the result aloud. Yaani's code compares every amount.](assets/screenshots/sarvam-together.webp)
 
@@ -50,6 +50,7 @@ Yaani uses ten Sarvam products and models. On [/compare](https://yaani.angarkar.
 | Dictate | Tidies a longer spoken account of what the seller promised, on `/compare` | Raw speech, with its stops and repeats |
 | Token Factory | Runs Gemma as a second reader before `/compare` says that a promise isn't in the paper | One model's word for it |
 | Voice Agents | Plays the pushy loan agent you talk to on `/practice`. Our code decides which questions you asked | You could only practise by typing |
+| Cowork | Drafted what the agent says in four typed practice situations. We [checked all 84 lines and changed 18](cowork/README.md), and our code sets every figure | One practice loan instead of five |
 
 The practice call opens from [`practice-service.ts`](apps/yaani/lib/practice-service.ts), which limits how many can be made. The voice call isn't switched on for the public site yet, so typing is what you will find there. The rest of these calls are in [`apps/yaani/lib/sarvam.ts`](apps/yaani/lib/sarvam.ts). If one fails, Yaani says so and offers typing.
 
@@ -87,7 +88,7 @@ Try them on [/read](https://yaani.angarkar.tech/read). The check has to judge wh
 | | Hear what could cost you, in English or 13 Indian languages | [/read](https://yaani.angarkar.tech/read) |
 | | Compare two loan offers | [/offers](https://yaani.angarkar.tech/offers) |
 | | Ask questions about rent, insurance, gym or card terms | [/lens](https://yaani.angarkar.tech/lens) |
-| | Practise with a pushy, made-up loan agent, and find the three costs it hides until you ask. Paste your own loan terms and it uses your figures | [/practice](https://yaani.angarkar.tech/practice) |
+| | Practise with a pushy, made-up loan agent, and find the three costs it hides until you ask. Pick a personal loan, loan app, gold loan, phone on EMI or loan with insurance, or paste your own loan terms | [/practice](https://yaani.angarkar.tech/practice) |
 | After you sign | What a loan really costs, with the letter to send | [/loan](https://yaani.angarkar.tech/loan) |
 | | Days left to cancel, with the last safe day for your calendar | [/cancel](https://yaani.angarkar.tech/cancel) |
 | | Money records kept in your browser | [/savings](https://yaani.angarkar.tech/savings) |
@@ -149,7 +150,7 @@ A real practice call in Hindi. The agent gives a cost only when it is asked:
 | Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
 | On that page, Dictate tidies what you say, and a second AI model reads the paper again before Yaani says that a promise isn't in it | Live. Tried once with real Sarvam answers and a computer voice |
 | Pick a language on the first visit, then read the homepage and the portal's first pages in it | English, Hindi and Marathi. The portal's editor and the docs are still in English. The Hindi and Marathi need a fluent speaker's review |
-| Practise with a made-up loan agent | Typing works with a fixed script, and code decides which questions were asked. You can practise with your own loan terms by typing: code takes the figures from clear, simple lines, and leaves out any cost it can't read. The voice call worked in one real Hindi call with a computer voice: the agent gave all three figures correctly and the page found all three questions. English and Marathi calls are untried, and it isn't on the public site yet. [How to set it up](docs/PRACTICE-CALL.md). The Hindi and Marathi need a fluent speaker's review |
+| Practise with a made-up loan agent | Typing works with a fixed script, and code decides which questions were asked. There are five made-up offers, and you can practise with your own loan terms by typing: code takes the figures from clear, simple lines, and leaves out any cost it can't read. The voice call worked in one real Hindi call with a computer voice: the agent gave all three figures correctly and the page found all three questions. English and Marathi calls are untried, and it isn't on the public site yet. [How to set it up](docs/PRACTICE-CALL.md). The Hindi and Marathi need a fluent speaker's review |
 | Find the line that lets you cancel, count the days left and add the last safe day to a calendar | Code reads the line and counts the days. It uses the strictest count, and leaves out anything unclear. The Hindi and Marathi need a fluent speaker's review |
 | Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
 | Check I understood on a page or pasted terms | Available when two distinct terms support a clear question in the chosen language |
