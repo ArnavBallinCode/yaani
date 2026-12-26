@@ -32,7 +32,7 @@ Udaan and Dumroo are made-up companies. No money moves.
 
 On the loan page, pick Hindi, Marathi or English and guess how much reaches your bank. Then try answering a question with "yes, I understood": Yaani asks again.
 
-**What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's helper walks through the document as it talks, takes out a marker to circle the amounts, and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line.
+**What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's helper walks through the document as it talks, takes out a marker to circle the amounts, and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line. Tap the helper while it talks to ask "why?", and it answers from the terms, then carries on.
 
 ## What it looks like
 
@@ -63,7 +63,8 @@ As of 25 December 2026.
 | A small helper that marks the exact words while it explains, and goes back to them after a wrong answer | Live |
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
 | Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in all three languages |
-| Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Built. Not yet tried with real Sarvam answers, and the new Hindi and Marathi lines need a fluent speaker's review |
+| Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Live. Tried with about 175 real Sarvam questions in all three languages. The new Hindi and Marathi lines need a fluent speaker's review |
+| Read terms from a photo, scan or PDF, and compare what you were told with what the paper says | API only. No screen for it yet |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |
