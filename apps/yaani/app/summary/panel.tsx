@@ -6,6 +6,7 @@ import { summaryText, type SummaryText } from "@/lib/summary-text";
 import { moreText } from "@/lib/summary-text-more";
 import { dirOf, hasVoice, htmlLang, isMore, LANG_NAMES, MORE_LANGS, SUMMARY_LANGS, type MoreLang, type ReadLang, type Summary, type SummaryKind, type SummaryLine } from "@/lib/summary-view";
 import { PageCheck } from "./check";
+import { Originals } from "./originals";
 import { Ask } from "../widget/ask";
 import { usePlayer } from "../widget/use-voice";
 
@@ -166,6 +167,9 @@ export function SummaryPanel({ parent, pasted }: { parent: string; pasted?: bool
   const lines = state.is === "done" ? linesIn(state.summary, lang) : [];
   const selection = state.is === "done" && state.summary.kind === "selection";
   const translating = state.is === "done" && isUnread(state.summary, lang);
+  const originals = state.is === "done" && (
+    <Originals key={lang} summary={state.summary} lang={lang} label={t.line} onEnglish={() => choose("en")} />
+  );
   return (
     <main className="widget summary" lang={htmlLang(lang)} dir={dirOf(lang)}>
       <header className="bar" dir="ltr">
@@ -205,6 +209,7 @@ export function SummaryPanel({ parent, pasted }: { parent: string; pasted?: bool
             <>
               <p className="note" role="alert">{t.errors[failed.why]}</p>
               <button className="primary" onClick={() => { unlock(); void show(state.summary, lang); }}>{t.again}</button>
+              {originals}
             </>
           ) : (
             <div role="status">
@@ -242,7 +247,12 @@ export function SummaryPanel({ parent, pasted }: { parent: string; pasted?: bool
               </li>
             ))}
           </ol>
-          {lines.length < state.summary.points.length && <p className="note">{t.missing}</p>}
+          {lines.length < state.summary.points.length && (
+            <div>
+              <p className="note" role="status">{t.missing}</p>
+              {originals}
+            </div>
+          )}
           {isMore(lang) ? <p className="note">{moreText[lang].askIn}</p> : <PageCheck points={state.summary.points} lang={lang} quiet={quiet} highlight={(quote) => {
             setActive(null);
             tell(quote ? { type: "quote", quote, title: lines.find((item) => item.quote === quote)?.line.title ?? "", lang } : { type: "clear" });
