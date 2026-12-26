@@ -84,3 +84,6 @@
 .scenario > :not(summary) { margin-top: 16px; }
 .scenario label { display: grid; gap: 6px; }
 .scenario input, .scenario select { width: 100%; min-width: 0; background: var(--paper); font: inherit; border: 1px solid var(--ink); padding: 10px; border-radius: 10px; }
+.conversation, .conversation form { display:grid; gap:12px; min-width:0; }
+.conversation .found { overflow-wrap:anywhere; }
+.conversation figure { margin: 12px 0; }
