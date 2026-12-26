@@ -161,6 +161,10 @@ Three other AI instances labelled the shuffled replies without the writer labels
 
 These six Bulbul recordings are part of the first 153 replays. All six went through live Saaras and a successful Prism call. The page displays the original test scripts. It does not publish recognition transcripts or send audio for a new decision. Passing this question still leaves the late-charge check. The [verification test](../apps/yaani/test/sarvam-walkthrough.test.ts) matches each file hash, prompt, label and verdict to the saved run.
 
+**Check this recording live** sends the selected public clip through a fresh, uncounted fictional loan session. The [replay](../apps/yaani/app/sarvam/replay.ts) confirms the sample marker before any answers, enters the face amount as a scripted first guess and moves through the explanations. It sends the audio only at the fee question. A live pass requires the service to advance to the second check. The replay stops there without agreeing, requesting a receipt or sending the host a token.
+
+No mic is needed. The recognised words and decision stay on this page for the visit. Switching back to a completed example reuses that result. A new run can differ from the saved test. The page labels disagreement and offers the typed loan when the live check is unavailable. The [offline tests](../apps/yaani/test/live-example.test.ts) use real WAVs and loan sessions with a stand-in for speech recognition.
+
 ## Which recordings are in the short film?
 
 The [42-second film](https://yaani.angarkar.tech/film/voices) uses the fictional loan’s recorded [late fee](../apps/yaani/audio/en/loan.late.mp3) and [two-instalment question](../apps/yaani/audio/en/loan.check2.mp3). The six replies come from the first replay batch. The timestamps show when each pair appears.

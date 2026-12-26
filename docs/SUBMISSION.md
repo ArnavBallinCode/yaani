@@ -24,7 +24,7 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 
 ## How Sarvam fits
 
-[Follow the decision](https://yaani.angarkar.tech/sarvam) on one fictional loan. Switch between two recorded replies that both mention the right bank deposit. Only the clear reply passed the fee check. The scripts, audio hashes and outcomes are [checked against the saved tests](../apps/yaani/test/sarvam-walkthrough.test.ts).
+[Follow the decision](https://yaani.angarkar.tech/sarvam) on one fictional loan. Switch between two recorded replies that both mention the right bank deposit. Only the clear reply passed the saved fee check. Select **Check this recording live** to see what Saaras hears now. The page flags a changed decision and stops before agreement. The scripts, audio hashes and outcomes are [checked against the saved tests](../apps/yaani/test/sarvam-walkthrough.test.ts).
 
 [Check the dubbing](https://yaani.angarkar.tech/sarvam#more) by playing the second example and switching languages. We rejected a dub that changed the amount. The same page connects each Sarvam tool to a task, a demo or review, and the code behind it.
 
