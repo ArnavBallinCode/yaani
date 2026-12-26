@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Loan } from "@yaani/core";
 import type { SummaryLang } from "@/lib/summary-view";
 import { loanText, money } from "@/lib/loan-text";
+import { WhatsAppLink } from "../tool";
 
 export function Actions({ lang, loan, sample }: { lang: SummaryLang; loan: Loan; sample: boolean }) {
   const tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
@@ -80,20 +81,23 @@ export function Actions({ lang, loan, sample }: { lang: SummaryLang; loan: Loan;
           }}
         />
       </label>
-      <button
-        className="plain"
-        disabled={!message.trim()}
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(message);
-            notify(t.copied);
-          } catch {
-            notify(tr("Select and copy manually.", "खुद कॉपी करें।", "स्वतः कॉपी करा."));
-          }
-        }}
-      >
-        {t.copy}
-      </button>
+      <div className="send">
+        <button
+          className="plain"
+          disabled={!message.trim()}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(message);
+              notify(t.copied);
+            } catch {
+              notify(tr("Select and copy manually.", "खुद कॉपी करें।", "स्वतः कॉपी करा."));
+            }
+          }}
+        >
+          {t.copy}
+        </button>
+        <WhatsAppLink text={message} lang={lang} />
+      </div>
       <span role="status">{status}</span>
     </details>
   );

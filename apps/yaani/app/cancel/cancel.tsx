@@ -119,7 +119,7 @@ function Window({ window: { quote, days, counts, isWorking }, lang, t, start }: 
           {left >= 0 && <Keep key={last} last={last} t={t} />}
         </>
       )}
-      <Message title={t.ask} sub={t.askSub} text={t.message.replace("{quote}", () => quote.replace(/\s+/g, " "))} copy={t.copy} copied={t.copied} />
+      <Message title={t.ask} sub={t.askSub} text={t.message.replace("{quote}", () => quote.replace(/\s+/g, " "))} copy={t.copy} copied={t.copied} lang={lang} />
     </section>
   );
 }
