@@ -4,7 +4,11 @@ import { ServiceError, type Deps } from "./service";
 import { store } from "./store";
 import type { Failure } from "./view";
 
-export const deps = (): Deps => ({ db: store(), sarvam: createSarvam({ key: process.env.SARVAM_API_KEY }), now: Date.now });
+export const deps = (): Deps => ({
+  db: store(),
+  sarvam: createSarvam({ key: process.env.SARVAM_API_KEY, secondaryKey: process.env.SARVAM_API_KEY_SECONDARY }),
+  now: Date.now,
+});
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 

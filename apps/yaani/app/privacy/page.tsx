@@ -50,6 +50,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
   ]],
   ["Other companies involved", [
     "Sarvam AI provides the speech, translation and language models. Netlify hosts the site and stores what Yaani keeps. Each handles information under its own privacy policy.",
+    "If the main Sarvam account runs out of credits, Yaani may send the same text, audio or document through a second Sarvam account. Practice calls stay with the account that runs the agent.",
   ]],
 ];
 

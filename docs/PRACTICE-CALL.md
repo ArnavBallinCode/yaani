@@ -64,7 +64,10 @@ Put these in `.env` to test on your computer, or in Netlify's settings for the l
 SARVAM_ORG_ID=
 SARVAM_WORKSPACE_ID=
 SARVAM_APP_ID=
+SARVAM_VOICE_API_KEY=
 ```
+
+Use an API key from the workspace that owns this agent. If `SARVAM_VOICE_API_KEY` is empty, Yaani uses `SARVAM_API_KEY`, which must then belong to that workspace. Practice calls never switch to `SARVAM_API_KEY_SECONDARY`.
 
 ## What it can cost
 

@@ -46,6 +46,7 @@ export interface Sarvam {
 
 interface Options {
   readonly key?: string | undefined;
+  readonly secondaryKey?: string | undefined;
   readonly fetch?: typeof fetch;
   readonly timeoutMs?: number;
   readonly wait?: (ms: number) => Promise<unknown>;
@@ -81,16 +82,21 @@ function objectIn(content: string): Record<string, unknown> | null {
   }
 }
 
-export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait = sleep }: Options): Sarvam {
-  async function call(path: string, body: (() => FormData | string) | null): Promise<Record<string, unknown>> {
-    if (!key) throw new SarvamError("no_key");
-    for (let attempt = 0; ; attempt++) {
+export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs = 9_000, wait = sleep }: Options): Sarvam {
+  // Each HTTP request gets a fresh client, so a top-up takes effect on the next request.
+  let preferredKey = key?.trim();
+  const backup = secondaryKey?.trim();
+
+  async function call(path: string, body: (() => FormData | string) | null, account = { key: preferredKey }): Promise<Record<string, unknown>> {
+    if (!account.key) throw new SarvamError("no_key");
+    let retries = 0;
+    for (;;) {
       const data = body?.();
       let response: Response;
       try {
         response = await send(BASE + path, {
           method: data === undefined ? "GET" : "POST",
-          headers: { "api-subscription-key": key, ...(typeof data === "string" ? { "content-type": "application/json" } : {}) },
+          headers: { "api-subscription-key": account.key, ...(typeof data === "string" ? { "content-type": "application/json" } : {}) },
           ...(data === undefined ? {} : { body: data }),
           signal: AbortSignal.timeout(timeoutMs),
         });
@@ -101,10 +107,17 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
       if (response.ok) return (await response.json()) as Record<string, unknown>;
       const { status } = response;
       if (status === 401 || status === 403) throw new SarvamError("wrong_key", status);
-      if (status === 402) throw new SarvamError("no_credits", status);
+      if (status === 402) {
+        // A job ID belongs to the account that accepted the upload. Never move a poll or result lookup.
+        if (!body || !backup || account.key === backup) throw new SarvamError("no_credits", status);
+        preferredKey = backup;
+        account.key = backup;
+        continue;
+      }
       const outOfSeats = status === 429 && (await response.text()).includes("seat_budget_exhausted_error");
-      if (!RETRY.has(status) || outOfSeats || attempt >= 2) throw new SarvamError(status === 429 ? "busy" : "failed", status);
-      await wait(300 * 2 ** attempt);
+      if (!RETRY.has(status) || outOfSeats || retries >= 2) throw new SarvamError(status === 429 ? "busy" : "failed", status);
+      await wait(300 * 2 ** retries);
+      retries++;
     }
   }
 
@@ -166,19 +179,21 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
       return new Uint8Array(Buffer.from(audio, "base64"));
     },
     async read(file, name) {
+      // Capture the key used for this job even if another operation switches accounts while we wait.
+      const account = { key: preferredKey };
       const { job_id: id } = await call("/doc-ai/v1/job/parse", () => {
         const form = new FormData();
         form.append("file", file, name);
         form.append("output_format", "md");
         return form;
-      });
+      }, account);
       if (typeof id !== "string" || !/^[\w-]+$/.test(id)) throw new SarvamError("failed");
       for (let tries = 0; tries < READ_TRIES; tries++) {
         await wait(READ_EVERY);
-        const { status } = await call(`/doc-ai/v1/job/${id}/status`, null);
+        const { status } = await call(`/doc-ai/v1/job/${id}/status`, null, account);
         if (status === "failed" || status === "rejected") throw new SarvamError("failed");
         if (status !== "completed" && status !== "partially_completed") continue;
-        const { documents } = await call(`/doc-ai/v1/job/${id}/results`, null);
+        const { documents } = await call(`/doc-ai/v1/job/${id}/results`, null, account);
         return listed<{ pages?: unknown }>(documents).flatMap(({ pages }) => listed<{ page_num?: number; blocks?: unknown }>(pages))
           .toSorted((a, b) => (a.page_num ?? 0) - (b.page_num ?? 0))
           .flatMap(({ blocks }) => listed<{ text?: unknown; layout_tag?: unknown; reading_order?: number }>(blocks).toSorted((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)))

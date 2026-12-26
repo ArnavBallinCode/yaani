@@ -10,6 +10,7 @@ const DAY = 86_400_000;
 
 beforeEach(() => {
   vi.stubEnv("SARVAM_API_KEY", "test-key");
+  vi.stubEnv("SARVAM_VOICE_API_KEY", "");
   vi.stubEnv("SARVAM_ORG_ID", "org");
   vi.stubEnv("SARVAM_WORKSPACE_ID", "space");
   vi.stubEnv("SARVAM_APP_ID", "app");
@@ -102,6 +103,15 @@ test("the key goes to Sarvam only, and the browser gets just the address", async
   expect(reply).toEqual({ url: "wss://apps.sarvam.ai/x?t=1", reference_id: "r" });
   expect(get.mock.calls[0]![0]).toBe("https://apps.sarvam.ai/api/app-runtime/orgs/org/workspaces/space/apps/app/url?interaction_type=call");
   expect(new Headers(get.mock.calls[0]![1].headers).get("X-API-Key")).toBe("test-key");
+});
+
+test("the agent uses its own workspace key even when a general backup is configured", async () => {
+  vi.stubEnv("SARVAM_VOICE_API_KEY", "workspace-key");
+  vi.stubEnv("SARVAM_API_KEY_SECONDARY", "backup");
+  const get = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 402 }));
+  await expect(signedCall({ db: memoryStore(), now: () => NOW }, get as unknown as typeof fetch)).rejects.toMatchObject({ code: "voice_unavailable" });
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(new Headers(get.mock.calls[0]![1].headers).get("X-API-Key")).toBe("workspace-key");
 });
 
 test("a refusal or an odd address from Sarvam is an error, never tried again", async () => {

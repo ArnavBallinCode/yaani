@@ -37,6 +37,10 @@ When two points cover distinct topics, choose **Check I understood**. Pick the t
 
 Needs Node 24. Copy `.env.example` to `.env` and add a Sarvam API key. Without a key, typing still works and speaking does not.
 
+Optionally set `SARVAM_API_KEY_SECONDARY` on the server. If Sarvam reports an empty balance (HTTP 402), Yaani resends the failed operation with this key and uses it for the rest of that web request. The next request starts with `SARVAM_API_KEY` again. Rate limits, seat budgets and invalid keys never trigger a switch.
+
+Use a second organisation with its own credits and permission to process the same audio, text and documents. [Sarvam shares credits across an organisation](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting). Document jobs stay with the account that accepted them. [Practice calls](PRACTICE-CALL.md) always use the agent's workspace key.
+
 ```bash
 npm install
 npm run typecheck
