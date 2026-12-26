@@ -6,6 +6,7 @@ import { AskTab } from "../ask-tab";
 import { Menu } from "../menu";
 import { Challenge } from "./challenge";
 import audio from "./voice.json";
+import replay from "./replay.json";
 import "../docs/docs.css";
 import "./results.css";
 
@@ -61,15 +62,21 @@ export default function Benchmarks() {
           <p>We used these answers to improve Yaani. The test tells us when an old mistake returns.</p>
         </section>
         <section>
-          <h2>What happens with unfamiliar wording?</h2>
-          <p>We tried 176 new loan replies in English, Hindi and Marathi. AI writers and separate AI reviewers labelled them before testing. We kept every reply, including the ones Yaani struggled to understand.</p>
-          <Counts rows={audio.rows} label="Loan replies" />
-          <p>Eight computer voices read the replies. We added noise to 90 of the recordings. Those same 90 got identical pass decisions with and without noise.</p>
-          <p>Yaani asked again for 56 of 70 correct replies in clean audio. Most also failed when typed. In a separate test after Yaani asked for just the amount, it accepted {audio.short.passed} of {audio.short.positive} correct spoken amounts and {audio.short.unsafe} of {audio.short.negative} wrong ones.</p>
+          <h2>Can I say it my way?</h2>
+          <p>“I’m short” and “that’s all I’ll get” refer to different amounts. We taught Yaani to check which number goes with each phrase. Then we tested wording it had never seen.</p>
+          <Counts rows={replay.typed} label="Typed answers" />
+          <p>On the unseen set, Yaani asked again for 16 correct answers. Twelve involved late fees. It can still struggle when someone explains the penalty and the regular instalment in the same breath.</p>
+          <p>AI writers supplied the English, Hindi and Marathi replies. We used the first two sets to improve the rules. The third was held back. These offline checks use no AI judgement.</p>
+          <h2>Did the same recordings work better?</h2>
+          <p>Eight computer voices read the original replies. We replayed the same audio after changing the rules. Each pair of rows compares identical files.</p>
+          <Counts rows={replay.voice} label="Spoken answers" />
+          <p>We ran the first 153 recordings locally with live speech recognition. When credit ran out, we finished the other 23 on a later deployment. Together the two revisions accepted 61 of 70 correct answers and none of the other 106. These were familiar synthetic examples. We still need uncoached speakers on real phones.</p>
           <details>
-            <summary>See errors and limits</summary>
-            <p>All {audio.controls.total} silence and noise tests stayed locked. Yaani counted {audio.controls.wrong} as wrong, which could cost someone an attempt. We retried {audio.busy} audio requests that initially hit rate limits. The table uses the first completed decision for each reply.</p>
-            <p>These are individual answers to fictional loan questions. We still need people to test the full conversation on their phones.</p>
+            <summary>Original results, noise and mistakes</summary>
+            <Counts rows={audio.rows} label="Original test" />
+            <p>The original test kept all 176 replies. The 90 recordings we tested with added noise got the same pass decisions as their clean versions. When asked for just the amount in a separate scripted test, {audio.short.passed} of {audio.short.positive} correct spoken amounts passed and {audio.short.unsafe} of {audio.short.negative} wrong ones did.</p>
+            <p>All {audio.controls.total} original silence and noise tests stayed locked. Yaani counted {audio.controls.wrong} as wrong, which could cost someone an attempt. We retried {audio.busy} audio requests that initially hit rate limits.</p>
+            <p>A separate diagnostic accepted a rounded deposit of ₹76,000. The loan credits ₹76,400. Yaani now asks how much the borrower will be short before the agreement can go ahead.</p>
           </details>
           <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/LOAN-AUDIO.md">See the results by language and question →</a>
         </section>

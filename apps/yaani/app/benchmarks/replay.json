@@ -1,0 +1,62 @@
+{
+  "typed": [
+    {
+      "name": "Original replies",
+      "negative": 106,
+      "unsafe": 0,
+      "positive": 70,
+      "passed": 66
+    },
+    {
+      "name": "Additional replies",
+      "negative": 36,
+      "unsafe": 0,
+      "positive": 35,
+      "passed": 35
+    },
+    {
+      "name": "Unseen replies",
+      "negative": 35,
+      "unsafe": 0,
+      "positive": 41,
+      "passed": 25
+    }
+  ],
+  "diagnostic": {
+    "name": "First diagnostic",
+    "negative": 36,
+    "unsafe": 1,
+    "positive": 35,
+    "passed": 17
+  },
+  "voice": [
+    {
+      "name": "Original audio",
+      "negative": 91,
+      "unsafe": 0,
+      "positive": 62,
+      "passed": 14
+    },
+    {
+      "name": "Replayed locally",
+      "negative": 91,
+      "unsafe": 0,
+      "positive": 62,
+      "passed": 55
+    },
+    {
+      "name": "Remaining audio",
+      "negative": 15,
+      "unsafe": 0,
+      "positive": 8,
+      "passed": 0
+    },
+    {
+      "name": "Replayed on site",
+      "negative": 15,
+      "unsafe": 0,
+      "positive": 8,
+      "passed": 6
+    }
+  ]
+}
