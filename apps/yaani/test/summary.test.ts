@@ -5,7 +5,7 @@ import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { plainPen } from "../../../scripts/extension-pen.mjs";
 import type { Deps } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
-import { MAX_PAGE, numbersHold, speakLine, summarise } from "@/lib/summary";
+import { MAX_PAGE, numbersHold, speakLine, summarise, translate } from "@/lib/summary";
 
 test("the reader's fictional loan fits in full, including the final clause", () => {
   const sample = publicDocs["udaan-loan-v1"];
@@ -63,6 +63,67 @@ function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks 
   const deps: Deps = { db: memoryStore(), sarvam, now: () => Date.parse("2026-12-27T10:00:00Z") };
   return { deps, sent, spoken, read: (text = PAGE, kind = "page") => summarise(deps, { text, kind }) };
 }
+
+describe("one checked retry for a numeric summary", () => {
+  const hindi = HINDI[fee.title]!;
+  const marathi = { title: "सोडण्याची फी", text: "12 महिन्यांच्या आत सोडल्यास तुम्हाला 999 रुपये द्यावे लागतील." };
+  const missingFee = (title: string) => title === renew.title ? HINDI[title] : null;
+
+  test("each language retries only the first missing numeric point and signs it for speech", async () => {
+    const last = { ...fee, quote: "We also charge Rs. 12.", title: "Another fee", text: "You also pay Rs. 12." };
+    const { read, deps, spoken } = setup({ finds: [[fee, renew, last]], hindi: missingFee });
+    const calls: string[] = [];
+    deps.sarvam.translate = async (field, lang, model) => {
+      expect(model).toBe("sarvam-translate:v1");
+      expect([fee.title, fee.text]).toContain(field);
+      calls.push(lang);
+      const next = lang === "hi" ? hindi : marathi;
+      return field === fee.title ? next.title : next.text;
+    };
+    const { points } = await read(PAGE + "\n" + last.quote);
+    expect(calls.sort()).toEqual(["hi", "hi", "mr", "mr"]);
+    expect(points[0]!.lines).toMatchObject({ hi: hindi, mr: marathi });
+    expect(points[1]!.lines).toMatchObject({ en: { title: last.title }, hi: null, mr: null });
+    expect(points[2]!.lines.hi).toMatchObject(HINDI[renew.title]!);
+    expect((await deps.db.get("spend/2026-12-27/summaries"))?.value).toBe(15);
+    await speakLine(deps, { lang: "mr", ...points[0]!.lines.mr });
+    expect(spoken).toEqual([marathi.title + ". " + marathi.text]);
+  });
+
+  test.each(["amount", "unit", "heading", "meaning", "script", "outage"])("still withholds an unsafe retry for %s", async fault => {
+    const { deps, read } = setup({ hindi: missingFee, same: fault === "meaning" ? 0.1 : 0.9 });
+    deps.sarvam.translate = async field => {
+      if (fault === "outage") throw new SarvamError("timeout");
+      if (field === fee.title) return fault === "heading" ? "फ़ीस 999" : hindi.title;
+      if (fault === "script") return fee.text + "।";
+      if (fault === "amount") return hindi.text.replace("999", "1999");
+      if (fault === "unit") return hindi.text.replace("999 रुपये", "999%");
+      return hindi.text;
+    };
+    const { points } = await read();
+    expect(points[0]!.lines).toMatchObject({ hi: null, mr: null, en: { text: fee.text } });
+    if (fault !== "meaning") expect(points[1]!.lines.hi).toMatchObject(HINDI[renew.title]!);
+  });
+
+  test("keeps other lines when the daily budget only covers the first pass", async () => {
+    const { deps, read } = setup({ hindi: missingFee });
+    const cap = Number(process.env.YAANI_DAILY_SUMMARY_CALLS || 3000);
+    await deps.db.put("spend/2026-12-27/summaries", cap - 9, null);
+    deps.sarvam.translate = async () => { throw new Error("No budget for this"); };
+    const { points } = await read();
+    expect(points[0]!.lines.hi).toBeNull();
+    expect(points[1]!.lines.hi).toMatchObject(HINDI[renew.title]!);
+  });
+
+  test("does not retry accepted numbers, plain prose or calls without a retry budget", async () => {
+    const { deps, read } = setup({ hindi: title => title === fee.title ? hindi : null });
+    deps.sarvam.translate = async () => { throw new Error("Unexpected retry"); };
+    expect((await read()).points[0]!.lines.hi).toMatchObject(hindi);
+    const other = setup({ hindi: missingFee });
+    other.deps.sarvam.translate = deps.sarvam.translate;
+    expect(await translate(other.deps.sarvam, [fee], "hi")).toEqual([null]);
+  });
+});
 
 describe("summary of a page", () => {
   test("gives each point with the page's own line, in three languages", async () => {
