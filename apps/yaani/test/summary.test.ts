@@ -1,10 +1,18 @@
 import { readFileSync } from "node:fs";
+import { publicDocs } from "@yaani/core";
 import { describe, expect, test } from "vitest";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { plainPen } from "../../../scripts/extension-pen.mjs";
 import type { Deps } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
 import { MAX_PAGE, numbersHold, speakLine, summarise } from "@/lib/summary";
+
+test("the reader's fictional loan fits in full, including the final clause", () => {
+  const sample = publicDocs["udaan-loan-v1"];
+  expect(sample.fictional).toBe(true);
+  expect(sample.terms.trim().length).toBeGreaterThan(0);
+  expect(sample.terms.length).toBeLessThanOrEqual(MAX_PAGE);
+});
 
 const FEE = "A cancellation fee of Rs. 999 applies if you leave within 12 months.";
 const RENEW = "Your plan renews by itself every month until you cancel it.";
