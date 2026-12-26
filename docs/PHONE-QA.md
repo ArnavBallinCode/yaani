@@ -48,7 +48,15 @@ In the second terminal, use the driver installed above from the repository root.
 
 ```sh
 NODE_PATH="$driver/node_modules" node scripts/check-widget.cjs
+
+# A narrower viewport in WebKit. Install the matching driver browser once.
+"$driver/node_modules/.bin/playwright-core" install webkit
+NODE_PATH="$driver/node_modules" node scripts/check-widget.cjs --webkit --narrow
 ```
+
+The browser opens the loan at the top and starts the widget near the bottom of the page. After the fee explanation and each Next, the beginning of the new step must be visible. The typed reply and Send must fit together. The old build could leave the first repayment line above the screen and the Send button outside a narrow WebKit frame.
+
+On 27 December the local check passed in Chrome and WebKit at 320 × 650, 412 × 852 and 768 × 950 in each of the three languages. All 18 runs completed host verification. These are scripted browser checks. Use the physical phone test below to check the real keyboard.
 
 At 360 × 800 in Chrome, English, Hindi and Marathi each reached the fictional host’s confirmation page. An uncertain deposit prompted an empty amount field. Switching between digits and words kept the draft and input focus. The deposit alone did not clear the shortfall check. A guess at the penalty kept the host locked.
 

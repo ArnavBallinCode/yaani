@@ -43,7 +43,7 @@
         if (tick) scrollTo(tick);
         pen?.ticks(understood);
         clearTimeout(settle);
-        settle = setTimeout(uncover, 350);
+        settle = setTimeout(uncover, 350, event.data.step === true);
       }
       if (type === "pen") drive(event.data);
       if (type === "token" && typeof token === "string") {
@@ -57,12 +57,25 @@
     let told = null;
     let ticked = 0;
     let settle = 0;
-    /** If the page keeps the terms pinned above the widget, as a phone layout can, a new step must not start underneath them. */
-    const uncover = () => {
-      if (!terms() || !isPane()) return;
-      const [box, own] = [terms().getBoundingClientRect(), frame.getBoundingClientRect()];
+    /** Wait for the new step to resize. On a phone, the previous Next button
+     * can be so far down that the new question is above the screen. */
+    const uncover = (step) => {
+      const own = frame.getBoundingClientRect();
+      const behavior = calm() ? "auto" : "smooth";
+      if (!terms() || !isPane()) {
+        // Never move a host on load, when the visitor has left the widget,
+        // or on a wide page where the pen is following the agreement.
+        if (!step || document.activeElement !== frame || innerWidth >= 900 || own.bottom <= 0 || own.top >= innerHeight) return;
+        const margin = 12;
+        const lastTop = Math.max(margin, innerHeight - own.height - margin);
+        const target = Math.min(Math.max(margin, own.top), lastTop);
+        if (Math.abs(own.top - target) > 1) scrollBy({ top: own.top - target, behavior });
+        return;
+      }
+      // The host keeps a separate pane of terms pinned above the widget.
+      const box = terms().getBoundingClientRect();
       const isAbove = box.left < own.right && box.right > own.left && box.top < own.top + own.height / 2;
-      if (isAbove && box.bottom > 0 && box.bottom > own.top) scrollBy({ top: own.top - box.bottom - 6, behavior: calm() ? "auto" : "smooth" });
+      if (isAbove && box.bottom > 0 && box.bottom > own.top) scrollBy({ top: own.top - box.bottom - 6, behavior });
     };
     const tellTerms = (again) => {
       const visible = Boolean(pen) && termsVisible();
