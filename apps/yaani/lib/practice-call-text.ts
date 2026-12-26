@@ -3,7 +3,7 @@ import type { SummaryLang } from "./summary-view";
 
 export interface PracticeCallText {
   readonly title: string; readonly lead: string; readonly language: string; readonly made: string;
-  readonly call: string; readonly calling: string; readonly hangUp: string; readonly left: string;
+  readonly call: string; readonly calling: string; readonly hangUp: string; readonly cutIn: string; readonly left: string;
   readonly closed: string; readonly recorded: string; readonly type: string; readonly typeSub: string;
   readonly you: string; readonly lender: string; readonly say: string; readonly send: string; readonly finish: string;
   readonly greeting: string; readonly pushes: readonly string[]; readonly answers: Readonly<Record<Ask, string>>;
@@ -18,7 +18,7 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     lead: "A pushy, made-up loan agent wants a quick yes. Three costs stay hidden until you ask. Can you find them?",
     language: "Language",
     made: "The agent and Udaan Sample Finance are made up. Nothing you say here signs you up for anything.",
-    call: "Start a 1-minute call", calling: "Calling…", hangUp: "Hang up", left: "{n} seconds left",
+    call: "Start a 1-minute call", calling: "Calling…", hangUp: "Hang up", cutIn: "The agent is talking. You can cut in at any time. What would you ask?", left: "{n} seconds left",
     closed: "Voice calls are closed right now. You can practise by typing.",
     recorded: "The voice call goes to Sarvam, which may record it. Don't say your name, phone number or bank details.",
     type: "Practise by typing", typeSub: "This agent follows a fixed script. It isn't AI, and what you type stays in this browser.",
@@ -37,7 +37,7 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     lead: "एक बनावटी लोन एजेंट आपसे जल्दी हाँ कहलवाना चाहता है। तीन बातें वह तभी बताता है जब आप पूछें। क्या आप उन्हें निकलवा पाएँगे?",
     language: "भाषा",
     made: "यह एजेंट और Udaan Sample Finance असली नहीं हैं। यहाँ कुछ भी कहने से कोई लोन शुरू नहीं होता।",
-    call: "1 मिनट की कॉल शुरू कीजिए", calling: "कॉल लग रही है…", hangUp: "कॉल काटिए", left: "{n} सेकंड बाकी",
+    call: "1 मिनट की कॉल शुरू कीजिए", calling: "कॉल लग रही है…", hangUp: "कॉल काटिए", cutIn: "एजेंट बोल रहा है। बीच में कभी भी टोकिए। आप क्या पूछेंगे?", left: "{n} सेकंड बाकी",
     closed: "अभी आवाज़ वाली कॉल बंद है। आप लिखकर अभ्यास कर सकते हैं।",
     recorded: "आवाज़ वाली कॉल Sarvam के पास जाती है, जो उसे रिकॉर्ड कर सकता है। अपना नाम, फ़ोन नंबर या बैंक की जानकारी न बताएँ।",
     type: "लिखकर अभ्यास कीजिए", typeSub: "यह एजेंट तय जवाब देता है। यह AI नहीं है, और आपका लिखा इसी ब्राउज़र में रहता है।",
@@ -56,7 +56,7 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     lead: "एका काल्पनिक कर्ज एजंटला तुमच्याकडून पटकन होकार हवा आहे. तीन गोष्टी तो तुम्ही विचारल्यावरच सांगतो. तुम्ही त्या शोधू शकाल का?",
     language: "भाषा",
     made: "हा एजंट आणि Udaan Sample Finance खरे नाहीत. इथे काहीही बोलल्याने कोणतंही कर्ज सुरू होत नाही.",
-    call: "1 मिनिटाचा कॉल सुरू करा", calling: "कॉल लागतोय…", hangUp: "कॉल बंद करा", left: "{n} सेकंद बाकी",
+    call: "1 मिनिटाचा कॉल सुरू करा", calling: "कॉल लागतोय…", hangUp: "कॉल बंद करा", cutIn: "एजंट बोलतोय. मध्येच कधीही थांबवा. तुम्ही काय विचाराल?", left: "{n} सेकंद बाकी",
     closed: "सध्या आवाजाचे कॉल बंद आहेत. तुम्ही टाइप करून सराव करू शकता.",
     recorded: "आवाजाचा कॉल Sarvam कडे जातो आणि ते तो रेकॉर्ड करू शकतात. तुमचं नाव, फोन नंबर किंवा बँकेची माहिती सांगू नका.",
     type: "टाइप करून सराव करा", typeSub: "हा एजंट ठरलेली उत्तरं देतो. तो AI नाही, आणि तुम्ही टाइप केलेलं याच ब्राउझरमध्ये राहतं.",

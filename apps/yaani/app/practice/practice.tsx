@@ -80,6 +80,8 @@ export function PracticeCall() {
               <button className="primary hang-up" onClick={call.stop}>{t.hangUp}</button>
             </div>
           )}
+          {/* Sarvam sends no text for the greeting, so the page would stay blank until somebody spoke. */}
+          {mode === "voice" && call.stage === "on" && said.length === 0 && <p className="cut-in">{t.cutIn}</p>}
           {(mode === "voice" || mode === "typing") && <Talk said={said} t={t} />}
           {mode === "typing" && <Reply t={t} onSend={answer} onFinish={() => setMode("result")} />}
           {mode === "result" && <Result said={said} t={t} onAgain={() => { call.reset(); setSaid([]); setMode("choose"); }} />}
