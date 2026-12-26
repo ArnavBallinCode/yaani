@@ -1,18 +1,33 @@
-// The guess on the homepage's first screen. Every figure comes from the sample agreement, and has to add up.
+// The check on the homepage's first screen. Every figure comes from the sample agreement, and has to add up.
 import { publicDocs } from "@yaani/core";
 
-export type Guess = "borrowed" | "received" | "unsure";
+interface Round {
+  readonly borrowed: string;
+  readonly received: string;
+  readonly sum: string;
+}
 
 export interface Opening {
-  borrowed: string;
-  fee: string;
-  received: string;
-  sum: string;
+  readonly fee: string;
   /** The part of the agreement shown on the page. */
-  clause: string;
+  readonly clause: string;
   /** The sentence in it that the character marks. */
-  line: string;
+  readonly line: string;
+  /** The agreement's own loan first, then the same fee on other loans, so that repeating an answer doesn't work. */
+  readonly rounds: readonly Round[];
 }
+
+export type Choice = "borrowed" | "received" | "yes";
+
+export interface Step {
+  readonly round: number;
+  readonly phase: "ask" | "explain" | "open";
+  /** Someone tried to agree without answering. */
+  readonly isPressed: boolean;
+}
+
+export const START: Step = { round: 0, phase: "ask", isPressed: false };
+const OTHER_LOANS = [50_000, 120_000, 60_000];
 
 const rupees = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
@@ -23,21 +38,30 @@ export function readOpening(terms: string): Opening {
   const borrowed = amount(/sanctioned loan amount is Rs\. ([\d,]+)/.exec(text)?.[1]);
   const fee = amount(line?.[1]);
   const received = amount(/borrower will receive Rs\. ([\d,]+)/.exec(text)?.[1]);
-  const clause = text.includes("Processing fee.") ? text.split(" Interest.")[0]! : "";
-  if (!line || !clause.includes(line[0]) || !(borrowed - fee === received)) throw new Error("The sample agreement's figures do not add up.");
+  const clause = `Processing fee. ${line?.[0]}`;
+  if (!line || !text.includes(clause) || !(borrowed - fee === received)) throw new Error("The sample agreement's figures do not add up.");
   return {
-    borrowed: rupees(borrowed), fee: rupees(fee), received: rupees(received),
-    sum: `${rupees(borrowed)} − ${rupees(fee)} = ${rupees(received)}`,
-    // The amount received is the answer, so the page stops before the sentence that gives it away.
-    clause: clause.slice(0, clause.indexOf(line[0]) + line[0].length), line: line[0],
+    fee: rupees(fee), clause, line: line[0],
+    rounds: [borrowed, ...OTHER_LOANS].map((loan) => ({
+      borrowed: rupees(loan), received: rupees(loan - fee), sum: `${rupees(loan)} − ${rupees(fee)} = ${rupees(loan - fee)}`,
+    })),
   };
 }
 
 export const opening = readOpening(publicDocs["udaan-loan-v1"].terms);
 
-export function replyTo(guess: Guess): string {
-  const cut = `The ${opening.fee} fee is cut before the money is sent.`;
-  if (guess === "received") return `That's right. ${cut}`;
-  if (guess === "borrowed") return `That's the amount you borrow. ${cut}`;
-  return `The answer is in the marked line. ${cut}`;
+export const roundAt = (round: number): Round => opening.rounds[round % opening.rounds.length]!;
+
+export function choicesFor(round: number): readonly { choice: Choice; label: string }[] {
+  const { borrowed, received } = roundAt(round);
+  const amounts = [{ choice: "borrowed" as const, label: borrowed }, { choice: "received" as const, label: received }];
+  return [...(round % 2 ? amounts.toReversed() : amounts), { choice: "yes", label: "Yes, I understood" }];
+}
+
+/** "yes" is also what pressing the locked button says. Only the right amount opens it. */
+export function answer(step: Step, choice: Choice | "next"): Step {
+  if (step.phase === "explain") return choice === "next" ? { ...START, round: step.round + 1 } : step;
+  if (step.phase === "open" || choice === "next") return step;
+  if (choice === "yes") return { ...step, isPressed: true };
+  return { round: step.round, phase: choice === "received" ? "open" : "explain", isPressed: false };
 }
