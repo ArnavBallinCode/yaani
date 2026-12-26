@@ -144,18 +144,36 @@ async function pick(sarvam: Sarvam, points: Found[]): Promise<Found[]> {
   return (chosen.length ? chosen : ranked).slice(0, MAX_POINTS);
 }
 
-export async function translate(sarvam: Sarvam, points: readonly Omit<Found, "harm">[], lang: "hi" | "mr"): Promise<(SummaryLine | null)[]> {
+const DEVANAGARI_LETTER = /(?=\p{L})\p{Script=Devanagari}/u;
+
+export async function translate(sarvam: Sarvam, points: readonly Omit<Found, "harm">[], lang: "hi" | "mr",
+  reserveRetry?: () => Promise<boolean>): Promise<(SummaryLine | null)[]> {
   const ask = JSON.stringify({ points: points.map(({ title, text }) => ({ title, text })) });
   const replies = listOf(await sarvam.chat(translatePrompt(lang), ask).catch(() => ({})), "points");
   if (replies.length !== points.length) return points.map(() => null);
-  return Promise.all(points.map(async (point, i) => {
-    const said = replies[i] as { title?: unknown; text?: unknown } | null;
-    if (!isText(said?.title, 120) || !isText(said.text, 600) || !/[\u0900-\u097f]/.test(said.title) || !/[\u0900-\u097f]/.test(said.text)) return null;
+  const check = async (point: Omit<Found, "harm">, answer: unknown) => {
+    const said = answer as { title?: unknown; text?: unknown } | null;
+    if (!isText(said?.title, 120) || !isText(said.text, 600) || !DEVANAGARI_LETTER.test(said.title) || !DEVANAGARI_LETTER.test(said.text)) return null;
     if (!sameDigits(said.title, point.title) || !sameDigits(said.text, point.text)) return null;
     const rendering = spoken({ title: said.title, text: said.text });
     if (!numbersHold(rendering, lang, point.quote)) return null;
     return (await sameMeaning(sarvam, spoken(point), rendering)) ? line(lang, said.title, said.text) : null;
-  }));
+  };
+  const lines = await Promise.all(points.map((point, i) => check(point, replies[i])));
+  // Only the reader reserves a second attempt. Limit it to the first withheld
+  // numeric point in each language and never retranslate a checked line.
+  const i = points.findIndex((point, index) => !lines[index] && /\p{Nd}/u.test(spoken(point)));
+  if (i < 0 || !reserveRetry || !await reserveRetry()) return lines;
+  const point = points[i]!;
+  try {
+    const [title, text] = await Promise.all([point.title, point.text].map(field =>
+      sarvam.translate(field, lang, "sarvam-translate:v1")));
+    lines[i] = await check(point, { title, text });
+  } catch (error) {
+    // Preserve the original and every good line if the optional service fails.
+    if (!(error instanceof SarvamError)) throw error;
+  }
+  return lines;
 }
 
 export async function sameMeaning(sarvam: Sarvam, english: string, translation: string): Promise<boolean> {
@@ -208,7 +226,11 @@ export async function summarise({ db, sarvam, now }: Deps, input: Record<string,
     };
     const judged = await Promise.all(real.map((point) => judge(point)));
     const points = as === "selection" ? judged.flat().slice(0, 3) : await pick(sarvam, judged.flat());
-    const [hi, mr] = points.length ? await Promise.all([translate(sarvam, points, "hi"), translate(sarvam, points, "mr")]) : [[], []];
+    // Two translation calls plus one meaning check, if the first rendering fails.
+    const reserveRetry = () => spendOnSummaries(db, 3, now());
+    const [hi, mr] = points.length ? await Promise.all([
+      translate(sarvam, points, "hi", reserveRetry), translate(sarvam, points, "mr", reserveRetry),
+    ]) : [[], []];
     return {
       kind: as,
       partial: whole.length > MAX_PAGE,

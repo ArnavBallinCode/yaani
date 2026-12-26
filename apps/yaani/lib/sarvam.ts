@@ -39,7 +39,7 @@ export interface Sarvam {
   /** Prism's score from 0 to 1 for each question about the given text. */
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** An English line in another language. Numbers stay in 0 to 9. */
-  translate(text: string, lang: MoreLang, model?: Translator): Promise<string>;
+  translate(text: string, lang: TranslationLang, model?: Translator): Promise<string>;
   /** An MP3 of the text. */
   speak(text: string, lang: SpokenLang): Promise<Uint8Array<ArrayBuffer>>;
   /** The words on a photo or a scan, one block to a line. Empty if there are none. */
@@ -62,10 +62,11 @@ const NOT_TEXT = /image|figure|header|footer|page-number|logo|signature/i;
 
 /** Mayura can write everyday language. Sarvam Translate knows more languages, but only its formal style. */
 export type Translator = "mayura:v1" | "sarvam-translate:v1";
+type TranslationLang = MoreLang | "hi" | "mr";
 /** Keep a title and its sentence on the same model. In the reader scan, the
  * formal rendering recovered the numeric lines that failed validation. */
-export function translatorsFor(lang: MoreLang, text: string): { first: Translator; second?: Translator } {
-  if (lang === "as" || lang === "mai" || lang === "ur") return { first: "sarvam-translate:v1" };
+export function translatorsFor(lang: TranslationLang, text: string): { first: Translator; second?: Translator } {
+  if (lang === "as" || lang === "mai" || lang === "ur" || lang === "hi" || lang === "mr") return { first: "sarvam-translate:v1" };
   return /\p{Nd}/u.test(text)
     ? { first: "sarvam-translate:v1", second: "mayura:v1" }
     : { first: "mayura:v1", second: "sarvam-translate:v1" };
