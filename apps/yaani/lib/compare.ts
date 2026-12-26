@@ -3,7 +3,7 @@
 import { addsLimit, IS_SUPPORTED, promisesMoneyBack, sayAgain, SUPPORTED } from "./ask";
 import { MAX_TOLD, type Compared, type Comparison } from "./compare-view";
 import { spendOnSummaries } from "./limits";
-import { SarvamError, type Sarvam } from "./sarvam";
+import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
 import { MAX_AUDIO_BYTES, ServiceError, type Deps } from "./service";
 import { chunks, findQuote, isText, line, listOf, numbersHold, squash, translate } from "./summary";
 import { SUMMARY_LANGS, type SummaryLang } from "./summary-view";
@@ -55,12 +55,13 @@ interface Judged {
   /** What failed the checks. Its first sentence may still pass. */
   readonly refused: Said | null;
   readonly sure: number;
+  readonly twice?: boolean;
 }
 const NOTHING: Judged = { verdict: "missing", quotes: [], said: null, refused: null, sure: 0 };
 
 /** A reply without its list is a failure. "The paper doesn't say" must never come from one. */
-async function listed(sarvam: Sarvam, prompt: string, user: string, name: string): Promise<unknown[]> {
-  const found = (await sarvam.chat(prompt, user))[name];
+async function listed(sarvam: Sarvam, prompt: string, user: string, name: string, model?: typeof SECOND_READER): Promise<unknown[]> {
+  const found = (await sarvam.chat(prompt, user, model))[name];
   if (!Array.isArray(found)) throw new SarvamError("failed");
   return found as unknown[];
 }
@@ -114,6 +115,40 @@ function whole(part: string, quote: string | null): string | null {
 const THEY_LEAVE = /\bthey (?:surrender|give up)/i;
 const isTrue = ({ title, text }: Said, lines: string) => numbersHold(`${title}. ${text}`, "en", lines) && !THEY_LEAVE.test(text) && !addsLimit(text, lines) && !promisesMoneyBack(text, lines);
 
+/** The best answer for each claim, from every part of the paper. */
+async function readPaper(sarvam: Sarvam, parts: readonly string[], claims: readonly Claim[], model?: typeof SECOND_READER): Promise<Judged[]> {
+  const asked = claims.map(({ claim }, id) => ({ id, claim }));
+  const judged = await Promise.all(parts.map(async (part) => {
+    const lines = (await listed(sarvam, LINES, JSON.stringify({ claims: asked, paper: part }), "lines", model)) as ({ id?: unknown } | null)[];
+    return Promise.all(claims.map((claim, id) => {
+      const found = lines.find((next) => next?.id === id);
+      return found ? judge(sarvam, claim, part, found) : NOTHING;
+    }));
+  }));
+  // One part that settles it counts for more than others that do not. If two disagree, the difference is what to show.
+  return claims.map((_, id) => judged.map((part) => part[id]!).reduce((a, b) => (rank(b) > rank(a) ? b : a)));
+}
+
+/**
+ * "I found nothing about this" is the one answer with no line to check it against, so a different model looks again first.
+ * What it finds has to pass every check that the first reading did. If it is down, the first answer stands and `twice` is left out.
+ */
+async function lookAgain(sarvam: Sarvam, parts: readonly string[], claims: readonly Claim[], first: readonly Judged[]): Promise<Judged[]> {
+  const unfound = claims.filter((_, id) => first[id]!.quotes.length === 0);
+  if (unfound.length === 0) return [...first];
+  try {
+    const second = await readPaper(sarvam, parts, unfound, SECOND_READER);
+    return first.map((one, id) => {
+      const again = second[unfound.indexOf(claims[id]!)];
+      return again ? { ...again, twice: again.quotes.length === 0 } : one;
+    });
+  } catch (error) {
+    if (!(error instanceof SarvamError)) throw error;
+    console.error(`Second reader. ${error.message}`);
+    return [...first];
+  }
+}
+
 /** One call translates them all. */
 async function explain(sarvam: Sarvam, found: readonly Judged[], lang: SummaryLang): Promise<Compared["line"][]> {
   const plain = await Promise.all(found.map(async ({ quotes, said, refused }) => {
@@ -132,24 +167,16 @@ export async function compare({ db, sarvam, now }: Deps, input: Record<string, u
   if (!isText(told, MAX_TOLD) || !isText(given, 2_000_000) || !SUMMARY_LANGS.includes(lang as SummaryLang)) throw new ServiceError("bad_request", 400);
   const paper = given.trim().slice(0, MAX_PAPER_TEXT);
   const parts = chunks(paper);
-  if (!(await spendOnSummaries(db, 1 + parts.length + MAX_CLAIMS * (parts.length + 4), now()))) throw new ServiceError("summary_paused", 503);
+  if (!(await spendOnSummaries(db, 1 + 2 * parts.length + MAX_CLAIMS * (2 * parts.length + 4), now()))) throw new ServiceError("summary_paused", 503);
   try {
     const claims = await claimsIn(sarvam, told.trim());
     if (claims.length === 0) return { points: [], partial: false };
-    const asked = claims.map(({ claim }, id) => ({ id, claim }));
-    const judged = await Promise.all(parts.map(async (part) => {
-      const lines = (await listed(sarvam, LINES, JSON.stringify({ claims: asked, paper: part }), "lines")) as ({ id?: unknown } | null)[];
-      return Promise.all(claims.map((claim, id) => {
-        const found = lines.find((next) => next?.id === id);
-        return found ? judge(sarvam, claim, part, found) : NOTHING;
-      }));
-    }));
-    // One part that settles it counts for more than others that do not. If two disagree, the difference is what to show.
-    const all = claims.map(({ said: words }, id) => ({ words, ...judged.map((part) => part[id]!).reduce((a, b) => (rank(b) > rank(a) ? b : a)) }));
+    const judged = await lookAgain(sarvam, parts, claims, await readPaper(sarvam, parts, claims));
+    const all = claims.map(({ said: words }, id) => ({ words, ...judged[id]! }));
     // The same words, listed twice with the same answer.
     const best = all.filter((a, i) => !all.some((b, j) => i !== j && a.verdict === b.verdict && a.quotes.join() === b.quotes.join() && b.words.includes(a.words) && (b.words !== a.words || j < i)));
     const lines = await explain(sarvam, best, lang as SummaryLang);
-    const points = best.map(({ words, verdict, quotes }, i): Compared => ({ said: words, verdict, quotes, line: lines[i]! }));
+    const points = best.map(({ words, verdict, quotes, twice }, i): Compared => ({ said: words, verdict, quotes, line: lines[i]!, ...(twice ? { twice } : {}) }));
     return { points: points.toSorted((a, b) => ORDER[a.verdict] - ORDER[b.verdict]), partial: given.trim().length > MAX_PAPER_TEXT };
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
@@ -158,13 +185,25 @@ export async function compare({ db, sarvam, now }: Deps, input: Record<string, u
   }
 }
 
+/** Tidied by Dictate. If that is down, or a number changed, the person gets the words as they were heard. */
+async function writeDown(sarvam: Sarvam, audio: Blob, lang: SummaryLang): Promise<string> {
+  try {
+    const { heard, clean } = await sarvam.dictate(audio, lang);
+    return numbersHold(clean, lang, heard) ? clean : heard;
+  } catch (error) {
+    if (!(error instanceof SarvamError)) throw error;
+    console.error(`Dictate. ${error.message}`);
+    return (await sarvam.transcribe(audio, lang)).original;
+  }
+}
+
 /** The person reads these words and can change them before anything is compared. */
 export async function hearTold({ db, sarvam, now }: Deps, audio: unknown, lang: unknown): Promise<{ text: string }> {
   if (!(audio instanceof Blob) || audio.size === 0 || audio.size > MAX_AUDIO_BYTES || !SUMMARY_LANGS.includes(lang as SummaryLang)) throw new ServiceError("bad_request", 400);
-  if (!(await spendOnSummaries(db, 2, now()))) throw new ServiceError("voice_paused", 503);
+  if (!(await spendOnSummaries(db, 3, now()))) throw new ServiceError("voice_paused", 503);
   let text: string;
   try {
-    text = (await sarvam.transcribe(audio, lang as SummaryLang)).original.slice(0, MAX_TOLD);
+    text = (await writeDown(sarvam, audio, lang as SummaryLang)).slice(0, MAX_TOLD);
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

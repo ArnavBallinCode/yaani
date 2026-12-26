@@ -67,12 +67,13 @@ As of 25 December 2026.
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
 | Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in all three languages |
 | Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Live. Tried with about 175 real Sarvam questions in all three languages. The new Hindi and Marathi lines need a fluent speaker's review |
-| Read terms from a photo, scan or PDF, and compare what you were told with what the paper says | API only. No screen for it yet |
+| Read terms from a photo, scan or PDF, and compare what you were told with what the paper says | Screens at `/compare` and `/loan` |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
 | Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
+| On that page, Dictate tidies what you say, and a second AI model reads the paper again before Yaani says that a promise isn't in it | Built. Not yet tried with real Sarvam answers |
 | Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
 | Check I understood on a page or pasted terms | Available when two distinct terms support a clear question in the chosen language |
 

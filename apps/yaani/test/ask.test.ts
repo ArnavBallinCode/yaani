@@ -40,6 +40,7 @@ function setup({ says = reply, scores = {}, hindi, again, down, hears = "" }: Se
     },
     score: async (state, questions) => (judged.push(state), Object.fromEntries(Object.keys(questions).map((name) => [name, all[name as keyof typeof all]])) as never),
     speak: async () => new Uint8Array([1]),
+    dictate: async () => ({ heard: "", clean: "" }),
   };
   const deps: Deps = { db: memoryStore(), sarvam, now: () => Date.parse("2026-12-27T10:00:00Z") };
   return { deps, sent, judged };

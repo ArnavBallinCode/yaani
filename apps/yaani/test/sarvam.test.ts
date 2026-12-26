@@ -48,6 +48,27 @@ test("audio is heard twice: as spoken and in English", async () => {
   expect(sent.map(({ body }) => (body as FormData).get("mode")).sort()).toEqual(["transcribe", "translate"]);
 });
 
+test("a promise is dictated in one call, with what was heard kept beside the clean text", async () => {
+  const sent: { url: string; body: FormData }[] = [];
+  const send = (async (url: string, init: RequestInit) => (sent.push({ url, body: init.body as FormData }), Response.json({ transcript: " um he said, he said 5 years ", text: " He said 5 years. ", degraded: null }))) as unknown as typeof fetch;
+  expect(await createSarvam({ key: "k", fetch: send }).dictate(new Blob(["a"], { type: "audio/webm" }), "mr")).toEqual({ heard: "um he said, he said 5 years", clean: "He said 5 years." });
+  expect(sent.map(({ url }) => url)).toEqual(["https://api.sarvam.ai/v2/dictate"]);
+  expect(sent[0]!.body.get("language_code")).toBe("mr-IN");
+  expect(JSON.parse(String(sent[0]!.body.get("context")))).toEqual({ text: expect.any(String) });
+});
+
+test("a dictation without its text is a failure", async () => {
+  await expect(fake().sarvam.dictate(new Blob(["a"]), "en")).rejects.toMatchObject({ code: "failed" });
+});
+
+test("another model reads only when it is named", async () => {
+  const reply: [number, string] = [200, JSON.stringify({ choices: [{ message: { content: "{}" } }] })];
+  const { sarvam, sent } = fake(reply, reply);
+  await sarvam.chat("s", "u");
+  await sarvam.chat("s", "u", "gemma4");
+  expect(sent.map(({ body }) => JSON.parse(String(body)).model)).toEqual(["sarvam-105b-conversations", "gemma4"]);
+});
+
 test("a photo is sent once, then waited for, and its blocks come back in reading order", async () => {
   const block = (text: string, reading_order: number, layout_tag = "paragraph") => ({ text, reading_order, layout_tag });
   const replies = [

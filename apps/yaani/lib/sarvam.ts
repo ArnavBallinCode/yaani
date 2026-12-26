@@ -17,11 +17,23 @@ export interface Transcripts {
   readonly english: string;
 }
 
+/** `heard` is every word that was recognised. `clean` leaves out the "um"s, the repeats and the false starts. */
+export interface Dictation {
+  readonly heard: string;
+  readonly clean: string;
+}
+
+/** An open model on Token Factory. It was trained apart from Sarvam 105B, so it tends to miss different things. */
+export const SECOND_READER = "gemma4";
+type Reader = "sarvam-105b-conversations" | typeof SECOND_READER;
+
 export interface Sarvam {
   transcribe(audio: Blob, lang: Lang): Promise<Transcripts>;
+  /** For a longer account in the person's own words, up to 30 seconds. Never used to grade an answer. */
+  dictate(audio: Blob, lang: Lang): Promise<Dictation>;
   judge(input: { question: string; answer: string; rubric: string | null }): Promise<PrismResult>;
   /** One quick reply as JSON. If it cannot be read twice in a row, that is a failure. */
-  chat(system: string, user: string): Promise<Record<string, unknown>>;
+  chat(system: string, user: string, model?: Reader): Promise<Record<string, unknown>>;
   /** Prism's score from 0 to 1 for each question about the given text. */
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** An MP3 of the text. */
@@ -47,6 +59,9 @@ const VOICES: Record<SummaryLang, string> = { en: "simran_en_customer", hi: "rit
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const listed = <T>(value: unknown): T[] => (Array.isArray(value) ? value : []);
 export const languageCode = (lang: Lang) => `${lang}-IN`;
+
+/** Tells Dictate what it is listening to. */
+const TOLD = "A person in India repeats what a seller promised them about a loan, a policy or a plan. Every amount, rate, period and condition matters.";
 
 /** The JSON object in a reply, which may have words around it. Null if there is none. */
 function objectIn(content: string): Record<string, unknown> | null {
@@ -85,10 +100,11 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
     }
   }
 
+  const named = (audio: Blob) => `answer.${audio.type.includes("mp4") ? "mp4" : audio.type.includes("wav") ? "wav" : "webm"}`;
   const listen = async (audio: Blob, lang: Lang, mode: "transcribe" | "translate"): Promise<string> => {
     const result = await call("/speech-to-text", () => {
       const form = new FormData();
-      form.append("file", audio, `answer.${audio.type.includes("mp4") ? "mp4" : audio.type.includes("wav") ? "wav" : "webm"}`);
+      form.append("file", audio, named(audio));
       form.append("model", "saaras:v4");
       form.append("mode", mode);
       form.append("language_code", languageCode(lang));
@@ -99,12 +115,12 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
   };
 
   return {
-    async chat(system, user) {
+    async chat(system, user, model = "sarvam-105b-conversations") {
       // An unreadable reply is not an empty one. "I found nothing" must never be said because of it.
       for (let attempt = 0; attempt < 2; attempt++) {
-        // The full model thinks before it answers, which takes too long here. This variant never does.
+        // The full Sarvam 105B thinks before it answers, which takes too long here. This variant never does, and nor does Gemma.
         const result = await call("/v2/chat/completions", () => JSON.stringify({
-          model: "sarvam-105b-conversations", temperature: 0.1, max_tokens: 2_000,
+          model, temperature: 0.1, max_tokens: 2_000,
           messages: [{ role: "system", content: system }, { role: "user", content: user }],
         }));
         const content = (result.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content;
@@ -159,6 +175,17 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
     async transcribe(audio, lang) {
       const [original, english] = await Promise.all([listen(audio, lang, "transcribe"), listen(audio, lang, "translate")]);
       return { original, english };
+    },
+    async dictate(audio, lang) {
+      const { transcript, text } = await call("/v2/dictate", () => {
+        const form = new FormData();
+        form.append("file", audio, named(audio));
+        form.append("language_code", languageCode(lang));
+        form.append("context", JSON.stringify({ text: TOLD }));
+        return form;
+      });
+      if (typeof transcript !== "string" || typeof text !== "string") throw new SarvamError("failed");
+      return { heard: transcript.trim(), clean: text.trim() };
     },
     async judge({ question, answer, rubric }) {
       const ask = (instructions: string) => ({ type: "noul", instructions });
