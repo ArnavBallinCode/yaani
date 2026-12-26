@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function Voices() {
   return (
-    <Screening voices title="Can you hear the guess?"
+    <Screening film="voices" title="Can you hear the guess?"
       intro="Six synthetic replies to one loan question · English, Hindi and Marathi with English captions">
       <div className="actions">
         <a className="button" href="/listen">Judge two replies yourself</a>

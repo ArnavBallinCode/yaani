@@ -1,0 +1,37 @@
+import { existsSync, readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import { loanFixture } from "@yaani/core/server";
+import { films } from "@/app/film/catalog";
+import { money } from "@/lib/loan-text";
+
+test.each(Object.values(films))("$name has a page, media, captions and ordered chapters", film => {
+  const { asset, href, phoneCut, chapters, duration } = film;
+  const [minutes, seconds] = duration.split(":").map(Number);
+  const end = minutes! * 60 + seconds!;
+  const base = "apps/yaani/public/" + asset;
+  expect(existsSync("apps/yaani/app" + href + "/page.tsx")).toBe(true);
+  for (const file of phoneCut ? [base, base + "-phone"] : [base]) {
+    expect(existsSync(file + ".mp4")).toBe(true);
+    expect(existsSync(file + (phoneCut ? ".jpg" : ".png"))).toBe(true);
+  }
+  expect(readFileSync(base + ".en.vtt", "utf8")).toMatch(/^WEBVTT\n/);
+  expect(chapters[0][0]).toBe(0);
+  let previous = -1;
+  for (const [at] of chapters) {
+    expect(at).toBeGreaterThan(previous);
+    expect(at).toBeLessThan(end);
+    previous = at;
+  }
+});
+
+test("the embedded loan captions follow the checked amounts and recorded prompts", () => {
+  const cues = readFileSync("apps/yaani/public/yaani-embed.en.vtt", "utf8").trim().split("\n\n").slice(1);
+  const transcript = cues.map(cue => cue.split("\n").slice(1).join(" ")).join(" ");
+  for (const key of ["loan.guess", "loan.reveal_wrong", "loan.late", "loan.check1", "loan.check2"] as const) {
+    expect(transcript).toContain(loanFixture.scripts[key].text.en);
+  }
+  const { amount, fee, received, lateCharge, totalRepaid } = loanFixture.facts;
+  const amounts = [amount, fee, received, lateCharge, totalRepaid].map(fact => money(fact.value));
+  amounts.push(money(2 * lateCharge.value));
+  expect(new Set(transcript.match(/₹[\d,]+/g))).toEqual(new Set(amounts));
+});
