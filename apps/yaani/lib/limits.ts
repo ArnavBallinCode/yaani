@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { increment, type Store } from "./store";
 
 const HOUR = 3_600_000;
-export const LIMITS = { sessions: 40, answers: 300, questions: 60, verify: 600, summaries: 30, speech: 200, portal: 600, signups: 20, suggestions: 30 } as const;
+export const LIMITS = { sessions: 40, answers: 300, questions: 60, verify: 600, summaries: 30, translations: 60, speech: 200, portal: 600, signups: 20, suggestions: 30 } as const;
 
 const perDay = () => Number(process.env.YAANI_DAILY_CALLS ?? 4_000);
 

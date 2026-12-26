@@ -70,6 +70,8 @@ As of 25 December 2026.
 | Read terms from a photo, scan or PDF, and compare what you were told with what the paper says | Screens at `/compare` and `/loan` |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
+| The same summary in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, read and spoken | Built. Not yet tried with real Sarvam answers, and every new language needs a fluent speaker's review |
+| The same summary in Assamese, Maithili and Urdu, to read only, because Sarvam has no voice for them | Built. Not yet tried with real Sarvam answers, and each needs a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
 | Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |

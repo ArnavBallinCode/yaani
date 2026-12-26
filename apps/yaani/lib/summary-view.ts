@@ -1,7 +1,23 @@
 // What the server tells the summary panel. Safe for the browser.
 export const SUMMARY_LANGS = ["en", "hi", "mr"] as const;
 export type SummaryLang = (typeof SUMMARY_LANGS)[number];
-export const LANG_NAMES: Readonly<Record<SummaryLang, string>> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
+/** Translated only when a person picks one. These are Sarvam's codes: Odia is "od" there and "or" everywhere else. */
+export const MORE_LANGS = ["bn", "gu", "kn", "ml", "od", "pa", "ta", "te", "as", "mai", "ur"] as const;
+export type MoreLang = (typeof MORE_LANGS)[number];
+export type ReadLang = SummaryLang | MoreLang;
+export const READ_LANGS: readonly ReadLang[] = [...SUMMARY_LANGS, ...MORE_LANGS];
+export const isMore = (lang: ReadLang): lang is MoreLang => (MORE_LANGS as readonly string[]).includes(lang);
+/** Sarvam can write these but has no voice for them, so they are only read. */
+const SILENT_LANGS = ["as", "mai", "ur"] as const;
+export type SpokenLang = Exclude<ReadLang, (typeof SILENT_LANGS)[number]>;
+export const hasVoice = (lang: ReadLang): lang is SpokenLang => !(SILENT_LANGS as readonly string[]).includes(lang);
+export const dirOf = (lang: ReadLang): "ltr" | "rtl" => (lang === "ur" ? "rtl" : "ltr");
+/** The code a browser knows the language by. */
+export const htmlLang = (lang: ReadLang): string => (lang === "od" ? "or" : lang);
+export const LANG_NAMES: Readonly<Record<ReadLang, string>> = {
+  en: "English", hi: "हिन्दी", mr: "मराठी",
+  bn: "বাংলা", gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", od: "ଓଡ଼ିଆ", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்", te: "తెలుగు", as: "অসমীয়া", mai: "मैथिली", ur: "اردو",
+};
 export type SummaryKind = "page" | "selection";
 
 export interface SummaryLine {
@@ -14,8 +30,8 @@ export interface SummaryLine {
 export interface SummaryPoint {
   /** The page's own words. */
   readonly quote: string;
-  /** Null where a translation did not pass its checks. */
-  readonly lines: Readonly<Record<SummaryLang, SummaryLine | null>>;
+  /** Null where a translation did not pass its checks. Missing where nobody has asked for that language yet. */
+  readonly lines: Readonly<Record<SummaryLang, SummaryLine | null> & Partial<Record<MoreLang, SummaryLine | null>>>;
 }
 
 /** How many earlier questions go with a new one. */

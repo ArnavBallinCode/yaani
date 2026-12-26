@@ -30,7 +30,7 @@ function setup({ says = reply, scores = {}, hindi, again, down, hears = "" }: Se
   const all = { relevant: 0.9, supported: 0.9, same: 0.9, about: 0.9, asksWhy: 0.1, givesReason: 0.1, ...scores };
   const sarvam: Sarvam = {
     transcribe: async () => ({ original: hears, english: hears }),
-    judge: async () => ({}), read: async () => "",
+    judge: async () => ({}), read: async () => "", translate: async () => "",
     async chat(system, user) {
       if (down) throw new SarvamError("no_credits", 402);
       if (system.includes("nothing but the line")) return again ? { ...again } : {};
