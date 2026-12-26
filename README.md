@@ -30,7 +30,13 @@ Every company in the samples is made up. No money moves.
 - **The website's own button depends on it.** One script tag adds the check to a site, and that site's server confirms a one-time pass before it accepts anything.
 - **Code decides every number.** A model never does the sums, and every claim shows the line it came from.
 
-## Sarvam products it uses
+## Built with Sarvam
+
+<a href="https://www.sarvam.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-white.svg"><img src="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-black.svg" width="190" alt="Sarvam"></picture></a>
+
+Yaani uses nine Sarvam products and models. On [/compare](https://yaani.angarkar.tech/compare), six of them work on one question: is what you were told really in the paper?
+
+![Dictate tidies what you were promised, Document AI reads the photo, Sarvam 105B finds the line, Sarvam Prism scores whether it agrees, Token Factory asks a second reader before Yaani says a promise isn't there, and Bulbul reads the result aloud. Yaani's code compares every amount.](assets/screenshots/sarvam-together.webp)
 
 | Product | What it does in Yaani | Without it |
 |---|---|---|
@@ -39,17 +45,28 @@ Every company in the samples is made up. No money moves.
 | Sarvam Prism | Judges whether an answer in your own words shows that you understood, and checks that an explanation matches its line | Only exact amounts could be marked, not a sentence |
 | Sarvam 105B | Picks the lines that matter, matches a promise to the paper, and helps answer questions about the terms | No summaries, no promise check, no "why?" |
 | Document AI | Reads terms from a photo or a scan | Paper would have to be typed in |
-| Mayura and Sarvam Translate | Put page summaries into eleven more Indian languages | Summaries in three languages, not fourteen |
+| Mayura | Puts page summaries into Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu | Eight fewer languages |
+| Sarvam Translate | Puts page summaries into Assamese, Maithili and Urdu | Three fewer languages |
 | Dictate | Tidies a longer spoken account of what the seller promised, on `/compare` | Raw speech, with its stops and repeats |
 | Token Factory | Runs Gemma as a second reader before `/compare` says that a promise isn't in the paper | One model's word for it |
 
 All of these calls are in [`apps/yaani/lib/sarvam.ts`](apps/yaani/lib/sarvam.ts). If one fails, Yaani says so and offers typing.
 
+## 14 languages, 11 of them spoken
+
+| Language | Check: answer aloud or type | Page summary | Read aloud |
+|---|---|---|---|
+| Hindi, Marathi, English | Yes | Yes | Yes |
+| Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu | Not yet | Yes | Yes |
+| Assamese, Maithili, Urdu | Not yet | Yes | Not yet: Sarvam has no voice for them |
+
+Try them on [/read](https://yaani.angarkar.tech/read). The check has to judge what you mean, so each language needs its own testing before we offer it there. The newer voices haven't been checked by a fluent speaker yet.
+
 ## What we measured
 
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | 1,231 pass |
+| Automated tests, run before every deploy | 1,283 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |
