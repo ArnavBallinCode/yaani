@@ -11,11 +11,16 @@ import { isMore, type ReadLang } from "@/lib/summary-view";
 const PEN_HEIGHT = 72;
 
 /** The first thing to do on the homepage: try to agree, and find that only understanding the terms opens the button. */
-export function OpeningCheck({ lang, onSolved }: { lang: ReadLang; onSolved?: () => void }) {
+export function OpeningCheck({ lang, onSolved, next }: {
+  lang: ReadLang;
+  onSolved?: () => void;
+  next?: { href: string; label: string };
+}) {
   const t = (isMore(lang) ? homeTextMore[lang] : homeText[lang]).opening;
   const root = useRef<HTMLElement>(null);
   const told = useRef<HTMLParagraphElement>(null);
   const asked = useRef<HTMLHeadingElement>(null);
+  const onward = useRef<HTMLAnchorElement>(null);
   const pen = useRef<ReturnType<typeof createPen> | null>(null);
   const [step, setStep] = useState(START);
   const [hasAgreed, setAgreed] = useState(false);
@@ -63,6 +68,10 @@ export function OpeningCheck({ lang, onSolved }: { lang: ReadLang; onSolved?: ()
     (step.phase === "ask" ? asked : told).current?.focus({ preventScroll: true });
   }, [step.phase]);
 
+  useEffect(() => {
+    if (hasAgreed) onward.current?.focus();
+  }, [hasAgreed]);
+
   const hint = hasAgreed ? t.signed : isOpen ? t.open : step.isPressed ? t.pressed : t.locked;
 
   return (
@@ -84,10 +93,14 @@ export function OpeningCheck({ lang, onSolved }: { lang: ReadLang; onSolved?: ()
           {!isOpen && <button type="button" className="opening-again" onClick={() => choose("next")}>{t.again}</button>}
         </div>
       )}
-      <button type="button" className="opening-agree" data-open={isOpen || undefined} aria-disabled={!isOpen} aria-describedby="agree-hint" onClick={() => (isOpen ? setAgreed(true) : choose("yes"))}>
+      {hasAgreed && next ? (
+        <a className="button opening-agree" data-open href={next.href} ref={onward} aria-describedby="agree-hint">
+          {next.label} <span aria-hidden="true">{lang === "ur" ? "←" : "→"}</span>
+        </a>
+      ) : <button type="button" className="opening-agree" data-open={isOpen || undefined} aria-disabled={!isOpen || hasAgreed} aria-describedby="agree-hint" onClick={() => (isOpen ? setAgreed(true) : choose("yes"))}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path className="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><rect x="5" y="11" width="14" height="10" rx="2.4" fill="currentColor" /></svg>
         {hasAgreed ? t.agreed : t.agree}
-      </button>
+      </button>}
       <p className="opening-hint" id="agree-hint" role="status">{hint}</p>
     </section>
   );

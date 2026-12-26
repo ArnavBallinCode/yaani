@@ -163,6 +163,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 /* The button the whole product is about. Locked, it is grey like the one in the samples, but it still answers when pressed. */
 .opening-agree { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; margin-top: 18px; border: 1.5px solid transparent; border-radius: 12px; background: #e3e5ea; color: var(--soft); font-size: 21px; font-weight: 650; transition: background 0.3s, color 0.3s; }
 .opening-agree svg { width: 24px; }
+a.opening-agree { padding: 10px 14px; line-height: 1.3; text-align: center; text-decoration: none; }
+a.opening-agree:hover { text-decoration: underline; }
 .opening-agree .shackle { transform-origin: 16px 11px; transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .opening-agree[data-open] { background: var(--pen); color: #fff; }
 .opening-agree[data-open]:hover { background: var(--pen-deep); }

@@ -4,6 +4,7 @@ import { homeText } from "@/lib/home-text";
 import { homeTextMore } from "@/lib/home-text-more";
 import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
 import { opening } from "@/lib/opening";
+import { readText } from "@/lib/read-text";
 import { siteLang } from "@/lib/site-lang";
 import { moreText } from "@/lib/summary-text-more";
 import { dirOf, htmlLang, isMore, READ_LANGS } from "@/lib/summary-view";
@@ -111,7 +112,9 @@ export default async function Home() {
               <div className={styles.caption}>
                 {more ? first.opening.clause : <><strong>{t.sampleLoan}</strong> <span lang="en">Udaan Sample Finance</span></>}
               </div>
-              <OpeningCheck lang={lang} />
+              <OpeningCheck lang={lang} next={more
+                ? { href: "/read?sample=1", label: readText[more].go }
+                : { href: "/demo/loan", label: t.voice }} />
             </div>
           </section>
         </div>
