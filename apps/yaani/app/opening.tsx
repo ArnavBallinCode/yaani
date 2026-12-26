@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPen, findWords } from "@/embed/pen.js";
+import { homeText } from "@/lib/home-text";
 import { answer, choicesFor, opening, roundAt, START, type Choice } from "@/lib/opening";
+import type { SummaryLang } from "@/lib/summary-view";
 
 /** How tall the character is drawn, so a seat of any height fits it. */
 const PEN_HEIGHT = 72;
 
 /** The first thing to do on the homepage: try to agree, and find that only understanding the terms opens the button. */
-export function OpeningCheck() {
+export function OpeningCheck({ lang }: { lang: SummaryLang }) {
+  const t = homeText[lang].opening;
   const root = useRef<HTMLElement>(null);
   const told = useRef<HTMLParagraphElement>(null);
   const asked = useRef<HTMLHeadingElement>(null);
@@ -58,33 +61,30 @@ export function OpeningCheck() {
     (step.phase === "ask" ? asked : told).current?.focus({ preventScroll: true });
   }, [step.phase]);
 
-  const hint = hasAgreed ? "This is a sample, so nothing was signed."
-    : isOpen ? "It's open. You know what you're agreeing to."
-    : step.isPressed ? "Everyone says yes. Tell me the amount, and it opens."
-    : "Locked until you know what reaches your bank.";
+  const hint = hasAgreed ? t.signed : isOpen ? t.open : step.isPressed ? t.pressed : t.locked;
 
   return (
     <section className="opening" ref={root} aria-labelledby="guess-title">
-      <p className="clause" aria-label="Part of a sample loan agreement">{opening.clause}</p>
+      <p className="clause" lang="en" aria-label={t.clause}>{opening.clause}</p>
       <div className="opening-stage">
         <span data-seat aria-hidden="true" />
-        <h2 id="guess-title" ref={asked} tabIndex={-1} className={step.phase === "ask" ? undefined : "sr"}>{step.round > 0 && "Same fee. "}You borrow {borrowed}. How much reaches your bank?</h2>
+        <h2 id="guess-title" ref={asked} tabIndex={-1} className={step.phase === "ask" ? undefined : "sr"}>{step.round > 0 && `${t.same} `}{t.ask(borrowed)}</h2>
       </div>
       {step.phase === "ask" ? (
         <div className="opening-choices">
-          {choicesFor(step.round).map(({ choice, label }) => <button key={choice} type="button" onClick={() => choose(choice)}>{label}</button>)}
+          {choicesFor(step.round, t.yes).map(({ choice, label }) => <button key={choice} type="button" onClick={() => choose(choice)}>{label}</button>)}
         </div>
       ) : (
         <div className="opening-answer">
-          <p ref={told} tabIndex={-1}>{isOpen ? "That's right." : `${borrowed} is what you borrow.`} The {opening.fee} fee is cut before the money is sent. <b lang="hi">यानी</b>, what reaches your bank is</p>
+          <p ref={told} tabIndex={-1}>{isOpen ? t.right : t.wrong(borrowed)} {t.cut(opening.fee)} <b lang={lang === "en" ? "hi" : undefined}>{t.that}</b>{t.reaches}</p>
           <strong>{received}</strong>
           <span className="sr">{sum}</span>
-          {!isOpen && <button type="button" className="opening-again" onClick={() => choose("next")}>Ask me with a different loan</button>}
+          {!isOpen && <button type="button" className="opening-again" onClick={() => choose("next")}>{t.again}</button>}
         </div>
       )}
       <button type="button" className="opening-agree" data-open={isOpen || undefined} aria-disabled={!isOpen} aria-describedby="agree-hint" onClick={() => (isOpen ? setAgreed(true) : choose("yes"))}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path className="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><rect x="5" y="11" width="14" height="10" rx="2.4" fill="currentColor" /></svg>
-        {hasAgreed ? "Agreed" : "I agree"}
+        {hasAgreed ? t.agreed : t.agree}
       </button>
       <p className="opening-hint" id="agree-hint" role="status">{hint}</p>
     </section>

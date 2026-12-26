@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /** The real widget, framed the way another site would frame it. */
-export function LiveWidget() {
+export function LiveWidget({ title }: { title: string }) {
   const [origin, setOrigin] = useState<string | null>(null);
   const [height, setHeight] = useState(420);
   useEffect(() => {
@@ -16,7 +16,7 @@ export function LiveWidget() {
   }, []);
   return (
     <div className="frame">
-      {origin && <iframe title="Try Yaani on a sample loan" src={`/widget?k=demo_loan&o=${encodeURIComponent(origin)}&demo=1`} allow="microphone; autoplay" style={{ display: "block", width: "100%", height, border: 0 }} />}
+      {origin && <iframe title={title} src={`/widget?k=demo_loan&o=${encodeURIComponent(origin)}&demo=1`} allow="microphone; autoplay" style={{ display: "block", width: "100%", height, border: 0 }} />}
     </div>
   );
 }

@@ -1,0 +1,38 @@
+import { expect, test, vi } from "vitest";
+import { homeText } from "@/lib/home-text";
+import { portalText } from "@/lib/portal-text";
+import { langOf } from "@/lib/site-lang";
+import { welcomeText } from "@/lib/welcome-text";
+
+vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
+
+/** Every line of a text, with the lines that take an amount filled in. */
+function linesOf(text: unknown, path = ""): [string, string][] {
+  if (typeof text === "string") return [[path, text]];
+  if (typeof text === "function") return [[path, String(text("₹80,000"))]];
+  return Object.entries(text as object).flatMap(([key, value]) => linesOf(value, `${path}.${key}`));
+}
+const figures = (line: string) => [...line.matchAll(/₹?\d[\d,.]*\d%?/g)].map(([found]) => found).sort();
+
+test("a saved language is used, and anything else means nobody has picked", () => {
+  expect(langOf("hi")).toEqual({ lang: "hi", isChosen: true });
+  for (const saved of [undefined, "", "ta", "<script>"]) expect(langOf(saved)).toEqual({ lang: "en", isChosen: false });
+});
+
+test.each([["home", homeText], ["portal", portalText], ["welcome", welcomeText]] as const)("the %s text is complete in every language", (_, text) => {
+  const english = linesOf(text.en);
+  for (const lang of ["hi", "mr"] as const) {
+    const lines = linesOf(text[lang]);
+    expect(lines.map(([path]) => path)).toEqual(english.map(([path]) => path));
+    for (const [path, line] of lines) if (path !== ".nav.docs") expect(line, `${lang}${path}`).toMatch(/[\u0900-\u097F]/);
+  }
+});
+
+test("a translation never changes a figure", () => {
+  const english = linesOf(homeText.en);
+  for (const lang of ["hi", "mr"] as const) linesOf(homeText[lang]).forEach(([path, line], i) => expect(figures(line), `${lang}${path}`).toEqual(figures(english[i]![1])));
+});
+
+test("the welcome promises understanding, never safety", () => {
+  for (const [, line] of linesOf(welcomeText)) expect(line).not.toMatch(/secure|safe|guarantee|सुरक्षित/i);
+});

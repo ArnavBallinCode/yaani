@@ -37,6 +37,9 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "The terms go to Sarvam AI to suggest clauses. Once published, the terms and questions can be seen by anyone who opens the check, because customers have to read them.",
     "There is no email or password. One cookie keeps the business signed in, and Yaani stores only a scrambled form of its key. After a document is deleted, the published terms stay behind the receipts that customers already have.",
   ]],
+  ["Your language", [
+    "The language you pick is remembered in your browser, in one cookie and one saved setting. It holds only the language, and nothing about you.",
+  ]],
   ["Limits on use", [
     "To stop misuse, Yaani counts how many requests come from an internet connection. It stores a scrambled form of the address that changes every day, not the address itself.",
   ]],

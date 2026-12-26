@@ -167,7 +167,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .block { padding-block: clamp(48px, 7vw, 92px); }
 .site h2 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 650; text-wrap: balance; max-width: 17em; }
 .site .sub { margin-top: 16px; font-size: 20px; max-width: 34em; }
-.film { padding-bottom: clamp(48px, 7vw, 92px); scroll-margin-top: 24px; }
+.film { padding-block: clamp(48px, 7vw, 92px); scroll-margin-top: 24px; }
 .film video { display: block; width: 100%; height: auto; margin: 24px 0 16px; border-radius: 16px; background: var(--ink); }
 .film summary { cursor: pointer; text-decoration: underline; }
 .film details p { max-width: 65ch; margin-top: 1em; }
@@ -269,3 +269,27 @@ button:disabled { opacity: 0.55; cursor: default; }
 .sample .lead { margin: 10px 0 24px; font-size: 21px; color: var(--soft); }
 .sample h2 { margin-top: 40px; font-size: 24px; letter-spacing: -0.01em; }
 .sample article p { margin-top: 12px; }
+
+/* The welcome, where people pick a language */
+.site-langs { flex: none; }
+.site-langs button[aria-pressed="true"] { color: var(--ink); font-weight: 650; box-shadow: inset 0 -3px var(--ink); }
+.home-nav nav { margin-left: auto; }
+.portal-nav { flex-wrap: wrap; }
+.foot-links a { margin-right: 20px; }
+@media (max-width: 1020px) { .home-nav nav { display: none; } }
+@media (max-width: 480px) { .portal-nav { gap: 0 12px; } .portal-nav .site-langs { flex-basis: 100%; justify-content: flex-start; margin-left: -9px; } }
+:is(:lang(hi), :lang(mr)) :is(.hero h1, .band h2, .block h2, .film h2, .start h1) { line-height: 1.22; letter-spacing: -0.012em; }
+.welcome { width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0 24px 26px; border: 2px solid var(--ink); border-radius: 22px; background: var(--paper); color: var(--ink); text-align: center; overflow: hidden auto; }
+.welcome::backdrop { background: rgb(21 23 28 / 0.55); }
+.welcome .helper { position: relative; width: 220px; height: 178px; margin: 0 auto; overflow: hidden; }
+.welcome canvas { position: absolute; left: 0; top: 0; width: 220px; height: 220px; }
+.welcome h2 { font-size: 27px; line-height: 1.4; font-weight: 650; letter-spacing: -0.01em; }
+.welcome h2:focus { outline: none; }
+.welcome h2 span { display: block; }
+.welcome h2 span + span { font-size: 19px; font-weight: 500; }
+.welcome p { margin-top: 10px; font-size: 20px; line-height: 1.5; text-wrap: balance; }
+.welcome .fine { font-size: 16px; }
+.welcome .picks { display: grid; gap: 10px; margin-top: 18px; }
+.welcome .picks button { min-height: 62px; border: 2px solid var(--pen); border-radius: 14px; background: var(--paper); color: var(--pen); font-size: 24px; font-weight: 650; }
+.welcome .picks button:hover { background: var(--desk); }
+.welcome .primary { width: 100%; margin-top: 20px; }

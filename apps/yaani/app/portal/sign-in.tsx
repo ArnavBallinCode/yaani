@@ -2,11 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { portalText } from "@/lib/portal-text";
+import type { SummaryLang } from "@/lib/summary-view";
 import { useReady } from "@/lib/use-ready";
 import { Snippet } from "../docs/examples";
 import { api, messageOf } from "./api";
 
-export function SignIn() {
+export function SignIn({ lang }: { lang: SummaryLang }) {
+  const t = portalText[lang];
   const router = useRouter();
   const ready = useReady();
   const [mine, setMine] = useState<string | null>(null);
@@ -37,29 +40,29 @@ export function SignIn() {
   if (mine) {
     return (
       <section>
-        <h1>Save your portal key</h1>
-        <p className="lead">This is the only way back to your documents from another browser. We can&apos;t show it again or reset it.</p>
-        <Snippet code={mine} label="Portal key" />
-        <button className="primary" onClick={() => router.refresh()}>I&apos;ve saved it</button>
+        <h1>{t.save}</h1>
+        <p className="lead">{t.saveSub}</p>
+        <Snippet code={mine} label={t.key} />
+        <button className="primary" onClick={() => router.refresh()}>{t.saved}</button>
       </section>
     );
   }
   return (
     <section>
-      <h1>Put a Yaani check on your own terms</h1>
-      <p className="lead">Add your terms, pick the clauses that cost money, and approve the questions. You get a site key for your website.</p>
-      <button className="primary" disabled={busy || !ready} onClick={() => void create()}>Create a portal key</button>
-      <p className="fine">No email or password. The key is your sign-in.</p>
+      <h1>{t.title}</h1>
+      <p className="lead">{t.lead}</p>
+      <button className="primary" disabled={busy || !ready} onClick={() => void create()}>{t.create}</button>
+      <p className="fine">{t.noEmail}</p>
       <form className="enter" onSubmit={enter}>
-        <label htmlFor="portal-key">Already have a key?</label>
-        <div><input id="portal-key" type="password" autoComplete="current-password" placeholder="yp_…" value={given} onChange={(event) => setGiven(event.target.value)} /><button className="plain" disabled={busy || !given.trim()}>Sign in</button></div>
+        <label htmlFor="portal-key">{t.have}</label>
+        <div><input id="portal-key" type="password" autoComplete="current-password" placeholder="yp_…" value={given} onChange={(event) => setGiven(event.target.value)} /><button className="plain" disabled={busy || !given.trim()}>{t.signIn}</button></div>
       </form>
       {error && <p className="note" role="alert">{error}</p>}
     </section>
   );
 }
 
-export function SignOut() {
+export function SignOut({ lang }: { lang: SummaryLang }) {
   const router = useRouter();
-  return <button className="text" onClick={() => void api("/session", "DELETE").finally(() => router.refresh())}>Sign out</button>;
+  return <button className="text" onClick={() => void api("/session", "DELETE").finally(() => router.refresh())}>{portalText[lang].signOut}</button>;
 }

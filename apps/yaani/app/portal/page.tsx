@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { homeText } from "@/lib/home-text";
 import { listProjects, ownerOf } from "@/lib/portal";
 import { portalKey } from "@/lib/portal-http";
+import { portalText } from "@/lib/portal-text";
+import { siteLang } from "@/lib/site-lang";
 import { store } from "@/lib/store";
+import { SiteLangs } from "../langs";
+import { Welcome } from "../welcome";
 import { NewDocument } from "./new-document";
 import { SignIn, SignOut } from "./sign-in";
 import "../docs/docs.css";
@@ -11,29 +16,33 @@ export const metadata: Metadata = { title: "Developer portal | Yaani", descripti
 export const dynamic = "force-dynamic";
 
 export default async function Portal() {
+  const { lang, isChosen } = await siteLang();
+  const t = portalText[lang];
   const db = store();
   const owner = await ownerOf(db, await portalKey()).catch(() => null);
   const projects = owner ? await listProjects(db, owner) : [];
   return (
-    <div className="site portal">
-      <header className="nav">
+    <div className="site portal" lang={lang}>
+      <Welcome lang={lang} isChosen={isChosen} place="portal" />
+      <header className="nav portal-nav">
         <a className="wordmark" href="/"><mark>yaani</mark></a>
-        <nav><a href="/docs">Docs</a>{owner && <SignOut />}</nav>
+        <nav><a href="/docs">{t.docs}</a>{owner && <SignOut lang={lang} />}</nav>
+        <SiteLangs lang={lang} label={homeText[lang].language} />
       </header>
       <main className="start">
         {owner ? (
           <>
             {projects.length > 0 && (
               <section>
-                <h1>Your documents</h1>
+                <h1>{t.yours}</h1>
                 <ul className="rows">
-                  {projects.map(({ id, company, isLive }) => <li key={id}><a href={`/portal/${id}`}><strong>{company}</strong><span>{isLive ? "Live" : "Draft"}</span></a></li>)}
+                  {projects.map(({ id, company, isLive }) => <li key={id}><a href={`/portal/${id}`}><strong>{company}</strong><span>{isLive ? t.live : t.draft}</span></a></li>)}
                 </ul>
               </section>
             )}
-            <NewDocument first={projects.length === 0} />
+            <NewDocument lang={lang} first={projects.length === 0} />
           </>
-        ) : <SignIn />}
+        ) : <SignIn lang={lang} />}
       </main>
     </div>
   );
