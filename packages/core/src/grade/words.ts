@@ -14,9 +14,9 @@ so: therefore hence then thus अतः इसलिए इसलिये isliy
 less: lesser
 get: gets getting
 receive: receives received receiving
-come: comes coming came
+come: arrive arrives arrived arriving land lands landing comes coming came
 reach: reaches
-cut: cuts cutting deduct deducts deducting deducted deduction deductions
+cut: कटौती cuts cutting deduct deducts deducting deducted deduction deductions
 take: takes taking keeps keep
 taken: subtracted
 leave: leaving leaves
@@ -28,31 +28,35 @@ whole: entire
 needed: required
 have: has
 sufficient: adequate
-cover: covers covering
+cover: कवर covers covering
 need: needs
 fee: fees feeses फीस फिस fis phees शुल्क shulk
 charge: charges चार्ज चार्जेस चार्जेज
-extra: additional एक्स्ट्रा अतिरिक्त
-total: टोटल कुल kul
-processing: प्रोसेसिंग
-penalty: fine fines पेनल्टी जुर्माना jurmana jurmaana penalties जुर्माने जुर्मानों jurmane
+extra: फालतू faltu additional एक्स्ट्रा अतिरिक्त
+total: combined टोटल कुल kul
+processing: प्रक्रिया प्रोसेसिंग
+penalty: पेनाल्टी पैनल्टी पेनलटी फाईन फाइन फटका fine fines पेनल्टी जुर्माना jurmana jurmaana penalties जुर्माने जुर्मानों jurmane
 bank: बैंक
 company: कंपनी कम्पनी
-cost: costs
-उतना: utna utne उतने
+cost: costs खर्चा खर्च kharcha kharch
+उतना: उतनी utna utne उतने
 account: खाते खाता अकाउंट khate khata acount
 loan: लोन
-remaining: left remain remains balance बाकी baki baaki बचे bache bacha bachi बचा बची बचते bachte bachta bachti बचता बचती बचेगा बचेंगे बचेगी bachega bachegi bachenge शेष shesh
+remaining: बकाया bakaya left remain remains balance बाकी baki baaki बचे bache bacha bachi बचा बची बचते bachte bachta bachti बचता बचती बचेगा बचेंगे बचेगी bachega bachegi bachenge शेष shesh
 fall: falls falling fell
 make: makes making
+bring: brings bringing
+eat: eats eating
 add: adds adding
+carry: carries attracts attract
 amounts: amounting
 course: कोर्स
-payments: payment date dates तारीख तारीखें तारीखों tareekh tarikh tareekhen भुगतान भुगतानों पेमेंट bhugtan
+payments: payout payouts payment date dates तारीख तारीखें तारीखों tareekh tarikh tareekhen भुगतान भुगतानों पेमेंट bhugtan
 joining: जॉइनिंग जोइनिंग जॉईनिंग ज्वाइनिंग
-instalments: instalment installment installments emi emis kist kisht kisten kiston kistein kishten kishton किस्त किस्तें किस्तों किश्त किश्तें किश्तों ईएमआई
+instalments: इंस्टॉलमेंट इंस्टॉलमेंट्स इन्स्टॉलमेंट इन्स्टॉलमेंट्स इंस्टालमेंट instalment installment installments emi emis kist kisht kisten kiston kistein kishten kishton किस्त किस्तें किस्तों किश्त किश्तें किश्तों ईएमआई
 borrower: borrowers
 भेजेंगे: भेजेगा भेजेगी भेजते भेजता bhejenge bhejega bhejegi
+college: कॉलेज
 month: mahina महीना
 months: mahine mahino mahinon महीने महीनों महिने
 times: time baar बार दफा
@@ -68,8 +72,8 @@ each: apiece every
 होंगे: hoga hogi honge होगा होगी होंगी बनेंगे बनेगा बनेगी बनते बनता banenge banega bante
 पडेंगे: पडते पडता पडती padta padte padti padega padegi padenge parega parenge pdega पडेगा पडेगी
 पड: pad
-जाएंगे: जाते jata jati jate jaata jaati जाता जाती गया गई गए gaya gayi gaye jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे
-आएंगे: आते आता आती aata aati aate ata ati aayega aaega ayega aega aayegi ayegi aayenge aaenge ayenge aenge आएगा आएगी आयेगा आयेगी आयेंगे
+जाएंगे: गईं जाते jata jati jate jaata jaati जाता जाती गया गई गए gaya gayi gaye jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे
+आएंगे: आए आते आता आती aata aati aate ata ati aayega aaega ayega aega aayegi ayegi aayenge aaenge ayenge aenge आएगा आएगी आयेगा आयेगी आयेंगे
 मिलेंगे: मिलते मिलता मिलती milta milti milte milega milegi milenge मिलेगा मिलेगी
 लगेंगे: लगते लगता लगती lagta lagti lagte lagega lagegi lagenge लगेगा लगेगी
 देने: dena dene deni देना देनी चुकाने chukane chukaane
@@ -79,7 +83,7 @@ each: apiece every
 लगाएंगे: लगाएगा लगाएगी लगाते लगाता lagayega lagayegi lagaega lagaegi lagayenge lagate
 भरेगी: bharegi bharega bharenge भरेगा भरेंगे
 भर: bhar
-पाएगी: payegi payega paegi paayegi पाएगा पाएंगे पायेगी पायेगा
+पाएगी: पाऊंगी पाऊंगा payegi payega paegi paayegi पाएगा पाएंगे पायेगी पायेगा
 हो: ho
 कट: kat
 late: लेट देर देरी विलंब der deri
@@ -102,7 +106,7 @@ owe: owing
 pay: pays paying
 जरूरत: jarurat jaroorat zarurat zaroorat
 कटने: katne काटने kaatne
-भरने: bharne
+भरने: भरना bharna bharne
 पास: paas
 तरफ: taraf
 खुद: khud
@@ -110,19 +114,25 @@ pay: pays paying
 घर: ghar
 अलग: alag
 हिसाब: hisaab hisab
-पर: pe par
+पर: पे pe par
 लिए: liye लिये
 लोग: log
 हर: har
 बाद: baad
+बन: ban
+बिल्कुल: बिलकुल bilkul
 बीच: beech bich
 छोडने: chhodne chodne छोडने
 अब: ab
 फिर: phir fir
-जोडने: jodne
-डालने: daalne dalne
-लगाने: lagane lagaane
-मिलाने: milane
+जोडने: jodne जोडना jodna
+जुडेंगे: जुडेगा जुडेगी जुडते जुडता judenge judega
+निकल: nikal
+निकलेगी: निकलेगा निकलेंगे niklega niklegi
+करेगा: करेगी करेंगे karega karegi karenge
+डालने: डालना dalna daalne dalne
+लगाने: लगाना lagana lagane lagaane
+मिलाने: मिलाना milana milane
 रह: reh rah
 रहे: rahe raha rahi रहा रही
 रहेंगे: rahega rahegi rahenge रहेगा रहेगी
@@ -133,8 +143,8 @@ pay: pays paying
 काट: kaat
 लेंगे: लेगी legi लेते lete leti leta लेती लेता lenge lega लेगा
 पैसे: paisa paise पैसा money रकम
-पूरे: pura poora puri poori poore पूरा पूरी पुरी पुरा
-पहले: pehle pahle pehale phle
+पूरे: सारा सारी सारे saara saari saare pura poora puri poori poore पूरा पूरी पुरी पुरा
+पहले: अपफ्रंट pehle pahle pehale phle
 हाथ: haath hath
 आ: aa
 अभी: abhi
@@ -154,8 +164,8 @@ early: जल्दी jaldi
 घटाने: ghatane ghataane घटने
 घटाकर: ghatakar ghataakar
 फर्क: fark farq farak फरक अंतर antar
-लाने: lane laane
-जुटाने: jutane
+लाने: लाना lana lane laane
+जुटाने: जुटाना jutana jutane
 इंतजाम: intezaam intazaam intzaam intejaam
 होकर: होके hoke hokar
 चाहिए: chahiye chahie चाहिये
@@ -163,9 +173,9 @@ early: जल्दी jaldi
 दोनों: dono donon दोनो
 हुए: hue huye hua hui हुआ हुई हुईं huin
 जितने: jitne jitna jitni जितना जितनी
-उनका: unka unki unke उनकी उनके उसका उसकी uska uski
+उनका: उसके uske unka unki unke उनकी उनके उसका उसकी uska uski
 ज्यादा: zyada jyada jada
-वो: wo woh voh वह
+वो: ये यह yeh wo woh voh वह
 अपनी: apni apne अपने apna अपना
 जेब: jeb pocket
 होते: होता होती hota hoti hote
@@ -183,10 +193,10 @@ const SAME_WORD_IN_HINDI = `
 const FILLERS =
   "meaning basically obviously simply um umm uh uhh hmm hm right oh ok okay well please like actually exactly only just about around approximately roughly nearly the a an ah hey " +
   "rs re inr rupee rupees rupess rupes ₹ bucks रुपये रुपए रुपया रुपयों रुपय रुपैया रूपये रूपए रूपया रु रू rupaye rupay rupaya rupaiya rupiya rupya rupye rupaiye rupe " +
-  "जी अरे अच्छा बस सिर्फ केवल ही करीब लगभग देखिए देखो ji arre achha acha accha bas sirf keval kareeb karib lagbhag dekhiye dekho";
+  "रे सीधा सीधे seedha seedhe जी अरे अच्छा बस सिर्फ केवल ही करीब लगभग देखिए देखो ji arre achha acha accha bas sirf keval kareeb karib lagbhag dekhiye dekho";
 const FILLERS_IN_HINDI = "hi are";
 /** People. "Sir, 1,000" speaks to them, but "brother pays 1,000" is about them, so ./text decides. */
-const PEOPLE = "sir madam maam brother bhai bhaiya yaar सर मैडम भाई भैया यार";
+const PEOPLE = "boss beta dear buddy bro friend बेटा बेटी दोस्त साहब बाळा sir madam maam brother bhai bhaiya yaar सर मैडम भाई भैया यार भई";
 /** Removed only as a whole. */
 
 function lookup(rows: string): Map<string, string> {

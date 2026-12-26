@@ -31,6 +31,7 @@ const TAKE_BACK = "\\| (?:right )?(?:(?:oh|no|nope|नहीं|नही|nahi|n
 /** "500, no, 1,000" and "500, sorry, 1,000". */
 const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#`);
 /** "दोनचे", for two, is one word, so the number would join the next one: "दोनचे हजार" is 1,000 for both, not 2,000. */
+const FOR_THREE = /(?<![\p{L}\p{M}])तीनच[ेीा](?![\p{L}\p{M}])/gu;
 const FOR_TWO = /(?<![\p{L}\p{M}])दोनच[ेीा](?![\p{L}\p{M}])/gu;
 /** Speech-to-text writes "to" for "two": "500 each, so to make 1,000". Only where nothing else fits, so never "have to make". */
 const HEARD_TWO = /(^\s*|[,.;:]\s*|\b(?:so|and|then|for|if|because|miss|missed|missing|these|those)\s+)too?(?=\s+(?:makes?|missed|payments|instal?lments|emis|dates)\b)/gi;
@@ -38,19 +39,32 @@ const BORROWER = /(?<![\p{L}\p{M}])(?:उधारकर्ता|कर्ज�
 const PERCENT = /^(?:%|percent|percentage|per|cent|pct|प्रतिशत|फीसदी|परसेंट|पर्सेंट|pratishat)$/;
 const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*": "x", "&": "and", "−": "minus", "=": "=", "-": "|" };
 
+/** "टाइम पे नहीं भर पाई": the payment was missed. */
+const NOT_ON_TIME = /(?<![\p{L}\p{M}])(?:टाइम|समय|वक़्त|वक्त|time|samay)\s+(?:पे|पर|pe|par)\s+(?:नहीं|नही|nahi|nahin)\s+(?:(?:भर|दे|चुका|bhar|de|chuka)\s+(?:पाई|पाया|पाए|पाऊँ|पाऊं|पाऊँगी|पाऊँगा|पाऊंगी|पाऊंगा|pai|paya|paye|paaya)|भरीं?|भरा|भरे|दीं?|दिया|दिए|चुकाईं?|bhari|bhara|bhare|di|diya)(?![\p{L}\p{M}])/giu;
+/** "दो किस्तें नहीं भरीं": two were missed. */
+const NOT_PAID = /(?<=(?:किस्त|किस्तें|किश्त|किश्तें|ईएमआई|kist|kisht|kisten|emi|emis)\s+)(?:नहीं|नही|nahi|nahin)\s+(?:भरीं?|दीं?|चुकाईं?|bhari|di)(?![\p{L}\p{M}])/giu;
+/** "500 है ना, तो…": a word that only asks the listener to agree, before the sentence goes on. */
+const TAG_NA = /(?<=(?:(?<![\p{L}\p{M}])(?:है|हैं|hai|hain)|[\p{L}\p{M}](?:ेगा|ेगी|ेंगे|ता|ते|ती)))\s+(?:ना|न|na)(?=\s*[,।.]\s*\S)/giu;
+/** In Marathi "ना" is never a "no". */
+const TAG_NA_MARATHI = /(?<=[\p{L}\p{M}])\s+ना(?=\s*[,।.]\s*\S)/gu;
+
 /** A small bare number is a count: "for two". A larger one, or any number beside a rupee sign, is an amount. */
 const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
 
 export function parseAnswer(input: string, lang: AmountLang): AnswerText {
-  const raw = (lang === "mr" ? input.replace(FOR_TWO, "दोन्हीचे") : input)
-    // "पाँच-पाँच सौ" is five hundred each.
-    .replace(/(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}]+|\d+)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
+  const raw = (lang === "mr" ? input.replace(FOR_TWO, "दोन्हीचे").replace(FOR_THREE, "तिन्हीचे").replace(TAG_NA_MARATHI, "") : input)
+    // "पाँच-पाँच सौ" and "पाँच सौ-पाँच सौ" are five hundred each.
+    .replace(/(?<![\p{L}\p{M}\p{N}])((?:[\p{L}\p{M}]+|\p{N}+)(?: (?:सौ|शे|sau))?)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
     .replace(HEARD_TWO, "$1two")
+    .replace(NOT_ON_TIME, "miss")
+    .replace(NOT_PAID, "miss")
+    .replace(TAG_NA, "")
     // "हर एक पर 500": the "one" belongs to "each".
     .replace(/(?<![\p{L}\p{M}])(हर|har) (?:एक|ek)(?![\p{L}\p{M}])/giu, "$1")
     .replace(/!=/g, " ≠ ")
     .replace(/\b(?:twice|double)\b/gi, "two times").replace(/\bthrice\b/gi, "three times")
     .replace(/\bmultipl(?:ied|y) by\b/gi, "x")
+    .replace(/^\s*ना(?=\s*(?:जी|भई|[,।.]))/u, "नहीं")
     // The contract calls the person "the borrower".
     .replace(BORROWER, "मुझे");
   const numbers = readAmounts(raw, lang);

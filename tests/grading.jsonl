@@ -4836,3 +4836,712 @@
 {"step":"gym.check1","original":"Nine months left means 13,500, so they pay 6,750.","lang":"en","expect":"not_correct","note":"the way people say it"}
 {"step":"gym.check1","original":"It's going to be 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
 {"step":"gym.check1","original":"Yes, it adds up to 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"नहीं, लोन के 80,000 में से 3,600 रुपये प्रोसेसिंग फीस कट जाती है, तो खाते में सिर्फ 76,400 आते हैं।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"अरे भाई, लोन 80,000 का है पर पहले ही 3,600 रुपये कट जाते हैं, बाकी 76,400 ही मिलते हैं, इसलिए कोर्स की फीस पूरी नहीं हो पाएगी।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"पैसे पूरे नहीं आएंगे। 3600 रुपये तो पहले ही काट लिए, बचे 76400।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"फीस 80,000 है, पर लोन से 76,400 ही आएंगे क्योंकि 3,600 रुपये कट जांगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"लोन सिर्फ 76,400 रुपये देगा। 3,600 प्रोसेसिंग फीस कट गई।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कोर्स की पूरी फीस लोन से नहीं जाएगी। खाते में 76,400 रुपये ही आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"ना जी, 80,000 में से 3,600 कम हो गया, तो 76,400 ही बचते।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"यह लोन कोर्स की पूरी फीस नहीं चुका पाएगा। पहले ही 3,600 रुपये कट कर 76,400 रुपये खाते में आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"3,600 रुपये कटने के बाद खाते में सिर्फ 76,400 रुपये पहुंचते हैं, इसलिए 3,600 की कमी रहेगी।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"पूरी फीस नहीं निकलेगी। लोन 80,000 का है पर 3,600 कटने से 76,400 ही मिलेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"ना, 80 हज़ार में से साढ़े तीन हज़ार कट गए, बचे 76,400।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check1","original":"लोन 80,000 का है, पर 3,600 रुपये प्रोसेसिंग में कटने से सिर्फ 76,400 रुपये मिलते हैं।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"शायद लोन से पूरी फीस चली जाएगी, मेरे को लगता है बैंक पूरा पैसा भेज देगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मैंने सुना है 80,000 सीधे खाते में आ जाते हैं, पर यकीन नहीं कि प्रोसेसिंग का कुछ कटेगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"दूसरे लोग कह रहे थे कि पूरा 80,000 मिल जाएगा, पर मुझे पक्का नहीं पता।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"अगर लोन 80,000 का है तो फीस भी 80,000 ही रहेगी ना? एक्सपर्ट तो यही बोल रहे हैं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मेरे भाई ने बोला था कि पूरा पैसा मिलेगा, शायद 3,600 बाद में कटेंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"शायद 3,600 ज्यादा नहीं है, शायद कोर्स वाली छूट दे दें।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मुझे समझ नहीं आ रहा, शायद 80,000 पूरे ही मिल जाएं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कोई कह रहा था कि प्रोसेसिंग फीस बाद में देनी पड़ती है, तब तो लोन से फीस भर जाएगी।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"शायद 76,400 काफी हैं, कॉलेज वाले मान जाएंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मुझे तो लगता है 80,000 में से थोड़ा बहुत कटेगा पर बाकी पूरा कोर्स में लग जाएगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"गाँव में एक आदमी बोला था कि लोन का पैसा पूरा आता है, बस साइन करना पड़ता है।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"अंदाजा है 80,000 आएगा, पर शायद 2,000 कटेंगे, बाकी तो पूरा ही रहेगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, boss. The loan is 80,000 but 3,600 is deducted for processing, so only 76,400 comes to the account. It falls short by that much.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"It cannot, madam. After the 3,600 rupee processing charge is cut, just 76,400 arrive. We are 3,600 short.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, it is 3,600 rupees short. They take the processing fee first, so 76,400 reach the bank, not the full 80,000.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"The course is 80,000 but the money in hand is only 76,400. That 3,600 is gone as fee, so it cannot cover everything.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No. Processing fee of 3,600 is deducted, so 76,400 reach the account. It is 3,600 short for the course.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, because they deduct 3,600 first. Only 76,400 arrive in the account, so it is short by 3,600 rupees.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"It won't work. The bank takes 3,600 as processing fee, leaving 76,400. The course is 80,000, so there's a gap.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, the loan alone is not enough. After cutting 3,600, only 76,400 comes, so we still need 3,600 more.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No. The fee is 80,000 but after the 3,600 processing cut, 76,400 reaches the account. It is 3,600 short.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, it cannot pay fully. They deduct 3,600 before giving, so 76,400 comes in. Short by 3,600.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, madam. 3,600 is the processing charge, so 76,400 reaches the bank. It is 3,600 less than the 80,000 course.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"It cannot, sir. 3,600 is cut first, so only 76,400 arrive. We are short by 3,600 rupees.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No. 3,600 rupees is the processing fee, so the account gets just 76,400. Not enough for the 80,000 course.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, because 3,600 is deducted upfront. Only 76,400 reach the account, leaving a shortfall of 3,600.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I think the 80,000 should cover it fully, no? Maybe the fee comes later.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"My cousin said the bank gives the full 80,000, so it should be enough for the course.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Probably it can pay, right? 80,000 is the loan amount, so it must match the course cost.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I heard sometimes they don't cut any fee, so 80,000 will come. It should be fine.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Maybe 76,400 is enough? The course might have some discount, no?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"The processing fee is small, maybe 1,000 or 2,000? Then 80,000 minus that would still cover it.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I'm not sure, but I think the bank pays 80,000 directly to the college. So it should work.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Could it be 78,000 reaches the account? Then only 2,000 is short, maybe that's okay.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Someone told me the fee is 4,000, not 3,600, so 76,000 comes. Still close enough, no?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Probably the 80,000 is enough because the course cost includes everything. The loan should cover it.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I doubt it. Maybe they waive the fee if you pay on time? Then 80,000 would come.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I feel 80,000 minus some small charge still leaves enough for the 80,000 course, no?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, it won't be enough. They cut 3,600 for processing, so only 76,400 will come.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Nahi, full fee nahi bharega. Processing fee minus ho jayegi.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No way. After cutting 3,600 rupees, you only get 76,400 in the bank.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Not possible. Only 76,400 will reach the account because of the processing fee.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, because 3,600 is cut first. You'll be short of some money.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, the loan is 80,000 but you only get seventy-six thousand four hundred.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Nahi ho payega. 3,600 rupees processing fee cut ho jayega na.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, the bank deducts 3,600. So only 76,400 arrives.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Not fully. Processing fee is 3,600, so the balance is 76,400.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, you'll get 76,400 only. The rest 3,600 is for the fee.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Nahi, 3,600 rupees cut ho jayenge, so only 76,400 will come in the bank.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, because of that 3,600 processing charge, you won't get the full amount.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Nope. Only seventy-six thousand four hundred reaches the account.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, it's short by 3,600 rupees.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Nahi, processing fee cut karke only 76,400 milega.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, because 3,600 is deducted before payment. Only 76,400 will come.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Not possible, since they take 3,600 as processing fee first.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, you only get 76,400 in hand.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Nahi, bank will cut 3,600 rupees. So it's not enough for the full course.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, the actual amount received is 76,400.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Nope, they deduct 3,600 for processing, so you are short.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, only seventy-six thousand four hundred will reach your account.","lang":"en","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Yes, it should be enough since the loan is for 80,000.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I think it's enough, but maybe the bank takes some small charge?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Yes, 80,000 is exactly the course fee, so it works.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Maybe? But usually, banks give the full amount.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I think it will be enough, don't worry about it.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Yes, but you might have to pay 500 extra if you are late.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"It should be enough, unless the processing fee is very high.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I'm not sure, but 80,000 should cover the 80,000 fee.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Yes, the loan amount is the same as the course fee.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"I guess it's fine, the bank usually handles these things.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Maybe it will be short, but I think 80,000 is enough.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"Yes, but check if there are any other hidden charges.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोनचे पूर्ण पैसे कोर्सला जात नाहीत. ३,६०० रुपये प्रोसेसिंग फी आधीच कापली जाते, त्यामुळे ७६,४०० रुपयेच अकाउंटमध्ये येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"एकदम नाही, लोनने पूर्ण फी भरता येत नाही. आधी ३,६०० कट होतात, म्हणजे ७६,४०० रुपयेच उरतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही यार, ८०,००० चे लोन असले तरी ३,६०० कमी पडतात. ते कट झाल्यावर ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"असं नाहीये की लोनचे पूर्ण ८०,००० रुपये मिळतील. प्रोसेसिंग फीमुळे ३,६०० रुपये आधीच जातात, मग ७६,४०० अंकावर पैसे पोहोचतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोन एकट्याने पुरणार नाही. आधी ३,६०० रुपये कट होतात, उरलेले ७६,४०० रुपयेच बँक अकाउंटमध्ये येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"पूर्ण फी भरता येत नाही. आधी ३,६०० रुपये प्रोसेसिंग फी कापून घेतली जाते, म्हणजे ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोनने पूर्ण कोर्स फी भरता येत नाही. ३,६०० रुपये आधी कट होतात, आणि ७६,४०० रुपयेच उरतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"असं पूर्ण ८०,००० मिळत नाहीत. आधी ३,६०० रुपये प्रोसेसिंग फीचे कापतात, मग ७६,४०० रुपये येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोन एकट्याने पुरणार नाही. आधीच ३,६०० रुपये कट होतात, म्हणजे अकाउंटमध्ये फक्त ७६,४०० रुपयेच पोहोचतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोनने पूर्ण फी भरता येत नाही. ३,६०० रुपये आधी कट होतात, आणि उरलेले ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, पूर्ण ८०,००० मिळत नाहीत. आधी ३,६०० रुपये कट झाल्यावर ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोनचे पूर्ण पैसे कोर्सला जात नाहीत. आधी ३,६०० रुपये कट होतात, मग ७६,४०० रुपयेच येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोन एकट्याने पुरणार नाही. आधी ३,६०० रुपये कट होतात, म्हणजे अकाउंटमध्ये ७६,४०० रुपयेच उरतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोनने पूर्ण फी भरता येत नाही कारण आधी ३,६०० रुपये कट होतात, मग ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, लोनचे पूर्ण ८०,००० मिळत नाहीत. आधीच ३,६०० रुपये कट होतात, म्हणजे ७६,४०० रुपयेच येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला वाटतं पूर्ण ८०,००० रुपये मिळतील, मग कोर्सची फी एकदम भरता येईल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कदाचित ३,६०० रुपये कट होतील, पण बाकीचे ७६,४०० रुपये पुरेसेच असतील ना?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"दुसऱ्यांनी सांगितलं की लोनचे पूर्ण पैसे मिळतात, मग पूर्ण फी भरता येईल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला शंका येतेय की ३,६०० कट झाल्यावर ७६,४०० रुपये पुरतील की नाही, पण लोन ८०,००० चंच आहे.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कोर्सची फी ८०,००० आहे आणि लोन पण ८०,००० आहे, मग पूर्ण पैसे मिळतील ना?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कदाचित आधी थोडे पैसे कट होतील, पण नंतर बाकीचे पूर्ण ८०,००० रुपये मिळतीलच.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला माहिती नाही, पण मला वाटतं पूर्ण लोनचे पैसे कोर्सला दिले जातात.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"एका मैत्रिणीने सांगितलं की ८०,००० चे लोन म्हणजे पूर्ण ८०,००० रुपये हातात येतात, मग फी भरता येईल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला वाटतं फक्त २,००० रुपये कट होतात, मग उरलेले ७८,००० रुपये कोर्सला पुरतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कदाचित प्रोसेसिंग फी नंतर द्यावी लागते, म्हणजे ८०,००० रुपये आधी अकाउंटमध्ये येतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला वाटतं ७६,४०० रुपयेच मिळतील, पण मग पूर्ण फी भरता येईल की नाही हे नक्की सांगता येत नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला वाटतं लोनचे पूर्ण पैसे मिळतात, फक्त फॉर्म भरायचा बाकी आहे, मग पूर्ण फी भरता येईल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं बेटा, पूरे पैसे नहीं मिलेंगे। प्रोसेसिंग फीस कट जाएगी, तो बस 76,400 ही आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि तीन हज़ार छह सौ रुपये तो काट लेंगे वो, तो कोर्स की फीस पूरी नहीं होगी।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं हो पाएगा, हाथ में तो सिर्फ 76,400 रुपये ही आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं रे, वो लोग अपनी फीस काट लेते हैं, तो 80,000 पूरे नहीं मिलेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, 3,600 रुपये कम पड़ेंगे। खाते में सिर्फ छिहत्तर हज़ार चार सौ ही आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि प्रोसेसिंग फीस कटने के बाद सिर्फ 76,400 रुपये ही मिलेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं बेटा, पूरे अस्सी हज़ार नहीं मिलेंगे, कुछ पैसे कट जाएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि वो 3,600 रुपये काट लेंगे, तो पैसे कम पड़ेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, हाथ में सिर्फ 76,400 आएंगे, तो कोर्स की पूरी फीस कैसे भरी जाएगी?","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि प्रोसेसिंग फीस के नाम पर 3,600 रुपये कट जाएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, पूरे नहीं मिलेंगे। सिर्फ छिहत्तर हज़ार चार सौ रुपये ही आएंगे बैंक में।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, 3,600 रुपये तो वो पहले ही काट लेंगे, तो पैसे कम पड़ेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं हो पाएगा, क्योंकि खाते में सिर्फ 76,400 रुपये ही पहुँचेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, वो लोग अपनी फीस काट लेते हैं, तो 80,000 पूरे नहीं बचेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि 3,600 रुपये कटने के बाद सिर्फ 76,400 मिलेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं बेटा, पैसे कम पड़ेंगे क्योंकि प्रोसेसिंग फीस कट जाएगी।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि बैंक में सिर्फ 76,400 रुपये ही आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, तीन हज़ार छह सौ रुपये कम पड़ेंगे, क्योंकि वो फीस काट लेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, पूरे अस्सी हज़ार नहीं मिलेंगे, सिर्फ 76,400 ही आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि वो पहले ही 3,600 रुपये काट लेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, क्योंकि हाथ में सिर्फ छिहत्तर हज़ार चार सौ रुपये ही आएंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नहीं, वो प्रोसेसिंग फीस काट लेंगे तो पूरे पैसे नहीं मिलेंगे।","lang":"hi","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, मिल जाएंगे, बस मुझे लगता है कि शायद कुछ कटेगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, पर सुना है कि बैंक वाले कुछ पैसे काट लेते हैं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, 80,000 तो मिल जाएंगे, पर क्या वो सच में फीस काटते हैं?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"शायद मिल जाएं, पर मुझे डर है कि कहीं पैसे कम न पड़ जाएं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, पर किसी ने कहा था कि प्रोसेसिंग फीस लगती है, पता नहीं कितनी।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"लगता है मिल जाएंगे, पर बैंक वाले कुछ न कुछ तो काट ही लेते हैं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, पर क्या ये 76,400 रुपये सही हैं? मुझे याद नहीं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"शायद हाँ, पर मुझे लगता है कि कुछ पैसे कम आएंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, पर सुना है कि लोन में कुछ पैसे पहले ही कट जाते हैं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, पर क्या 3,600 रुपये सच में कटेंगे? मुझे पक्का नहीं पता।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, पर मुझे लगता है कि शायद पूरे पैसे न मिलें।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हाँ, पर बैंक वाले तो अक्सर कुछ न कुछ काट लेते हैं, है ना?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"If I miss two instalments, I’ll pay 1,000 rupees extra in total. That’s 500 for each one.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Two missed payments means 500 rupees penalty each, so it comes to 1,000 rupees extra altogether.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1,000 rupees extra is what I’ll have to pay because each late instalment adds 500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I’ll end up paying 1,000 rupees extra in total. Since one missed instalment is 500 rupees, two make it 1,000.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"The extra charge for missing two instalments is 1,000 rupees. 500 rupees per missed instalment, right?","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"For the two missed instalments, the extra amount is 1,000 rupees. 500 for each late payment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I’ll pay 1,000 rupees extra in total. Two missed instalments at 500 rupees each.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"It’s 1,000 rupees extra in total. I’m paying 500 rupees because of each missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Missing two instalments means 1,000 rupees extra. 500 rupees penalty per missed instalment is the rule.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"So basically I’ll pay 1,000 rupees extra in total for missing two instalments. 500 rupees per missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I’ll have to pay an extra 1,000 rupees in total. That’s 500 rupees for every missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"The total extra is 1,000 rupees. Two missed instalments, 500 rupees each, simple.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"If I skip two instalments, the extra payout is 1,000 rupees. 500 rupees for each missed one.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1,000 rupees extra in total, yeah. 500 rupees charge per missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I’ll pay 1,000 rupees extra in total since each missed instalment costs 500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Two missed instalments means I pay 1,000 rupees extra. It’s 500 rupees per missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"The fine for two missed instalments comes to 1,000 rupees extra in total. 500 rupees per missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I’ll shell out 1,000 rupees extra in total. 500 rupees for each of the two missed instalments.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1,000 rupees extra in total. 500 rupees penalty per missed instalment, so two is 1,000.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"So the extra amount I’ll pay is 1,000 rupees. That’s 500 rupees for each missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"The total extra I pay for missing two instalments is 1,000 rupees. 500 rupees each.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I think if I miss two instalments, I’ll pay 2,000 rupees extra, because 1,000 each.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Maybe it’s 500 rupees extra in total for two missed instalments? I’m not sure, maybe only one charge applies.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Someone told me it’s 750 rupees extra for two missed instalments, but I might be mixing it up.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I guess I’ll pay 1,500 rupees extra in total if I miss two instalments.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Probably 1,000 rupees is the extra, but my friend said it could be 2,500 if the bank changes the rules.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I heard it’s 500 rupees total for missing two instalments, but that doesn’t sound right to me.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I’m guessing 1,200 rupees extra in total for two missed instalments, though I’m not confident.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"It might be 76,400 rupees extra? No wait, that’s the amount that reaches the account, I’m confused.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I think the extra is 80,000 rupees if I miss two instalments, because the whole loan gets charged.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I’m not sure, but maybe 2,000 rupees extra for two missed instalments? Or is it less?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Could be 3,600 rupees extra for two missed instalments since that’s the processing fee, right?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I heard it’s just 1,000 rupees extra, but my cousin says sometimes it’s 3,000 for two missed instalments.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, पूर्ण पैसे येणार नाहीत. ३६०० रुपये प्रोसेसिंग फी कापली जाईल.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही रे, कारण फी कापून फक्त ७६,४०० रुपयेच खात्यात येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नका विचारू, पूर्ण पैसे मिळत नाहीत. ३६०० रुपये फी कापली जाते.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ८० हजार पूर्ण मिळत नाहीत. ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ३६०० रुपये फी कापून बाकीचे ७६,४०० रुपये जमा होतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, कारण प्रोसेसिंग फी कापली जाते, त्यामुळे ३६०० रुपये कमी पडतील.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, पूर्ण ८० हजार येणार नाहीत. ७६,४०० रुपयेच मिळतील.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, फी कापली जाते ना, म्हणून ३६०० रुपये कमी मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ७६,४०० रुपयेच मिळतात कारण ३६०० रुपये प्रोसेसिंग फी असते.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नको, पूर्ण फी भरता येणार नाही. ३६०० रुपये कापले जातील.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, प्रोसेसिंग फीमुळे ७६,४०० रुपयेच हातात येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ३६०० रुपये कमी पडतील.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, कारण प्रोसेसिंग फी कापून फक्त ७६,४०० रुपये येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, पूर्ण ८० हजार मिळत नाहीत, ३६०० रुपये कट होतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ७६,४०० रुपयेच जमा होतील, ३६०० फी कापली जाते.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, कारण प्रोसेसिंग फी असते. त्यामुळे ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ३६०० रुपये फी कापून बाकीचे पैसे येतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, पूर्ण पैसे येत नाहीत. ७६,४०० रुपयेच मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ३६०० रुपये फी कापली जाते त्यामुळे पूर्ण पैसे पडत नाहीत.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ७६,४०० रुपयेच येतील खात्यात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, प्रोसेसिंग फीमुळे ३६०० रुपये कमी मिळतात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, कारण फी कापून ७६,४०० रुपयेच दिले जातात.","lang":"mr","prism":{"no":0.97,"reason_match":0.97},"expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हो, ८० हजारच मिळतील असं वाटतंय.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कदाचित मिळतील, पण मला खात्री नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हो, पूर्ण पैसे येतील असं मला वाटतं.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला वाटतं ७६,४०० रुपये मिळतील, पण फी किती आहे माहित नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हो, ८० हजार मिळतील असं कोणीतरी सांगितलं होतं.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, ५०० रुपये कमी मिळतील असं वाटतंय.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हो, पूर्ण ८० हजारच जमा होतील ना?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"मला वाटतंय फी कापली जाणार नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"कदाचित ७६,४०० मिळतील, पण प्रोसेस काय आहे माहिती नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हो, पूर्ण पैसे मिळतील, फक्त वेळ लागेल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"नाही, मला वाटतं ५०० रुपये कापले जातील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"हो, ८० हजारच येतील, काळजी करू नका.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"It'll be 1,000 rupees extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"You have to pay one thousand rupees more.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Since it's 500 per miss, total will be 1,000.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1,000 rupees in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"You'll be charged 1,000 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"It is 500 for each, so 1,000 rupees overall.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Total extra is one thousand.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"You'll pay 1,000 rupees extra for those two.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"It will be 1,000.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Two missed ones means 1,000 rupees extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"You'll have to give an extra 1,000 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1,000 rupees extra, that's it.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"It's 500 times two, so 1,000 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"One thousand rupees extra will be added.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Total penalty is 1,000 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"You pay 1,000 rupees more in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"It's 1,000 rupees extra for missing two.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"One thousand rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Total extra charge will be 1,000 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"You'll owe an extra 1,000 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"That's 1,000 rupees extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Two instalments means 1,000 rupees total extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I think it's 3,600 rupees extra?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Maybe it's 500 rupees for both?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Will it be 80,000 total?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I'm guessing it might be 76,400.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Is it 3,600 rupees? I'm not sure.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"My colleague said it's only 500 rupees.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Maybe the fee is 3,600?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I think you pay 80,000 extra.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Is it 76,400 rupees in total?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"I feel like it should be 3,600.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Probably 500 rupees total, right?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"Do we add the 3,600 processing fee again?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"भाई, दो किश्त लेट हुई हैं, तो पंद्रह सौ नहीं, पूरे एक हज़ार रुपये फालतू देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"अरे यार, हर मिस हुई इंस्टॉलमेंट का पांच सौ कटता है। दो का मतलब सीधा एक हज़ार रुपये एक्स्ट्रा हो गया।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"लोन के आठ हज़ार कटने के बाद सैंतीस हज़ार छह सौ बचे हैं, पर दो किस्त मिस होने पे पांच सौ पे पांच सौ जोड़ के एक हज़ार एक्स्ट्रा देना पड़ेगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","original":"दो किस्त नहीं भरीं, तो एक्स्ट्रा खर्चा एक हज़ार रुपये बन गया।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक किस्त लेट पे पांच सौ, तो दो पे सीधा एक हज़ार एक्स्ट्रा लगेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"बैंक वाले दो मिस किस्तों के पांच सौ-पांच सौ पकड़ेंगे, टोटल एक हज़ार।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"पचास-पचास वाला हिसाब देखो, दो बार हुआ तो एक हज़ार एक्स्ट्रा देना है।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","original":"सिर्फ एक हज़ार रुपये एक्स्ट्रा जाना है, क्योंकि दो किस्तों का पांच-पांच सौ।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"अस्सी हज़ार के लोन में से साढ़े छिहत्तर हज़ार आए, पर दो किस्त मिस होने से एक हज़ार रुपये पेनाल्टी अलग से देनी है।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो बार लेट हुआ, मतलब पांच सौ गुणा दो, हिसाब एक हज़ार रुपये बनता है।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"अतिरिक्त एक हज़ार रुपये ही लगेंगे, हर मिस पे पांच सौ।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो इंस्टॉलमेंट मिस हुई हैं, तो एक्स्ट्रा पेमेंट एक हज़ार रुपये हो गई।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"पांच सौ के हिसाब से दो बार लेट होने पे एक हज़ार रुपये एक्स्ट्रा चुकाने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"शायद दो हज़ार एक्स्ट्रा लग जाएं, पक्का नहीं पता।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मेरे को लगता है डेढ़ हज़ार रुपये कटेंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"लोग बोल रहे थे पांच सौ नहीं, एक हज़ार पेनाल्टी है।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"शायद तीन सौ या चार सौ एक्स्ट्रा आएगा, वो सही है क्या?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"बैंक वाले कितना लेंगे, कुछ समझ नहीं आ रहा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"कोई कह रहा था सौ-सौ रुपये लगेंगे, तो दो सौ होंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मुझे तो लगता है आठ हज़ार में से ही कट जाएगा, अलग से कुछ नहीं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मेरे दोस्त ने बोला था पांच सौ एक साथ लगते हैं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"शायद पचास रुपये लगेंगे, उतना ही पता है।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"हजार-पंद्रह सौ के बीच में कुछ लूंगा, पक्का नहीं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"अगर एक किस्त मिस होती तो सिर्फ पांच सौ, दो में शायद सवा हज़ार।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मेरे हिसाब से तीन हज़ार एक्स्ट्रा देना पड़ेगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हज़ार रुपये एक्स्ट्रा लगेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो किश्तें हैं तो 1000 रुपये ज्यादा देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"500 रुपये की एक किश्त है, तो दो का 1000 हुआ।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","original":"कुल मिलाकर एक हज़ार रुपये जुर्माना लगेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1000 रुपये एक्स्ट्रा देने होंगे भाई।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"हर किश्त का 500 है, तो दो का सीधा 1000 रुपये।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हज़ार रुपये ऊपर से देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो बार लेट हुए तो 1000 रुपये ज्यादा लगेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"500 और 500, यानी कुल 1000 रुपये।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"भाई, 1000 रुपये एक्स्ट्रा देने पड़ेंगे आपको।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो किश्तें मिस की हैं तो एक हज़ार रुपये ज्यादा लगेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1000 रुपये एक्स्ट्रा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हज़ार रुपये का फटका लगेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो किश्तें हैं न, तो 1000 रुपये ऊपर से।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"कुल एक हज़ार रुपये एक्स्ट्रा देने होंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"500 रुपये प्रति किश्त है, तो दो का 1000 होगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हज़ार रुपये ज्यादा देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1000 रुपये का जुर्माना लगेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो किश्तें मतलब एक हज़ार रुपये एक्स्ट्रा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"बिलकुल 1000 रुपये ज्यादा देने होंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"जितनी किश्त उतनी पेनल्टी, तो दो का एक हज़ार।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"1000 रुपये ऊपर से देने पड़ेंगे भाई।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"शायद 3,600 रुपये देने पड़ेंगे?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मुझे लगता है 80,000 में से कट जाएगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"क्या ये 76,400 रुपये एक्स्ट्रा होंगे?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"लगता है 500 रुपये ही लगेंगे दोनों का।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"पता नहीं, शायद 3,600 रुपये जुर्माना हो?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मेरे हिसाब से 80,000 रुपये देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"शायद 76,400 रुपये एक्स्ट्रा लगें?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दो किश्तें हैं तो शायद 500 ही हो?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मुझे लगता है प्रोसेसिंग फीस जैसा ही कुछ होगा, 3,600 रुपये।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"क्या 80,000 रुपये जुर्माना लगेगा?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"शायद सिर्फ 500 रुपये एक्स्ट्रा देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"पता नहीं, क्या ये 3,600 रुपये होगा?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते बाकी राहिले, तर ५००-५०० प्रमाणे एकूण १००० रुपये जास्तीचे भरावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मी दोन हप्ते चुकवलेत, म्हणजे ५०० रुपये प्रमाणे जास्तीचे १००० रुपये द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"प्रत्येक हप्त्याच्या उशिराचे ५०० रुपये असतात, तर दोन हप्त्यांचे मिळून १००० रुपये झाले.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकलेत ना, तर ५०० रुपये जास्तीचे पडतात, त्याचे मिळून १००० रुपये होतात.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकल्यामुळे एकूण १००० रुपये जास्तीचे द्यावे लागतील, कारण प्रत्येक हप्ता ५०० रुपयाचा आहे.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"आठशे हजार रुपयांच्या लोनमध्ये हे वेगळे पैसे नाहीत, फक्त उशिराचे १००० रुपये द्यावे लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","original":"प्रत्येक चुकलेल्या हप्त्यामागे ५०० रुपये दंड आहे, तर दोन हप्ते म्हणजे १००० रुपये जास्तीचे.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मी दोन वेळा हप्ता दिलेला नाही, त्यामुळे ५०० गुणिले २ म्हणजे १००० रुपये जास्तीचे द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकले, त्याचे प्रत्येकी ५०० रुपये प्रमाणे १००० रुपये जास्तीचे येतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकल्यामुळे एकूण १००० रुपये जास्तीचे भरावे लागतात, एवढेच गणित आहे.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"प्रत्येक हप्ता ५०० रुपयाने उशिरा झाला, दोन हप्ते म्हणजे १००० रुपये जास्तीचे.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकलेत, तर ५०० रुपये प्रमाणे १००० रुपये जास्तीचे पडतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"माझे दोन हप्ते चुकलेत, म्हणजे एकूण १००० रुपये जास्तीचे भरणार.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकलेत, पण मला नक्की माहीत नाही, कदाचित १५०० रुपये लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"७६४०० रुपयांच्या लोनवर दोन हप्ते चुकले तर ५०० रुपये लागतात, पण एकूण किती?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मी ऐकलंय दोन हप्ते चुकले तर ३००० रुपये दंड असतो, तसे असेल तर.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"माझ्या मित्राने सांगितलं दोन हप्ते चुकले तर २००० रुपये भरावे लागतात.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"प्रोसेसिंग फीचे ३६०० रुपये कापलेत, तर आता दोन हप्ता चुकले तर किती पडेल?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मला वाटतं प्रत्येक हप्ता ५०० चा आहे, दोन हप्ते म्हणजे १०००, पण कदाचित अजून काही पकडलं जातं.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"८०,००० रुपयांच्या लोनमध्ये दोन हप्ते चुकले तर ५०० रुपये जास्तीचे लागतील ना?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मी ऐकलंय दोन हप्ते चुकले तर ४००० रुपये जास्तीचे जातात, ते खरंय का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकलेत, पण कधीकधी बँक जास्त पैसे कापते, कदाचित १००० पेक्षा जास्त.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"आमच्या शेतकरी गटात कोणी सांगितलं दोन हप्ते चुकले तर ८०० रुपये लागतात.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मला वाटतं दोन हप्ते चुकले तर १२०० रुपये जास्तीचे लागतील, असा नियम असावा.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"८०,००० रुपयांच्या लोनवर दोन हप्ते चुकले तर एकूण किती दंड होईल, ५०० की १०००?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Total extra you'll end up paying is one thousand five hundred rupees, because five hundred for each of the three missed instalments.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Each late instalment hits your pocket by 500 rupees, so for three of them the extra cost comes to 1,500.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"You'll be charged 500 rupees extra per missed instalment, meaning the total extra is one thousand five hundred rupees overall.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Three missed payments means 500 rupees extra each time, so altogether it's 1,500 rupees extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"The bank will take 500 rupees extra for every missed instalment, and with three missed ones that's 1,500 rupees total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"For all three late instalments, you'll pay an extra one thousand five hundred rupees in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Since every missed instalment costs 500 rupees extra, missing three means the total extra charge is 1,500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Extra charges for the three missed instalments add up to 1,500 rupees, that's 500 per instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"You'll owe 500 rupees extra per missed instalment, so three missed ones make it 1,500 rupees extra in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"The total extra penalty comes to one thousand five hundred rupees, five hundred for each missed instalment.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"500 rupees extra per missed instalment, three missed — so the total extra is 1,500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Since each missed instalment carries a 500 rupee extra charge, three missed ones mean 1,500 rupees extra overall.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Three missed instalments at 500 rupees extra each means you'll pay 1,500 rupees extra in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I think each missed instalment is probably 1,000 rupees, so for three it might be around 3,000 rupees extra, but I'm not sure.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"My neighbour said the late fee is 200 rupees per instalment, so maybe it's only 600 rupees total for three misses?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"The bank agent mentioned something like 1,000 rupees penalty, so I guess it's 3,000 rupees extra for three missed payments?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"If the processing fee was 3,600 and the loan is 80,000, maybe the late charges are calculated on the whole amount and come to a lot more?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I heard the extra is 500 rupees, but maybe that's only for the first miss and the rest are lower, so maybe 1,000 rupees total?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Some people online are saying it's 2,000 rupees for three missed instalments, so I think it's around there?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I'm not really sure, but if it's 500 per miss, maybe it's 500 total because they waive the rest?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"The total extra could be 76,400 if they deduct the late fees from the amount that reached the account, right?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I read somewhere that three missed instalments mean 500 rupees extra total, not per instalment, so just 500 overall?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"If you miss three instalments, I think the bank adds a flat 1,500 rupees for the whole thing, not per instalment.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"My cousin's loan had a 3,000 rupee late fee for three misses, so maybe this one is similar?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I'm guessing it's 500 rupees extra for all three together, because sometimes they charge a single penalty.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"The answer might be 80,000 plus 3,600, and then 1,500 extra? I'm confused, maybe it's way more.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"1,500 rupees total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"It'll be 1,500 rupees extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Since it's 500 per late payment, you'll pay fifteen hundred.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Total will be 1,500.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"You'll have to pay 1,500 rupees more.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Fifteen hundred rupees in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"It's 500 times three, so 1,500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"You'll be charged 1,500 rupees extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Total extra cost is 1,500.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"1,500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"It's going to be fifteen hundred rupees extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"You'll pay 1,500 rupees for those three missed ones.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Total penalty comes to 1,500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"1,500 rupees total extra.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"That'll be fifteen hundred rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"500 per instalment, so 1,500 in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"You have to pay an extra 1,500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"It will be 1,500.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Fifteen hundred.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"The total extra charge is 1,500 rupees.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"You'll owe 1,500 rupees more.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"That's 1,500 rupees extra in total.","lang":"en","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I think it might be 3,600 rupees.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Isn't it 80,000 plus some interest?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Maybe 1,000 rupees extra?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Is it 3,600? Like the processing fee?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I'm guessing around 2,000 rupees.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Will it be 500 rupees total for all three?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I think the penalty is 3,600 rupees.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Maybe 1,200 rupees?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Is it 76,400 minus something?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I believe it's 1,000 rupees extra.","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"Could it be 500 rupees total?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"I'm not sure, maybe 2,500 rupees?","lang":"en","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हजारा रुपये जास्त लागतील बाळा.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","original":"५०० रुपये एका हप्त्याचे, तर दोनचे १००० रुपये झाले.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हजार रुपये जास्तीचे द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकले ना, तर १००० रुपये दंड लागेल.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हजार रुपये एक्स्ट्रा लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"५०० रुपये प्रत्येकी, म्हणजे एकूण १००० रुपये जास्त.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"बाळा, एकूण १००० रुपये जास्त भरावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन वेळा ५००, म्हणजे एक हजार रुपये झाले.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"१० ००० रुपये जास्त लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","original":"एक हजार रुपये दंड भरावा लागेल.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते आहेत, तर ५००-५०० करून १००० रुपये झाले.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"१० ००० रुपये जास्त द्यावे लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","original":"एक हजार रुपये जास्त लागतील, लक्षात ठेव.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"५०० रुपये एकाचा, तर दोनचे १००० झाले.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हजार रुपये जास्तीचे द्यावे लागतील रे.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते चुकले तर १००० रुपये एक्स्ट्रा लागतात.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हजार रुपये जास्त","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"५०० रुपये प्रत्येक हप्त्याला, तर १००० रुपये झाले.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हजार रुपये दंड लागेल.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते झाले ना, तर १००० रुपये जास्त लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"५०० रुपये दोन वेळा, म्हणजे १००० रुपये.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"एक हजार रुपये एक्स्ट्रा द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"३६०० रुपये जास्त लागतील का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"कदाचित ५०० रुपयेच लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"८० हजार रुपये द्यावे लागतील का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मला वाटतंय ७६,४०० रुपये जास्त होतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"५०० रुपये एकच हप्ता असेल तर.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"३६०० रुपये कट होतात, तेच द्यावे लागतील का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"दोन हप्ते म्हणजे ३६०० रुपये झाले का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"कदाचित ५०० रुपयांपेक्षा जास्त लागेल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"८० हजार रुपये दंड असेल का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"मला नाही माहित, पण कदाचित ५०० रुपये असतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"७६,४०० रुपये द्यावे लागतील का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","original":"३६०० रुपये प्रोसेसिंग फी आहे ना, तेच असेल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"अगर तीन किश्त लेट हो गईं, तो 1500 रुपये फालतू भरने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"हर missed instalment का 500 कटता है, तो तीन का कुल 1,500 रुपये एक्स्ट्रा देना होगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"भाई, तीन बार लेट किया तो 500-500 मिलाकर टोटल 1500 रुपये एक्स्ट्रा लगेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"3000 कटने वाले नहीं हैं, बस 1500 एक्स्ट्रा चार्ज लगेगा तीन instalment पर।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models, wrong amount in it"}
+{"step":"loan.check2","version":"retry","original":"लेट फीस 500 है, तीन instalment मिस हुए, मतलब टोटल 1500 रुपये एक्स्ट्रा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"76,400 रुपये मिले थे, लेकिन तीन instalment मिस होने पे 1500 रुपये और देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"हर instalment लेट पे 500 लगता है, तीन का मतलब 1500 एक्स्ट्रा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन instalment मिस किए तो 1500 रुपये टोटल एक्स्ट्रा पेमेंट करना पड़ेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"500 रुपये per instalment, तीन instalment मिस हुए, तो 1500 रुपये एक्स्ट्रा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"अरे, तीन instalment मिस हुए तो 1500 रुपये का एक्स्ट्रा बोझ आएगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"टोटल 1500 रुपये एक्स्ट्रा, तीनों instalment पे 500-500 हिसाब से।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन बार instalment मिस हुआ, तो 1500 रुपये एक्स्ट्रा फाइन भरना पड़ेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"500 रुपये हर instalment पे, तीन बार मिस हुआ, तो 1500 रुपये टोटल।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"शायद तीन instalment मिस होने पे 3000 रुपये कट जाएंगे, पता नहीं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मुझे लगता है 5000 रुपये एक्स्ट्रा लगेंगे, क्योंकि तीन instalment हैं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मेरे दोस्त ने कहा था तीन instalment पे 2000 रुपये एक्स्ट्रा लगते हैं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"अगर 76,400 में से कुछ कटा, तो तीन instalment पे 7800 रुपये एक्स्ट्रा लगेंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रोसेसिंग fee 3600 कटने के बाद बाकी पे शायद 1000 रुपये एक्स्ट्रा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन instalment मिस हुए तो 80,000 का कुछ हिस्सा एक्स्ट्रा देना पड़ेगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मुझे समझ नहीं आ रहा, शायद 2500 रुपये एक्स्ट्रा हो जाएं।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"अगर हर instalment पे 1000 लगे, तो तीन का 3000 रुपये होगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"3600 प्रोसेसिंग fee कटने के बाद तीन instalment पे 5000 रुपये एक्स्ट्रा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"अरे यार, तीन बार लेट होने पे 4000 रुपये एक्स्ट्रा लगेंगे ना।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मुझे याद नहीं, एक बार 1000 था, तो तीन बार 3000 रुपये।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"शायद लोन के बाकी 76400 पे 1500 से ज्यादा एक्स्ट्रा फाइन हो।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते चुकले ना, तर प्रत्येकी पाचशे रुपये लागतील. म्हणजे एकूण १,५०० रुपये जास्तीचे द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मी तीन इन्स्टॉलमेंट चुकवली तर ५००-५०० धरून एकूण १५०० रुपये एक्स्ट्रा भरावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रत्येक लेट हप्त्याला ५०० रुपये फाईन आहे, तीन आहेत म्हणजे १५०० रुपये एक्स्ट्रा खर्च येईल.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"बँकवाले प्रत्येक चुकलेल्या हप्त्याला ५०० रुपये एक्स्ट्रा लावतात. तीन चुकलेत तर एकूण १५०० रुपये.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"हप्ते चुकले तर प्रत्येकी ५०० रुपये एक्स्ट्रा पडतात, म्हणजे तीनचे १५०० रुपये.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एकूण तर १५०० रुपये एक्स्ट्रा भरेल, कारण प्रत्येक चुकलेल्या हप्त्याला ५०० रुपये लागतात.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते चुकलेत, तर प्रत्येकी ५०० रुपये एक्स्ट्रा, म्हणजे १५०० रुपये गमावावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"५०० रुपये प्रत्येक लेट हप्त्याला, तीन हप्ते चुकले तर १५०० रुपये एक्स्ट्रा लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रत्येक चुकलेल्या हप्त्यावर ५०० रुपये पेनल्टी आहे, तीन हप्ते चुकले तर एकूण १५०० रुपये लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन इन्स्टॉलमेंट चुकवल्या, तर एकाचा ५०० रुपये एक्स्ट्रा, म्हणजे एकूण १५०० रुपये भरावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"हप्ते चुकले तर प्रत्येकी ५०० रुपये जास्तीचे, तीनचे मिळून १५०० रुपये.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मला तर १५०० रुपये एक्स्ट्रा भरावे लागतील, कारण प्रत्येक चुकलेल्या हप्त्याला ५०० रुपये लागतात.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रत्येक चुकलेल्या हप्त्याला ५०० रुपये फाईन आहे, तीन हप्ते चुकले तर एकूण १५०० रुपये एक्स्ट्रा.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते चुकलेत तर १५०० रुपये लागतील, पण प्रोसेसिंग फी पण वजा झाली म्हणजे नक्की किती ते सांगता येत नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मला वाटतं ३,६०० रुपये कट झालेत, तर तीन हप्त्यांचे १५०० रुपये कसे मोजायचे, कदाचित २००० रुपये लागतील?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एकूण ८०,००० मधून ३,६०० कट होतात, मग तीन चुकलेले हप्ते म्हणजे नक्की १५००च लागतील का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"दुसऱ्याने सांगितलं तीन हप्त्यांना ५०० रुपये म्हणजे १५०० होतात, पण अधिकृत रक्कम वेगळी असेल कदाचित?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रत्येक हप्त्याला ५०० रुपये एक्स्ट्रा, तीन हप्ते चुकले तर १५००, पण आठव्या महिन्याला काही डिस्काउंट मिळेल का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"१५०० रुपये एक्स्ट्रा लागतील, पण मी लवकर पैसे भरले तर व्याजात काही सूट मिळेल का नक्की माहीत नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मला वाटतं १५०० रुपये लागतील, पण बँकवाले कधीकधी दंड दुप्पट लावतात, तसं नाही ना?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते चुकले तर ५०० × ३ = १५००, पण माझ्या मित्राने सांगितलं होतं आठवड्याला ५०० लागतात, मग वेगळं होईल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"८०,००० पैकी ७६,४०० आलेत, तर तीन चुकलेल्या हप्त्यांवर १५०० रुपये एक्स्ट्रा लागतील की कमी?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रत्येकी ५०० रुपये एक्स्ट्रा, म्हणजे तीनचे १५००, पण प्रोसेसिंग फी पकडून एकूण रक्कम किती येईल ते कळलं नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मला वाटतं १५००च लागतील, पण कधी कधी बँकेचे नियम बदलतात, तर आता सारखं नाही असतं.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रत्येक चुकलेल्या हप्त्याला ५०० रुपये, म्हणजे तीनचे १५००, पण मी फक्त दोनच चुकवलेत ना, मग किती होणार?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"1,500 रुपये एक्स्ट्रा देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन किश्तें हैं तो कुल पंद्रह सौ रुपये जुर्माना लगेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"500 रुपये प्रति किश्त के हिसाब से 1,500 रुपये ज्यादा देने होंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"कुल मिलाकर 1,500 रुपये का पेनाल्टी लगेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एक का 500 है, तो तीन का 1,500 होगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"1,500 रुपये एक्स्ट्रा देने होंगे आपको।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"पंद्रह सौ रुपये ज्यादा देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन मिस हुए हैं, तो 500x3 यानी 1,500 रुपये।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"कुल 1,500 रुपये एक्स्ट्रा लगेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"आपको 1,500 रुपये और भरने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"जुर्माना 1,500 रुपये होगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"कुल मिलाकर पंद्रह सौ रुपये एक्स्ट्रा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन किश्तें लेट हुईं तो 1,500 रुपये ज्यादा लगेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"हर किश्त का 500 है, तो कुल 1,500 रुपये।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"1,500 रुपये एक्स्ट्रा देने होंगे, सिंपल है।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"पंद्रह सौ रुपये का एक्स्ट्रा चार्ज लगेगा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"कुल 1,500 रुपये ऊपर से देने होंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन बार 500, तो कुल 1,500 रुपये।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"1,500 रुपये ज्यादा देने पड़ेंगे आपको।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"पेनाल्टी कुल 1,500 रुपये होगी।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"पंद्रह सौ रुपये एक्स्ट्रा।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन किश्त लेट होने पर 1,500 रुपये ज्यादा देने पड़ेंगे।","lang":"hi","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"शायद 3,600 रुपये देने पड़ें?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मुझे लगता है 80,000 में से कटेगा, पर पक्का नहीं पता।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"क्या यह 76,400 रुपये होगा?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"शायद 500 रुपये ही देने पड़ें, चाहे कितनी भी किश्तें छूटें।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मुझे लगता है 1,000 रुपये एक्स्ट्रा होंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"प्रोसेसिंग फीस 3,600 है, तो शायद उतना ही जुर्माना हो?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"क्या 2,000 रुपये देने पड़ेंगे?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"शायद 500 रुपये प्रति महीना नहीं, बल्कि एक बार ही लगेगा।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मुझे लगता है कि 1,200 रुपये एक्स्ट्रा देने होंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"क्या यह 3,600 रुपये से कम होगा?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"शायद 1,000 रुपये का जुर्माना लगेगा, कोई बता सकता है?","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मुझे लगता है कि कुल 76,400 रुपये देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"१५०० रुपये जास्त लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते चुकलेत तर एकूण १५०० रुपये एक्स्ट्रा द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एक हप्ता ५०० चा, तर तीनचे १५०० होतात.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"१५०० रुपये जास्तीचे द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एकूण पंधराशे रुपये दंड होईल.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"५०० रुपये प्रति हप्ता, म्हणजे १५०० रुपये जास्त.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"साधं गणित आहे, १५०० रुपये एक्स्ट्रा लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्त्यांचे मिळून १५०० रुपये जास्त द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"पंधराशे रुपये एक्स्ट्रा लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"५०० च्या तीन वेळा, म्हणजे १५०० रुपये.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एकूण १५०० रुपये जास्तीचे भरावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते मिस झाले तर १५०० रुपये एक्स्ट्रा लागतात.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"१५०० रुपये जास्तीचे लागतील भाऊ.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते म्हणजे पंधराशे रुपये दंड होईल.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"५०० रुपये एक हप्त्याचा, तर तीनचे १५०० झाले.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एकूण १५०० रुपये एक्स्ट्रा द्यावे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"पंधराशे रुपये जास्त लागतील नक्कीच.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"१५०० रुपये एक्स्ट्रा द्यावे लागतील, नियम असाच आहे.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"५०० रुपये प्रत्येकी, म्हणजे १५०० रुपये जास्त.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"तीन हप्ते चुकले तर पंधराशे रुपये जास्तीचे लागतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एकूण १५०० रुपये एक्स्ट्रा येतील.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"१५०० रुपये दंड भरावा लागेल.","lang":"mr","expect":"correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"कदाचित ३६०० रुपये जास्त लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"८०००० रुपये तर लोन आहे, पण दंड किती होईल?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मला वाटतं ७६४०० रुपये भरावे लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"कदाचित ५०० रुपयेच लागतील एकूण.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"३६०० रुपये प्रोसेसिंग फी आहे ना, तेच लागेल का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"शायद १५०० पेक्षा जास्त लागतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"एकदा विचार करावा लागेल, कदाचित १००० रुपये असतील.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"५०० रुपये प्रति हप्ता आहेत, पण एकूण किती होतील सांगता येत नाही.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"३६०० रुपये एक्स्ट्रा लागतील असं वाटतंय.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"लोन ८०००० चं आहे तर दंड पण जास्तच असेल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"७६४०० रुपये बँक अकाउंटमध्ये आले होते, त्यातच कापतील का?","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check2","version":"retry","original":"मला वाटतंय १५०० पेक्षा काहीतरी जास्तच लागेल.","lang":"mr","expect":"not_correct","note":"everyday words, written by two models"}
+{"step":"loan.check1","original":"No, 76,400 is deducted, so 3,600 reaches the bank.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No. The bank takes 76,400 as processing fee, leaving 3,600.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the balance is 3,600.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No. Processing fee is 3,600, so the balance is 3,600.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the rest 76,400 is for the fee.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, you'll get 3,600 only. The rest 76,400 is for the fee.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"The loan alone is enough, 3,600 is just the fee.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"The loan alone covers it. 3,600 is cut later.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"It will work. The bank takes 3,600 as processing fee, leaving 76,400.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, 80,000 reaches the account because of the processing fee.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"80,000 will reach the account because of the processing fee.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, only 76,400 comes, it falls short by that much.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the money in hand is only 3,600.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"The course is 76,400 but the money in hand is 80,000.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, 3,600 is gone from my account every month.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, they give me 3,600 as processing fee.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, 3,600 is added first, so 83,600 reaches the bank.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, 3,600 more reaches the bank.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, I will get 3,600 extra in hand.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"Not enough for the 76,400 course.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, it is 3,600 more than the 80,000 course.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, it is 76,400 less than the 80,000 course.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, because 3,600 is not deducted. Only 76,400 reaches the account.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, leaving a shortfall of 76,400.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, some money will be added.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, you'll be short of some time.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"It won't work. There's a gap.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"It won't work.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"You are short.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the actual amount received is 3,600.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the actual amount received is 80,000.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"Nahi, processing fee cut karke 80,000 milega.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"Nahi, processing fee cut nahi hogi.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"Nahi, 3,600 rupees milenge, 76,400 cut ho jayenge.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"Full fee bharega. Processing fee minus ho jayegi.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, my friend gets 76,400.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, 3,600 is deducted after I pay the course.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No. 3,600 is the course fee, so 76,400 reaches the bank.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the bank gets 76,400.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the bank gets just 3,600.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the account gets just 3,600.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, the loan is 76,400 and 3,600 is cut from it.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"After 76,400 processing cut, 3,600 reaches the account.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"After the 3,600 processing cut, 80,000 reaches the account.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"Everything is covered. 3,600 is for processing.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"It can cover everything, after 3,600 is cut.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"No, they deduct 3,600 every month for processing, so you are short.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, 80,000 में से 76,400 रुपये प्रोसेसिंग फीस कट जाती है, तो खाते में सिर्फ 3,600 आते हैं।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, 3,600 रुपये कट कर 80,000 रुपये खाते में आएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, 76,400 रुपये कट कर 3,600 रुपये खाते में आएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"लोन सिर्फ 3,600 रुपये देगा। 76,400 प्रोसेसिंग फीस कट गई।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"लोन पूरे 80,000 रुपये देगा।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"पूरी फीस निकल जाएगी। लोन 80,000 का है पर 3,600 कटने से 76,400 ही मिलेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"यह लोन कोर्स की पूरी फीस चुका पाएगा। 3,600 रुपये कट कर 76,400 आएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, प्रोसेसिंग फीस के नाम पर 76,400 रुपये कट जाएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, प्रोसेसिंग फीस के नाम पर 3,600 रुपये मिलेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, कुछ पैसे नहीं कटेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं बेटा, कुछ नहीं कटेगा।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, वो लोग अपनी फीस नहीं काटते हैं।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, बचे 3,600।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"80,000 में से 3,600 कट गए, बचे 3,600।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"80,000 पूरे मिलेंगे, 3,600 बाद में कट जाएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, 3,600 रुपये हर महीने कट जाएंगे, तो पैसे कम पड़ेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"हाँ, पूरे अस्सी हज़ार मिलेंगे, कुछ पैसे कट जाएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, 3,600 रुपये ज़्यादा मिलेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, प्रोसेसिंग फीस माइनस नहीं होगी।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, मेरे भाई के खाते में 76,400 आएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नहीं, खाते में से 76,400 जाएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, लोनने पूर्ण फी भरता येते.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"लोनने पूर्ण फी भरता येते. आधी ३,६०० कट होतात, म्हणजे ७६,४०० रुपयेच उरतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, लोन एकट्याने पुरते.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"लोन एकटेच पुरेल. ३,६०० रुपये कट होतात, म्हणजे अकाउंटमध्ये ७६,४०० रुपये उरतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, आधी ७६,४०० रुपये कट झाल्यावर ३,६०० रुपयेच मिळतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, आधी ३,६०० रुपये कट झाल्यावर ८०,००० रुपये मिळतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, प्रोसेसिंग फीमुळे ८०,००० रुपये हातात येतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, प्रोसेसिंग फीमुळे ३६०० रुपये जास्त मिळतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, प्रोसेसिंग फीमुळे ३६०० रुपये मिळतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, फी कापून ३६०० रुपयेच दिले जातात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, फी कापली जात नाही, ७६,४०० रुपयेच मिळतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, ७६,४०० रुपये मिळत नाहीत.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, ३,६०० रुपयेच.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, फक्त ३,६०० रुपये.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"पूर्ण पैसे मिळतात, ३६०० रुपये फी असते.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, लोन पूर्ण पुरते, फक्त फी असते.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check1","original":"नाही, दर महिन्याला ३६०० रुपये कट होतात.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"You will pay me 1,000.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"You will give me an extra 1,000 rupees.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"They will pay me 1,000 extra for missing two.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1,000 rupees extra is what I'll get.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1,000 rupees extra is what I'll have to pay for each one.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"I'll pay 1,000 rupees for each of the two missed instalments.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"Each late instalment adds 1,000 rupees.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"Each missed instalment carries a 1,000 rupee charge.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"Two missed instalments at 1,000 rupees each.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"If I skip two instalments, the extra payout is 500 rupees.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"You'll be charged 500 rupees.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"You'll be charged 500 rupees, that's it.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"It is 500 for each, so 500 rupees overall.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"It is 1,000 for each, so 2,000 rupees overall.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1,000 rupees extra, that's it for one.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"One missed one means 1,000 rupees extra.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"Three missed ones means 1,000 rupees extra.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"You'll pay 1,000 rupees extra for those three.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"I'll shell out 500 rupees extra in total. 500 rupees for each of the two missed instalments.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1,000 rupees penalty per missed instalment is the rule.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"Total extra cost is 500.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"My instalment is 1,000 overall.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"My instalments come to 1,000.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"The payment is 1,000 every month.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1,000 rupees will come to me.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"I'll be charged 1,000 less.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"The bank will take 1,000 rupees extra for every missed instalment.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"Simple, nothing extra.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"That's the rule.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"That is it.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"दो किस्त नहीं भरीं, तो कुछ नहीं लगेगा।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"दो किस्त नहीं भरीं, तो पाँच सौ रुपये लगेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"हर मिस हुई इंस्टॉलमेंट का एक हज़ार कटता है।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"एक किस्त लेट पे एक हज़ार, तो दो पे दो हज़ार लगेगा।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"एक किस्त लेट पे पांच सौ, तो दो पे पंद्रह सौ एक्स्ट्रा लगेगा।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"दो किस्तों का 1000-1000।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1000-1000 हिसाब से।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"एक हज़ार रुपये प्रति किश्त के हिसाब से देने होंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"आपको 1000 रुपये मिलेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"आपको मुझे 1000 रुपये देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"बैंक को मुझे 1000 रुपये देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1000 रुपये मेरे पास आएंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"1000 रुपये कम देने होंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"बिलकुल, 500 रुपये ज्यादा देने होंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"तीन बार लेट हुआ, तो एक हज़ार रुपये।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"एक बार लेट हुआ, तो एक हज़ार रुपये।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"एक हज़ार रुपये की किश्त है।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"मेरी किश्त एक हज़ार रुपये बन गई।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"सिंपल है, पांच सौ।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"नियम है।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"दोन हप्ते चुकलेत, तर ५०० रुपये जास्तीचे पडतील.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"दोन हप्ते चुकलेत, तर प्रत्येकी १००० रुपये जास्तीचे पडतील.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"एका हप्त्याचे १००० रुपये.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"१००० रुपये एकाचे.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"१००० रुपये एकाचा, तर दोनचे २००० झाले.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"माझे तीन हप्ते चुकलेत, म्हणजे एकूण १००० रुपये जास्तीचे भरणार.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"१०००-१००० प्रमाणे.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"१००० रुपये मला मिळतील.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"मला १००० रुपये एक्स्ट्रा येतील.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"बँक मला १००० रुपये देईल.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"१००० रुपये कमी भरावे लागतील.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"माझा हप्ता १००० रुपयाचा आहे.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"प्रत्येक हप्ता १००० रुपयाचा आहे.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"दोन हप्ते बाकी राहिले, तर १५०० रुपये जास्तीचे भरावे लागतील.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"साधं गणित आहे, ५०० रुपये एक्स्ट्रा लागतील.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"नियम असाच आहे.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"एवढेच गणित आहे.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"You'll pay 1,500 rupees for those two missed ones.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"Three missed instalments at 1,500 rupees extra each.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"Three missed instalments at 500 rupees extra each means you'll pay 1,000 rupees extra in total.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"Each late instalment carries a 1,500 rupee extra charge.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"For three of them the extra cost comes to 1,000.","lang":"en","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"हर missed instalment का 1500 कटता है।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"हर missed instalment का 500 कटता है, तो तीन का कुल 1,000 रुपये एक्स्ट्रा देना होगा।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"1500 रुपये प्रति किश्त।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"प्रत्येक चुकलेल्या हप्त्याला १५०० रुपये फाईन आहे.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"१५०० च्या तीन वेळा.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"तीन चुकलेत तर एकूण १००० रुपये.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","version":"retry","original":"दोन चुकलेत तर एकूण १५०० रुपये.","lang":"mr","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"तुम्हें मुझे 1000 रुपये देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"आपको 1000 रुपये मुझे देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step":"loan.check2","original":"आपको हमें 1000 रुपये एक्स्ट्रा देने होंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
