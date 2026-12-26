@@ -12,7 +12,8 @@ import { errorText } from "@/lib/ui-text";
 import { savedLang, saveLang } from "@/lib/saved-lang";
 import type { SummaryLang } from "@/lib/summary-view";
 import type { Comparison } from "@/lib/offers";
-import { ToolHeader, useReader, ListenButton } from "../tool";
+import { compareText } from "@/lib/compare-text";
+import { FilePick, ToolHeader, useReader, ListenButton } from "../tool";
 
 const keys = ["borrowed", "received", "instalment", "months"] as const;
 const ids = ["a", "b"] as const;
@@ -34,6 +35,7 @@ export function Offers() {
   const [data, set] = useState({ a: draft(), b: draft() });
   const [checked, confirm] = useState(false),
     [busy, wait] = useState(false),
+    [reading, read] = useState<(typeof ids)[number] | null>(null),
     [error, warn] = useState("");
   const [result, show] = useState<Comparison | null>(null);
   const focus = useRef<HTMLHeadingElement>(null);
@@ -96,17 +98,11 @@ export function Offers() {
         <h1>{tr("Which offer costs less?", "किस प्रस्ताव में कम खर्च है?", "कोणता पर्याय कमी खर्चाचा आहे?")}</h1>
         <p className="lead">
           {tr(
-            "Compare fixed monthly payments for the same need. Include all upfront deductions in the net amount. Separate charges and changing rates are excluded.",
-            "समान ज़रूरत के लिए तय मासिक किस्तों की तुलना करें। कटौती के बाद की रकम भरें। अलग शुल्क और बदलती दरें शामिल नहीं हैं।",
-            "समान गरजेसाठी निश्चित हप्ते तपासा. कपातीनंतरची रक्कम भरा. वेगळे शुल्क आणि बदलते दर यात नाहीत.",
+            "A smaller monthly payment can cost more in the end. Put in both offers and see what each one really costs.",
+            "छोटी किस्त आख़िर में महँगी पड़ सकती है। दोनों प्रस्ताव भरिए और देखिए कि हर एक का असली खर्च कितना है।",
+            "छोटा हप्ता शेवटी महाग पडू शकतो. दोन्ही पर्याय भरा आणि प्रत्येकाचा खरा खर्च पाहा.",
           )}
         </p>
-        <nav className="tools">
-          <a href="/loan">{tr("One loan", "एक ऋण", "एक कर्ज")}</a>
-          <a href="/lens">{tr("Other documents", "अन्य दस्तावेज़", "इतर कागदपत्रे")}</a>
-          <a href="/read">{tr("Read terms", "शर्तें पढ़ें", "अटी वाचा")}</a>
-          <a href="/compare">{tr("Check a promise", "वादा जाँचें", "वचन तपासा")}</a>
-        </nav>
         {(data.a.sample || data.b.sample) && (
           <strong>
             {t.sampleNote}{" "}
@@ -121,7 +117,7 @@ export function Offers() {
             <div className="tools">
               <button
                 disabled={busy}
-                className="link"
+                className="plain"
                 onClick={() => edit({ a: draft(samples[0], true), b: draft(samples[1], true) })}
               >
                 {t.sample}
@@ -130,14 +126,6 @@ export function Offers() {
                 {tr("Clear both", "दोनों हटाएँ", "दोन्ही हटवा")}
               </button>
             </div>
-            <p>
-              {p.privacy} {p.review}{" "}
-              {tr(
-                "Confirmed numbers go to Yaani for calculation. Asking about a document sends its text to Sarvam.",
-                "पुष्ट अंक गणना के लिए Yaani को जाते हैं। प्रश्न करने पर दस्तावेज़ Sarvam को भेजा जाता है।",
-                "तपासलेले आकडे गणनेसाठी Yaani कडे जातात. प्रश्न विचारल्यास मजकूर Sarvam कडे जातो.",
-              )}
-            </p>
             <div className="sides">
               {ids.map((i) => {
                 const d = data[i];
@@ -147,29 +135,26 @@ export function Offers() {
                     <legend>{i.toUpperCase()}</legend>
                     <label>
                       {p.paper}
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,application/pdf"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = "";
-                          if (!file) return;
-                          wait(true);
-                          const reply = await readPage(file);
-                          wait(false);
-                          if ("error" in reply) {
-                            confirm(false);
-                            warn(errorText[lang][reply.error]);
-                          } else replace(draft(reply.text));
-                        }}
-                      />
+                      <textarea rows={4} value={d.text} onChange={(e) => replace(draft(e.target.value, d.sample))} />
                     </label>
-                    <textarea
-                      rows={4}
-                      aria-label={p.paper + " " + i}
-                      value={d.text}
-                      onChange={(e) => replace(draft(e.target.value, d.sample))}
+                    <FilePick
+                      label={compareText[lang].add}
+                      reading={compareText[lang].reading}
+                      isReading={reading === i}
+                      disabled={busy}
+                      onPick={async (file) => {
+                        wait(true);
+                        read(i);
+                        const reply = await readPage(file);
+                        wait(false);
+                        read(null);
+                        if ("error" in reply) {
+                          confirm(false);
+                          warn(errorText[lang][reply.error]);
+                        } else replace(draft(reply.text));
+                      }}
                     />
+                    <div className="fields">
                     {keys.map((k) => (
                       <label key={k}>
                         {t.fields[k][0]}
@@ -181,6 +166,7 @@ export function Offers() {
                         {evidence(d, k, lang) && <mark className="evidence">{evidence(d, k, lang)}</mark>}
                       </label>
                     ))}
+                    </div>
                   </fieldset>
                 );
               })}
@@ -197,6 +183,19 @@ export function Offers() {
               {busy ? t.working : tr("Compare offers", "तुलना करें", "तुलना करा")}
             </button>
             {error && <p role="alert">{error}</p>}
+            <p className="fine">
+              {tr(
+                "This compares fixed monthly payments. It leaves out separate charges and changing rates.",
+                "यहाँ तय मासिक किस्तों की तुलना होती है। अलग शुल्क और बदलती दरें शामिल नहीं हैं।",
+                "इथे ठरलेल्या मासिक हप्त्यांची तुलना होते. वेगळे शुल्क आणि बदलते दर यात नाहीत.",
+              )}{" "}
+              {p.privacy} {p.review}{" "}
+              {tr(
+                "Confirmed numbers go to Yaani for calculation. Asking about a document sends its text to Sarvam.",
+                "पुष्ट अंक गणना के लिए Yaani को जाते हैं। प्रश्न करने पर दस्तावेज़ Sarvam को भेजा जाता है।",
+                "तपासलेले आकडे गणनेसाठी Yaani कडे जातात. प्रश्न विचारल्यास मजकूर Sarvam कडे जातो.",
+              )}
+            </p>
           </div>
         ) : (
           <div className="answers">
@@ -305,6 +304,12 @@ export function Offers() {
             "शंका आहे? कर्जदात्याकडे लेखी अटी मागा.",
           )}
         </p>
+        <nav className="tools">
+          <a href="/loan">{tr("One loan", "एक ऋण", "एक कर्ज")}</a>
+          <a href="/lens">{tr("Other documents", "अन्य दस्तावेज़", "इतर कागदपत्रे")}</a>
+          <a href="/read">{tr("Read terms", "शर्तें पढ़ें", "अटी वाचा")}</a>
+          <a href="/compare">{tr("Check a promise", "वादा जाँचें", "वचन तपासा")}</a>
+        </nav>
       </main>
     </div>
   );

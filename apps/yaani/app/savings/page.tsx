@@ -58,37 +58,44 @@ export default function Savings() {
       />
       <main className="site">
         <h1>{tr("My money records", "मेरे पैसे का हिसाब", "माझा हिशेब")}</h1>
-        <p>
+        <p className="lead">
           {tr(
-            "Stored in this browser, visible to anyone using it. No documents, account sync or alerts. Potential differences may overlap. Only record refunds after receiving them.",
-            "इसी ब्राउज़र में दिखता है। कोई दस्तावेज़ या सूचना नहीं। संभावित अंतर दोहर सकते हैं। पैसे मिलने पर ही वापसी दर्ज करें।",
-            "याच ब्राउझरमध्ये दिसते. कागदपत्रे किंवा सूचना नाहीत. संभाव्य फरक पुन्हा मोजले जाऊ शकतात. पैसे मिळाल्यावरच परतावा नोंदवा.",
+            "Charges you found, money you got back and dates to cancel by. Kept only in this browser.",
+            "जो शुल्क मिले, जो पैसे वापस आए और रद्द करने की तारीखें। सब सिर्फ़ इसी ब्राउज़र में रहता है।",
+            "सापडलेले शुल्क, परत मिळालेले पैसे आणि रद्द करण्याच्या तारखा. सगळं फक्त याच ब्राउझरमध्ये राहतं.",
           )}
         </p>
-        <nav className="tools">
-          <a href="/offers">{tr("Compare offers", "तुलना", "तुलना")}</a>
-          <a href="/cancel">{cancelText[lang].title}</a>
-          <a href="/lens">{tr("Scan terms", "शर्तें पढ़ें", "अटी वाचा")}</a>
-        </nav>
         {bad ? (
           <p role="alert">{tr("Cannot read browser storage.", "रिकॉर्ड उपलब्ध नहीं।", "नोंदी उपलब्ध नाहीत.")}</p>
         ) : (
           <>
-            <div className="sides">
-              {[
-                [names.refund, money(t.refunds)],
-                [names.charge, money(t.charges)],
-                [names.comparison, money(t.potential)],
-                [tr("Offers compared", "तुलना किए प्रस्ताव", "तुलना केलेले पर्याय"), t.offers],
-              ].map(([title, n]) => (
-                <article key={title}>
-                  {title}
-                  <strong className="total">{n}</strong>
-                </article>
-              ))}
-            </div>
+            {list.length > 0 ? (
+              <dl className="tally">
+                {[
+                  [names.refund, t.refunds, money(t.refunds)] as const,
+                  [names.charge, t.charges, money(t.charges)] as const,
+                  [names.comparison, t.potential, money(t.potential)] as const,
+                  [tr("Offers compared", "तुलना किए प्रस्ताव", "तुलना केलेले पर्याय"), t.offers, t.offers] as const,
+                ]
+                  .filter(([, amount]) => amount > 0)
+                  .map(([title, , shown]) => (
+                    <div key={title}>
+                      <dt>{title}</dt>
+                      <dd className="total">{shown}</dd>
+                    </div>
+                  ))}
+              </dl>
+            ) : (
+              <p className="strip">
+                {tr(
+                  "Nothing saved yet. Add your first one here, or save it from the loan and cancel pages.",
+                  "अभी कुछ नहीं सहेजा है। पहली प्रविष्टि यहाँ जोड़िए, या लोन और रद्द करने वाले पेज से सहेजिए।",
+                  "अजून काही जतन केलेलं नाही. पहिली नोंद इथे जोडा, किंवा कर्ज आणि रद्द करण्याच्या पानावरून जतन करा.",
+                )}
+              </p>
+            )}
             <form
-              className="answers"
+              className="answers record"
               onSubmit={(e) => {
                 e.preventDefault();
                 const n = kind === "deadline" ? 0 : readLoanInput(amount, lang, "received");
@@ -124,7 +131,8 @@ export default function Savings() {
               </label>
               {kind !== "deadline" && (
                 <label>
-                  ₹<input required inputMode="decimal" value={amount} onChange={(e) => enter(e.target.value)} />
+                  {tr("Amount (₹)", "रकम (₹)", "रक्कम (₹)")}
+                  <input required inputMode="decimal" value={amount} onChange={(e) => enter(e.target.value)} />
                 </label>
               )}
               <label>
@@ -152,7 +160,7 @@ export default function Savings() {
               .slice()
               .sort((a, b) => a.date.localeCompare(b.date))
               .map((e) => (
-                <article key={JSON.stringify(e)}>
+                <article className="entry-row" key={JSON.stringify(e)}>
                   <strong>
                     {names[e.kind]} · {e.date}
                   </strong>
@@ -200,6 +208,18 @@ export default function Savings() {
             {tr("Erase all", "सभी हटाएँ", "सर्व हटवा")}
           </button>
         )}
+        <p className="fine">
+          {tr(
+            "Anyone using this browser can see these. Yaani sends no alerts. Possible savings can overlap, and a refund counts only once you have the money.",
+            "इस ब्राउज़र का इस्तेमाल करने वाला कोई भी इन्हें देख सकता है। Yaani कोई सूचना नहीं भेजती। संभावित बचत दोहर सकती है। पैसे मिलने पर ही वापसी दर्ज कीजिए।",
+            "हा ब्राउझर वापरणारं कोणीही हे पाहू शकतं. Yaani सूचना पाठवत नाही. संभाव्य बचत दोनदा मोजली जाऊ शकते. पैसे मिळाल्यावरच परतावा नोंदवा.",
+          )}
+        </p>
+        <nav className="tools">
+          <a href="/offers">{tr("Compare offers", "तुलना", "तुलना")}</a>
+          <a href="/cancel">{cancelText[lang].title}</a>
+          <a href="/lens">{tr("Scan terms", "शर्तें पढ़ें", "अटी वाचा")}</a>
+        </nav>
       </main>
     </div>
   );

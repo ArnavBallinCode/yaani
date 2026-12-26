@@ -17,6 +17,19 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.offers article > fieldset {
+  border: 0;
+  padding: 0;
+}
+@media (min-width: 900px) {
+  .offers .sides:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+  .offers .sides > article:only-child {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 40px;
+  }
+}
 .offers legend {
   font-size: 1.4rem;
   font-weight: 650;
@@ -49,6 +62,72 @@
   width: 22px;
   height: 22px;
   flex: none;
+}
+.offers .pick {
+  display: inline-flex;
+  justify-self: start;
+}
+.offers .pick input {
+  padding: 0;
+  border: 0;
+}
+.offers .fields,
+.offers .record {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.offers .fields:has(mark) {
+  align-items: start;
+}
+.offers .fine {
+  max-width: 46em;
+}
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.topics button {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--pen);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--pen);
+  font-weight: 600;
+}
+.topics button[aria-pressed="true"] {
+  background: var(--pen);
+  color: #fff;
+}
+.offers .tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 56px;
+  width: 100%;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+}
+.offers .tally dd {
+  font-weight: 700;
+}
+.offers .record .primary {
+  min-height: 54px;
+}
+.offers .record [role="alert"] {
+  grid-column: 1 / -1;
+}
+.offers .entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 14px 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
 }
 .offers .total {
   font-size: clamp(25px, 4vw, 44px);
