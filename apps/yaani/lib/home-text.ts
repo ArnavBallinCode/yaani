@@ -24,7 +24,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
     language: "Language",
     title: "The Agree button that opens only when you understand.",
     lead: "Yaani explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it asks a real question, and you answer in your own words.",
-    voice: "Try it with your voice", watch: "Watch the film (1:22)",
+    voice: "Try it with your voice", watch: "Watch the film (1:54)",
     opening: {
       ask: (borrowed) => `You borrow ${borrowed}. How much reaches your bank?`, same: "Same fee.", yes: "Yes, I understood", right: "That's right.",
       wrong: (borrowed) => `${borrowed} is what you borrow.`, cut: (fee) => `The ${fee} fee is cut before the money is sent.`, that: "यानी", reaches: ", what reaches your bank is", again: "Ask me with a different loan",
