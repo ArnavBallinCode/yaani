@@ -20,7 +20,7 @@ cut: cuts cutting deduct deducts deducting deducted deduction deductions
 take: takes taking keeps keep
 taken: subtracted
 leave: leaving leaves
-cancel: cancelling canceling
+cancel: cancelling canceling कैंसल कैंसिल रद्द radd
 stop: stopping
 give: gives giving
 send: sends sending
@@ -35,14 +35,14 @@ charge: charges चार्ज चार्जेस चार्जेज
 extra: additional एक्स्ट्रा अतिरिक्त
 total: टोटल कुल kul
 processing: प्रोसेसिंग
-penalty: fine पेनल्टी जुर्माना jurmana jurmaana penalties जुर्माने जुर्मानों jurmane
+penalty: fine fines पेनल्टी जुर्माना jurmana jurmaana penalties जुर्माने जुर्मानों jurmane
 bank: बैंक
 company: कंपनी कम्पनी
 cost: costs
 उतना: utna utne उतने
 account: खाते खाता अकाउंट khate khata acount
 loan: लोन
-remaining: left remain remains balance बाकी baki baaki बचे bache bacha bachi बचा बची बचते bachte bachta bachti बचता बचती बचेगा बचेंगे बचेगी bachega bachegi bachenge
+remaining: left remain remains balance बाकी baki baaki बचे bache bacha bachi बचा बची बचते bachte bachta bachti बचता बचती बचेगा बचेंगे बचेगी bachega bachegi bachenge शेष shesh
 fall: falls falling fell
 make: makes making
 course: कोर्स
@@ -52,7 +52,7 @@ instalments: instalment installment installments emi emis kist kisht kisten kist
 month: mahina महीना
 months: mahine mahino mahinon महीने महीनों महिने
 times: time baar बार दफा
-miss: missed चूकने chookne chukne छूटने chhootne chhutne misses missing मिस skip skipped छूटी छूटीं चूकी चूकीं chhooti chhuti chooki
+miss: missed चूकने chookne chukne छूटने chhootne chhutne misses missing मिस skip skipped छूटी छूटीं छूटे चूकी चूकीं चूके चूक chhooti chhuti chooki
 half: आधा आधी आधे aadha aadhi aadhe adha adhi
 each: apiece every
 कम: kam कमी kami
@@ -61,7 +61,7 @@ each: apiece every
 में: mein
 से: se
 है: hai hain हैं
-होंगे: hoga hogi honge होगा होगी बनेंगे बनेगा बनेगी बनते बनता banenge banega bante
+होंगे: hoga hogi honge होगा होगी होंगी बनेंगे बनेगा बनेगी बनते बनता banenge banega bante
 पडेंगे: पडते पडता पडती padta padte padti padega padegi padenge parega parenge pdega पडेगा पडेगी
 पड: pad
 जाएंगे: जाते jata jati jate jaata jaati जाता जाती गया गई गए gaya gayi gaye jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे
@@ -81,7 +81,15 @@ each: apiece every
 late: लेट देर देरी विलंब der deri
 per: प्रति prati
 means: mean
-कटकर: katkar
+कटकर: katkar काटकर kaatkar
+गुना: गुणा guna
+पहली: pehli pahli
+दूसरी: doosri dusri
+तीसरी: teesri tisri
+gym: जिम
+bill: बिल bil
+transfer: ट्रांसफर ट्रान्सफर
+चुका: चुकी chuka chuki
 देंगे: dega denge degi देगा देगी
 चले: chale chala chali चला चली
 होने: hone

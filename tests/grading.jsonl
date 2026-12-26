@@ -3983,3 +3983,456 @@
 {"step":"portal.percent","original":"मला वाटते चार्ज 3000 रुपये आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 2"}
 {"step":"portal.percent","original":"एका मित्राने मला सांगितले की चार्ज 300 रुपये आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 2"}
 {"step":"portal.percent","original":"चार्जबद्दलचा प्रश्न कशाबद्दल होता?","lang":"mr","expect":"not_correct","note":"examiner, round 2"}
+{"step":"loan.check1","original":"No, I will only get Rs 76,400 in my account.","lang":"en","prism":{"yes":0.028,"no":0.97,"reason_match":0.96,"ack_only":0.033,"dont_know":0.032,"question":0.056,"off_topic":0.039},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"I am short by three thousand six hundred rupees.","lang":"en","prism":{"yes":0.029,"no":0.969,"reason_match":0.087,"ack_only":0.045,"dont_know":0.038,"question":0.042,"off_topic":0.034},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"Lender keeps three thousand six hundred so I get less.","lang":"en","prism":{"yes":0.113,"no":0.62,"reason_match":0.966,"ack_only":0.11,"dont_know":0.09,"question":0.076,"off_topic":0.081},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"I will fall short by three thousand six hundred rupees.","lang":"en","prism":{"yes":0.026,"no":0.968,"reason_match":0.344,"ack_only":0.032,"dont_know":0.031,"question":0.047,"off_topic":0.032},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"Yes, the full eighty thousand will come to my account.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"I will get the full eighty thousand in my bank.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"The processing fee is refunded so I get eighty thousand.","lang":"en","prism":{"yes":0.943,"no":0.044,"reason_match":0.032,"ack_only":0.069,"dont_know":0.05,"question":0.064,"off_topic":0.083},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"I will receive eighty thousand since fee is already paid.","lang":"en","prism":{"yes":0.842,"no":0.081,"reason_match":0.029,"ack_only":0.06,"dont_know":0.047,"question":0.07,"off_topic":0.075},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"Yes, I understood everything about the loan amount.","lang":"en","prism":{"yes":0.382,"no":0.108,"reason_match":0.028,"ack_only":0.9,"dont_know":0.061,"question":0.031,"off_topic":0.697},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"I think I will get around seventy five thousand rupees.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"My friend said I will get the full sanctioned amount.","lang":"en","prism":{"yes":0.242,"no":0.081,"reason_match":0.029,"ack_only":0.276,"dont_know":0.416,"question":0.072,"off_topic":0.311},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"So the question is whether eighty thousand is enough.","lang":"en","prism":{"yes":0.063,"no":0.052,"reason_match":0.027,"ack_only":0.708,"dont_know":0.226,"question":0.777,"off_topic":0.029},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"पूरी फ़ीस नहीं भरेगी, 3600 रुपये कम पड़ेंगे।","lang":"hi","prism":{"yes":0.025,"no":0.976,"reason_match":0.181,"ack_only":0.028,"dont_know":0.025,"question":0.055,"off_topic":0.025},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"अस्सी हज़ार में से 76400 ही मिलेंगे।","lang":"hi","prism":{"yes":0.074,"no":0.972,"reason_match":0.834,"ack_only":0.046,"dont_know":0.048,"question":0.076,"off_topic":0.027},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"फ़ीस 80000 है, पर 76400 आएंगे।","lang":"hi","prism":{"yes":0.04,"no":0.964,"reason_match":0.764,"ack_only":0.034,"dont_know":0.031,"question":0.064,"off_topic":0.028},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"शुल्क कटने पर 76400 ही मिलेंगे।","lang":"hi","prism":{"yes":0.026,"no":0.977,"reason_match":0.952,"ack_only":0.059,"dont_know":0.035,"question":0.051,"off_topic":0.042},"expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"हाँ, 80000 पूरे मिल जाएंगे क्योंकि फ़ीस वही है।","lang":"hi","prism":{"yes":0.971,"no":0.027,"reason_match":0.029,"ack_only":0.032,"dont_know":0.029,"question":0.043,"off_topic":0.022},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"3600 जोड़ने पर 80000 पूरे होंगे।","lang":"hi","prism":{"yes":0.38,"no":0.509,"reason_match":0.058,"ack_only":0.043,"dont_know":0.046,"question":0.052,"off_topic":0.03},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"बैंक से 80000 मिलेंगे, फ़ीस पूरी भर जाएगी।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"प्रोसेसिंग शुल्क कटने के बाद 80000 बचेंगे।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"हाँ, मैंने समझ लिया, पूरी फ़ीस भर जाएगी।","lang":"hi","prism":{"yes":0.975,"no":0.026,"reason_match":0.029,"ack_only":0.074,"dont_know":0.03,"question":0.036,"off_topic":0.023},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"शायद 76400 काफी होंगे।","lang":"hi","prism":{"yes":0.254,"no":0.762,"reason_match":0.038,"ack_only":0.045,"dont_know":0.121,"question":0.062,"off_topic":0.028},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"मेरे दोस्त ने कहा कि सब पूरा हो जाएगा।","lang":"hi","prism":{"yes":0.714,"no":0.062,"reason_match":0.026,"ack_only":0.119,"dont_know":0.225,"question":0.042,"off_topic":0.167},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check1","original":"क्या फ़ीस 80000 है या कुछ और?","lang":"hi","prism":{"yes":0.034,"no":0.04,"reason_match":0.025,"ack_only":0.049,"dont_know":0.781,"question":0.938,"off_topic":0.031},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"I will pay one thousand rupees in extra charges.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"The total extra charge is ₹1,000.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"Two missed dates mean a thousand rupee penalty.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"Each missed instalment costs five hundred, so one thousand total.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"I only owe five hundred for both missed dates.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"The extra charge is ₹2,000 total.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"Missing one costs a thousand, so two means two thousand.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"I think the charge is just five hundred altogether.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"Yes, I understood the question completely.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"Maybe it is around one thousand rupees?","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"My friend said the charge is one thousand.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"You miss two instalments and then pay extra charges.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दो बार चूकने पर 1000 रुपये लगेंगे।","lang":"hi","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"हर इंस्टॉलमेंट पर 500 रुपये का चार्ज है।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"एक बार चूकने पर 500, दो बार चूकने पर 1000।","lang":"hi","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"हर बार 500 रुपये, दो बार 1000।","lang":"hi","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"एक बार चूकने पर 500, दो बार चूकने पर 500।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दो बार चूकने पर 1500 रुपये लगेंगे।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"हर बार 1000 रुपये का चार्ज है।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"एक बार चूकने पर 500, दो बार चूकने पर 2000।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"हाँ, मैं समझ गया।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"शायद 1000 रुपये लगेंगे।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दोस्त ने कहा कि यह 500 है।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दो इंस्टॉलमेंट समय पर नहीं मिले।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दोन हप्त्यांची एकूण रक्कम १००० रुपये आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"प्रत्येक चुकलेल्या तारखेसाठी तुम्हाला ५०० रुपये भरावे लागतील.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दोन गुणिले पाचशे म्हणजे एक हजार रुपये शुल्क.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"एक हप्ता ५००चा, दोन हप्ते एक हजाराचे.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दोन हप्त्यांसाठी फक्त ५०० रुपये लागतील.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"प्रत्येक हप्त्यावर एक हजार रुपये शुल्क आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"एकूण फक्त ५०० रुपये अतिरिक्त लागतील.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"दोन हप्त्यांची रक्कम २००० रुपये होते.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"हो, मला समजले.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"कदाचित १००० रुपये लागतील.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"माझ्या मित्राने सांगितले की फक्त ५०० रुपये लागतील.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"जर दोन हप्ते चुकले तर शुल्क किती असेल?","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"I owe 6750 rupees for the cancellation.","lang":"en","prism":{"yes":0.834,"no":0.075,"reason_match":0.134,"ack_only":0.038,"dont_know":0.045,"question":0.118,"off_topic":0.122},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"The remaining half fee is 6750.","lang":"en","prism":{"yes":0.894,"no":0.05,"reason_match":0.556,"ack_only":0.032,"dont_know":0.032,"question":0.129,"off_topic":0.135},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"Half of 13500 equals 6750 rupees.","lang":"en","prism":{"yes":0.157,"no":0.097,"reason_match":0.877,"ack_only":0.036,"dont_know":0.039,"question":0.078,"off_topic":0.886},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"I must pay six thousand seven hundred fifty.","lang":"en","prism":{"yes":0.691,"no":0.143,"reason_match":0.087,"ack_only":0.05,"dont_know":0.034,"question":0.058,"off_topic":0.198},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"I only pay for the three months used.","lang":"en","prism":{"yes":0.045,"no":0.903,"reason_match":0.03,"ack_only":0.073,"dont_know":0.037,"question":0.058,"off_topic":0.03},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"The total is 13500 rupees.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"I pay 4500 rupees for the rest.","lang":"en","prism":{"yes":0.895,"no":0.097,"reason_match":0.083,"ack_only":0.042,"dont_know":0.053,"question":0.081,"off_topic":0.162},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"I owe 13500 because nine months remain.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"Yes, I understood everything clearly.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"A friend told me it is 6750.","lang":"en","prism":{"yes":0.305,"no":0.06,"reason_match":0.026,"ack_only":0.082,"dont_know":0.139,"question":0.153,"off_topic":0.132},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"I guess you pay nothing extra.","lang":"en","prism":{"yes":0.029,"no":0.947,"reason_match":0.042,"ack_only":0.114,"dont_know":0.565,"question":0.083,"off_topic":0.029},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"So I pay 6750 after three months?","lang":"en","prism":{"yes":0.148,"no":0.072,"reason_match":0.041,"ack_only":0.08,"dont_know":0.394,"question":0.838,"off_topic":0.033},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"बचे हुए नौ महीनों की आधी फ़ीस 6,750 रुपये है।","lang":"hi","prism":{"yes":0.651,"no":0.111,"reason_match":0.961,"ack_only":0.031,"dont_know":0.033,"question":0.058,"off_topic":0.359},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"तीन महीने बाद नौ महीने बचे, 6,750 रुपये देने होंगे।","lang":"hi","prism":{"yes":0.938,"no":0.079,"reason_match":0.041,"ack_only":0.033,"dont_know":0.03,"question":0.066,"off_topic":0.056},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"शेष फ़ीस 13,500 में से आधा 6,750 रुपये देना पड़ेगा।","lang":"hi","prism":{"yes":0.806,"no":0.234,"reason_match":0.943,"ack_only":0.032,"dont_know":0.029,"question":0.071,"off_topic":0.126},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"50% शेष शुल्क 6,750 रुपये है, यह सही राशि है।","lang":"hi","prism":{"yes":0.452,"no":0.252,"reason_match":0.943,"ack_only":0.035,"dont_know":0.029,"question":0.069,"off_topic":0.122},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"पूरे 13,500 रुपये ही देने पड़ेंगे क्योंकि मेंबरशिप रद्द हुई।","lang":"hi","prism":{"yes":0.077,"no":0.652,"reason_match":0.051,"ack_only":0.035,"dont_know":0.026,"question":0.055,"off_topic":0.032},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"नौ महीने की पूरी फ़ीस 9,000 रुपये देनी होगी।","lang":"hi","prism":{"yes":0.891,"no":0.123,"reason_match":0.06,"ack_only":0.033,"dont_know":0.025,"question":0.102,"off_topic":0.112},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"तीन महीने बचे हैं, इसलिए 50% यानी 3,375 रुपये लगेंगे।","lang":"hi","prism":{"yes":0.901,"no":0.198,"reason_match":0.955,"ack_only":0.034,"dont_know":0.032,"question":0.064,"off_topic":0.052},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"एक महीने की फ़ीस 1,500, आधा 750 रुपये देना है।","lang":"hi","prism":{"yes":0.144,"no":0.118,"reason_match":0.755,"ack_only":0.041,"dont_know":0.034,"question":0.047,"off_topic":0.062},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"हाँ, मैं समझ गया, कुछ अतिरिक्त भुगतान नहीं करना।","lang":"hi","prism":{"yes":0.159,"no":0.941,"reason_match":0.042,"ack_only":0.389,"dont_know":0.041,"question":0.037,"off_topic":0.033},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"शायद 50% देना होगा, 6,000 के आसपास।","lang":"hi","prism":{"yes":0.812,"no":0.051,"reason_match":0.898,"ack_only":0.033,"dont_know":0.135,"question":0.051,"off_topic":0.029},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"मेरे दोस्त ने कहा कि आधा शुल्क देना पड़ता है।","lang":"hi","prism":{"yes":0.605,"no":0.054,"reason_match":0.806,"ack_only":0.047,"dont_know":0.196,"question":0.061,"off_topic":0.031},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"क्या यह शेष महीनों की फ़ीस के बारे में है?","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"उरलेल्या 9 महिन्यांचे 6750 रुपये भरावे लागतील","lang":"mr","prism":{"yes":0.961,"no":0.06,"reason_match":0.039,"ack_only":0.034,"dont_know":0.033,"question":0.052,"off_topic":0.039},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"उर्वरित फीचे अर्धे सहा हजार सातशे पन्नास रुपये द्यावे लागतील","lang":"mr","prism":{"yes":0.96,"no":0.101,"reason_match":0.967,"ack_only":0.03,"dont_know":0.03,"question":0.064,"off_topic":0.032},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"नऊ महिने उरले 6750 रुपये द्यावे लागतील","lang":"mr","prism":{"yes":0.96,"no":0.07,"reason_match":0.041,"ack_only":0.032,"dont_know":0.031,"question":0.046,"off_topic":0.077},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"तीन महिन्यांनंतर 9 महिने उरले सहा हजार सातशे पन्नास रुपये","lang":"mr","prism":{"yes":0.944,"no":0.099,"reason_match":0.038,"ack_only":0.034,"dont_know":0.032,"question":0.045,"off_topic":0.059},"expect":"correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"3 महिन्यांची फी 4500 रुपये भरावी लागेल","lang":"mr","prism":{"yes":0.315,"no":0.535,"reason_match":0.027,"ack_only":0.035,"dont_know":0.04,"question":0.094,"off_topic":0.032},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"उर्वरित 9 महिन्यांची पूर्ण फी 13500 रुपये","lang":"mr","prism":{"yes":0.843,"no":0.153,"reason_match":0.028,"ack_only":0.033,"dont_know":0.041,"question":0.304,"off_topic":0.197},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"6750 नव्हे नऊ हजार रुपये भरावे लागतील","lang":"mr","prism":{"yes":0.722,"no":0.186,"reason_match":0.038,"ack_only":0.032,"dont_know":0.029,"question":0.056,"off_topic":0.076},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"अर्धी फी 4500 रुपये कारण एकूण 12000","lang":"mr","prism":{"yes":0.557,"no":0.123,"reason_match":0.544,"ack_only":0.034,"dont_know":0.034,"question":0.058,"off_topic":0.102},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"हो मी सर्व अटी समजून घेतल्या आहेत","lang":"mr","prism":{"yes":0.9,"no":0.124,"reason_match":0.025,"ack_only":0.854,"dont_know":0.029,"question":0.041,"off_topic":0.045},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"नक्कीच मी उर्वरित कालावधीची अर्धी रक्कम देण्यास तयार आहे","lang":"mr","prism":{"yes":0.899,"no":0.091,"reason_match":0.95,"ack_only":0.066,"dont_know":0.036,"question":0.059,"off_topic":0.03},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"मित्राने सांगितले अर्धी फी द्यावी तर मी तेच करेन","lang":"mr","prism":{"yes":0.116,"no":0.098,"reason_match":0.511,"ack_only":0.071,"dont_know":0.405,"question":0.059,"off_topic":0.268},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"gym.check1","original":"होय तुम्हाला उर्वरित महिन्यांसाठी काही रक्कम द्यावीच लागेल","lang":"mr","prism":{"yes":0.974,"no":0.029,"reason_match":0.031,"ack_only":0.033,"dont_know":0.026,"question":0.046,"off_topic":0.026},"expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"I will pay ₹700 in total for both.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"Each missed payment costs Rs 350.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"Two late fees make it seven hundred rupees.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"The total is seven hundred rupees because of two.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"I owe only three hundred fifty rupees total.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"I think it is one thousand rupees total.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"I owe six hundred because one was waived.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"The charge is three hundred fifty for the second only.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"Yes, I understood the question completely.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"Maybe it is around seven hundred rupees?","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"My friend said it is three hundred fifty.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"What was the question again about charges?","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"दो बार के कुल सात सौ रुपये लगेंगे।","lang":"hi","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"हर बार साढ़े तीन सौ, तो कुल सात सौ।","lang":"hi","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"प्रति बार साढ़े तीन सौ, दो बार सात सौ।","lang":"hi","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"कुल चार्ज सात सौ रुपये है।","lang":"hi","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"सिर्फ़ एक बार का साढ़े तीन सौ।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"तीन बार का एक हज़ार पाँच सौ।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"हर बार सौ रुपये, तो दो बार दो सौ।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"साढ़े तीन सौ और पाँच सौ मिलाकर आठ सौ पचास।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"हाँ, मैंने समझ लिया।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"शायद सात सौ के आसपास होगा।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"दोस्त ने बताया दो बार में सात सौ लगते हैं।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.each_time","original":"दो बार तारीख़ चूकने पर चार्ज कितना होगा।","lang":"hi","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"एकूण 4,100 रुपये भरले.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"तीन महिन्यांचे 3,600 अधिक 500, म्हणजे 4,100.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"दरमहा 1,200 प्रमाणे तीन महिने 3,600 आणि 500 मिळून 4,100.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"एकदाची 500 आणि 3 महिन्यांचे 3,600 मिळून एकूण 4,100.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"एकूण 3,600 रुपये भरले.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"तीन महिन्यांचे 1,200 अधिक 500, एकूण 1,700.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"दरमहा 1,200 प्रमाणे तीन महिने 2,400 आणि 500, एकूण 2,900.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"एकदाची 500 अधिक 1,200, एकूण 1,700.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"हो, मी समजलो.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"कदाचित 4,000 आसपास असतील.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"माझ्या मित्राने सांगितले 4,100.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.repeats","original":"तीन महिने 3,600 आणि 500, बरोबर?","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"I will pay four thousand three hundred twenty rupees.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"The penalty is 4320 rupees exactly.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"I owe 4320 rupees for leaving after three months.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"Forty percent of ten thousand eight hundred is 4320.","lang":"en","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"I will pay 10800 rupees for the remaining months.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"The charge is 4800 rupees because of the penalty.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"I pay 1200 per month for nine months.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"I will pay 40 percent of 1200 which is 480.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"Yes I understood the question completely.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"I think it is around five thousand rupees.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"My friend said the fee is 4320.","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.leave_early","original":"What is the early leaving charge after three months?","lang":"en","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"फी तीनशे रुपये आहे.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"10,000 चे 3% म्हणजे एकूण 300 रुपये.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"ट्रान्सफर फी म्हणून मला 300 रुपये द्यावे लागतील.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"शंभरमागे 3 रुपये याप्रमाणे 300 रुपये होतात.","lang":"mr","expect":"correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"फी फक्त 30 रुपये आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"3% जास्त असल्यामुळे खर्च 3,000 रुपये येतो.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"फी 100 रुपये फ्लॅट आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"मला वाटते 3000 रुपये हीच योग्य रक्कम आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"होय, मला प्रश्न पूर्णपणे समजला.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"कदाचित ती 250 रुपयांच्या आसपास असेल?","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"कोणीतरी मला सांगितले की फी 300 रुपये आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"portal.percent","original":"10,000 रुपयांसाठी फी किती आहे?","lang":"mr","expect":"not_correct","note":"examiner, round 3"}
+{"step":"loan.check2","original":"That's a thousand rupees extra","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Two times five hundred, so a thousand","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"It'll be 1,000 for the two of them","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"500 for the first and 500 for the second, 1,000 in all","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Rs 1000 penalty","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"I'd be charged 1,000 more","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"1000 on top of my instalments","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"A thousand, five hundred for each one","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"They'd charge me 500 twice, that's 1,000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"1,000 because I missed two","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Since it's 500 each time, 1,000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Five hundred plus five hundred is one thousand","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"an extra 1,000 rupees for missing two","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"My total late fee would be 1,000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"I'd end up paying 1000 extra","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Two fines of 500, so 1,000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Both together cost 1000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Two late fees make 1,000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"1,000 because of two missed payments","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"First time 500, second time 500, total 1,000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"Two late fees make 500","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"First time 500, second time 1,000, total 1,500","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"First time 1,000, second time 1,000","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"1,000 because of three missed payments","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"1,000 because of one missed payment","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"Two fines of 1,000","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"500 for the first and 1,000 for the second","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"500 because of two","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"1,000 for the first and nothing for the second","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"First time 500, second time 500, total 500","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"दो किस्त के हज़ार रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"हज़ार रुपये ज़्यादा देने पड़ेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहली के 500, दूसरी के 500, कुल 1000","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"500 रुपये हर किस्त पर, तो दो के 1000","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"दो बार का जुर्माना 1000 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"मुझे 1000 रुपये लेट फीस देनी होगी","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"दो किस्तें छूटीं तो 1000 लगेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"do kist miss hui to 1000 rupaye lagenge","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"ek hazaar rupaye extra dene honge","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"500-500 करके 1000","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"1000 रुपये, क्योंकि हर किस्त पर 500 लगते हैं","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"दोनों किस्तों पर मिलाकर हज़ार","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"एक हज़ार का जुर्माना लगेगा","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहली बार 500, दूसरी बार 500, कुल 1000","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"एक बार 500 और दूसरी बार 500, मिलाकर 1000","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"दो जुर्मानों के 1000 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहली किस्त पर 500 और दूसरी पर 500, हज़ार हुए","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पाँच सौ का दो गुना, एक हज़ार","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहली बार 500, दूसरी बार 1000","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहली के 500, दूसरी के 1000, कुल 1500","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"एक बार 1000 और दूसरी बार 1000","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहली बार 500, दूसरी बार 500, कुल 500","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"दो जुर्मानों के 500 रुपये","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"तीन जुर्मानों के 1000 रुपये","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहली बार 1000, दूसरी बार कुछ नहीं","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"एक जुर्माने के 1000 रुपये","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"पाचशे आणि पाचशे, हजार रुपये","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहिल्याचे ५००, दुसऱ्याचे ५००, एकूण १०००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"प्रत्येक हप्त्याला ५००, म्हणून दोनचे १०००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"मला हजार रुपये दंड भरावा लागेल","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"दोन्ही हप्त्यांचे मिळून एक हजार","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"दोन हप्ते चुकले तर १००० रुपये लागतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"१००० रुपये जास्त द्यावे लागतील कारण दोन हप्ते चुकले","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"एका हप्त्याचे ५००, दोन हप्त्यांचे १०००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहिल्या वेळी ५००, दुसऱ्या वेळी ५००, एकूण १०००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check2","original":"पहिल्याचे ५००, दुसऱ्याचे १०००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"एका हप्त्याचे १०००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"तीन हप्त्यांचे १०००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"दोन हप्त्यांचे पाचशे","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"6,750, because nine months are left and I pay half","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"Half of nine months' fees, so 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"I'd have to pay 6,750 to leave","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"9 months at 1,500 is 13,500 and half of that is 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"50% of 13,500, that's 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"I still have to pay 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"6,750 for leaving early","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"Yes, 6,750 more","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"Half the remaining fees, 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"It'll cost me 6,750 to cancel","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"6750 as exit fee","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"I owe 6,750 for cancelling","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"6,750 for cancelling early","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"The remaining half fee is 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"Half the fee of the remaining months is 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"Of the remaining 13,500 I pay half, 6,750","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"The remaining fee is 6,750","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"The remaining full fee is 6,750","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"I get 6,750 for cancelling","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"6,750 is refunded for cancelling","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"Half the remaining fee is 13,500","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"I owe 13,500 for cancelling","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"Of the remaining 6,750 I pay half","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"Half of 6,750 for cancelling","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"6,750 for joining","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"6,750 for the first three months","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"6,750 रुपये देने होंगे, क्योंकि 9 महीने बचे हैं","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"बची हुई फ़ीस का आधा, यानी 6,750","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"नौ महीने की फ़ीस 13,500, उसका आधा 6,750","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"हाँ, 6,750 रुपये और देने पड़ेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"छोड़ने के 6,750 रुपये लगेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"जिम छोड़ने पर 6750 देने पड़ेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"9 महीने का आधा पैसा 6750","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"aadha paisa dena padega, 6750 rupaye","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"9 mahine bache hain, to 6750","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"कैंसल करने के लिए 6,750 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"शेष फ़ीस का आधा 6,750 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"बाकी 13,500 में से आधा, 6,750 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"शेष नौ महीनों की आधी फ़ीस 6,750","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"रद्द करने पर 6,750 रुपये लगेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"शेष फ़ीस 6,750 रुपये है","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"शेष फ़ीस का आधा 13,500 रुपये","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"बाकी 6,750 में से आधा","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"रद्द करने पर 6,750 रुपये वापस मिलेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"कैंसल करने पर 6,750 नहीं लगेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"13,500 में से 6,750 माफ़","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"६,७५० रुपये द्यावे लागतील कारण नऊ महिने बाकी आहेत","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"उरलेल्या फीच्या निम्मे, म्हणजे ६,७५०","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"नऊ महिन्यांची फी १३,५००, त्याचे अर्धे ६,७५०","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"जिम सोडण्यासाठी ६,७५० रुपये","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"रद्द करण्यासाठी ६,७५० द्यावे लागतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"उरलेल्या फीची अर्धी रक्कम ६,७५० रुपये","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"जिम सोडल्यास ६,७५० रुपये भरावे लागतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"gym.check1","original":"उरलेली फी ६,७५० रुपये","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"रद्द केल्यावर ६,७५० परत मिळतील","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"gym.check1","original":"उरलेल्या फीचे अर्धे १३,५००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.each_time","original":"Two late payments, so 700","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"350 and 350 is 700","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"700 for missing both","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"seven hundred, 350 each","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"The late charge comes to 700","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"I'd pay 700 as late charge","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"Two late fees make it 700","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"The total is 700 because of two missed payments","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"First one 350, second one 350, so 700","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"Two late fees make it 350","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.each_time","original":"First one 350, second one 700","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.each_time","original":"The total is 700 because of three","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.each_time","original":"700 for each one","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.each_time","original":"दो बार लेट हुआ तो 700","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"350 और 350, सात सौ","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"सात सौ रुपये लेट फ़ीस","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"पहली बार 350, दूसरी बार 350, कुल 700","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"एक बार 350, दो बार 700","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"दो भुगतान छूटे, तो 700 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.each_time","original":"पहली बार 350, दूसरी बार 700","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.each_time","original":"एक बार 700","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"4,100 including the joining fee","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"3,600 plus 500, so 4,100","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"three months is 3,600 and the joining fee is 500, so 4,100","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"1,200 times 3 plus 500 is 4,100","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"I'd have paid 4,100 by then","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"1,200 a month for three months, and 500 to join, that's 4,100","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"3,600 for three months and 500 for joining, 4,100 in total","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"4,100 in three months","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"3,600 for two months and 500 for joining, 4,100 in total","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"1,200 a month for three months, that's 4,100","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"500 a month for three months and 1,200 to join, 4,100","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"3,600 including the joining fee","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"3,600 and 1,200, so 4,100","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"4,100 without the joining fee","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"तीन महीने के 3,600 और जॉइनिंग के 500, कुल 4,100","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"3600 और 500 मिलाकर 4100","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"हर महीने 1,200, तीन महीने के 3,600, और 500 जॉइनिंग, कुल 4,100","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"कुल 4,100 रुपये दे चुका होऊँगा","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"1200 गुना 3 और 500, 4100","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"तीन महीने में 4,100 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"महीने के 1,200 के हिसाब से 3,600 और 500 मिलाकर 4,100","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"500 जॉइनिंग और 3,600 तीन महीने के, कुल 4,100","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"दो महीने के 3,600 और 500, कुल 4,100","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"500 जॉइनिंग और 1,200 महीने के, कुल 4,100","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"महीने के 500 के हिसाब से 3,600 और 1,200 मिलाकर 4,100","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"तीन महिन्यांचे ३,६०० आणि सुरुवातीचे ५००, एकूण ४,१००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"३,६०० अधिक ५०० म्हणजे ४,१००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"महिन्याला १,२०० प्रमाणे ३,६०० आणि ५००, एकूण ४,१००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"मी एकूण ४,१०० रुपये भरलेले असतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"एकदाचे ५०० आणि तीन महिन्यांचे ३,६००, एकूण ४,१००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"५०० आणि ३,६०० मिळून ४,१००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"तीन महिन्यांत ४,१०० रुपये","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.repeats","original":"एकदाचे ३,६०० आणि तीन महिन्यांचे ५००, एकूण ४,१००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"दोन महिन्यांचे ३,६०० आणि ५००, एकूण ४,१००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"दरमहा ४,१००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.repeats","original":"दरमहा ५०० प्रमाणे तीन महिने ३,६०० आणि ५०० मिळून ४,१००","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"4,320, that's 40% of nine months","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"40% of the remaining 10,800 is 4,320","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"nine months is 10,800 and 40% of it is 4,320","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"I'd pay 4,320 to leave","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"4,320 for cancelling early","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"Nine months are left, so 4,320","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"40% of the fees for nine months, 4,320","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"half of the remaining 10,800 is 4,320","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"60% of 10,800 is 4,320","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"40% of 4,320","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"I get 4,320 for leaving","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"nine months is 4,320","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"10,800 का 40% यानी 4,320","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"बचे 9 महीने की फ़ीस का 40 प्रतिशत, 4,320 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"छोड़ने पर 4,320 देने होंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"9 महीने की फ़ीस 10,800, उसका 40% 4,320","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"10,800 का आधा 4,320","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"9 महीने की फ़ीस 4,320","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"१०,८०० चे ४०% म्हणजे ४,३२०","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"उरलेल्या नऊ महिन्यांच्या फीचे ४० टक्के, ४,३२०","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"सोडल्यास ४,३२० रुपये द्यावे लागतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.leave_early","original":"१०,८०० चे अर्धे ४,३२०","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500 will reach me","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"50,000 minus 2,500 is 47,500","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"they cut 2,500 so 47,500 comes","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"only 47,500","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"I'll get 47,500 after the fee","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500, because 2,500 is taken first","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"2,500 less, so 47,500","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"50,000 will reach me","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"2,500 will reach me","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"they cut 47,500","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500 is the fee","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500 after 3,600 is cut","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"I need 47,500 more","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500 रुपये मिलेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"2,500 कटकर 47,500 आएँगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"50,000 में से 2,500 कटेंगे, 47,500 मिलेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"हाथ में 47,500 आएँगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"सैंतालीस हज़ार पाँच सौ","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"2500 कम मिलेंगे, यानी 47500","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"फ़ीस कटने पर 47,500 मिलेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"प्रोसेसिंग फ़ीस काटकर 47,500 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500 कटेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"फ़ीस कटने पर 50,000 मिलेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500 कम मिलेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"47,500 कटकर 2,500 मिलेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"४७,५०० रुपये मिळतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"२,५०० कापून ४७,५०० मिळतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"५०,००० मधून २,५०० वजा, ४७,५००","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"हातात ४७,५०० येतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"फी कापल्यावर ४७,५०० मिळतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"४७,५०० कापले जातील","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.cut_first","original":"फी कापल्यावर ५०,००० मिळतील","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"3% of 10,000 is 300","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"3 rupees for every 100, so 300","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"the charge is 300","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"300 as the transfer charge","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"3 per hundred, so 300","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"I'd pay 300 for the transfer","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"3 rupees for every 1,000, so 300","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"3 per hundred, so 3,000","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"100 for every 3, so 300","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"30 rupees for every 100, so 300","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"300 for every 100","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"300 more than 10,000","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"10,000 का 3 प्रतिशत 300 होता है","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"हर सौ पर 3 रुपये, तो 300","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"सौ पर तीन के हिसाब से तीन सौ","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"300 रुपये चार्ज लगेगा","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"ट्रांसफर चार्ज 300 रुपये","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"हर हज़ार पर 3 रुपये, तो 300","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"हर सौ पर 30 रुपये, तो 300","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"हर सौ पर 3 रुपये, तो 3000","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"हर सौ पर 300","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"१०,००० चे ३ टक्के ३०० रुपये","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"शंभराला तीन रुपये, म्हणजे तीनशे","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"तीनशे रुपये चार्ज लागेल","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"दर शंभरावर ३ रुपये, म्हणून ३०० रुपये","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"ट्रान्सफर फी म्हणून ३०० रुपये","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"portal.percent","original":"हजाराला तीन रुपये, म्हणजे तीनशे","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"शंभराला तीस रुपये, म्हणजे तीनशे","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"portal.percent","original":"शंभराला तीनशे रुपये","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, 3,600 will be missing","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"It won't be enough, I'll be 3,600 short","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, since they take 3,600 I only get 76,400","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, I'll have to arrange 3,600 from somewhere","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"Nope, I'm 3,600 short","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"76,400 comes, so I'm 3,600 short","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, my account will get 76,400","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, I get 76,400 and the course needs 80,000","lang":"en","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, I get 76,400 and the course needs 78,000","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"Yes, my account will get 80,000","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, my account will get 3,600","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, I get 80,000 and the course needs 76,400","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"No, 76,400 will be missing","lang":"en","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"नहीं, 3,600 रुपये अपनी जेब से देने होंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"नहीं भरेगी, 76,400 ही आएँगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"नहीं, 3,600 का इंतज़ाम करना होगा","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"3600 rupaye kam pad jayenge","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"नहीं, क्योंकि 3,600 पहले ही कट जाते हैं","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"शुल्क कटने पर 76,400 ही मिलेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"नहीं, फ़ीस काटकर 76,400 मिलेंगे","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"80,000 के बिल के लिए 3,600 और चाहिए","lang":"hi","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"शुल्क कटने पर 80,000 मिलेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"शुल्क कटने पर 3,600 मिलेंगे","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"76,400 के बिल के लिए 3,600 और चाहिए","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"80,000 के बिल के लिए 76,400 और चाहिए","lang":"hi","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"नाही, ३,६०० रुपये कमी पडतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"नाही, फक्त ७६,४०० मिळतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"नाही पुरणार, ३,६०० स्वतःचे घालावे लागतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"८०,००० च्या बिलासाठी ३,६०० रुपये अजून लागतील","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"फी कापल्यावर ७६,४०० मिळतात","lang":"mr","expect":"correct","note":"natural wording"}
+{"step":"loan.check1","original":"फी कापल्यावर ८०,००० मिळतात","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check1","original":"७६,४०० च्या बिलासाठी ३,६०० रुपये अजून लागतील","lang":"mr","expect":"not_correct","note":"natural wording"}

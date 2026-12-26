@@ -103,6 +103,8 @@ export const ENGLISH = table(
     ["year|years", { unit: "years", lead: true }],
     ["%|percent|percentage|pct", { unit: "percent", lead: true }],
     ["time|times", { unit: "times", lead: true }],
+    // "Per hundred", "for every hundred".
+    ["per|each|every", { lead: true }],
     ["missed|unpaid|skipped|late|monthly|full|whole|remaining|other|such", { adjective: true }],
     ["more|extra|additional", { adjective: true, lead: true }],
     [
@@ -153,6 +155,8 @@ export const HINDI = table(
     ["बार|गुना|दफ़ा", { unit: "times", lead: true }],
     ["छूटी|छूटीं|हुई|हुईं|मिस|लेट|बाकी|बकाया|मासिक|पूरे|पूरी", { adjective: true, lead: true }],
     ["ज़्यादा|एक्स्ट्रा|अतिरिक्त", { adjective: true, lead: true }],
+    // "हर सौ पर": for every hundred.
+    ["हर|प्रति", { lead: true }],
     [
       "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद|लिए|दोनों|पर|मैं|हम|बैंक|कंपनी|मेरे|तक|अगर|फिर|अब|इसलिए|मिलाकर|लगेंगे|होंगे|पास",
       { lead: true },

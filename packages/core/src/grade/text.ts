@@ -30,6 +30,8 @@ const NEEDS_NOUN = /^(?:my|to|for|by|of|from|the|his|her|मेरे|का|and
 const TAKE_BACK = "\\| (?:right )?(?:(?:oh|no|nope|नहीं|नही|nahi|nahin|sorry|सॉरी|wait|actually|rather) )+";
 /** "500, no, 1,000" and "500, sorry, 1,000". */
 const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#`);
+/** "दोनचे", for two, is one word, so the number would join the next one: "दोनचे हजार" is 1,000 for both, not 2,000. */
+const FOR_TWO = /(?<![\p{L}\p{M}])दोनच[ेीा](?![\p{L}\p{M}])/gu;
 const PERCENT = /^(?:%|percent|percentage|per|cent|pct|प्रतिशत|फीसदी|परसेंट|पर्सेंट|pratishat)$/;
 const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*": "x", "&": "and", "−": "minus", "=": "=", "-": "|" };
 
@@ -37,7 +39,7 @@ const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*":
 const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
 
 export function parseAnswer(input: string, lang: AmountLang): AnswerText {
-  const raw = input
+  const raw = (lang === "mr" ? input.replace(FOR_TWO, "दोन्हीचे") : input)
     // "पाँच-पाँच सौ" is five hundred each.
     .replace(/(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}]+|\d+)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
     // "हर एक पर 500": the "one" belongs to "each".
@@ -95,7 +97,8 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     unreadable: numbers.some(({ unreadable }) => unreadable),
     said: cut(said, (word) => BREAKS.has(canonical(word, isHindi) ?? word)),
     corrected: CORRECTION.test(`${clean(said.join(" "))} `),
-    clauses: cut(withoutFillerPhrases(tokens.filter(isMeant)), (token) => BREAKS.has(token)),
+    // Speaking to someone is a pause: "no sir 3,600 more is needed".
+    clauses: cut(withoutFillerPhrases(tokens.map((token, i) => (isMeant(token, i, tokens) ? token : "|"))), (token) => BREAKS.has(token)),
   };
 }
 
