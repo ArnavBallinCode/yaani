@@ -11,7 +11,7 @@ const JSON_TYPE = { "content-type": "application/json" };
 export function ToolHeader({ lang, label, disabled, onChoose }: { lang: SummaryLang; label: string; disabled: boolean; onChoose: (lang: SummaryLang) => void }) {
   return (
     <header className="site nav">
-      <AskTab lang={lang} onChoose={disabled ? undefined : onChoose} />
+      <AskTab lang={lang} langs={SUMMARY_LANGS} onChoose={disabled ? undefined : onChoose} />
       <a className="wordmark" href="/" aria-label="Yaani"><mark>yaani</mark></a>
       <div className="tongues" role="group" aria-label={label}>
         {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} disabled={disabled} onClick={() => { if (code !== lang) onChoose(code); }}>{LANG_NAMES[code]}</button>)}

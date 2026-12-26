@@ -1,5 +1,6 @@
 // The names of Yaani's tools. The menu on every page and the list on the homepage both read these.
-import type { SummaryLang } from "./summary-view";
+import { menuTextMore } from "./menu-text-more";
+import type { ReadLang } from "./summary-view";
 
 export const BEFORE = ["compare", "read", "offers", "practice", "lens"] as const;
 export const AFTER = ["loan", "cancel", "savings"] as const;
@@ -8,10 +9,11 @@ export type ToolName = (typeof BEFORE)[number] | (typeof AFTER)[number];
 export interface MenuText {
   readonly menu: string; readonly before: string; readonly after: string;
   readonly sites: string; readonly docs: string; readonly portal: string;
-  readonly tools: Readonly<Record<ToolName, readonly [name: string, about: string]>>;
+  /** Where `about` is missing, the ask box has already said what the page does. */
+  readonly tools: Readonly<Record<ToolName, readonly [name: string, about?: string]>>;
 }
 
-export const menuText: Record<SummaryLang, MenuText> = {
+export const menuText: Record<ReadLang, MenuText> = {
   en: {
     menu: "Menu", before: "Before you sign", after: "After you sign", sites: "For websites", docs: "Docs", portal: "Portal",
     tools: {
@@ -51,4 +53,5 @@ export const menuText: Record<SummaryLang, MenuText> = {
       savings: ["माझ्या पैशांची नोंद", "शुल्क, परतावा आणि शेवटच्या तारखा, फक्त तुमच्या ब्राउझरमध्ये."],
     },
   },
+  ...menuTextMore,
 };

@@ -135,7 +135,7 @@ export function AskBox({ lang, onLang, onClose }: { lang: ReadLang; onLang: (lan
         {isVoiceDown && <p className="fine" role="status">{words.errors.voice}</p>}
         {CALL[topic]?.map((number) => <a key={number} className="button" href={`tel:${number}`}><Phone />{t.call.replace("{n}", number)}</a>)}
         {page && <a className="button" href={page} onClick={(event) => { if (page === here) { event.preventDefault(); close(); } }}>{t.show}</a>}
-        {page && t.pages && <p className="fine">{t.pages}</p>}
+        {page && page !== "/read" && t.pages && <p className="fine">{t.pages}</p>}
         <button type="button" className="ask-again" onClick={() => show(null)}>{t.again}</button>
       </div>
     );

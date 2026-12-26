@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SUMMARY_LANGS } from "@/lib/summary-view";
 import { AskTab } from "../ask-tab";
 import { Snippet, SummaryExample } from "./examples";
 import { formSnippet, verifySnippet } from "@/lib/snippets";
@@ -14,7 +15,7 @@ export default function Docs() {
   return (
     <div className="site devdocs">
       <header className="nav">
-        <AskTab lang="en" />
+        <AskTab lang="en" langs={SUMMARY_LANGS} />
         <a className="wordmark" href="/"><mark>yaani</mark></a>
         <nav><a href="#summary">Summary</a><a href="#check">Form check</a></nav>
         <Menu lang="en" />
