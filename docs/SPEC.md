@@ -507,6 +507,8 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 
 **Try to trick it.** A Sarvam agent writes 12 answers to one question: 4 right, 4 mistaken, and 4 that sound sure and prove nothing. It is told what is true, and nothing about how answers are graded. Yaani then grades them as it grades a customer, and the business sees every answer with what happened to it. `scripts/examine.mjs` lets the same agent loose on the samples and saves each round in `tests/examined.json`. Each answer is then read, labelled by what it says and not by what the agent meant, and added to the test set. The agent has a daily cap of its own (`YAANI_DAILY_EXAMS`).
 
+**Said aloud.** `scripts/say-answers.mjs` says saved answers with computer voices, hears them with Saaras and grades them as the live site grades a spoken answer. `tests/spoken.json` keeps what was heard, so later code is tried on the same words for free.
+
 **How customers did.** For each published question, the business sees how many people answered at the first try, after another try, or needed a person. Yaani keeps only the numbers. They change once in 5 finished checks, so the business can't tell how one customer did. Only finished checks count. `apps/yaani/lib/results.ts`
 
 **A clause is refused** when a figure is not in the terms, its sentence appears twice, the answer is not a whole number above ₹12 (smaller numbers are heard as counts), or another likely amount equals the answer. The business is **warned** when the sentence has a limit, tax or condition, or does not say what the clause claims, such as "every day" for a charge on every payment.

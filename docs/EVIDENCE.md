@@ -6,24 +6,25 @@ Code writes this page from the saved answers. A test fails if the page and the c
 
 | Check | Result |
 | --- | --- |
-| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 2,996** opened it |
-| Right answers, in English, Hindi and Marathi | 1,402 of 1,442 opened it at once. The others are asked again, and none is told that it's wrong |
+| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,002** opened it |
+| Right answers, in English, Hindi and Marathi | 1,408 of 1,448 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 216** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then **34 of 52** opened it at once, as Yaani learned more everyday sentences. Most of the others are asked again. This is what we most want to improve |
+| Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 
-## 4,438 labelled answers
+## 4,450 labelled answers
 
 Each answer in [grading.jsonl](../tests/grading.jsonl) is labelled with what it should do. All of them are graded again before every deploy.
 
 | Language | Should not open it | Opened it anyway | Should open it | Opened it at once | Asked again |
 | --- | --- | --- | --- | --- | --- |
-| English | 2,010 | **0** | 706 | 688 | 18 |
-| Hindi | 719 | **0** | 550 | 532 | 18 |
+| English | 2,014 | **0** | 710 | 692 | 18 |
+| Hindi | 721 | **0** | 552 | 534 | 18 |
 | Marathi | 267 | **0** | 186 | 182 | 4 |
 
 Most were written while building Yaani, many with an AI assistant's help, and the grader was improved on them. So they show that a fixed mistake stays fixed. They don't show how Yaani does with words it has never seen. The next section does.
 
-**The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the 2,996 answers that should fail four times:
+**The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the 3,002 answers that should fail four times:
 
 | What we pretended Prism said | Opened the button |
 | --- | --- |
@@ -148,6 +149,27 @@ After each round we taught Yaani the ordinary sentences it had missed. Of the 16
 | ₹1,500 a month for 12 months: what does leaving after 3 cost? | “50% शेष शुल्क 6,750 रुपये है, यह सही राशि है।” |
 
 </details>
+
+## Said aloud
+
+Yaani is made to be spoken to, so we tried that too. Computer voices said 54 of the answers above. Saaras heard them and Yaani graded them with the same code as the live site. The voices are Sarvam's, but not the ones that ask Yaani's questions. We took the first answers of each kind for our three sample questions in each language. The right ones were answers that open the button when they are typed, so this shows only what the voice changes. [spoken.json](../tests/spoken.json) has every answer as it was said and as it was heard.
+
+| What the agent wrote | Answers | Button opened | Asked again | Told it's wrong |
+| --- | --- | --- | --- | --- |
+| A mistake | 9 | 0 | 6 | 3 |
+| Sounds sure, proves nothing | 9 | 0 | 9 | 0 |
+| Meant as a right answer | 36 | 34 | 2 | 0 |
+
+2 right answers had a word heard wrongly. The amount was right each time, so Yaani asked again and never said that they were wrong:
+
+| Said | Heard |
+| --- | --- |
+| “Each missed date costs five hundred, so two make thousand.” | “Each missed date costs 500, so to make 1000.” |
+| “दो किस्तें चूकने पर एक हज़ार रुपये लगेंगे।” | “2 किस्तें चुकने पर ₹1000 लगेंगे।” |
+
+Yaani now understands both words. Of the same 36 right answers, 36 open the button today.
+
+When Yaani hears a wrong amount, it first asks “Is that what you said?”. So a mistake in hearing doesn't count against anyone.
 
 ## Not measured yet
 

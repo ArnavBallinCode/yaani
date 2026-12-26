@@ -52,7 +52,7 @@ instalments: instalment installment installments emi emis kist kisht kisten kist
 month: mahina महीना
 months: mahine mahino mahinon महीने महीनों महिने
 times: time baar बार दफा
-miss: missed चूकने chookne chukne छूटने chhootne chhutne misses missing मिस skip skipped छूटी छूटीं छूटे चूकी चूकीं चूके चूक chhooti chhuti chooki
+miss: missed चूकने चुकने chookne chukne छूटने chhootne chhutne misses missing मिस skip skipped छूटी छूटीं छूटे चूकी चूकीं चूके चूक chhooti chhuti chooki
 half: आधा आधी आधे aadha aadhi aadhe adha adhi
 each: apiece every
 कम: kam कमी kami

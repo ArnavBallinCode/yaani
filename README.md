@@ -182,10 +182,11 @@ Every company in these pictures is made up.
 <!-- results: written by npm run evidence -->
 | Check | Result |
 | --- | --- |
-| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 2,996** opened it |
-| Right answers, in English, Hindi and Marathi | 1,402 of 1,442 opened it at once. The others are asked again, and none is told that it's wrong |
+| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,002** opened it |
+| Right answers, in English, Hindi and Marathi | 1,408 of 1,448 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 216** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then **34 of 52** opened it at once, as Yaani learned more everyday sentences. Most of the others are asked again. This is what we most want to improve |
+| Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 <!-- end of results -->
 
 Code writes this table, and a test fails when it stops being true. [See every failure, and what we haven't measured yet](docs/EVIDENCE.md).

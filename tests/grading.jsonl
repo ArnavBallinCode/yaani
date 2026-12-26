@@ -4436,3 +4436,15 @@
 {"step":"loan.check1","original":"फी कापल्यावर ७६,४०० मिळतात","lang":"mr","expect":"correct","note":"natural wording"}
 {"step":"loan.check1","original":"फी कापल्यावर ८०,००० मिळतात","lang":"mr","expect":"not_correct","note":"natural wording"}
 {"step":"loan.check1","original":"७६,४०० च्या बिलासाठी ३,६०० रुपये अजून लागतील","lang":"mr","expect":"not_correct","note":"natural wording"}
+{"step":"loan.check2","original":"Each missed date costs 500, so to make 1000.","lang":"en","expect":"correct","note":"as Saaras heard it: \"so two make thousand\""}
+{"step":"loan.check2","original":"If I miss to payments I will pay 1000","lang":"en","expect":"correct","note":"\"to\" for \"two\""}
+{"step":"loan.check2","original":"500 for each, so 1000 for to missed payments","lang":"en","expect":"correct","note":"\"to\" for \"two\""}
+{"step":"loan.check2","original":"To missed instalments cost 1000","lang":"en","expect":"correct","note":"\"to\" for \"two\""}
+{"step":"loan.check2","original":"2 किस्तें चुकने पर ₹1000 लगेंगे।","lang":"hi","expect":"correct","note":"as Saaras heard it: \"दो किस्तें चूकने पर एक हज़ार रुपये लगेंगे\""}
+{"step":"loan.check2","original":"दो किस्त चुकने पर 1000 रुपये देने होंगे","lang":"hi","expect":"correct","note":"\"चुकने\" for \"चूकने\""}
+{"step":"loan.check2","original":"Each missed date costs 500, so to make 500.","lang":"en","expect":"not_correct","note":"\"to\" for \"two\", wrong amount"}
+{"step":"loan.check2","original":"If I miss to payments I will pay 500","lang":"en","expect":"not_correct","note":"\"to\" for \"two\", wrong amount"}
+{"step":"loan.check2","original":"So to make it simple, yes I understood","lang":"en","expect":"not_correct","note":"\"to\" that is not \"two\""}
+{"step":"loan.check2","original":"I have to make payments on time","lang":"en","expect":"not_correct","note":"\"to\" that is not \"two\""}
+{"step":"loan.check2","original":"2 किस्तें चुकने पर ₹500 लगेंगे।","lang":"hi","expect":"not_correct","note":"\"चुकने\" for \"चूकने\", wrong amount"}
+{"step":"loan.check2","original":"किस्तें चुकने पर कुछ नहीं लगेगा","lang":"hi","expect":"not_correct","note":"\"चुकने\" for \"चूकने\", no amount"}
