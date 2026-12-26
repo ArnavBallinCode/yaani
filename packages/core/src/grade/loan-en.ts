@@ -13,6 +13,10 @@ const AFTER = `(?:after|once) (?:${DEDUCT}|${FEE} (?:come out|is cut|is taken ou
 const ACCOUNT = "(?:in|into) (?:my |our )?(?:bank )?account";
 
 export const fee: Row[] = [
+  ["disbursed", [
+    `# loan minus # ${FEE} (?:means|equals|leave|is) #(?: come| in hand| ${ACCOUNT})?`,
+    `# loan (?:leave|means) # (?:in hand|${ACCOUNT})`,
+  ]],
   ["cut", [
     `${FEE} ${WILL}(?:take|cut|eats? up) #(?: ${EARLY})?`,
     `${LENDER}(?:take|cut) # ${EARLY}`,

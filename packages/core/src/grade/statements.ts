@@ -14,6 +14,7 @@ import * as mr from "./loan-mr";
 
 export type Role =
   | "amount" // the amount as an answer: "1,000", "I will pay 6,750"
+  | "disbursed" // principal, optional deduction, then amount reaching the account
   | "short" | "arrives" | "cut" | "fee" | "needed" | "loan" | "denied" // the course fee's amounts
   | "each" // 500 for one instalment, 1,500 for one month
   | "dues" // regular instalments are still owed, separate from the following charge

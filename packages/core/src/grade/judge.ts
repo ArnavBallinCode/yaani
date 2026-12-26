@@ -188,6 +188,16 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
   // "How much will reach you?" has nothing to say "no" to, so a "no" there may deny the amount after it.
   if (role === "no" && !topic.asksCover && isDenial(statement)) return claims.reject();
   const isWhole = (amount: number) => amount === topic.loan || amount === topic.needed;
+  if (role === "disbursed") {
+    // These statements give the loan first and the credit last. When the
+    // deduction is also named, require the whole equation to balance exactly.
+    const credit = said.at(-1);
+    if (said[0] !== topic.loan || credit !== topic.arrives || topic.loan - topic.fee !== credit ||
+      (said.length === 3 && said[1] !== topic.fee) || (said.length !== 2 && said.length !== 3)) return claims.reject();
+    claims.step(credit);
+    claims.hasReason = true;
+    return;
+  }
   const wholeAt = indexIn(WHOLE, clause);
   const whole = wholeAt === null ? null : said[indexes.indexOf(wholeAt)]!;
   // "After 3,600 is cut" alone is about the cut. Beside another amount it must be the fee.

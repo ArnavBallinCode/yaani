@@ -6,6 +6,10 @@ const FROM_LOAN = "loan (?:में )?से";
 const DEDUCTED = "(?:processing )?fee (?:कटने का बाद|कटकर)";
 
 export const fee: Row[] = [
+  ["disbursed", ["# में से # (?:पहले )?गेले # (?:remaining|मिलेंगे|आएंगे)"]],
+  ["cut", ["# में से # पहले जाएंगे"]],
+  ["no", ["नहीं जमणार", "कम पडेंगे पैसे"]],
+  ["arrives", ["loan का # account में आएंगे"]],
   ["no", [`(?:${FROM_LOAN} (?:${COURSE} )?|${COURSE} ${FROM_LOAN} )नहीं भर जाएंगे`]],
   ["loan", ["(?:loan )?# मंजूर (?:होंगे|है)"]],
   ["cut", [
