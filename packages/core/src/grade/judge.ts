@@ -86,11 +86,7 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
     // After the answer a denial takes it back. A plain "no" may still open a full one: "no, it will not cover the fee".
     const next = statements[i + 1];
     // Adding two payments is different from adding the penalties on them.
-    const namesPayments = /\bboth (?:instalments|payments) (?:put )?together\b|^instalments (?:भी )?(?:भरनी|देने) /.test(statement.clause);
-    if (topic.kind === "late_charge" && namesPayments) {
-      const total = statement.role === "context" ? next : statement;
-      if (!total || !/(?:^| )(?:penalty|charge|fee|extra|फाइन|अलावा|अलग|ऊपर से)(?: |$)/.test(total.clause)) return claims.reject();
-    }
+    if (topic.kind === "late_charge" && !clearCharge(statement, next)) return claims.reject();
     // A pause between two opening negatives still counts as a repeated "no".
     if (next && /^(?:no|नहीं|ना) (?:no|नहीं|ना)(?: |$)/.test(statement.clause + " " + next.clause)) return claims.reject();
     const opensNo = /^(?:no|नहीं)$/.test(statement.clause) && next?.role === "no" && !isDenial(next);
@@ -234,6 +230,16 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
 /** 2 for "the second time". 0 when no such word is there. */
 const nthIn = (clause: string): number => ["first|पहली", "second|दूसरी", "third|तीसरी"].findIndex((words) => new RegExp(`(?:^| )(?:${words})(?: |$)`).test(clause)) + 1;
 
+/** A bare total after naming the regular payments could be their sum. */
+function clearCharge({ role, clause }: Statement, next?: Statement): boolean {
+  const duesFirst = role === "dues" || (role === "context" && next && /(?:owe|have to pay) (?:my )?instalments$/.test(clause));
+  const combined = /\bboth (?:instalments|payments) (?:put )?together\b|instalments का total /.test(clause);
+  if (!duesFirst && !combined) return true;
+  const total = duesFirst || role === "context" ? next?.clause : clause;
+  return (!duesFirst || next?.role === "amount") && !!total &&
+    /(?:^| )(?:penalty|charge|fee|extra|फाइन|अलावा|अलग|ऊपर से)(?: |$)/.test(total);
+}
+
 function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQuestion, { role, clause }: Statement, amounts: readonly number[], counts: readonly number[]): void {
   const value = amounts[0]!;
   if (topic.missed !== 2 && /(?:^| )(?:both|दोनों)(?: |$)/.test(clause)) return claims.reject();
@@ -243,6 +249,9 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
   /** The answers so far are the charge itself, said this many times. */
   const isCharge = (times: number) => claims.answers.length === times && claims.answers.every((said) => said === topic.charge);
   switch (role) {
+    case "dues":
+      if (!isMissed) claims.reject();
+      return;
     case "each":
       if (!isMissed || nthIn(clause) > topic.missed) return claims.reject();
       if (value === topic.charge) {

@@ -48,6 +48,14 @@ const apart = "(?:(?:अपनी|मेरे|हमारी) )?instalments (?
 const total = ["total", "मिलाकर", "extra", "अलग से", "ऊपर से", "मुझे", "हमें"];
 
 export const late: Row[] = [
+  ["dues", [
+    `(?:${group} )?instalments (?:भी )?(?:भरनी|देने) (?:है|होंगे|पडेंगे)`,
+    `${group} instalments का पैसे अलग है`,
+  ]],
+  ["amount", [
+    `उनका ऊपर से # (?:का )?${penalty} (?:भी )?${pay}`,
+    `late करने का (?:मुझे|हमें) # अलग से ${pay}`,
+  ]],
   // Keep every operand in the core. judge.ts recalculates the sum.
   ["sum", [`# और #(?: और #)? मिलाकर (?:total )?# (?:ऊपर से )?${due}`]],
   ["each", [
@@ -60,7 +68,6 @@ export const late: Row[] = [
     `(?:अगर )?${misses} miss(?: हो (?:गईं|जाएंगे))?(?: है)?`,
     `(?:अगर )?(?:(?:मैं|हम) )?${group} instalments (?:टाइम|समय) पर नहीं (?:भर|दे) (?:पाई|पाया|पाए|पाएगी)`,
     `${group} का ${penalty} (?:जोड (?:लें|दें)|जोडें)`,
-    "instalments (?:भी )?(?:भरनी|देने) (?:है|होंगे|पडेंगे)",
   ]],
   ["amount", [
     `${group} (?:का|को) मिलाकर # (?:का )?${penalty} ${due}`,

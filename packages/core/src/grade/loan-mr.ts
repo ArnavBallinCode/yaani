@@ -26,6 +26,11 @@ const EXTRA = "(?:वरचे|वरून|extra)";
 const PAY = "(?:भरने|देने)(?: पडेंगे| है)?";
 const MISSED = "(?:N|दोनों|तीनों)(?: instalments)? (?:miss|का)";
 export const late: Row[] = [
+  ["dues", ["(?:N|दोनों|तीनों) instalments भरायचेच है"]],
+  ["amount", [
+    `त्यावर ${EXTRA} # ${PAY}`,
+    `(?:N|दोनों|तीनों) instalments का रकमेशिवाय (?:मुझे|हमें) # penalty ${PAY}`,
+  ]],
   // "For that many payments together" names the total. The count still belongs to the claim.
   ["amount", ["ऐसा N (?:instalments|times) का मिलाकर (?:total )?#(?: होंगे| लगेंगे)?"]],
   ["amount", [
