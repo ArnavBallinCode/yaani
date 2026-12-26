@@ -2,7 +2,7 @@
 // Prism checks the meaning. A line that fails is not shown. Nothing here can pass a check.
 import { readAmounts } from "@yaani/core";
 import { spendOnSummaries } from "./limits";
-import { SarvamError, translatorFor, type Sarvam, type Translator } from "./sarvam";
+import { SarvamError, translatorsFor, type Sarvam, type Translator } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { signed } from "./signature";
 import { isText, line, MAX_POINTS, sameMeaning, spoken } from "./summary";
@@ -62,18 +62,17 @@ export async function translateMore({ db, sarvam, now }: Deps, input: Record<str
   const english = readLines(input.lines);
   if (!(await spendOnSummaries(db, english.length * CALLS_PER_LINE, now()))) throw new ServiceError("summary_paused", 503);
   try {
-    const primary = translatorFor(lang);
-    const lines = await Promise.all(english.map(next => translated(sarvam, next, lang, primary)));
-    const models = lines.map(line => line ? primary : null);
+    const plan = english.map(next => translatorsFor(lang, spoken(next)));
+    const lines = await Promise.all(english.map((next, i) => translated(sarvam, next, lang, plan[i]!.first)));
+    const models = lines.map((line, i) => line ? plan[i]!.first : null);
     // Only a rejected translation gets a second rendering. Keep the same signed
     // English input, slot, number checks and meaning threshold on both attempts.
-    const missing = lines.flatMap((line, i) => line ? [] : [i]);
-    if (primary === "mayura:v1" && missing.length && await spendOnSummaries(db, missing.length * CALLS_PER_LINE, now())) {
-      const model = "sarvam-translate:v1";
-      const retries = await Promise.allSettled(missing.map(i => translated(sarvam, english[i]!, lang, model)));
+    const missing = plan.flatMap(({ second }, i) => !lines[i] && second ? [{ i, model: second }] : []);
+    if (missing.length && await spendOnSummaries(db, missing.length * CALLS_PER_LINE, now())) {
+      const retries = await Promise.allSettled(missing.map(({ i, model }) => translated(sarvam, english[i]!, lang, model)));
       let unavailable: SarvamError | undefined;
       for (const [index, retry] of retries.entries()) {
-        const i = missing[index]!;
+        const { i, model } = missing[index]!;
         if (retry.status === "rejected") {
           if (!(retry.reason instanceof SarvamError)) throw retry.reason;
           unavailable = retry.reason;

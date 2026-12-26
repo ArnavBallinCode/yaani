@@ -46,9 +46,9 @@ export const uses = [
     name: "Mayura · Sarvam Translate",
     title: tr("Change the language", "भाषा बदलिए", "भाषा बदला"),
     about: tr(
-      "Choose Bengali to try Mayura or Urdu to try Sarvam Translate. The summary changes language and the quoted text stays in the original.",
-      "Mayura के लिए बांग्ला और Sarvam Translate के लिए उर्दू चुनिए। सारांश की भाषा बदलती है। दस्तावेज़ की पंक्ति मूल भाषा में रहती है।",
-      "Mayura साठी बंगाली किंवा Sarvam Translate साठी उर्दू निवडा. सारांशाची भाषा बदलते. मूळ वाक्य त्याच भाषेत राहतं.",
+      "Try Bengali. Yaani starts with Sarvam Translate for lines with numbers and Mayura for the rest. Compare each explanation with the original quote.",
+      "बांग्ला चुनिए। अंक वाली पंक्तियों के लिए यानी पहले Sarvam Translate और बाक़ी के लिए Mayura आज़माता है। हर बात को मूल वाक्य से मिलाइए।",
+      "बंगाली निवडा. आकडे असलेल्या ओळींसाठी यानी आधी Sarvam Translate वापरतं. इतर ओळींसाठी आधी Mayura वापरतं. प्रत्येक मुद्दा मूळ वाक्याशी जुळतो का ते पाहा.",
     ),
     action: tr("Choose a language", "भाषा चुनिए", "भाषा निवडा"),
     to: "/read?sample=1", code: ["summary-more"],

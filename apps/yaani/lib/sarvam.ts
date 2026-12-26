@@ -62,8 +62,14 @@ const NOT_TEXT = /image|figure|header|footer|page-number|logo|signature/i;
 
 /** Mayura can write everyday language. Sarvam Translate knows more languages, but only its formal style. */
 export type Translator = "mayura:v1" | "sarvam-translate:v1";
-export const translatorFor = (lang: MoreLang): Translator =>
-  lang === "as" || lang === "mai" || lang === "ur" ? "sarvam-translate:v1" : "mayura:v1";
+/** Keep a title and its sentence on the same model. In the reader scan, the
+ * formal rendering recovered the numeric lines that failed validation. */
+export function translatorsFor(lang: MoreLang, text: string): { first: Translator; second?: Translator } {
+  if (lang === "as" || lang === "mai" || lang === "ur") return { first: "sarvam-translate:v1" };
+  return /\p{Nd}/u.test(text)
+    ? { first: "sarvam-translate:v1", second: "mayura:v1" }
+    : { first: "mayura:v1", second: "sarvam-translate:v1" };
+}
 const VOICES: Record<SpokenLang, string> = {
   en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance",
   bn: "roopa_bn_conversational", gu: "pooja_gu_customer", kn: "spoorthi_kn_customer", ml: "sreejith_ml_customer",
@@ -170,7 +176,7 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       }
       return scores;
     },
-    async translate(text, lang, model = translatorFor(lang)) {
+    async translate(text, lang, model = translatorsFor(lang, text).first) {
       const { translated_text: said } = await call("/translate", () => JSON.stringify({
         input: text, source_language_code: "en-IN", target_language_code: `${lang}-IN`,
         model, mode: model === "mayura:v1" ? "modern-colloquial" : "formal", numerals_format: "international",
