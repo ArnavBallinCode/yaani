@@ -75,7 +75,14 @@ export type Topic =
   /** `asksCover`: the question is whether the loan is enough, so a "yes" beside the right amount contradicts it. */
   | { readonly kind: "course_fee"; readonly loan: number; readonly fee: number; readonly arrives: number; readonly needed: number; readonly asksCover: boolean }
   /** `instalment` is null when the document doesn't say what one is. */
-  | { readonly kind: "late_charge"; readonly charge: number; readonly missed: number; readonly instalment: number | null }
+  | {
+      readonly kind: "late_charge";
+      readonly charge: number;
+      readonly missed: number;
+      readonly instalment: number | null;
+      /** Optional facts from the same document. These never count as answers to the late charge. */
+      readonly disbursal?: { readonly loan: number; readonly fee: number; readonly arrives: number };
+    }
   | { readonly kind: "exit_fee"; readonly monthlyFee: number; readonly monthsLeft: number; readonly termMonths: number; readonly sharePercent: number }
   /** Any other money the person pays. Working may use only these figures, this count of months or years, and this share. */
   | {

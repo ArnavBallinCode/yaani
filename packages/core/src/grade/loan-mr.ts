@@ -26,6 +26,9 @@ const EXTRA = "(?:ऊपर से|extra)";
 const PAY = "(?:भरने|देने)(?: पडेंगे| है)?";
 const MISSED = "(?:N|दोनों|तीनों)(?: instalments)? (?:miss|का)";
 export const late: Row[] = [
+  ["loan", ["loan # (?:होतं|होते|है)"]],
+  ["cut", ["processing fee # (?:होतं|होते|है)"]],
+  ["arrives", ["(?:मेरे )?account में # (?:आले|जमा होंगे)", "मुझे # मिळाले"]],
   ["dues", ["(?:N|दोनों|तीनों) instalments भरायचेच है"]],
   ["amount", [
     `त्यावर ${EXTRA} # ${PAY}`,

@@ -260,9 +260,11 @@ const check1Retry: CheckVersion<Key> = {
   prismOutage: { ...shortRetry, question: "loan.check1_retry_outage" },
 };
 
+const disbursal = { loan: amount, fee, arrives: received };
+
 const chargesFirst: AmountQuestion<Key> = {
   question: "loan.check2",
-  topic: { kind: "late_charge", charge: lateCharge, missed: first.missed, instalment },
+  topic: { kind: "late_charge", charge: lateCharge, missed: first.missed, instalment, disbursal },
   truth: charges.first,
   acceptedAmounts: [charges.first],
   quotedAmounts: [],
@@ -277,7 +279,7 @@ const chargesFirst: AmountQuestion<Key> = {
 
 const chargesRetry: AmountQuestion<Key> = {
   question: "loan.check2_retry",
-  topic: { kind: "late_charge", charge: lateCharge, missed: retry.missed, instalment },
+  topic: { kind: "late_charge", charge: lateCharge, missed: retry.missed, instalment, disbursal },
   truth: charges.retry,
   acceptedAmounts: [charges.retry],
   quotedAmounts: [],
