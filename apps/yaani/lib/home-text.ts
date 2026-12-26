@@ -3,6 +3,10 @@ import type { SummaryLang } from "./summary-view";
 export interface HomeText {
   readonly language: string;
   readonly title: string; readonly lead: string; readonly voice: string; readonly watch: string;
+  readonly demo: string; readonly how: string; readonly tools: string; readonly evidence: string; readonly sampleLoan: string;
+  readonly outcome: string; readonly outcomeSub: string; readonly compare: string;
+  readonly sarvam: string; readonly sarvamSub: string; readonly evidenceSub: string; readonly results: string; readonly study: string;
+  readonly fullLoan: string; readonly examples: string; readonly fictional: string;
   readonly opening: {
     readonly ask: (borrowed: string) => string; readonly same: string; readonly yes: string; readonly right: string;
     readonly wrong: (borrowed: string) => string; readonly cut: (fee: string) => string; readonly that: string; readonly reaches: string; readonly again: string;
@@ -22,9 +26,14 @@ export interface HomeText {
 export const homeText: Record<SummaryLang, HomeText> = {
   en: {
     language: "Language",
-    title: "The Agree button that opens only when you understand.",
-    lead: "Yaani explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it asks a real question, and you answer in your own words.",
-    voice: "Try it with your voice", watch: "Watch the film (1:54)",
+    title: "Would you spot the {fee} fee?",
+    lead: "Yaani explains loan fees aloud in your language. Pick the amount you’ll receive to unlock “I agree”.",
+    voice: "Try the spoken check", watch: "Watch the film",
+    demo: "Try the loan demo", how: "How it works", tools: "Tools", evidence: "Evidence", sampleLoan: "Fictional loan",
+    outcome: "What will you pay?", outcomeSub: "A smaller monthly payment can cost more over time. Compare the full cost of two loans.", compare: "Compare two offers",
+    sarvam: "How Sarvam helps", sarvamSub: "Bulbul reads the terms, Saaras transcribes your answer and Prism checks its meaning. Code checks the maths.",
+    evidenceSub: "See which answers Yaani accepts, where it asks again and what it gets wrong in our tests.",
+    results: "See test results", study: "Join the loan study", fullLoan: "Open the full loan example", examples: "See example answers", fictional: "Fictional companies",
     opening: {
       ask: (borrowed) => `You borrow ${borrowed}. How much reaches your bank?`, same: "Same fee.", yes: "Yes, I understood", right: "That's right.",
       wrong: (borrowed) => `${borrowed} is what you borrow.`, cut: (fee) => `The ${fee} fee is cut before the money is sent.`, that: "यानी", reaches: ", what reaches your bank is", again: "Ask me with a different loan",
@@ -32,7 +41,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       pressed: "Everyone says yes. Tell me the amount, and it opens.", locked: "Locked until you know what reaches your bank.", clause: "Part of a sample loan agreement",
     },
     yesTitle: "“Yes, I understood” doesn't count.",
-    yesSub: "Everyone says yes to a yes-or-no question. So Yaani gives you a real situation and listens to your answer.",
+    yesSub: "Could you cover a course fee with this loan? Speak or type in Hindi, Marathi or English. If you miss a fee, Yaani shows you the line and asks again with a different amount.",
     answers: [
       ["Yes, I understood.", "Asks again, kindly, for your own words."],
       ["₹3,600 will be short.", "That's right, and Yaani moves on."],
@@ -40,7 +49,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       ["What's the interest rate?", "Shows the exact line of the terms. It never makes one up."],
     ],
     widget: "Try Yaani on a sample loan",
-    counted: ({ finished, guessed, understood }) => `People have finished ${finished} checks on this sample loan. Their first guess was right in ${guessed}. By the end, they got both questions right in ${understood}. Our own tries are included.`,
+    counted: ({ finished, guessed, understood }) => `In ${finished} completed sample checks, the first guess was right in ${guessed} and both final questions were answered correctly in ${understood}. Counts may include repeat attempts and our own tests.`,
     filmTitle: "Where did ₹3,600 go?", filmSub: "Follow a fictional ₹80,000 loan from the fine print to the amount that reaches your bank.",
     transcript: "Read the film transcript",
     film: [
@@ -49,7 +58,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       "On a phone, the borrower checks the figures. The quoted annual rate is 22%. Including the fee, the annual rate is about 28.3%. Repaying ₹94,644 after receiving ₹76,400 costs ₹18,244. The results appear in English, Hindi and Marathi.",
       "Hear it. Before you sign. Yaani. Know before you agree.",
     ],
-    toolsTitle: "More help, whenever you need it.",
+    toolsTitle: "Check your own terms.",
     addTitle: "Put it on your own page.",
     lock: "Lock the Agree button", lockSub: "Add your terms, approve the questions Yaani writes, and get a site key. After a pass, your server checks a one-time token.", guide: "See the setup guide", openPortal: "Open the portal",
     explain: "Or just explain the page", explainSub: "One line, no sign-up. Visitors get an “Explain this page” button.", sample: "Try it on sample terms",
@@ -57,16 +66,21 @@ export const homeText: Record<SummaryLang, HomeText> = {
     steps: ["Unzip it.", "Open chrome://extensions and turn on Developer mode.", "Choose “Load unpacked” and pick the unzipped folder.", "Open any page with terms and press the Yaani button."],
     demos: { loan: "A ₹80,000 loan with a fee that's cut first", gym: "A gym plan that costs money to leave", agreement: "The same loan inside a longer contract to read and sign" },
     foot: [
-      "Udaan, Dumroo and the loan figures above are made up for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn't in its marked line.",
+      "Udaan, Dumroo and the loan figures are fictional. No money changes hands.",
       "Yaani shows evidence that someone understood. It isn't legal proof, and it never tells you whether to sign.",
     ],
     privacy: "What Yaani reads and keeps",
   },
   hi: {
     language: "भाषा",
-    title: "समझने पर ही खुलने वाला “मंज़ूर है” बटन।",
-    lead: "जिन शर्तों से आपके पैसे कटते हैं, Yaani उन्हें हिंदी, मराठी या अंग्रेज़ी में बोलकर समझाती है। फिर एक असली सवाल पूछती है, और आप अपने शब्दों में जवाब देते हैं।",
-    voice: "बोलकर आज़माइए", watch: "फ़िल्म देखिए (1:54)",
+    title: "क्या आपको {fee} की फ़ीस दिखी?",
+    lead: "Yaani आपकी भाषा में लोन की फ़ीस बोलकर समझाती है। खाते में आने वाली रकम चुनिए, तभी “मंज़ूर है” बटन खुलेगा।",
+    voice: "बोलकर जाँच आज़माइए", watch: "फ़िल्म देखिए",
+    demo: "लोन का डेमो आज़माइए", how: "कैसे काम करती है", tools: "साधन", evidence: "जाँच के नतीजे", sampleLoan: "काल्पनिक लोन",
+    outcome: "कितना चुकाना होगा?", outcomeSub: "छोटी किस्त वाला लोन भी महँगा पड़ सकता है। दो लोन की पूरी लागत की तुलना कीजिए।", compare: "दो ऑफ़र की तुलना कीजिए",
+    sarvam: "Sarvam कैसे मदद करता है", sarvamSub: "Bulbul शर्तें पढ़कर सुनाता है, Saaras आपका जवाब लिखता है और Prism उसका मतलब जाँचता है। हिसाब कोड जाँचता है।",
+    evidenceSub: "देखिए कि हमारी जाँच में Yaani ने कौन-से जवाब माने, कब दोबारा पूछा और कहाँ गलती की।",
+    results: "नतीजे देखिए (अंग्रेज़ी में)", study: "लोन के अध्ययन में भाग लीजिए", fullLoan: "लोन का पूरा उदाहरण खोलिए", examples: "जवाबों के उदाहरण देखिए", fictional: "काल्पनिक कंपनियाँ",
     opening: {
       ask: (borrowed) => `आपने ${borrowed} का लोन लिया। आपके खाते में कितने पैसे आएँगे?`, same: "फ़ीस वही है।", yes: "हाँ, समझ आ गया", right: "सही जवाब।",
       wrong: (borrowed) => `${borrowed} तो लोन की रकम है।`, cut: (fee) => `पैसे भेजने से पहले ${fee} की फ़ीस कट जाती है।`, that: "यानी", reaches: ", आपके खाते में आएँगे", again: "दूसरे लोन के साथ पूछिए",
@@ -74,7 +88,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       pressed: "हाँ तो सब कह देते हैं। रकम बताइए, तब यह खुलेगा।", locked: "जब तक आप नहीं जानते कि खाते में कितना आएगा, यह बंद रहेगा।", clause: "लोन के एक नमूना समझौते का हिस्सा",
     },
     yesTitle: "“हाँ, समझ आ गया” काफ़ी नहीं है।",
-    yesSub: "हाँ या ना वाले सवाल पर सब हाँ कह देते हैं। इसलिए Yaani एक असली स्थिति बताकर आपका जवाब सुनती है।",
+    yesSub: "क्या लोन से कोर्स की पूरी फ़ीस भर पाएँगे? हिंदी, मराठी या अंग्रेज़ी में बोलकर या लिखकर जवाब दीजिए। कोई फ़ीस छूट गई तो Yaani उसकी पंक्ति दिखाकर दूसरी रकम के साथ फिर पूछती है।",
     answers: [
       ["हाँ, समझ आ गया।", "Yaani प्यार से फिर पूछती है, ताकि आप अपने शब्दों में बताएँ।"],
       ["₹3,600 कम पड़ेंगे।", "सही जवाब, और Yaani आगे बढ़ती है।"],
@@ -82,7 +96,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       ["ब्याज की दर कितनी है?", "शर्तों की वही पंक्ति दिखाती है। अपने मन से कुछ नहीं बनाती।"],
     ],
     widget: "नमूना लोन पर Yaani आज़माइए",
-    counted: ({ finished, guessed, understood }) => `इस नमूना लोन पर ${finished} जाँचें पूरी हुई हैं। पहला अंदाज़ा ${guessed} बार सही निकला। आख़िर में ${understood} बार लोगों ने दोनों सवालों के सही जवाब दिए। इनमें हमारी अपनी कोशिशें भी हैं।`,
+    counted: ({ finished, guessed, understood }) => `इस नमूना लोन पर ${finished} जाँचें पूरी हुई हैं। पहला अंदाज़ा ${guessed} बार सही निकला। आख़िर में ${understood} बार दोनों जवाब सही थे। इनमें दोबारा की गई कोशिशें और हमारी अपनी जाँचें भी हो सकती हैं।`,
     filmTitle: "₹3,600 कहाँ गए?", filmSub: "एक बनावटी ₹80,000 के लोन में देखिए कि बारीक अक्षरों से लेकर आपके खाते तक क्या होता है। फ़िल्म अंग्रेज़ी में है।",
     transcript: "फ़िल्म में क्या है, पढ़िए",
     film: [
@@ -91,7 +105,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       "फ़ोन पर वह सारे आँकड़े देखता है। बताई गई सालाना दर 22% है। फ़ीस जोड़ने पर यह क़रीब 28.3% होती है। ₹76,400 पाकर ₹94,644 चुकाने का ख़र्च ₹18,244 है। नतीजे अंग्रेज़ी, हिंदी और मराठी में दिखते हैं।",
       "सुनिए। साइन करने से पहले। Yaani. हाँ कहने से पहले जानिए।",
     ],
-    toolsTitle: "जब ज़रूरत हो, और मदद।",
+    toolsTitle: "अपनी शर्तें जाँचिए।",
     addTitle: "इसे अपनी वेबसाइट पर लगाइए।",
     lock: "“मंज़ूर है” बटन को लॉक कीजिए", lockSub: "अपनी शर्तें जोड़िए, Yaani के लिखे सवाल मंज़ूर कीजिए और साइट की (site key) पाइए। ग्राहक के समझ लेने पर आपका सर्वर एक बार चलने वाला टोकन जाँचता है।", guide: "लगाने का तरीका देखिए (अंग्रेज़ी में)", openPortal: "पोर्टल खोलिए",
     explain: "या सिर्फ़ पेज को समझाइए", explainSub: "बस एक लाइन, कोई साइन-अप नहीं। आने वालों को “यह पेज समझाइए” का बटन मिलता है।", sample: "नमूना शर्तों पर आज़माइए",
@@ -99,16 +113,21 @@ export const homeText: Record<SummaryLang, HomeText> = {
     steps: ["उसे अनज़िप कीजिए।", "chrome://extensions खोलिए और Developer mode चालू कीजिए।", "“Load unpacked” दबाइए और अनज़िप किया फ़ोल्डर चुनिए।", "शर्तों वाला कोई भी पेज खोलिए और Yaani का बटन दबाइए।"],
     demos: { loan: "₹80,000 का लोन, जिसमें फ़ीस पहले ही कट जाती है", gym: "जिम का प्लान, जिसे छोड़ने पर पैसे लगते हैं", agreement: "वही लोन, एक लंबे समझौते के अंदर" },
     foot: [
-      "Udaan, Dumroo और ऊपर दिए लोन के आँकड़े इस डेमो के लिए बनाए गए हैं। आवाज़, बोली और परख Sarvam की है। जाँच में हर हिसाब कोड करता है, AI मॉडल नहीं। सारांश में ऐसी कोई बात नहीं रखी जाती जिसकी संख्या उसकी पंक्ति में न हो।",
+      "Udaan, Dumroo और लोन के आँकड़े काल्पनिक हैं। पैसों का कोई लेनदेन नहीं होता।",
       "Yaani दिखाती है कि किसी ने बात समझी। यह कानूनी सबूत नहीं है, और Yaani कभी नहीं कहती कि साइन करें या नहीं।",
     ],
     privacy: "Yaani क्या पढ़ती और रखती है (अंग्रेज़ी में)",
   },
   mr: {
     language: "भाषा",
-    title: "समजल्यावरच उघडणारं “मान्य आहे” बटण.",
-    lead: "ज्या अटींमुळे तुमचे पैसे जातात, त्या Yaani हिंदी, मराठी किंवा इंग्रजीत बोलून समजावते. मग एक खरा प्रश्न विचारते, आणि तुम्ही तुमच्या शब्दांत उत्तर देता.",
-    voice: "बोलून वापरून पाहा", watch: "फिल्म पाहा (1:54)",
+    title: "तुम्हाला {fee} फी दिसली का?",
+    lead: "Yaani कर्जाची फी तुमच्या भाषेत बोलून समजावते. खात्यात येणारी रक्कम निवडा. मगच “मान्य आहे” बटण उघडेल.",
+    voice: "बोलून तपासणी करून पाहा", watch: "फिल्म पाहा",
+    demo: "कर्जाचा डेमो पाहा", how: "कसं काम करतं", tools: "साधनं", evidence: "चाचणीचे निकाल", sampleLoan: "काल्पनिक कर्ज",
+    outcome: "किती फेडावं लागेल?", outcomeSub: "कमी हप्त्याचं कर्जही महाग पडू शकतं. दोन कर्जांच्या एकूण खर्चाची तुलना करा.", compare: "दोन ऑफरची तुलना करा",
+    sarvam: "Sarvam कशी मदत करतं", sarvamSub: "Bulbul अटी वाचून दाखवतं, Saaras तुमचं उत्तर लिहून घेतं आणि Prism त्याचा अर्थ तपासतं. हिशोब कोड तपासतो.",
+    evidenceSub: "आमच्या चाचणीत Yaani ने कोणती उत्तरं स्वीकारली, कधी पुन्हा विचारलं आणि कुठे चूक झाली ते पाहा.",
+    results: "निकाल पाहा (इंग्रजीत)", study: "कर्जाच्या अभ्यासात सहभागी व्हा", fullLoan: "कर्जाचं पूर्ण उदाहरण उघडा", examples: "उत्तरांची उदाहरणं पाहा", fictional: "काल्पनिक कंपन्या",
     opening: {
       ask: (borrowed) => `तुम्ही ${borrowed} चं कर्ज घेतलं. तुमच्या खात्यात किती पैसे येतील?`, same: "फी तीच आहे.", yes: "हो, समजलं", right: "बरोबर.",
       wrong: (borrowed) => `${borrowed} ही तर कर्जाची रक्कम आहे.`, cut: (fee) => `पैसे पाठवण्याआधी ${fee} फी कापली जाते.`, that: "म्हणजे", reaches: ", तुमच्या खात्यात येतील", again: "दुसऱ्या कर्जासह विचारा",
@@ -116,7 +135,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       pressed: "हो तर सगळेच म्हणतात. रक्कम सांगा, मग हे उघडेल.", locked: "खात्यात किती येईल हे कळेपर्यंत हे बंद राहील.", clause: "कर्जाच्या नमुना कराराचा भाग",
     },
     yesTitle: "“हो, समजलं” पुरेसं नाही.",
-    yesSub: "हो किंवा नाही अशा प्रश्नाला सगळे हो म्हणतात. म्हणून Yaani एक खरी परिस्थिती सांगून तुमचं उत्तर ऐकते.",
+    yesSub: "कर्जातून कोर्सची पूर्ण फी भरता येईल का? हिंदी, मराठी किंवा इंग्रजीत बोलून किंवा लिहून उत्तर द्या. एखादी फी नजरेतून सुटली तर Yaani ती ओळ दाखवते आणि वेगळी रक्कम घेऊन पुन्हा विचारते.",
     answers: [
       ["हो, समजलं.", "Yaani प्रेमाने पुन्हा विचारते, म्हणजे तुम्ही तुमच्या शब्दांत सांगाल."],
       ["₹3,600 कमी पडतील.", "बरोबर, आणि Yaani पुढे जाते."],
@@ -124,7 +143,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       ["व्याजदर किती आहे?", "अटींमधली नेमकी ओळ दाखवते. स्वतःहून काहीही बनवत नाही."],
     ],
     widget: "नमुना कर्जावर Yaani वापरून पाहा",
-    counted: ({ finished, guessed, understood }) => `या नमुना कर्जावर ${finished} तपासण्या पूर्ण झाल्या आहेत. पहिला अंदाज ${guessed} वेळा बरोबर ठरला. शेवटी ${understood} वेळा लोकांनी दोन्ही प्रश्नांची बरोबर उत्तरं दिली. यात आमचे स्वतःचे प्रयत्नही आहेत.`,
+    counted: ({ finished, guessed, understood }) => `या नमुना कर्जावर ${finished} तपासण्या पूर्ण झाल्या आहेत. पहिला अंदाज ${guessed} वेळा बरोबर ठरला. शेवटी ${understood} वेळा दोन्ही उत्तरं बरोबर होती. यात पुन्हा केलेले प्रयत्न आणि आमच्या स्वतःच्या चाचण्याही असू शकतात.`,
     filmTitle: "₹3,600 कुठे गेले?", filmSub: "एका काल्पनिक ₹80,000 च्या कर्जात बारीक अक्षरांपासून तुमच्या खात्यापर्यंत काय होतं ते पाहा. फिल्म इंग्रजीत आहे.",
     transcript: "फिल्ममध्ये काय आहे ते वाचा",
     film: [
@@ -133,7 +152,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       "फोनवर तो सगळे आकडे पाहतो. सांगितलेला वार्षिक दर 22% आहे. फी धरली तर तो सुमारे 28.3% होतो. ₹76,400 मिळून ₹94,644 फेडण्याचा खर्च ₹18,244 आहे. निकाल इंग्रजी, हिंदी आणि मराठीत दिसतात.",
       "ऐका. सही करण्याआधी. Yaani. हो म्हणण्याआधी जाणून घ्या.",
     ],
-    toolsTitle: "गरज असेल तेव्हा आणखी मदत.",
+    toolsTitle: "तुमच्या अटी तपासा.",
     addTitle: "तुमच्या वेबसाइटवर लावा.",
     lock: "“मान्य आहे” बटण लॉक करा", lockSub: "तुमच्या अटी जोडा, Yaani ने लिहिलेले प्रश्न मंजूर करा आणि साइट की (site key) मिळवा. ग्राहकाला समजल्यावर तुमचा सर्व्हर एकदाच चालणारं टोकन तपासतो.", guide: "लावण्याची पद्धत पाहा (इंग्रजीत)", openPortal: "पोर्टल उघडा",
     explain: "किंवा फक्त पेज समजावा", explainSub: "फक्त एक ओळ, साइन-अप नाही. येणाऱ्यांना “हे पेज समजावा” असं बटण मिळतं.", sample: "नमुना अटींवर वापरून पाहा",
@@ -141,7 +160,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
     steps: ["ते अनझिप करा.", "chrome://extensions उघडा आणि Developer mode चालू करा.", "“Load unpacked” दाबा आणि अनझिप केलेलं फोल्डर निवडा.", "अटी असलेलं कोणतंही पेज उघडा आणि Yaani चं बटण दाबा."],
     demos: { loan: "₹80,000 चं कर्ज, ज्यात फी आधीच कापली जाते", gym: "जिमचा प्लॅन, जो सोडायला पैसे लागतात", agreement: "तेच कर्ज, एका मोठ्या करारात" },
     foot: [
-      "Udaan, Dumroo आणि वरचे कर्जाचे आकडे या डेमोसाठी बनवलेले आहेत. आवाज, बोलणं आणि पारख Sarvam ची आहे. तपासणीत प्रत्येक हिशोब कोड करतो, AI मॉडेल नाही. सारांशात ज्याची संख्या त्याच्या ओळीत नाही, असा मुद्दा ठेवला जात नाही.",
+      "Udaan, Dumroo आणि कर्जाचे आकडे काल्पनिक आहेत. पैशांचा कोणताही व्यवहार होत नाही.",
       "एखाद्याला समजलं याचा पुरावा Yaani दाखवते. तो कायदेशीर पुरावा नाही, आणि सही करायची की नाही हे Yaani कधीच सांगत नाही.",
     ],
     privacy: "Yaani काय वाचते आणि काय ठेवते (इंग्रजीत)",
