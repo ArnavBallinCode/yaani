@@ -244,6 +244,10 @@ button:disabled { opacity: 0.55; cursor: default; }
 .points strong { font-size: 20px; line-height: 1.3; font-weight: 650; }
 .points .quote { margin-block: 0 18px; margin-inline: 38px 0; padding: 0; border: 0; gap: 4px; }
 .points .quote blockquote { max-height: 11em; overflow: auto; overflow-wrap: anywhere; }
+.originals { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.originals summary { cursor: pointer; padding: 12px 0; color: var(--pen); font-size: 17px; font-weight: 600; }
+.originals blockquote { font-size: 16px; line-height: 1.65; padding-bottom: 12px; }
+.originals button { justify-self: start; min-height: 44px; font-size: 17px; }
 .small { display: grid; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--soft); align-self: end; }
 .scan { display: grid; gap: 12px; }
 .scan i { height: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--marker) 50%, var(--desk) 50%) 100% 0 / 200% 100%; animation: scan 2.4s infinite cubic-bezier(0.5, 0, 0.2, 1); }
