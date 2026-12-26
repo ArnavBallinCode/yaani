@@ -32,6 +32,24 @@ This checks the public API and lender handoff using familiar typed examples in E
 
 To repeat locally, start the [isolated loan server](PHONE-QA.md#embedded-loan-and-number-entry) and run `node scripts/check-loan-replies.mjs http://127.0.0.1:3000` from the root. The [runner](../scripts/check-loan-replies.mjs) prints only case IDs, languages and outcomes. Its optional `--live` mode uses real service quota on the public demo.
 
+## Larger wording test
+
+We kept [413 more typed replies](../tests/new-wording.jsonl) separate from the 323 above. An AI writer supplied the replies after the original rules were frozen. Two models labelled them blind. We kept a positive label when both called it right and a negative label when neither did. The first run preceded the changes. Later runs use familiar examples.
+
+| Same 413 cases | Positive labels accepted immediately | Other replies accepted |
+|---|---:|---:|
+| [First run](https://github.com/ArnavBallinCode/yaani/commit/236b45d83f7e15fef42baa1fcbb90395a6712353) | 106/250 | 0/163 |
+| English after revision | 71/86 | 0/53 |
+| Hindi after revision | 57/81 | 0/58 |
+| Marathi after revision | 51/83 | 0/52 |
+| All three languages after revision | 179/250 | 0/163 |
+
+Yaani now recognises more ways to explain a deduction, a per-instalment charge or a calculation. It checks the figures even when a speaker switches languages. It still asks again on questions, ambiguous wording and conflicting figures. For example, [line 304](../tests/new-wording.jsonl#L304) and [line 312](../tests/new-wording.jsonl#L312) give the right late charge but name ₹70,640 as the deposit. The [fictional terms](../packages/core/src/fixtures/public.ts#L7) say “The borrower will receive Rs. 76,400 in their bank account.” Both stayed locked. We kept both positive labels in the denominator.
+
+**What happened next?** We replayed each of the 71 held positive labels twice. An exact amount supplied by the test advanced all 71. A wrong amount advanced none. Each of the 250 completed sessions produced a two-check receipt and a confirmation that worked once. The test supplied setup answers and the other check. These are scripted attempts, so they cannot tell us how many people would finish.
+
+Run `npm test -- apps/yaani/test/loan-replay.test.ts -t "replay all 413"` from the repository root. The [test](../apps/yaani/test/loan-replay.test.ts) checks the file digest, starts a fresh in-memory sample session for each case, supplies favourable model scores offline and checks the published counts by language. No speech service or API key is required.
+
 ## First wording revision
 
 We were asking people to repeat answers even when they had explained the deduction correctly. The [revised grader](https://github.com/ArnavBallinCode/yaani/commit/167c5d901a36005bb39ca619930e457e5a79cc85) checks which amount the speaker means. It now asks for an exact shortfall if a borrower rounds the deposit. It also rejects a correct fee paired with a conflicting deposit.
