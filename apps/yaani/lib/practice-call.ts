@@ -43,8 +43,8 @@ export function heard(lines: readonly string[]): Readonly<Record<Ask, string | n
 }
 
 /** The typed lender. It pushes, and gives a figure only when it is asked for one. */
-export function lenderReply(lang: SummaryLang, line: string, turn: number): string {
+export function lenderReply(lang: SummaryLang, line: string, turn: number, answers: Readonly<Record<Ask, string>> = practiceCallText[lang].answers): string {
   const t = practiceCallText[lang];
   const asked = asksIn(line);
-  return asked.length > 0 ? asked.map((ask) => t.answers[ask]).join(" ") : t.pushes[turn % t.pushes.length]!;
+  return asked.length > 0 ? [...new Set(asked.map((ask) => answers[ask]))].join(" ") : t.pushes[turn % t.pushes.length]!;
 }

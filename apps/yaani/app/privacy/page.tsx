@@ -26,7 +26,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
   ]],
   ["The practice call", [
     "In a voice practice call, your voice goes straight from your browser to Sarvam AI, which plays the made-up loan agent. Sarvam may keep a recording and a transcript. Don't say your name, phone number or bank details. Yaani's server doesn't receive or keep either one.",
-    "When you practise by typing, what you type stays in your browser.",
+    "When you practise by typing, what you type stays in your browser. So do loan terms you paste to practise with. If you add a photo or PDF of them instead, it goes to Yaani and may go to Sarvam AI to be read. Yaani doesn't keep it.",
   ]],
   ["Checks on a company's page", [
     "When you answer by voice, the recording goes to Sarvam AI to be turned into text. Yaani doesn't keep the recording, and doesn't keep what you said or typed. If you ask a question of your own, it goes to Sarvam AI with the terms, and Yaani doesn't keep it.",
