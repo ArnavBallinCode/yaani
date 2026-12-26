@@ -38,7 +38,14 @@ export const late: Row[] = [
     `त्यावर ${EXTRA} # ${PAY}`,
     `(?:N|दोनों|तीनों) instalments का रकमेशिवाय (?:मुझे|हमें) # penalty ${PAY}`,
   ]],
-  ["each", ["(?:दोनों|तीनों) times का हर # धरले"]],
+  ["each", [
+    "(?:दोनों|तीनों) times का हर # धरले",
+    "हर miss (?:मागे|ला|केलेल्या instalments पर) #", "प्रत्येकला #",
+    "penalty है प्रत्येकाचा #",
+  ]],
+  ["context", ["(?:मैं )?N instalments (?:miss केलेत|चुकली|चुकल्या)"]],
+  ["context", ["बघा"]],
+  ["amount", ["total # penalty (?:भरायचा|भरायची|भरायचे)", "होंगे # extra", `# extra ${PAY} तुम्हाला`]],
   // "For that many payments together" names the total. The count still belongs to the claim.
   ["amount", ["ऐसा N (?:instalments|times) का मिलाकर (?:total )?#(?: होंगे| लगेंगे)?"]],
   ["amount", [

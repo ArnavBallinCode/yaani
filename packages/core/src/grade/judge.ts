@@ -308,7 +308,7 @@ function validDisbursal(statements: Statement[], text: AnswerText, topic: Of<"la
 }
 
 function startsWithTotal(text: AnswerText): boolean {
-  return /^(?:it (?:is|will be) )?#0(?: extra)?$/.test(text.clauses[0]?.join(" ") ?? "");
+  return /^(?:it (?:is|will be) |total )?#0(?: extra)?$/.test(text.clauses[0]?.join(" ") ?? "");
 }
 
 /** Only an explicit restatement can name the same total twice. Two bare
@@ -594,7 +594,7 @@ function addSum(claims: Claims, topic: Topic, statement: Statement, text: Answer
   if (topic.kind === "late_charge" && result === null && total === topic.charge * topic.missed &&
     claims.answers.length === 1 && claims.answers[0] === total && text.clauses.length === 2 &&
     startsWithTotal(text) && statement.amounts.every(i => text.amounts[i]!.value === topic.charge) &&
-    /^(?:#1 (?:x|times|into) N0|N0 (?:x|times|into) #1|#1(?: plus #\d+)+)$/.test(text.clauses[1]!.join(" "))) return;
+    /^(?:#1 (?:x|times|into|गुना) N0|#1 N0 times|N0 (?:x|times|into) #1|#1(?: (?:plus|और) #\d+)+)$/.test(text.clauses[1]!.join(" "))) return;
   // A sum of figures names every part it needs.
   if (topic.kind === "amount") claims.parts = new Set(["each", "once"]);
   if (result === null) claims.expectResult(total);

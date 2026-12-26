@@ -69,7 +69,11 @@ export const late: Row[] = [
   ["context", ["that is separate"]],
   ["amount", ["late (?:fee|charge) (?:is|are) #(?: extra)?", "# (?:will be|is) (?:extra|late) (?:fee|charge)"]],
   ["dues", [`(?:i|we) ${WILL}still owe (?:both|N) (?:instalments|payments)`]],
-  ["each", ["each times (?:i|we) miss (?:one|instalments|payments) it is #"]],
+  ["each", [
+    "each times (?:i|we) miss (?:one|instalments|payments) it is #",
+    "(?:at|that is) # extra per (?:one|miss (?:instalments|payments))",
+  ]],
+  ["amount", ["N late ones means # extra(?: to pay)?"]],
   ["amount", [
     `${EXTRA} for (?:me|us)`,
     `${EXTRA} (?:as|in) ${CHARGE}`,
