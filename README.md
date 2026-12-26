@@ -30,12 +30,12 @@ For personal and small-business loans, [RBI already tells lenders](https://www.r
 
 ## How it works
 
-<a href="https://yaani.angarkar.tech/#guide"><picture>
+<p><a href="https://yaani.angarkar.tech/#guide"><picture>
   <source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="assets/readme/steps-wide-dark.webp">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/steps-phone-dark.webp">
   <source media="(max-width: 600px)" srcset="assets/readme/steps-phone-light.webp">
   <img src="assets/readme/steps-wide-light.webp" width="100%" alt="Two moments of the check in Hindi. After a wrong answer, the ₹3,600 fee is marked, the sum ₹80,000 − ₹3,600 = ₹76,400 stands beside it, and the button stays locked. Asked again about ₹50,000, the right answer is ₹46,400 and the button opens.">
-</picture></a>
+</picture></a></p>
 
 *The check in Hindi, from the [40-second guide](https://yaani.angarkar.tech/#guide).*
 
