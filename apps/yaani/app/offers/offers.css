@@ -1,0 +1,90 @@
+.offers main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.offers .sides {
+  gap: 22px;
+}
+.offers fieldset,
+.offers article {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 28px);
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.offers legend {
+  font-size: 1.4rem;
+  font-weight: 650;
+  padding-inline: 8px;
+}
+.offers label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+  min-width: 0;
+}
+.offers input:not([type="checkbox"]),
+.offers textarea,
+.offers select {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border-radius: 10px;
+  border: 1px solid var(--ink);
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.offers label:has([type="checkbox"]) {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+.offers input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.offers .total {
+  font-size: clamp(25px, 4vw, 44px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+}
+.offers .evidence {
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.offers .answers {
+  width: 100%;
+  display: grid;
+  gap: 20px;
+}
+.offers summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.offers .strip {
+  padding: 20px;
+  background: var(--desk);
+  border-radius: 14px;
+}
+.offers button {
+  justify-self: start;
+}
+@media print {
+  .offers button,
+  .offers header,
+  .offers nav,
+  .offers .entry {
+    display: none;
+  }
+  .offers article {
+    break-inside: avoid;
+  }
+}

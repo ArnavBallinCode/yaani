@@ -119,6 +119,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .site { max-width: 1160px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; }
 .nav nav { display: flex; gap: clamp(14px, 3vw, 28px); font-size: 17px; }
+/* On a phone, scrolling finds the sections of this page. The menu keeps the other pages. */
+@media (max-width: 640px) { .nav a[href^="#"] { display: none; } }
 .site a:not(.wordmark, .button) { color: var(--pen); text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .hero { display: grid; gap: 40px 64px; padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 104px); }
 .hero h1 { font-size: clamp(42px, 6.6vw, 78px); line-height: 1; letter-spacing: -0.04em; font-weight: 650; text-wrap: balance; }
@@ -137,6 +139,10 @@ button:disabled { opacity: 0.55; cursor: default; }
 .block { padding-block: clamp(48px, 7vw, 92px); }
 .site h2 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 650; text-wrap: balance; max-width: 17em; }
 .site .sub { margin-top: 16px; font-size: 20px; max-width: 34em; }
+.film { padding-bottom: clamp(48px, 7vw, 92px); scroll-margin-top: 24px; }
+.film video { display: block; width: 100%; height: auto; margin: 24px 0 16px; border-radius: 16px; background: var(--ink); }
+.film summary { cursor: pointer; text-decoration: underline; }
+.film details p { max-width: 65ch; margin-top: 1em; }
 .try { display: grid; gap: 36px 56px; }
 .frame { background: var(--paper); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgb(21 23 28 / 0.08), 0 18px 48px -20px rgb(21 23 28 / 0.28); align-self: start; }
 .talk { margin-top: 40px; display: grid; gap: 0; }
@@ -217,7 +223,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .ways .snippet { margin-top: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ways ol { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 6px; }
 .ways code { font: 0.86em ui-monospace, "SF Mono", Menlo, monospace; }
-.any + .block { border-top: 1px solid var(--line); }
+#loan, .any, .any + .block { border-top: 1px solid var(--line); }
 @media (min-width: 900px) { .any { grid-template-columns: 1fr 1fr; } .any > * { min-width: 0; } }
 .sample-note { padding: 12px 20px; background: var(--ink); color: #fff; font-size: 16px; text-align: center; }
 .sample-note a { color: inherit; }

@@ -9,3 +9,4 @@ export {
   buildClause, buildDoc, CLAUSE_EVENTS, CLAUSE_KINDS, CLAUSE_SLOTS, ClauseError, figuresIn, linesOf, MAX_CLAUSES, mismatchIn, tidyTerms,
   type CheckDoc, type Clause, type ClauseEvent, type ClauseKind, type DocInput, type Figure, type FigureUnit, type FoundFigure, type Period,
 } from "./build";
+export { loanCost } from "./loan";

@@ -335,6 +335,23 @@ A person says or types what they were told about a deal, in their own words, and
 3. Prism compares the two. `different` means the line would be an unpleasant surprise to someone who believed the promise. `same` needs the line to confirm it, almost no surprise, and every number of the promise to be in the line. Anything else is `missing`: the paper does not settle it. Surprise is tested first, so a costly exit is never called the same as "leave any time".
 4. An explanation passes the same checks as a summary, and may not add "up to" or "at least" to an exact figure. If none passes, the person sees the line alone.
 
+The page is `/compare`. Photos are made smaller in the browser, which also drops hidden details such as location. Several pages are read one at a time and joined in order, and the text stays editable. At the end the person can copy a message, in their language, asking the seller to put the unsettled promises in writing.
+
+### What a loan really costs
+
+`/loan` takes the loan amount, what reached the bank, the monthly instalment and the number of instalments, plus the rate they were told and the fees in the Key Facts Statement (KFS) if they have them. The calculator uses no model. `loanCost` in `packages/core` does the sums and code writes every sentence.
+
+A person can type the figures, paste loan terms or upload photos or PDFs via `/api/v1/paper`. The paper and result screens in `/compare` can open the calculator with a copy of the paper in memory. Going back restores the comparison. The handoff uses neither the URL nor browser storage.
+
+- `extractLoan` reads labelled lines in the browser. It leaves conflicting or missing figures blank and never fills the quoted rate or KFS fee total. Document users must check the figures, including the actual bank credit, before calculating. Editing the paper resets the figures and confirmation. Only matching source lines appear beside the figures and in the report.
+- Optional practice uses the person's own numbers and typed answers. It creates no token or receipt and never blocks the letter.
+- A person may download a text report with the figures, supporting lines, costs, letter and an optional follow-up status and date. Follow-up details stay in memory until they leave or change the figures. No reminders are sent.
+
+- The yearly rate is the monthly rate at which the instalments are worth exactly what reached the person, times twelve. Every charge is counted, as in the APR that RBI's KFS rule asks lenders to show.
+- The instalment is compared with the one that the told rate gives on what is still owed. It is called a flat rate only when it matches interest on the full loan for the whole time.
+- A fee counts as unlisted only if the person says what the KFS shows. The rule quoted is [RBI/2024-25/18](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663), for loans approved from 1 October 2024. The next step follows the [Ombudsman Scheme, 2026](https://www.rbi.org.in/scripts/FS_FAQs.aspx?Id=153): the lender first, then RBI after 30 days, within 90 more.
+- The letter asks for a refund only when there is an unlisted fee. Otherwise it asks for the statement and the breakdown. Yaani does not send it and never says that a charge is illegal.
+
 ### API
 
 | Route | Purpose |
@@ -353,6 +370,7 @@ A person says or types what they were told about a deal, in their own words, and
 | `POST /api/v1/compare` | What a person was told, beside what the paper says: `{told, paper, lang}`. See "Told and written". |
 | `POST /api/v1/compare/told` | Turns the person's own voice into text for them to check: a form with `audio` and `lang`. The recording is not kept. |
 | `POST /api/v1/summary/translate` | `{lang, lines}`: up to five of those points in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu, Assamese, Maithili or Urdu. Takes only English lines this server signed, so it cannot be used to translate anything else. |
+| `POST /api/v1/loan` | What a loan costs, with signed sentences: `{borrowed, received, instalment, months, told, listed, lang}`. Nothing is kept. |
 | `POST /api/v1/summary/speech` | Speaks one of those points. Refuses any line this server did not sign. |
 
 ```json
@@ -417,9 +435,13 @@ Start only when both sample sites work. One engine serves the browser extension 
 | Mode | Behaviour | Result |
 |---|---|---|
 | `summary` | Speak and highlight each point | None. It never creates a token, a pass or a receipt that says "understood". |
-| `check` | The same, then one or two questions from templates, graded as in section 4 | The person sees which points they explained correctly. No token, because no website asked for one. |
+| `check` | The same, then a situation from a template with two possible terms | The person sees which term applies and its source. No token, because no website asked for one. |
 
 `check` needs at least two points. With fewer, offer the summary only.
+
+The shared panel offers one situation when two checked lines in the selected language cover distinct, supported topics. Code chooses the scenario from the source and English explanation. The person can tap the relevant term or type 1 or 2, including Devanagari digits. Acknowledgements and ambiguous choices prompt another try. A wrong choice shows the relevant line and offers a different situation. The answer stays in the panel. Opening practice pauses questions and preserves the current draft and history.
+
+On phones and desktops, `/read` accepts pasted terms. The page sends the text to the same panel after an explicit action. Editing returns to the original text, clearing discards it, and neither action puts it in a URL or browser storage.
 
 ### Questions from the person
 

@@ -1,17 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { savedReadLang, saveLang } from "@/lib/saved-lang";
 import { summaryText, type SummaryText } from "@/lib/summary-text";
 import { moreText } from "@/lib/summary-text-more";
-import { dirOf, hasVoice, htmlLang, isMore, MORE_LANGS, READ_LANGS, SUMMARY_LANGS, type MoreLang, type ReadLang, type Summary, type SummaryKind, type SummaryLine } from "@/lib/summary-view";
+import { dirOf, hasVoice, htmlLang, isMore, LANG_NAMES, MORE_LANGS, SUMMARY_LANGS, type MoreLang, type ReadLang, type Summary, type SummaryKind, type SummaryLine } from "@/lib/summary-view";
+import { PageCheck } from "./check";
 import { Ask } from "../widget/ask";
 import { usePlayer } from "../widget/use-voice";
 
-const NAMES: Record<ReadLang, string> = {
-  en: "English", hi: "हिन्दी", mr: "मराठी",
-  bn: "বাংলা", gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", od: "ଓଡ଼ିଆ", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்", te: "తెలుగు", as: "অসমীয়া", mai: "मैथिली", ur: "اردو",
-};
-const SAVED = "yaani-language";
 
 interface Job {
   readonly kind: SummaryKind;
@@ -20,18 +17,8 @@ interface Job {
 type State =
   | { readonly is: "waiting" }
   | { readonly is: "reading"; readonly words: number }
-  | { readonly is: "done"; readonly summary: Summary }
+  | { readonly is: "done"; readonly summary: Summary; readonly request: number }
   | { readonly is: "failed"; readonly why: Why };
-
-/** Blocked storage must not stop the panel. */
-function savedLang(): ReadLang {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(SAVED);
-  } catch { /* Private windows can refuse it. */ }
-  const wanted = [saved, ...navigator.languages.map((tag) => tag.split("-")[0]!)];
-  return wanted.flatMap((tag) => READ_LANGS.find((lang) => lang === tag || htmlLang(lang) === tag) ?? [])[0] ?? "en";
-}
 
 const linesIn = (summary: Summary, lang: ReadLang) => summary.points.flatMap(({ quote, lines }) => (lines[lang] ? [{ quote, line: lines[lang] }] : []));
 /** True until this language has been fetched. A line that failed its checks is null, not missing. */
@@ -51,7 +38,7 @@ async function linesFrom(summary: Summary, lang: MoreLang): Promise<(SummaryLine
 const withLines = (summary: Summary, lang: MoreLang, made: readonly (SummaryLine | null)[]): Summary =>
   ({ ...summary, points: summary.points.map((point, i) => ({ ...point, lines: { ...point.lines, [lang]: made[i] ?? null } })) });
 
-export function SummaryPanel({ parent }: { parent: string }) {
+export function SummaryPanel({ parent, pasted }: { parent: string; pasted?: boolean }) {
   const [lang, setLang] = useState<ReadLang>("en");
   const [state, setState] = useState<State>({ is: "waiting" });
   const [active, setActive] = useState<number | null>(null);
@@ -126,7 +113,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
       return;
     }
     // Two languages can be on their way at once, so each adds only its own lines.
-    setState((now) => (now.is === "done" ? { is: "done", summary: withLines(now.summary, as, made) } : now));
+    setState((now) => (now.is === "done" ? { ...now, summary: withLines(now.summary, as, made) } : now));
     if (turn.current === mine) void speak(withLines(summary, as, made), as, 0);
   }, [quiet, speak]);
 
@@ -144,13 +131,13 @@ export function SummaryPanel({ parent }: { parent: string }) {
     if (!response?.ok || !body) {
       return setState({ is: "failed", why: whyOf(body?.error) });
     }
-    setState({ is: "done", summary: body });
+    setState({ is: "done", summary: body, request: mine });
     heading.current?.focus({ preventScroll: true });
     void show(body, langNow.current);
   }, [quiet, show, tell]);
 
   useEffect(() => {
-    langNow.current = savedLang();
+    langNow.current = savedReadLang();
     setLang(langNow.current);
     const listen = (event: MessageEvent) => {
       if (event.origin !== parent || event.source !== window.parent || event.data?.source !== "yaani-page") return;
@@ -172,9 +159,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
     unlock();
     langNow.current = next;
     setLang(next);
-    try {
-      localStorage.setItem(SAVED, next);
-    } catch { /* The choice then lasts only until the panel closes. */ }
+    saveLang(next);
     if (state.is === "done") void show(state.summary, next);
   }
 
@@ -186,10 +171,10 @@ export function SummaryPanel({ parent }: { parent: string }) {
       <header className="bar" dir="ltr">
         <span className="wordmark" aria-label="Yaani"><mark>yaani</mark></span>
         <div className="tongues" role="group" aria-label={t.language}>
-          {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} onClick={() => choose(code)}>{NAMES[code]}</button>)}
+          {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} onClick={() => choose(code)}>{LANG_NAMES[code]}</button>)}
           <select aria-label={t.more} value={more ? lang : ""} data-on={more ? true : undefined} onChange={(event) => choose(event.target.value as MoreLang)}>
             <option value="" disabled hidden>{t.more}</option>
-            {MORE_LANGS.map((code) => <option key={code} value={code} lang={htmlLang(code)}>{NAMES[code]}</option>)}
+            {MORE_LANGS.map((code) => <option key={code} value={code} lang={htmlLang(code)}>{LANG_NAMES[code]}</option>)}
           </select>
         </div>
         {!parent.startsWith("chrome-extension:") && (
@@ -231,7 +216,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
       )}
 
       {state.is === "done" && !translating && (
-        <section className="stage" key={`${turn.current > 0}${lang}`}>
+        <section className="stage" key={`${state.request}${lang}`}>
           <h1 className="ask" ref={heading} tabIndex={-1}>
             {state.summary.points.length === 0 ? (selection ? t.noneSelection : t.none) : selection ? t.selection : (lines.length || state.summary.points.length) === 1 ? t.page.one : t.page.many.replace("{n}", String(lines.length || state.summary.points.length))}
           </h1>
@@ -258,18 +243,22 @@ export function SummaryPanel({ parent }: { parent: string }) {
             ))}
           </ol>
           {lines.length < state.summary.points.length && <p className="note">{t.missing}</p>}
-          {more && <p className="note">{more.askIn}</p>}
-          {!isMore(lang) && <Ask
-            lang={lang} path="/api/v1/summary/ask" extra={() => ({ text: job.current?.text ?? "" })} sound
-            onAnswer={({ quotes, line }) => { quiet(); setActive(null); if (quotes[0]) tell({ type: "quote", quote: quotes[0], title: line?.title ?? "", lang }); }}
-          />}
+          {isMore(lang) ? <p className="note">{moreText[lang].askIn}</p> : <PageCheck points={state.summary.points} lang={lang} quiet={quiet} highlight={(quote) => {
+            setActive(null);
+            tell(quote ? { type: "quote", quote, title: lines.find((item) => item.quote === quote)?.line.title ?? "", lang } : { type: "clear" });
+          }}>
+            {(paused) => <Ask paused={paused}
+              lang={lang} path="/api/v1/summary/ask" extra={() => ({ text: job.current?.text ?? "" })} sound
+              onAnswer={({ quotes, line }) => { quiet(); setActive(null); if (quotes[0]) tell({ type: "quote", quote: quotes[0], title: line?.title ?? "", lang }); }}
+            />}
+          </PageCheck>}
           {state.summary.partial && <p className="note">{t.partial}</p>}
           {selection && <div className="links"><button onClick={() => { unlock(); tell({ type: "read" }); }}>{t.whole}</button></div>}
         </section>
       )}
 
       <footer className="small">
-        {state.is === "done" && <p>{t.tip}</p>}
+        {!pasted && state.is === "done" && <p>{t.tip}</p>}
         {lines.length > 0 && <p>{t.checked}</p>}
         <p>{t.privacy}</p>
       </footer>

@@ -1,0 +1,249 @@
+"use client";
+import { Conversation } from "../lens/conversation";
+import { Simulator } from "../offers/simulator";
+import { useEffect, useState, useRef } from "react";
+import { extractLoan } from "@/lib/loan-extract";
+import { readLoanInput } from "@/lib/loan-input";
+import { readPage, paperText } from "@/lib/loan-paper";
+import { loanText, money } from "@/lib/loan-text";
+import { errorText } from "@/lib/ui-text";
+import { savedLang, saveLang } from "@/lib/saved-lang";
+import type { SummaryLang } from "@/lib/summary-view";
+import type { Comparison } from "@/lib/offers";
+import { ToolHeader, useReader, ListenButton } from "../tool";
+
+const keys = ["borrowed", "received", "instalment", "months"] as const;
+const ids = ["a", "b"] as const;
+const samples = [
+  "Loan amount: ₹80,000\nNet disbursed amount: ₹76,400\nEMI: ₹5,258\nTerm: 18 months\nLate charge: ₹500 per missed instalment.",
+  "Loan amount: ₹80,000\nNet disbursed amount: ₹76,400\nEMI: ₹4,200\nTerm: 24 months",
+];
+function draft(text = "", sample = false) {
+  const matches = extractLoan(text);
+  return { text, sample, matches, values: Object.fromEntries(keys.map((k) => [k, String(matches[k]?.value ?? "")])) };
+}
+export type Draft = ReturnType<typeof draft>;
+export function evidence(d: Draft, k: (typeof keys)[number], lang: SummaryLang) {
+  const hit = d.matches[k];
+  return hit && readLoanInput(d.values[k] ?? "", lang, k) === hit.value ? hit.line : null;
+}
+export function Offers() {
+  const [lang, setLang] = useState<SummaryLang>("en");
+  const [data, set] = useState({ a: draft(), b: draft() });
+  const [checked, confirm] = useState(false),
+    [busy, wait] = useState(false),
+    [error, warn] = useState("");
+  const [result, show] = useState<Comparison | null>(null);
+  const focus = useRef<HTMLHeadingElement>(null);
+  const t = loanText[lang],
+    p = paperText[lang];
+  const tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
+  const reader = useReader(result ? [result.summary, result.a.voice, result.b.voice] : [], lang);
+  useEffect(() => setLang(savedLang()), []);
+  useEffect(() => {
+    if (result) focus.current?.focus();
+  }, [result]);
+  function edit(next: typeof data) {
+    reader.quiet();
+    show(null);
+    set(next);
+    confirm(false);
+    warn("");
+  }
+  async function compare() {
+    if (!checked || busy) return;
+    wait(true);
+    warn("");
+    const values = (d: Draft) => Object.fromEntries(keys.map((k) => [k, readLoanInput(d.values[k] ?? "", lang, k)]));
+    try {
+      const r = await fetch("/api/v1/offers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ a: values(data.a), b: values(data.b), lang }),
+      });
+      if (r.ok) show(await r.json());
+      else
+        warn(
+          r.status === 400
+            ? tr(
+                "Check both offers. Use positive figures, whole months and repayment at least equal to money received.",
+                "दोनों प्रस्तावों की रकम और पूरे महीने जाँचें।",
+                "दोन्हींच्या रकमा आणि पूर्ण महिने तपासा.",
+              )
+            : errorText[lang].server,
+        );
+    } catch {
+      warn(errorText[lang].server);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="tool offers" lang={lang}>
+      <ToolHeader
+        lang={lang}
+        disabled={busy}
+        label={t.language}
+        onChoose={(l) => {
+          edit(data);
+          setLang(l);
+          saveLang(l);
+        }}
+      />
+      <main className="site">
+        <h1>{tr("Which offer costs less?", "किस प्रस्ताव में कम खर्च है?", "कोणता पर्याय कमी खर्चाचा आहे?")}</h1>
+        <p className="lead">
+          {tr(
+            "Compare fixed monthly payments for the same need. Include all upfront deductions in the net amount. Separate charges and changing rates are excluded.",
+            "समान ज़रूरत के लिए तय मासिक किस्तों की तुलना करें। कटौती के बाद की रकम भरें। अलग शुल्क और बदलती दरें शामिल नहीं हैं।",
+            "समान गरजेसाठी निश्चित हप्ते तपासा. कपातीनंतरची रक्कम भरा. वेगळे शुल्क आणि बदलते दर यात नाहीत.",
+          )}
+        </p>
+        <nav className="tools">
+          <a href="/loan">{tr("One loan", "एक ऋण", "एक कर्ज")}</a>
+          <a href="/read">{tr("Read terms", "शर्तें पढ़ें", "अटी वाचा")}</a>
+          <a href="/compare">{tr("Check a promise", "वादा जाँचें", "वचन तपासा")}</a>
+        </nav>
+        {(data.a.sample || data.b.sample) && (
+          <strong>
+            {t.sampleNote}{" "}
+            {ids
+              .filter((i) => data[i].sample)
+              .join(", ")
+              .toUpperCase()}
+          </strong>
+        )}
+        {!result ? (
+          <div className="answers entry">
+            <div className="tools">
+              <button
+                disabled={busy}
+                className="link"
+                onClick={() => edit({ a: draft(samples[0], true), b: draft(samples[1], true) })}
+              >
+                {t.sample}
+              </button>
+              <button disabled={busy} className="link" onClick={() => edit({ a: draft(), b: draft() })}>
+                {tr("Clear both", "दोनों हटाएँ", "दोन्ही हटवा")}
+              </button>
+            </div>
+            <p>
+              {p.privacy} {p.review}
+            </p>
+            <div className="sides">
+              {ids.map((i) => {
+                const d = data[i];
+                const replace = (v: Draft) => edit({ ...data, [i]: v });
+                return (
+                  <fieldset key={i} disabled={busy}>
+                    <legend>{i.toUpperCase()}</legend>
+                    <label>
+                      {p.paper}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,application/pdf"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          wait(true);
+                          const reply = await readPage(file);
+                          wait(false);
+                          if ("error" in reply) {
+                            confirm(false);
+                            warn(errorText[lang][reply.error]);
+                          } else replace(draft(reply.text));
+                        }}
+                      />
+                    </label>
+                    <textarea
+                      rows={4}
+                      aria-label={p.paper + " " + i}
+                      value={d.text}
+                      onChange={(e) => replace(draft(e.target.value, d.sample))}
+                    />
+                    {keys.map((k) => (
+                      <label key={k}>
+                        {t.fields[k][0]}
+                        <input
+                          inputMode={k === "months" ? "numeric" : "decimal"}
+                          value={d.values[k]}
+                          onChange={(e) => replace({ ...d, values: { ...d.values, [k]: e.target.value } })}
+                        />
+                        {evidence(d, k, lang) && <mark className="evidence">{evidence(d, k, lang)}</mark>}
+                      </label>
+                    ))}
+                  </fieldset>
+                );
+              })}
+            </div>
+            <label>
+              <input type="checkbox" checked={checked} disabled={busy} onChange={(e) => confirm(e.target.checked)} />
+              {tr(
+                "I checked both sets of figures, including the net amounts.",
+                "मैंने दोनों की रकम और कटौती जाँची है।",
+                "मी दोन्ही रकमा आणि कपात तपासली आहे.",
+              )}
+            </label>
+            <button className="primary go" disabled={busy || !checked} onClick={compare}>
+              {busy ? t.working : tr("Compare offers", "तुलना करें", "तुलना करा")}
+            </button>
+            {error && <p role="alert">{error}</p>}
+          </div>
+        ) : (
+          <div className="answers">
+            <h2 ref={focus} tabIndex={-1}>
+              <mark>{result.summary.text}</mark>
+            </h2>
+            <div className="tools">
+              <ListenButton isOn={reader.now !== null} onClick={reader.toggle} listen={t.listen} stop={t.stop} />
+              <button className="link" onClick={() => edit(data)}>
+                {t.edit}
+              </button>
+            </div>
+            {reader.voiceDown && <p role="alert">{t.voiceDown}</p>}
+            <div className="sides">
+              {ids.map((i) => {
+                const o = result[i];
+                return (
+                  <article key={i}>
+                    <h3>
+                      {i.toUpperCase()} · {t.rows.cost}
+                    </h3>
+                    <strong className="total">{money(o.cost)}</strong>
+                    <p>
+                      {money(o.instalment)} × {o.months} = {money(o.paid)}
+                    </p>
+                    <p>
+                      {money(o.paid)} − {money(o.received)} = {money(o.cost)}
+                    </p>
+                    {keys.map((k) => (
+                      <div key={k}>
+                        {t.fields[k][0]} · {k === "months" ? o[k] : money(o[k])}
+                        <br />
+                        <mark className="evidence">
+                          {evidence(data[i], k, lang) ?? tr("Entered by you", "आपने भरा", "तुम्ही भरले")}
+                        </mark>
+                      </div>
+                    ))}
+                    {data[i].text.trim() && data[i].text.length <= 150000 && (
+                      <Conversation lang={lang} text={data[i].text} />
+                    )}
+                    <Simulator loan={o} lang={lang} />
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <p>
+          {tr(
+            "Unsure? Ask a person at the lender for written terms.",
+            "संदेह है? ऋणदाता से लिखित शर्तें माँगें।",
+            "शंका आहे? कर्जदात्याकडे लेखी अटी मागा.",
+          )}
+        </p>
+      </main>
+    </div>
+  );
+}

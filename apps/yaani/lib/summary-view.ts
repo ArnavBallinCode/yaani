@@ -14,6 +14,10 @@ export const hasVoice = (lang: ReadLang): lang is SpokenLang => !(SILENT_LANGS a
 export const dirOf = (lang: ReadLang): "ltr" | "rtl" => (lang === "ur" ? "rtl" : "ltr");
 /** The code a browser knows the language by. */
 export const htmlLang = (lang: ReadLang): string => (lang === "od" ? "or" : lang);
+export const LANG_NAMES: Readonly<Record<ReadLang, string>> = {
+  en: "English", hi: "हिन्दी", mr: "मराठी",
+  bn: "বাংলা", gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", od: "ଓଡ଼ିଆ", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்", te: "తెలుగు", as: "অসমীয়া", mai: "मैथिली", ur: "اردو",
+};
 export type SummaryKind = "page" | "selection";
 
 export interface SummaryLine {

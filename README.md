@@ -12,6 +12,8 @@ After a wrong answer, Yaani goes back to the exact line, explains it, and asks a
 
 ## Try it
 
+[Watch the loan film (1:22)](https://yaani.angarkar.tech/#film) · [Reproduce the walkthrough](docs/SUBMISSION.md)
+
 | What | Where |
 |---|---|
 | Sample loan, the main demo | https://yaani.angarkar.tech/demo/loan |
@@ -20,7 +22,10 @@ After a wrong answer, Yaani goes back to the exact line, explains it, and asks a
 | Developer portal: put the check on your own terms | https://yaani.angarkar.tech/portal |
 | Developer docs | https://yaani.angarkar.tech/docs |
 | Yaani website | https://yaani.angarkar.tech |
+| Paste your own terms | https://yaani.angarkar.tech/read |
 | Summary of a page, on made-up terms | https://yaani.angarkar.tech/sample |
+| Compare what a seller said with what the paper says | https://yaani.angarkar.tech/compare |
+| What a loan really costs, with the letter to send | https://yaani.angarkar.tech/loan |
 | Chrome extension | https://yaani.angarkar.tech/yaani-extension.zip |
 
 Udaan and Dumroo are made-up companies. No money moves.
@@ -66,11 +71,19 @@ As of 25 December 2026.
 | The same summary in Assamese, Maithili and Urdu, to read only, because Sarvam has no voice for them | Built. Not yet tried with real Sarvam answers, and each needs a fluent speaker's review |
 | One script tag that adds the summary to any site | Live |
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
-| Check I understood, on any page | Next |
+| Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
+| Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
+| Check I understood on a page or pasted terms | Available when two distinct terms support a clear question in the chosen language |
 
 **Tested on the live site:** typed passes in all three languages, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
 
 **Not tested yet:** speaking on a real iPhone or Android phone, and real people's voices.
+
+### Check a loan
+
+Open `/loan` or use **Is this a loan? Check its cost** in `/compare` to reuse the paper in the same tab. Type four figures, paste terms or add a photo or PDF. Hide personal details before uploading. Yaani may send files to Sarvam to read them.
+
+Check each suggested figure against its highlighted line and the actual bank credit. Fill in missing numbers. The quoted rate and total fees listed in the Key Facts Statement are optional and always entered by hand. You can practise with your figures, copy the letter or download a private text report with a follow-up date and status. Download before leaving the calculator. Yaani doesn't save the report, send the letter or schedule reminders.
 
 ## Add the summary to a site
 
@@ -84,7 +97,9 @@ That is all: no sign-up and no key. Visitors get an "Explain this page" button, 
 
 Unzip the extension (or use `apps/extension`), open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the folder. Then press the Yaani button on any page, or select text and choose "Explain with Yaani". It reads a page only when asked. It cannot read Chrome's own pages. In a PDF, select text and right-click.
 
-A summary never counts as understanding, and can never unlock an Agree button.
+On a phone, open `/read` and paste the terms. Remove personal information first. Yaani sends them for analysis only when you press Explain.
+
+When two points cover distinct topics, choose **Check I understood**. Pick the term that applies to a situation or type its number. Yaani shows the evidence and offers a different situation after a mistake. Neither the summary nor this practice can unlock an Agree button.
 
 ## Add the check to a site
 

@@ -1,0 +1,89 @@
+/* Pages that work something out: a promise against the paper, the cost of a loan */
+.tool .tongues { gap: 6px; }
+.tool .tongues button { font-size: 17px; }
+.tool main { display: grid; gap: 20px; justify-items: start; padding-block: clamp(20px, 5vw, 56px) 80px; }
+.tool h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 650; text-wrap: balance; max-width: 15em; }
+.tool [lang="hi"] h1, .tool[lang="hi"] h1, .tool[lang="mr"] h1 { line-height: 1.2; letter-spacing: -0.015em; }
+.tool .lead { font-size: clamp(19px, 2vw, 22px); line-height: 1.45; max-width: 32em; }
+.tool .link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--pen); font-size: 18px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.tool button:disabled { opacity: 0.45; cursor: default; }
+
+.sides { display: grid; gap: 40px 56px; width: 100%; margin-top: 12px; }
+.sides section { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.sides label[for] { font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+.sides textarea, .loan-paper textarea { width: 100%; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); font: inherit; line-height: 1.55; resize: vertical; }
+.sides #paper { font-size: 16px; }
+.pick { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 64px; cursor: pointer; border-color: var(--pen); color: var(--pen); }
+.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.pick:focus-within { outline: 3px solid var(--pen); outline-offset: 3px; }
+.pick[data-off] { opacity: 0.45; cursor: default; }
+.go { min-width: min(100%, 280px); }
+.waiting { display: grid; gap: 32px; width: min(100%, 640px); }
+
+.results { display: grid; gap: 20px; justify-items: start; width: 100%; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.promises { list-style: none; width: 100%; margin: 20px 0 0; padding: 0; }
+.promises li { display: grid; gap: 14px 56px; padding: 28px 0; border-top: 1px solid var(--line); }
+.promises li:first-child { border-top: 2px solid var(--ink); }
+.promises li > div { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.promises q { font-size: 26px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; quotes: "“" "”"; text-wrap: balance; }
+.verdict { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.verdict svg { width: 20px; flex: none; }
+.promises [data-verdict="same"] .verdict { color: var(--good); }
+.promises [data-verdict="missing"] .verdict { color: var(--soft); }
+.promises .says { font-size: 22px; line-height: 1.4; max-width: 28em; }
+.promises [data-now] .says { font-weight: 600; }
+.promises blockquote { display: grid; gap: 6px; justify-items: start; font-size: 16px; line-height: 1.7; max-width: 40em; overflow-wrap: anywhere; }
+/* Yellow is for the line that settles it. The nearest line, which does not, stays pale. */
+.promises [data-verdict="missing"] mark { background: var(--desk); }
+
+.message { display: grid; gap: 12px; justify-items: start; width: 100%; margin-top: 12px; padding-top: 36px; border-top: 2px solid var(--ink); }
+.tool .message h2 { font-size: clamp(26px, 3vw, 34px); }
+.message pre { width: 100%; max-width: 760px; margin: 8px 0 0; padding: 20px 22px; border-radius: 14px; background: var(--desk); font: inherit; font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool .small { align-self: auto; margin-top: 20px; max-width: 46em; }
+
+@media (min-width: 900px) {
+  .sides { grid-template-columns: 1fr 1fr; }
+  .promises li { grid-template-columns: 5fr 7fr; }
+}
+@media (max-width: 480px) {
+  .tool .nav { gap: 8px; }
+  .tool .tongues button { padding: 0 6px; font-size: 16px; }
+}
+
+/* The cost of a loan */
+.loan-paper { display: grid; gap: 12px; max-width: 900px; width: 100%; }
+.loan-paper label[for] { font-weight: 600; }
+.loan-line { font-size: 18px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.numbers .loan-confirm { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 18px; }
+.loan-confirm input { flex: none; width: 24px; height: 24px; accent-color: var(--pen); }
+.tool summary.link { cursor: pointer; }
+.tool .next { min-width: 0; width: 100%; }
+.tool .next > * + * { margin-top: 8px; }
+.tool .message, .tool .results { min-width: 0; }
+.numbers { display: grid; gap: 26px 56px; width: 100%; max-width: 900px; margin-top: 12px; align-items: start; }
+.numbers > div { min-width: 0; display: grid; gap: 6px; }
+.numbers label { font-size: 20px; line-height: 1.3; font-weight: 600; }
+.numbers input:not([type="checkbox"]) { min-width: 0; width: 100%; min-height: 60px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.numbers [aria-invalid] { border-width: 2.5px; }
+.numbers .wrong { font-size: 16px; font-weight: 600; }
+.numbers .go { justify-self: start; }
+.split { display: grid; gap: 36px 72px; width: 100%; margin-top: 20px; padding-top: 28px; border-top: 2px solid var(--ink); }
+.split .facts { align-self: start; }
+.split .facts > div:first-child { border-top: 0; }
+.reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; }
+.tool .reasons h2, .tool .next h2 { font-size: 22px; line-height: 1.3; letter-spacing: -0.01em; }
+.reasons p { margin-top: 4px; font-size: 19px; line-height: 1.5; max-width: 36em; }
+.reasons [data-now] p { font-weight: 600; }
+.next { display: grid; gap: 8px; margin-top: 20px; max-width: 40em; }
+@media (min-width: 700px) { .numbers { grid-template-columns: 1fr 1fr; } .numbers .all, .numbers .go { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .split { grid-template-columns: 5fr 7fr; } }
+
+.scenario { width: 100%; border-top: 1px solid var(--line); padding-block: 16px; }
+.scenario summary { cursor: pointer; color: var(--pen); font-weight: 600; }
+.scenario > :not(summary) { margin-top: 16px; }
+.scenario label { display: grid; gap: 6px; }
+.scenario input, .scenario select { width: 100%; min-width: 0; background: var(--paper); font: inherit; border: 1px solid var(--ink); padding: 10px; border-radius: 10px; }
+.conversation, .conversation form { display:grid; gap:12px; min-width:0; }
+.conversation .found { overflow-wrap:anywhere; }
+.conversation figure { margin: 12px 0; }
