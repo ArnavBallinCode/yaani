@@ -1,0 +1,16 @@
+.tool main.tour { max-width: 650px; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 24px; }
+.tour > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.tour .tour-index { display: flex; justify-content: space-between; width: 100%; gap: 12px; font-weight: 600; color: var(--soft); border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.tour .opening, .tour details, .tour-offers, .tour-ask { width: 100%; }
+.tour .clause, .tour blockquote { white-space: pre-line; margin: 12px 0; font-size: 18px; line-height: 1.55; }
+.tour audio { width: 100%; }
+.tour summary { padding-block: 10px; color: var(--pen); cursor: pointer; }
+.tour-offers { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
+.tour-offers button { width: 100%; font-size: 24px; }
+.tour-offers strong { font-size: clamp(20px, 4vw, 28px); }
+.tour-ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.tour-ask label { grid-column: 1 / -1; font-weight: 600; }
+.tour-ask input { min-width: 0; padding: 12px; border: 1.5px solid var(--ink); border-radius: 12px; }
+.tour .tools { gap: 2px 20px; }
+.tour button.link { text-align: left; }
+.tour footer { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); font-size: 16px; }
