@@ -8,6 +8,7 @@ import { api, messageOf } from "../api";
 import { ClauseForm } from "./clause-form";
 import { Exam } from "./exam";
 import { Publish } from "./publish";
+import { CustomerResults } from "./results";
 
 const LANGUAGES = { en: "English", hi: "हिन्दी", mr: "मराठी" } as const;
 type Shown = keyof typeof LANGUAGES;
@@ -142,6 +143,7 @@ export function Editor({ initial }: { initial: ProjectView }) {
           </section>
 
           <Publish project={project} onProject={setProject} onOrigins={(origins) => save({ origins })} />
+          {project.live && <CustomerResults results={project.results} />}
           <button className="text danger" onClick={() => void remove()}>Delete this document</button>
         </div>
       </main>

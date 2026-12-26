@@ -210,6 +210,31 @@ describe("suggestions", () => {
   });
 });
 
+test("a business sees how customers did on each published question, and nothing about one customer", async () => {
+  const { deps } = setup();
+  const { owner, id, go } = await business(deps, [LATE]);
+  const { project: { live } } = await go();
+  const finish = async (...answers: string[]) => {
+    let view = await start(deps, { sitekey: live!.siteKey, docId: live!.docId, lang: "en", parent: SHOP });
+    view = await answer(deps, view.id, { turn: view.turn, action: "continue" });
+    for (const text of answers) view = await answer(deps, view.id, { turn: view.turn, text });
+    return view.status;
+  };
+  const results = async () => (await getProject(deps.db, owner, id)).results;
+  for (let i = 0; i < 3; i++) expect(await finish("700")).toBe("passed");
+  expect(await finish("350", "1050")).toBe("passed");
+  expect(await results()).toBeNull();
+  expect(await finish("350", "350")).toBe("needs_help");
+  expect(await results()).toEqual({
+    finished: 5, understood: 4, questions: [{ id: "c1.check", label: "Charge each time", line: line("Rs. 350"), first: 3, later: 1, person: 1 }],
+  });
+
+  const other = await ownerOf(deps.db, await signUp(deps));
+  await expect(getProject(deps.db, other, id)).rejects.toEqual(failsWith("not_found"));
+  await deleteProject(deps, owner, id);
+  expect(await deps.db.get(`results/${live!.siteKey}`)).toBeNull();
+});
+
 test("every language has its own words for a built question", async () => {
   const { deps } = setup();
   const { project } = await business(deps, [LATE, FEE]);

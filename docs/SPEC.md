@@ -507,6 +507,8 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 
 **Try to trick it.** A Sarvam agent writes 12 answers to one question: 4 right, 4 mistaken, and 4 that sound sure and prove nothing. It is told what is true, and nothing about how answers are graded. Yaani then grades them as it grades a customer, and the business sees every answer with what happened to it. `scripts/examine.mjs` lets the same agent loose on the samples and saves each round in `tests/examined.json`. Each answer is then read, labelled by what it says and not by what the agent meant, and added to the test set. The agent has a daily cap of its own (`YAANI_DAILY_EXAMS`).
 
+**How customers did.** For each published question, the business sees how many people answered at the first try, after another try, or needed a person. Yaani keeps only the numbers. They change once in 5 finished checks, so the business can't tell how one customer did. Only finished checks count. `apps/yaani/lib/results.ts`
+
 **A clause is refused** when a figure is not in the terms, its sentence appears twice, the answer is not a whole number above ₹12 (smaller numbers are heard as counts), or another likely amount equals the answer. The business is **warned** when the sentence has a limit, tax or condition, or does not say what the clause claims, such as "every day" for a charge on every payment.
 
 - There is no guess step yet, because what a person expects depends on the offer and not only on its terms.
@@ -515,12 +517,12 @@ Test ten varied real pages on 28 December. If more than two give a wrong or misl
 - New lines are spoken by Bulbul when first needed and then kept. The pen's timing for them is estimated from the text, not measured.
 - Portal checks and suggestions share a daily cap of their own (`YAANI_DAILY_PORTAL_CALLS`), so they cannot use up the samples' calls.
 
-Not built: email sign-in, teams, usage figures, clauses without an amount, and proof that a business owns the website or name it enters.
+Not built: email sign-in, teams, clauses without an amount, and proof that a business owns the website or name it enters.
 
 ## 9. Privacy and safety
 
 - Say that audio goes to Sarvam before recording starts. Do not store audio on our server.
-- Do not store what a person said or typed. It is shown back once. A receipt holds the result only, and the person can delete it.
+- Do not store what a person said or typed. It is shown back once. Counts of finished checks hold numbers only. A receipt holds the result only, and the person can delete it.
 - Read a page only after the person clicks. Delete page and pasted text within 24 hours.
 - Do not collect names, phone numbers, addresses or ID numbers.
 - Treat document text and answers as data. Neither can change grading rules, truth values or the outcome.

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { guideText } from "@/lib/guide";
 import { PAGE, type Topic } from "@/lib/help-topics";
 import { helpTextMore } from "@/lib/help-text-more";
@@ -8,6 +9,7 @@ import { siteLang } from "@/lib/site-lang";
 import { moreText } from "@/lib/summary-text-more";
 import { dirOf, htmlLang, isMore, READ_LANGS } from "@/lib/summary-view";
 import { AskTab } from "./ask-tab";
+import { Counted } from "./counted";
 import { LangPick } from "./langs";
 import { LiveWidget } from "./live-widget";
 import { Menu } from "./menu";
@@ -82,6 +84,7 @@ export default async function Home() {
               <h2>{t.yesTitle}</h2>
               <p className="sub">{t.yesSub}</p>
               <div className="talk">{t.answers.map(([said, then]) => <div key={said}><q>{said}</q><p>{then}</p></div>)}</div>
+              <Suspense fallback={null}><Counted lang={below} /></Suspense>
             </div>
             <LiveWidget title={t.widget} lang={below} />
           </div>

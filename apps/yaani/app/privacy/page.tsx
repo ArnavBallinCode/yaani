@@ -38,6 +38,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "When you answer by voice, the recording goes to Sarvam AI to be turned into text. Yaani doesn't keep the recording, and doesn't keep what you said or typed. If you ask a question of your own, it goes to Sarvam AI with the terms, and Yaani doesn't keep it.",
     "Yaani saves your progress so the check can finish: which step you're on, your guess and how many tries each question took. It doesn't hold your words, and it can't be opened after two hours.",
     "When you finish, Yaani makes a receipt with your guess, how each question went and the time. It has no name, phone number or email. Anyone with its link can open it, and it stays until you press “Delete this receipt”.",
+    "Yaani also counts how checks end: how many finished, how many first guesses were right, and how many people needed another try or a person for each question. These are only numbers, with nothing about you. A business sees them in groups of five, so it can't tell how you did.",
   ]],
   ["The developer portal", [
     "A business that uses the portal gives Yaani its company name, its terms, the questions it approves and its website addresses. Yaani keeps them until the business deletes the document. A PDF is read once and not kept, only its text.",

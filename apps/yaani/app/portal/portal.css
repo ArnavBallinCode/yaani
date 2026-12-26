@@ -56,6 +56,12 @@
 .exam li b { font-weight: 600; }
 .exam li[data-outcome="opens"] b { color: var(--good); }
 .exam li[data-slipped] b { color: inherit; }
+.went { list-style: none; margin: 0; padding: 0; }
+.went li { display: grid; gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
+.went dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 6px 0 0; }
+.went dl > div { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.went dt { color: var(--soft); font-size: 15px; line-height: 1.35; }
+.went dd { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; }
 .clause-form { display: grid; gap: 16px; }
 .clause-form label { display: grid; gap: 6px; }
 .clause-form blockquote { font-size: 17px; line-height: 1.65; }
