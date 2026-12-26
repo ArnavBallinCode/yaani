@@ -209,6 +209,20 @@ export function Offers() {
                 {t.edit}
               </button>
             </div>
+            <div className="strip">
+              <strong>{tr("Monthly trade-off", "मासिक अंतर", "मासिक फरक")}</strong>
+              <p>
+                A · {money(result.a.instalment)} × {result.a.months} &nbsp; B · {money(result.b.instalment)} ×{" "}
+                {result.b.months}
+              </p>
+              {result.a.instalment !== result.b.instalment && (
+                <p>
+                  {result.a.instalment < result.b.instalment ? "A" : "B"} ·{" "}
+                  {money(Math.abs(Math.round(result.a.instalment * 100) - Math.round(result.b.instalment * 100)) / 100)}{" "}
+                  {tr("less per month", "कम प्रति माह", "दरमहा कमी")}
+                </p>
+              )}
+            </div>
             {!data.a.sample && !data.b.sample && result.delta !== null && (
               <Save amount={Math.abs(result.delta)} kind="comparison" lang={lang} />
             )}
@@ -240,7 +254,7 @@ export function Offers() {
                     {data[i].text.trim() && data[i].text.length <= 150000 && (
                       <Conversation lang={lang} text={data[i].text} />
                     )}
-                    <Simulator loan={o} lang={lang} />
+                    <Simulator paper={data[i].text} loan={o} lang={lang} />
                     <Actions lang={lang} loan={o} sample={data[i].sample} />
                   </article>
                 );

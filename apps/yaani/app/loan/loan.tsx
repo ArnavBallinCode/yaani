@@ -158,6 +158,7 @@ export function LoanCostPage({ initialPaper = "", initialLang, onBack }: LoanPro
           <>
             <h1 ref={heading} tabIndex={-1}>{t.title}</h1>
             <p className="lead">{t.lead}</p>
+            <a href="/offers">{lang==="en"?"Compare two offers":lang==="hi"?"दो प्रस्तावों की तुलना करें":"दोन पर्यायांची तुलना करा"}</a>
             <section className="loan-paper">
               <label htmlFor="loan-paper">{doc.paper}</label>
               <p className="fine" id="loan-privacy">{doc.privacy}</p>

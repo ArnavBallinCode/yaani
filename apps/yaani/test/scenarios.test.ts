@@ -14,3 +14,19 @@ test("quote-driven scenarios in paise", () => {
   expect(intent("मुदत वाढवली तर")).toBe("extend");
   expect(intent("miss or close")).toBeNull();
 });
+
+import { suggestedCount, fixedPenalty } from "@/lib/scenarios";
+test("spoken counts never mix rupees, alternatives or additional months into the term", () => {
+  expect(suggestedCount("What if I miss three payments?", "en")).toBe("3");
+  expect(suggestedCount("अगर तीन किस्तें नहीं भर पाया", "hi")).toBe("3");
+  expect(suggestedCount("३ हप्ते चुकले तर", "mr")).toBe("3");
+  expect(suggestedCount("extend by 6 months", "en")).toBe("");
+  expect(suggestedCount("miss two or three", "en")).toBe("");
+  expect(suggestedCount("miss ₹400", "en")).toBe("");
+});
+test("only a single unconditional quoted charge can be selected", () => {
+  const line = "Late charge: ₹500 per missed instalment.";
+  expect(fixedPenalty(line)).toEqual({ line, amount: 500 });
+  expect(fixedPenalty(line + " Unless waived.")).toBeNull();
+  expect(fixedPenalty(line + "\nLate fee: ₹200 per missed instalment.")).toBeNull();
+});
