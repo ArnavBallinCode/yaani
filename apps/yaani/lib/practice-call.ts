@@ -18,15 +18,15 @@ export const CALL_SECONDS = 55;
 
 const LATE_FEE = /\b(?:late|missed|overdue)(?: payment)? (?:fees?|charges?)\b/g;
 const FEE = /\b(?:fees?|charges?|deduct\w*|deductions?|hidden costs?|katega|kategi|katoge)\b|(?:^|[^\u0900-\u097F])फी(?:स|ज)?(?![\u0900-\u097F])|शुल्क|चार्ज|कटेग|कटौती|काटें?ग|काटोग|कापणार|कापून|कपात/;
-const HOW_MUCH = /\b(?:how much|what amount|what do i get|what will i get|kitn[aei]|kiti)\b|कितन|किती/;
+export const HOW_MUCH = /\b(?:how much|what amount|what do i get|what will i get|kitn[aei]|kiti)\b|कितन|किती/;
 const ARRIVES = /\b(?:receive|reach(?:es)?|get|credited|in hand|bank|account|milega|milenge|milegi|aayega|aayenge|haath|khate)\b|मिले|मिळ|खाते|खात्या|आएग|आएँग|आएंग|येती|येई|हाथ|हातात/;
 const ALTOGETHER = /\b(?:total|altogether|in all|overall|kul|ekun)\b|कुल|एकूण/;
 const REPAID = /\b(?:pay|repay|repayment|paying|pay back|give back|cost|chukana|bharna|dena|lautana)\b|चुका|भरना|भरने|देना|देने|लौटा|फेड|भराय|भराव|द्याय|द्याव/;
 
 /** Speech to text writes the same word with or without the dot below, so it is dropped before matching. */
-const plain = (line: string) => line.normalize("NFD").replace(/\u093C/g, "").normalize("NFC").toLowerCase();
+export const plain = (line: string) => line.normalize("NFD").replace(/\u093C/g, "").normalize("NFC").toLowerCase();
 
-function asksIn(line: string): Ask[] {
+export function asksIn(line: string): Ask[] {
   const text = plain(line);
   const isTotal = ALTOGETHER.test(text) && REPAID.test(text) || /\bhow much\b.*\b(?:repay|pay back)\b/.test(text);
   return [

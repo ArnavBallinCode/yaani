@@ -15,7 +15,7 @@ export interface PracticeCallText {
 export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
   en: {
     title: "Practise saying “wait” to a loan agent.",
-    lead: "A pushy, made-up loan agent wants a quick yes. Three costs stay hidden until you ask. Can you find them?",
+    lead: "A pushy, made-up loan agent wants a quick yes. Three things stay hidden until you ask. Can you find them?",
     language: "Language",
     made: "The agent and Udaan Sample Finance are made up. Nothing you say here signs you up for anything.",
     call: "Start a 1-minute call", calling: "Calling…", hangUp: "Hang up", cutIn: "The agent is talking. You can cut in at any time. What would you ask?", left: "{n} seconds left",

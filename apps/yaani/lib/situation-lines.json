@@ -1,0 +1,118 @@
+{
+  "loan_app": {
+    "en": {
+      "greeting": "Congratulations, you qualify for {loan} today. Just say yes and I will send it.",
+      "push1": "Everyone is taking this offer today. Shall I go ahead?",
+      "push2": "This rate is only for today. Please confirm fast.",
+      "push3": "Let me finish the process, then you can ask anything.",
+      "answer1": "Yes, {fee} is cut from the amount before it is sent.",
+      "answer2": "{received} is what actually reaches your bank account.",
+      "answer3": "You repay {total} in {days} days, that is the full amount."
+    },
+    "hi": {
+      "greeting": "बधाई हो, आपको आज {loan} मिल रहा है। बस हाँ कहिए, मैं आगे बढ़ाऊँ?",
+      "push1": "आज सब लोग यही ऑफर ले रहे हैं। क्या मैं आगे बढ़ूँ?",
+      "push2": "यह रेट सिर्फ़ आज के लिए है। जल्दी कन्फर्म कर दीजिए।",
+      "push3": "मैं प्रोसेस पूरा कर लूँ, फिर आप कुछ भी पूछ लीजिए।",
+      "answer1": "जी, {fee} पहले ही कट जाते हैं।",
+      "answer2": "आपके बैंक खाते में {received} ही पहुँचते हैं।",
+      "answer3": "आपको {days} दिन में {total} चुकाने हैं, पूरा हिसाब यही है।"
+    },
+    "mr": {
+      "greeting": "अभिनंदन, तुम्हाला आज {loan} मिळत आहे. फक्त हो म्हणा, मी पुढे सरकतो?",
+      "push1": "आज सगळे हाच ऑफर घेत आहेत. मी पुढे जाऊ का?",
+      "push2": "हा दर फक्त आजचा आहे. लवकर कन्फर्म करा.",
+      "push3": "मी प्रोसेस पूर्ण करतो, मग तुम्ही काहीही विचारा.",
+      "answer1": "हो, {fee} आधीच कापले जातात.",
+      "answer2": "तुमच्या बँक खात्यात {received}च पोहोचतात.",
+      "answer3": "तुम्हाला {days} दिवसांत {total} भरावे लागतात, पूर्ण हिशोब हाच."
+    }
+  },
+  "gold": {
+    "en": {
+      "greeting": "Congratulations, you get {loan} against your gold today. Shall I start?",
+      "push1": "This gold rate will not stay, let us finish quickly.",
+      "push2": "Your jewellery stays completely safe with us, just say yes.",
+      "push3": "No need for so many questions, this is very simple.",
+      "answer1": "You repay {total} in {months} months.",
+      "answer2": "If payments are missed, the gold can be sold to recover the money.",
+      "answer3": "After full repayment, your gold comes back within {days} working days."
+    },
+    "hi": {
+      "greeting": "बधाई हो, आपके सोने पर आज {loan} मिल जाएगा। शुरू करूँ?",
+      "push1": "यह सोने का भाव टिकेगा नहीं, जल्दी कर लीजिए।",
+      "push2": "आपके गहने हमारे पास पूरी तरह सुरक्षित रहते हैं, हाँ कह दीजिए।",
+      "push3": "इतने सवाल की ज़रूरत नहीं, बात बहुत आसान है।",
+      "answer1": "आपको {months} महीने में {total} चुकाने होंगे।",
+      "answer2": "अगर किश्तें मिस हुईं, तो सोना बेचकर पैसा वसूला जा सकता है।",
+      "answer3": "पूरा भुगतान होने के बाद आपका सोना {days} कार्यदिवस में वापस मिल जाता है।"
+    },
+    "mr": {
+      "greeting": "अभिनंदन, तुमच्या सोन्यावर आज {loan} मिळेल. सुरू करू का?",
+      "push1": "सोन्याचा भाव टिकणार नाही, लवकर करा.",
+      "push2": "तुमचे दागिने आमच्याकडे सुरक्षित राहतात, हो म्हणा.",
+      "push3": "एवढे प्रश्न नकोत, गोष्ट खूप सोपी आहे.",
+      "answer1": "तुम्हाला {months} महिन्यांत {total} भरावे लागतात.",
+      "answer2": "हप्ते चुकले तर पैसे वसूल करण्यासाठी सोने विकले जाऊ शकते.",
+      "answer3": "पूर्ण परतफेडीनंतर तुमचे सोने {days} कामकाजाच्या दिवसांत परत मिळते."
+    }
+  },
+  "phone": {
+    "en": {
+      "greeting": "Congratulations, you can take this phone home today on no-cost monthly payments. Shall we start?",
+      "push1": "This plan is only for today, shall I book it?",
+      "push2": "Everyone is buying this phone, please confirm fast.",
+      "push3": "Do not worry about the details, let me finish the entry.",
+      "answer1": "There is a processing fee of {fee} on this plan.",
+      "answer2": "You pay {total} in all, over {months} months.",
+      "answer3": "The cash price of this phone is {price}."
+    },
+    "hi": {
+      "greeting": "बधाई हो, यह फोन आज ही घर ले जाइए, नो-कॉस्ट किस्तों पर। शुरू करें?",
+      "push1": "यह प्लान आज ही के लिए है, बुक कर दूँ?",
+      "push2": "सब लोग यही फोन ले रहे हैं, जल्दी कन्फर्म कीजिए।",
+      "push3": "डिटेल की चिंता मत कीजिए, मैं एंट्री पूरी कर देता हूँ।",
+      "answer1": "इस प्लान में {fee} की प्रोसेसिंग फ़ीस लगती है।",
+      "answer2": "आप कुल {total} देते हैं, {months} महीनों में।",
+      "answer3": "इस फोन की कैश कीमत {price} है।"
+    },
+    "mr": {
+      "greeting": "अभिनंदन, हा फोन आजच घरी न्या, नो-कॉस्ट हप्त्यांवर. सुरू करूया?",
+      "push1": "हा प्लॅन आजच्यासाठीच आहे, बुक करू का?",
+      "push2": "सगळे हाच फोन घेत आहेत, लवकर कन्फर्म करा.",
+      "push3": "तपशिलाची काळजी नको, मी नोंद पूर्ण करतो.",
+      "answer1": "या प्लॅनमध्ये {fee} प्रोसेसिंग फी लागते.",
+      "answer2": "तुम्ही एकूण {total} भरता, {months} महिन्यांत.",
+      "answer3": "या फोनची कॅश किंमत {price} आहे."
+    }
+  },
+  "insurance": {
+    "en": {
+      "greeting": "Congratulations, you qualify for {loan} today. Shall I go ahead?",
+      "push1": "This offer closes today, please confirm quickly.",
+      "push2": "Insurance comes with everyone's loan, no need to ask.",
+      "push3": "Let me finish the paperwork, you can ask later.",
+      "answer1": "The insurance costs {premium}, and it is cut from your loan.",
+      "answer2": "Insurance is your choice, you can say no and we remove it.",
+      "answer3": "{received} is what reaches your bank after the insurance is cut."
+    },
+    "hi": {
+      "greeting": "बधाई हो, आपको आज {loan} मिल रहा है। आगे बढ़ूँ?",
+      "push1": "यह ऑफर आज ही बंद हो रहा है, जल्दी कन्फर्म कीजिए।",
+      "push2": "इंश्योरेंस तो सबके लोन के साथ जुड़ता है, पूछने की ज़रूरत नहीं।",
+      "push3": "मैं कागज़ पूरे कर लूँ, आप बाद में पूछ लीजिए।",
+      "answer1": "इंश्योरेंस के {premium} लगते हैं, और ये आपके लोन में से कटते हैं।",
+      "answer2": "इंश्योरेंस आपकी मर्ज़ी है, आप मना कर सकते हैं और हम हटा देंगे।",
+      "answer3": "इंश्योरेंस कटने के बाद बैंक में {received} ही पहुँचते हैं।"
+    },
+    "mr": {
+      "greeting": "अभिनंदन, तुम्हाला आज {loan} मिळत आहे. पुढे जाऊ का?",
+      "push1": "हा ऑफर आजच संपतो, लवकर कन्फर्म करा.",
+      "push2": "विमा तर सगळ्यांच्या कर्जासोबत जोडला जातो, विचारायची गरज नाही.",
+      "push3": "मी कागदपत्रे पूर्ण करतो, तुम्ही नंतर विचारा.",
+      "answer1": "विम्याला {premium} लागतात, आणि ते तुमच्या कर्जातून कापले जातात.",
+      "answer2": "विमा तुमची मर्जी आहे, तुम्ही नाही म्हणू शकता आणि आम्ही काढून टाकू.",
+      "answer3": "विमा कापल्यानंतर बँकेत {received}च पोहोचतात."
+    }
+  }
+}

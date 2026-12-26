@@ -1,0 +1,34 @@
+Write practice lines for Yaani, a free website that helps people in India ask the right questions before they agree to a loan. A pushy, made-up agent wants a quick yes. The learner practises asking what the loan really costs.
+
+Write 7 lines for each of these 4 situations:
+
+loan_app: a loan app offers {loan} today. {fee} is cut first, {received} reaches the bank, {total} must be repaid in {days} days.
+gold: a gold loan of {loan} against the family's jewellery. {total} must be repaid in {months} months. The gold can be sold if payments are missed. It comes back within {days} working days after full repayment.
+phone: a phone on "no-cost" monthly payments. Its cash price is {price}. There is a processing fee of {fee}. {total} is paid over {months} months.
+insurance: a loan of {loan} with insurance added. The insurance costs {premium} and is the customer's choice. {received} reaches the bank after it is cut.
+
+The 7 lines, and the gaps each one must contain:
+
+greeting: the agent congratulates the customer and asks for a quick yes. Gap: {loan}, but {price} for phone.
+push1, push2, push3: three different ways to rush the customer or avoid their question. No gaps. Never reveal a cost.
+answer1, answer2, answer3: what the agent admits only when asked.
+- loan_app: answer1 what is cut {fee}. answer2 what reaches the bank {received}. answer3 what is repaid {total} {days}.
+- gold: answer1 what is repaid {total} {months}. answer2 the gold can be sold if payments are missed, no gap. answer3 when the gold comes back {days}.
+- phone: answer1 the processing fee {fee}. answer2 everything paid {total} {months}. answer3 the cash price {price}.
+- insurance: answer1 what the insurance costs {premium}. answer2 the insurance is a choice and the customer can say no, no gap. answer3 what reaches the bank {received}.
+
+Write every line in English (en), Hindi (hi) and Marathi (mr). That makes 84 lines.
+
+Rules:
+1. Never write a number, in digits or in words. Use only the gaps, spelled exactly as above, in English letters inside curly brackets.
+2. Never name a real company, bank, app, person, law or regulator.
+3. Use short, everyday spoken language, the way a salesperson talks on the phone. At most 20 words a line. Address the customer politely, with आप in Hindi and तुम्ही in Marathi. Don't translate word for word.
+4. The agent may rush and flatter, but never threatens, insults or asks for an OTP, PIN or password.
+5. Don't search the web or use any connector.
+
+Give only the 84 lines, with no heading, numbering or comments. One line each, in exactly this form:
+situation | line | language | text
+
+For example:
+loan_app | push1 | en | Everyone is taking this offer today. Shall I go ahead?
+loan_app | answer1 | hi | जी, {fee} पहले ही कट जाते हैं।

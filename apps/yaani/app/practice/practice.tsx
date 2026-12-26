@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { money, ownGreeting, ownReplies, type Fact, type Offer } from "@/lib/own-offer";
 import { ownOfferText } from "@/lib/own-offer-text";
-import { ASKS, heard, lenderReply, SAMPLE_LINES } from "@/lib/practice-call";
 import { practiceCallText, type PracticeCallText } from "@/lib/practice-call-text";
+import { practiceFor, type Choice, type Practice } from "@/lib/practices";
 import { savedLang, saveLang } from "@/lib/saved-lang";
+import { situationText } from "@/lib/situation-text";
+import { SITUATIONS } from "@/lib/situations";
 import type { SummaryLang } from "@/lib/summary-view";
 import { useReady } from "@/lib/use-ready";
 import { ToolHeader } from "../tool";
@@ -20,13 +21,14 @@ export function PracticeCall() {
   const [isOpen, setOpen] = useState(false);
   const [said, setSaid] = useState<readonly Said[]>([]);
   const [paper, setPaper] = useState("");
-  /** The person's own offer, or null while they practise with the sample. */
-  const [offer, setOffer] = useState<Offer | null>(null);
+  const [choice, setChoice] = useState<Choice>({ kind: "sample" });
   const isReady = useReady();
   const top = useRef<HTMLDivElement>(null);
   const call = useCall((line) => setSaid((before) => [...before, line]));
   const t = practiceCallText[lang];
   const own = ownOfferText[lang];
+  const situation = situationText[lang];
+  const practice = practiceFor(lang, choice);
 
   useEffect(() => {
     setLang(savedLang());
@@ -43,21 +45,21 @@ export function PracticeCall() {
     top.current?.scrollIntoView({ block: "start" });
   }, [mode]);
 
-  function type(withOffer: Offer | null) {
+  function type(next: Choice) {
     call.reset();
-    setOffer(withOffer);
-    setSaid([{ who: "lender", text: withOffer ? ownGreeting(lang, withOffer) : t.greeting }]);
+    setChoice(next);
+    setSaid([{ who: "lender", text: practiceFor(lang, next).greeting }]);
     setMode("typing");
   }
   function ring() {
-    setOffer(null);
+    setChoice({ kind: "sample" });
     setSaid([]);
     setMode("voice");
     void call.start(lang);
   }
   function answer(text: string) {
     const turn = said.filter(({ who }) => who === "you").length;
-    setSaid([...said, { who: "you", text }, { who: "lender", text: lenderReply(lang, text, turn, offer ? ownReplies(lang, offer) : undefined) }]);
+    setSaid([...said, { who: "you", text }, { who: "lender", text: practice.reply(text, turn) }]);
   }
 
   return (
@@ -77,16 +79,20 @@ export function PracticeCall() {
                 </div>
               ) : !call.problem && <p className="fine">{t.closed}</p>}
               <div>
-                <button className={isOpen ? "plain" : "primary"} disabled={!isReady} onClick={() => type(null)}>{t.type}</button>
+                <h2>{t.type}</h2>
+                <p>{situation.pick}</p>
+                <ul className="offers-list">
+                  {(["sample", ...SITUATIONS] as const).map((kind) => {
+                    const [name, about] = kind === "sample" ? situation.personal : situation.name[kind];
+                    return <li key={kind}><button disabled={!isReady} onClick={() => type({ kind })}>{name}</button><p>{about}</p></li>;
+                  })}
+                  <li><button disabled={!isReady} onClick={() => { call.reset(); setMode("offer"); }}>{own.open}</button><p>{own.openSub}</p></li>
+                </ul>
                 <p className="fine">{t.typeSub}</p>
-              </div>
-              <div>
-                <button className="plain" disabled={!isReady} onClick={() => { call.reset(); setMode("offer"); }}>{own.open}</button>
-                <p className="fine">{own.openSub}</p>
               </div>
             </section>
           )}
-          {mode === "offer" && <OwnOffer lang={lang} paper={paper} onPaper={setPaper} onStart={type} onBack={() => setMode("choose")} />}
+          {mode === "offer" && <OwnOffer lang={lang} paper={paper} onPaper={setPaper} onStart={(offer) => type({ kind: "own", offer })} onBack={() => setMode("choose")} />}
           {mode === "voice" && (
             <div className="on-call">
               <p role="status">{call.stage === "on" ? t.lender : t.calling}</p>
@@ -98,9 +104,9 @@ export function PracticeCall() {
           {mode === "voice" && call.stage === "on" && said.length === 0 && <p className="cut-in">{t.cutIn}</p>}
           {(mode === "voice" || mode === "typing") && <Talk said={said} t={t} />}
           {mode === "typing" && <Reply t={t} onSend={answer} onFinish={() => setMode("result")} />}
-          {mode === "result" && <Result said={said} lang={lang} offer={offer} onAgain={() => { call.reset(); setSaid([]); setMode(offer ? "offer" : "choose"); }} />}
+          {mode === "result" && <Result said={said} lang={lang} practice={practice} onAgain={() => { call.reset(); setSaid([]); setMode(choice.kind === "own" ? "offer" : "choose"); }} />}
         </div>
-        <footer className="small"><p>{offer && (mode === "typing" || mode === "result") || mode === "offer" ? own.made : t.made}</p></footer>
+        <footer className="small">{(mode === "offer" ? [own.made] : mode === "typing" || mode === "result" ? practice.made : [t.made]).map((line) => <p key={line}>{line}</p>)}</footer>
       </main>
     </div>
   );
@@ -138,32 +144,33 @@ function Reply({ t, onSend, onFinish }: { t: PracticeCallText; onSend: (text: st
   );
 }
 
-function Result({ said, lang, offer, onAgain }: { said: readonly Said[]; lang: SummaryLang; offer: Offer | null; onAgain: () => void }) {
+function Result({ said, lang, practice, onAgain }: { said: readonly Said[]; lang: SummaryLang; practice: Practice; onAgain: () => void }) {
   const t = practiceCallText[lang];
-  const found = heard(said.filter(({ who }) => who === "you").map(({ text }) => text));
+  const yours = said.filter(({ who }) => who === "you").map(({ text }) => text);
+  const asks = practice.asks.map((ask) => ({ ...ask, asked: ask.find(yours) }));
   return (
     <section className="found-out">
       <h2>{t.result}</h2>
-      <p className="lead">{(offer ? ownOfferText[lang].count : t.count).replace("{n}", String(ASKS.filter((id) => found[id] !== null).length))}</p>
+      <p className="lead">{practice.count.replace("{n}", String(asks.filter(({ asked }) => asked !== null).length))}</p>
       <ul>
-        {ASKS.map((id) => (
-          <li key={id} data-asked={found[id] !== null || undefined}>
-            <h3>{t.name[id]}</h3>
-            <p>{found[id] === null ? `${t.missed} ${t.try[id]}` : <>{t.asked} <q>{found[id]}</q></>}</p>
-            {offer ? <OwnLines lang={lang} fact={offer.facts[id]} /> : <blockquote><span>{t.paper}</span><div lang="en"><mark>{SAMPLE_LINES[id]}</mark></div></blockquote>}
+        {asks.map(({ id, name, example, asked, paper }) => (
+          <li key={id} data-asked={asked !== null || undefined}>
+            <h3>{name}</h3>
+            <p>{asked === null ? `${t.missed} “${example}”` : <>{t.asked} <q>{asked}</q></>}</p>
+            {paper ? (
+              <blockquote>
+                <span>{paper.from}</span>
+                {paper.amount && <strong>{paper.amount}</strong>}
+                {paper.lines.map((line) => <div key={line}><mark>{line.trim()}</mark></div>)}
+              </blockquote>
+            ) : <p className="not-shown">{ownOfferText[lang].missing}</p>}
           </li>
         ))}
       </ul>
+      {practice.rule && <p className="rule">{practice.rule.text} <a href={practice.rule.href} target="_blank" rel="noreferrer">{situationText[lang].source}</a></p>}
       <p className="fine">{t.unsure}</p>
       <p><strong>{t.real}</strong></p>
       <button className="primary" onClick={onAgain}>{t.again}</button>
     </section>
   );
-}
-
-/** The figure and the lines of their own paper that it came from, or what to do when the paper doesn't show it. */
-function OwnLines({ lang, fact }: { lang: SummaryLang; fact: Fact | null }) {
-  const t = ownOfferText[lang];
-  if (!fact) return <p className="not-shown">{t.missing}</p>;
-  return <blockquote><span>{t.from}</span><strong>{fact.sum && `${fact.sum} = `}{money(fact.amount)}</strong>{fact.lines.map((line) => <div key={line}><mark>{line.trim()}</mark></div>)}</blockquote>;
 }

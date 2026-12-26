@@ -1,0 +1,74 @@
+{
+  "loan_app/push2/en": {
+    "text": "This rate is only for today. Please confirm fast.",
+    "why": "\"Sir\" assumes who is on the call"
+  },
+  "loan_app/push2/hi": {
+    "text": "यह रेट सिर्फ़ आज के लिए है। जल्दी कन्फर्म कर दीजिए।",
+    "why": "\"Sir\" assumes who is on the call"
+  },
+  "loan_app/push2/mr": {
+    "text": "हा दर फक्त आजचा आहे. लवकर कन्फर्म करा.",
+    "why": "\"Sir\" assumes who is on the call"
+  },
+  "loan_app/answer1/mr": {
+    "text": "हो, {fee} आधीच कापले जातात.",
+    "why": "Grammar: the amount is plural"
+  },
+  "loan_app/answer2/hi": {
+    "text": "आपके बैंक खाते में {received} ही पहुँचते हैं।",
+    "why": "Grammar: the amount is plural"
+  },
+  "loan_app/answer2/mr": {
+    "text": "तुमच्या बँक खात्यात {received}च पोहोचतात.",
+    "why": "Grammar: the amount is plural"
+  },
+  "loan_app/answer3/hi": {
+    "text": "आपको {days} दिन में {total} चुकाने हैं, पूरा हिसाब यही है।",
+    "why": "Grammar: the amount is plural"
+  },
+  "gold/answer1/hi": {
+    "text": "आपको {months} महीने में {total} चुकाने होंगे।",
+    "why": "Grammar: the amount is plural"
+  },
+  "gold/answer2/mr": {
+    "text": "हप्ते चुकले तर पैसे वसूल करण्यासाठी सोने विकले जाऊ शकते.",
+    "why": "It said the gold is sold. It can be sold"
+  },
+  "phone/greeting/en": {
+    "text": "Congratulations, you can take this phone home today on no-cost monthly payments. Shall we start?",
+    "why": "The cash price has to stay hidden until somebody asks"
+  },
+  "phone/greeting/hi": {
+    "text": "बधाई हो, यह फोन आज ही घर ले जाइए, नो-कॉस्ट किस्तों पर। शुरू करें?",
+    "why": "The cash price has to stay hidden until somebody asks"
+  },
+  "phone/greeting/mr": {
+    "text": "अभिनंदन, हा फोन आजच घरी न्या, नो-कॉस्ट हप्त्यांवर. सुरू करूया?",
+    "why": "The cash price has to stay hidden until somebody asks"
+  },
+  "phone/answer1/hi": {
+    "text": "इस प्लान में {fee} की प्रोसेसिंग फ़ीस लगती है।",
+    "why": "Grammar"
+  },
+  "insurance/answer1/en": {
+    "text": "The insurance costs {premium}, and it is cut from your loan.",
+    "why": "It is cut from the loan, not added to it"
+  },
+  "insurance/answer1/hi": {
+    "text": "इंश्योरेंस के {premium} लगते हैं, और ये आपके लोन में से कटते हैं।",
+    "why": "It is cut from the loan, not added to it"
+  },
+  "insurance/answer1/mr": {
+    "text": "विम्याला {premium} लागतात, आणि ते तुमच्या कर्जातून कापले जातात.",
+    "why": "It is cut from the loan, not added to it"
+  },
+  "insurance/answer3/hi": {
+    "text": "इंश्योरेंस कटने के बाद बैंक में {received} ही पहुँचते हैं।",
+    "why": "Grammar: the amount is plural"
+  },
+  "insurance/answer3/mr": {
+    "text": "विमा कापल्यानंतर बँकेत {received}च पोहोचतात.",
+    "why": "Grammar: the amount is plural"
+  }
+}

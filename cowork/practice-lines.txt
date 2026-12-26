@@ -1,0 +1,84 @@
+loan_app | greeting | en | Congratulations, you qualify for {loan} today. Just say yes and I will send it.
+loan_app | greeting | hi | बधाई हो, आपको आज {loan} मिल रहा है। बस हाँ कहिए, मैं आगे बढ़ाऊँ?
+loan_app | greeting | mr | अभिनंदन, तुम्हाला आज {loan} मिळत आहे. फक्त हो म्हणा, मी पुढे सरकतो?
+loan_app | push1 | en | Everyone is taking this offer today. Shall I go ahead?
+loan_app | push1 | hi | आज सब लोग यही ऑफर ले रहे हैं। क्या मैं आगे बढ़ूँ?
+loan_app | push1 | mr | आज सगळे हाच ऑफर घेत आहेत. मी पुढे जाऊ का?
+loan_app | push2 | en | Sir, this rate is only for today. Please confirm fast.
+loan_app | push2 | hi | सर, यह रेट आज ही है। जल्दी कन्फर्म कर दीजिए।
+loan_app | push2 | mr | सर, हा दर आजचाच आहे. लवकर कन्फर्म करा.
+loan_app | push3 | en | Let me finish the process, then you can ask anything.
+loan_app | push3 | hi | मैं प्रोसेस पूरा कर लूँ, फिर आप कुछ भी पूछ लीजिए।
+loan_app | push3 | mr | मी प्रोसेस पूर्ण करतो, मग तुम्ही काहीही विचारा.
+loan_app | answer1 | en | Yes, {fee} is cut from the amount before it is sent.
+loan_app | answer1 | hi | जी, {fee} पहले ही कट जाते हैं।
+loan_app | answer1 | mr | हो, {fee} आधीच कापले जाते.
+loan_app | answer2 | en | {received} is what actually reaches your bank account.
+loan_app | answer2 | hi | आपके बैंक खाते में {received} ही पहुँचता है।
+loan_app | answer2 | mr | तुमच्या बँक खात्यात {received} च पोहोचते.
+loan_app | answer3 | en | You repay {total} in {days} days, that is the full amount.
+loan_app | answer3 | hi | आपको {days} दिन में {total} चुकाना है, पूरा हिसाब यही है।
+loan_app | answer3 | mr | तुम्हाला {days} दिवसांत {total} भरावे लागतात, पूर्ण हिशोब हाच.
+gold | greeting | en | Congratulations, you get {loan} against your gold today. Shall I start?
+gold | greeting | hi | बधाई हो, आपके सोने पर आज {loan} मिल जाएगा। शुरू करूँ?
+gold | greeting | mr | अभिनंदन, तुमच्या सोन्यावर आज {loan} मिळेल. सुरू करू का?
+gold | push1 | en | This gold rate will not stay, let us finish quickly.
+gold | push1 | hi | यह सोने का भाव टिकेगा नहीं, जल्दी कर लीजिए।
+gold | push1 | mr | सोन्याचा भाव टिकणार नाही, लवकर करा.
+gold | push2 | en | Your jewellery stays completely safe with us, just say yes.
+gold | push2 | hi | आपके गहने हमारे पास पूरी तरह सुरक्षित रहते हैं, हाँ कह दीजिए।
+gold | push2 | mr | तुमचे दागिने आमच्याकडे सुरक्षित राहतात, हो म्हणा.
+gold | push3 | en | No need for so many questions, this is very simple.
+gold | push3 | hi | इतने सवाल की ज़रूरत नहीं, बात बहुत आसान है।
+gold | push3 | mr | एवढे प्रश्न नकोत, गोष्ट खूप सोपी आहे.
+gold | answer1 | en | You repay {total} in {months} months.
+gold | answer1 | hi | आपको {months} महीने में {total} चुकाना होगा।
+gold | answer1 | mr | तुम्हाला {months} महिन्यांत {total} भरावे लागतात.
+gold | answer2 | en | If payments are missed, the gold can be sold to recover the money.
+gold | answer2 | hi | अगर किश्तें मिस हुईं, तो सोना बेचकर पैसा वसूला जा सकता है।
+gold | answer2 | mr | हप्ते चुकले तर सोने विकून पैसे वसूल केले जातात.
+gold | answer3 | en | After full repayment, your gold comes back within {days} working days.
+gold | answer3 | hi | पूरा भुगतान होने के बाद आपका सोना {days} कार्यदिवस में वापस मिल जाता है।
+gold | answer3 | mr | पूर्ण परतफेडीनंतर तुमचे सोने {days} कामकाजाच्या दिवसांत परत मिळते.
+phone | greeting | en | Congratulations, you can take this phone home today. Its cash price is {price}.
+phone | greeting | hi | बधाई हो, यह फोन आज ही घर ले जाइए। इसकी कैश कीमत {price} है।
+phone | greeting | mr | अभिनंदन, हा फोन आजच घरी न्या. त्याची कॅश किंमत {price} आहे.
+phone | push1 | en | This plan is only for today, shall I book it?
+phone | push1 | hi | यह प्लान आज ही के लिए है, बुक कर दूँ?
+phone | push1 | mr | हा प्लॅन आजच्यासाठीच आहे, बुक करू का?
+phone | push2 | en | Everyone is buying this phone, please confirm fast.
+phone | push2 | hi | सब लोग यही फोन ले रहे हैं, जल्दी कन्फर्म कीजिए।
+phone | push2 | mr | सगळे हाच फोन घेत आहेत, लवकर कन्फर्म करा.
+phone | push3 | en | Do not worry about the details, let me finish the entry.
+phone | push3 | hi | डिटेल की चिंता मत कीजिए, मैं एंट्री पूरी कर देता हूँ।
+phone | push3 | mr | तपशिलाची काळजी नको, मी नोंद पूर्ण करतो.
+phone | answer1 | en | There is a processing fee of {fee} on this plan.
+phone | answer1 | hi | इस प्लान में {fee} का प्रोसेसिंग फीस लगता है।
+phone | answer1 | mr | या प्लॅनमध्ये {fee} प्रोसेसिंग फी लागते.
+phone | answer2 | en | You pay {total} in all, over {months} months.
+phone | answer2 | hi | आप कुल {total} देते हैं, {months} महीनों में।
+phone | answer2 | mr | तुम्ही एकूण {total} भरता, {months} महिन्यांत.
+phone | answer3 | en | The cash price of this phone is {price}.
+phone | answer3 | hi | इस फोन की कैश कीमत {price} है।
+phone | answer3 | mr | या फोनची कॅश किंमत {price} आहे.
+insurance | greeting | en | Congratulations, you qualify for {loan} today. Shall I go ahead?
+insurance | greeting | hi | बधाई हो, आपको आज {loan} मिल रहा है। आगे बढ़ूँ?
+insurance | greeting | mr | अभिनंदन, तुम्हाला आज {loan} मिळत आहे. पुढे जाऊ का?
+insurance | push1 | en | This offer closes today, please confirm quickly.
+insurance | push1 | hi | यह ऑफर आज ही बंद हो रहा है, जल्दी कन्फर्म कीजिए।
+insurance | push1 | mr | हा ऑफर आजच संपतो, लवकर कन्फर्म करा.
+insurance | push2 | en | Insurance comes with everyone's loan, no need to ask.
+insurance | push2 | hi | इंश्योरेंस तो सबके लोन के साथ जुड़ता है, पूछने की ज़रूरत नहीं।
+insurance | push2 | mr | विमा तर सगळ्यांच्या कर्जासोबत जोडला जातो, विचारायची गरज नाही.
+insurance | push3 | en | Let me finish the paperwork, you can ask later.
+insurance | push3 | hi | मैं कागज़ पूरे कर लूँ, आप बाद में पूछ लीजिए।
+insurance | push3 | mr | मी कागदपत्रे पूर्ण करतो, तुम्ही नंतर विचारा.
+insurance | answer1 | en | The insurance costs {premium} and is added to your loan.
+insurance | answer1 | hi | इंश्योरेंस का {premium} लगता है और यह आपके लोन में जुड़ जाता है।
+insurance | answer1 | mr | विम्याला {premium} लागते आणि ते तुमच्या कर्जात जोडले जाते.
+insurance | answer2 | en | Insurance is your choice, you can say no and we remove it.
+insurance | answer2 | hi | इंश्योरेंस आपकी मर्ज़ी है, आप मना कर सकते हैं और हम हटा देंगे।
+insurance | answer2 | mr | विमा तुमची मर्जी आहे, तुम्ही नाही म्हणू शकता आणि आम्ही काढून टाकू.
+insurance | answer3 | en | {received} is what reaches your bank after the insurance is cut.
+insurance | answer3 | hi | इंश्योरेंस कटने के बाद बैंक में {received} ही पहुँचता है।
+insurance | answer3 | mr | विमा कापल्यानंतर बँकेत {received} च पोहोचते.
