@@ -9,6 +9,7 @@ import type { SummaryLang } from "@/lib/summary-view";
 import type { walkthrough } from "@/lib/walkthrough";
 import { OpeningCheck } from "../opening";
 import { ToolHeader } from "../tool";
+import { journeyText } from "./journey-text";
 
 type Example = ReturnType<typeof walkthrough>;
 
@@ -18,104 +19,182 @@ export function Journey({ examples }: { examples: Record<SummaryLang, Example> }
   useEffect(() => choose(savedLang()), []);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   return (
-    <div className="tool">
+    <div className="tool journey" lang={lang}>
       <ToolHeader lang={lang} label={loanText[lang].language} disabled={false} onChoose={next => { saveLang(next); choose(next); }} />
-      <Tour key={run + lang} lang={lang} demo={examples[lang]} restart={() => reset(run + 1)} />
+      <Tour key={run} lang={lang} demo={examples[lang]} run={run} restart={() => reset(run + 1)} />
     </div>
   );
 }
 
-function Tour({ lang, demo, restart }: { lang: SummaryLang; demo: Example; restart: () => void }) {
-  const tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
-  const titles = [
-    tr("Will the loan cover your bill?", "क्या लोन से पूरा बिल भर पाएँगे?", "कर्जातून पूर्ण बिल भरता येईल का?"),
-    tr("Back to the first offer", "पहले प्रस्ताव पर लौटें", "पहिल्या ऑफरकडे परत"),
-    tr("Which costs less overall?", "कुल खर्च किसमें कम है?", "एकूण खर्च कुठे कमी आहे?"),
-    tr("Question the agent", "एजेंट से पूछिए", "एजंटला विचारा"),
-    tr("Your comparison", "आपकी तुलना", "तुमची तुलना"),
-  ];
+function Source({ label, text }: { label: string; text: string }) {
+  return (
+    <figure className="tour-source">
+      <figcaption>{label}</figcaption>
+      <blockquote lang="en">
+        {text.split(/((?:Rs\. |₹)\d+(?:,\d+)*)/).map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part)}
+      </blockquote>
+    </figure>
+  );
+}
+
+function Recording({ lang, text }: { lang: SummaryLang; text: ReturnType<typeof journeyText> }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    const player = audio.current;
+    return () => player?.pause();
+  }, []);
+  return (
+    <figure className="tour-recording">
+      <audio ref={audio} controls preload="metadata" aria-label={loanText[lang].listen} src={`/demo/hear/${lang}`}
+        onError={() => fail(true)} onLoadedMetadata={() => fail(false)} />
+      <figcaption className="fine">{text.recorded}</figcaption>
+      {failed && <p role="alert">{loanText[lang].voiceDown}{" "}
+        <button type="button" className="link" onClick={() => { audio.current?.focus(); audio.current?.load(); }}>{text.retryAudio}</button>
+      </p>}
+    </figure>
+  );
+}
+
+function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; run: number; restart: () => void }) {
   const [step, go] = useState(0);
   const [solved, solve] = useState(false);
   const [pick, select] = useState("");
-  const [failed, fail] = useState(false);
   const [question, edit] = useState("");
-  const [asked, ask] = useState<string[]>([]);
-  const t = practiceCallText[lang];
+  const [last, ask] = useState<{ line: string; turn: number }>();
+  const t = journeyText(lang, demo);
+  const current = t.steps[step]!;
+  const call = practiceCallText[lang];
   const agent = practiceFor(lang, { kind: "sample" });
   const title = useRef<HTMLHeadingElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    if (!step && !run) return;
     title.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [step]);
-  const last = asked.at(-1);
-  const sources = agent.asks.filter(item => last && item.find([last]));
-  const done = step === titles.length - 1;
-  const quote = (text: string) => <blockquote lang="en" key={text}><mark>{text}</mark></blockquote>;
+  }, [step, run]);
+  useEffect(() => {
+    // Keep focus on the answer and bring the newly available action into view on a phone.
+    const message = feedback.current;
+    message?.focus();
+    // An expanded agreement or a long typed question can separate these by more than a screen.
+    const action = next.current;
+    if (action && (!message || action.getBoundingClientRect().bottom - message.getBoundingClientRect().top < innerHeight - 80)) {
+      action.scrollIntoView({ block: "nearest" });
+    }
+  }, [solved, pick, last]);
+
+  const done = step === t.steps.length - 1;
   const advance = step === 0 ? solved : step === 2 ? !!pick : step === 3 ? !!last : !done;
+  const sources = agent.asks.filter(item => last && item.find([last.line]));
+  const send = (line: string) => ask({ line, turn: last ? last.turn + 1 : 0 });
   return (
     <main className="site tour" lang={lang}>
-      <div className="tour-index">
-        <span>{loanText[lang].sampleNote}</span>
-        <span>{step + 1} / {titles.length}</span>
+      <div className="tour-bar">
+        <strong>{t.name}</strong>
+        <span>{t.mode}</span>
+        <a href="/demo/loan">{t.live} <span aria-hidden="true">→</span></a>
       </div>
-      <h1 ref={title} tabIndex={-1}>{titles[step]}</h1>
-      {step === 0 && <OpeningCheck lang={lang} onSolved={() => solve(true)} />}
-      {step === 1 && <>
-        {quote(demo.quotes[1]!)}
-        <p className="lead">{demo.description}</p>
-        <audio controls preload="none" aria-label={loanText[lang].listen} src={`/demo/hear/${lang}`} onError={() => fail(true)} />
-        {failed && <p role="alert">{loanText[lang].voiceDown}</p>}
-        <p className="fine">{tr("Recorded with Sarvam Bulbul", "सर्वम बुलबुल की रिकॉर्डिंग", "सर्वम बुलबुलचे ध्वनिमुद्रण")}</p>
-      </>}
-      {(step === 2 || done) && <>
-        <p>{tr("Same amount received. Fixed payments, no other charges.", "दोनों में समान रकम मिलेगी। तय किस्तें, कोई और शुल्क नहीं।", "दोन्हींत तेवढीच रक्कम मिळते. ठरलेले हप्ते, इतर शुल्क नाही.")}</p>
-        <div className="tour-offers">
-          {demo.schedules.map((schedule, i) => {
-            const letter = i ? "B" : "A";
-            return <div key={letter}>
-              {pick ? <><strong>{letter} · {schedule.monthly} = {schedule.paid}</strong><p>{loanText[lang].rows.cost} · {schedule.cost}</p></>
-                : <button className="plain" onClick={() => select(letter)}>{letter} · {schedule.monthly}</button>}
-            </div>;
-          })}
+
+      <div className="tour-intro">
+        <div className="tour-progress">
+          <span id="tour-position">{t.progress(step + 1, t.steps.length)}</span>
+          <div className="steps" aria-hidden="true">
+            {t.steps.map((item, i) => <i key={item.title} data-on={i < step || undefined} data-now={i === step || undefined} />)}
+          </div>
         </div>
-        {pick && <div className="note" role="status">
-          {!done && <p>{tr("You chose", "आपने चुना", "तुम्ही निवडले")} {pick}.</p>}
-          <strong>{demo.conclusion}</strong>
-        </div>}
-        <details><summary>{t.paper}</summary>{demo.quotes.map(quote)}</details>
-      </>}
-      {step === 3 && <>
-        <p className="fine">{t.typeSub}</p>
-        <p className="lead">{agent.greeting}</p>
-        <form className="tour-ask" onSubmit={event => {
-          event.preventDefault();
-          if (question.trim()) { ask([...asked, question.trim()]); edit(""); }
-        }}>
-          <label htmlFor="ask-agent">{t.say}</label>
-          <input id="ask-agent" autoComplete="off" maxLength={300} value={question} onChange={event => edit(event.target.value)} />
-          <button className="primary" disabled={!question.trim()}>{t.send}</button>
-        </form>
-        <div className="tools">{agent.asks.map(item =>
-          <button key={item.id} className="link" onClick={() => ask([...asked, item.example])}>{item.example}</button>
-        )}</div>
-        <div role="status">
-          {last && <><p>{t.you} · {last}</p><strong>{t.lender} · {agent.reply(last, asked.length - 1)}</strong>
-            {sources.map(item => item.paper?.lines.map(quote))}
-          </>}
-        </div>
-      </>}
-      {advance && <button className="primary" onClick={() => go(step + 1)}>{titles[step + 1]} →</button>}
-      {done && <>
-        <a className="primary" download="yaani-example.txt" href={"data:text/plain;charset=utf-8," + encodeURIComponent(demo.report)}>
-          {tr("Download the figures and source lines", "आँकड़े और मूल पंक्तियाँ डाउनलोड करें", "आकडे आणि मूळ ओळी डाउनलोड करा")}
-        </a>
-        <a href="/offers?sample=1">{tr("Practise asking for a better offer", "बेहतर प्रस्ताव माँगने का अभ्यास करें", "चांगली ऑफर मागण्याचा सराव करा")}</a>
-        <a href="/practice">{t.title}</a>
-        <a href="/demo/loan">{tr("Try the full spoken check", "बोलकर पूरी जाँच करें", "बोलून पूर्ण तपासणी करा")}</a>
-      </>}
+        <h1 ref={title} tabIndex={-1} aria-describedby="tour-position">
+          {current.title.split(/(₹[\d,]+)/).map((part, i) => i % 2 ? <span className="tour-amount" key={i}>{part}</span> : part)}
+        </h1>
+        <p className="lead">{current.lead}</p>
+        {step === 1 && <Recording key={lang} lang={lang} text={t} />}
+        {step === 3 && <p className="fine">{call.typeSub}</p>}
+      </div>
+
+      <div className="tour-sheet" onClick={({ target, currentTarget }) => {
+        // On a short phone even “yes” can leave the new lock explanation below the screen.
+        if (step === 0 && !solved && target instanceof Element && target.closest("button")) {
+          requestAnimationFrame(() => currentTarget.scrollIntoView({ block: "nearest" }));
+        }
+      }}>
+        {step === 0 && <>
+          <p className="label">{demo.sources.fee.label}</p>
+          <OpeningCheck lang={lang} onSolved={() => solve(true)} />
+        </>}
+        {step === 1 && <>
+          <Source {...demo.sources.amount} />
+          <Source {...demo.sources.fee} />
+          <strong className="tour-sum">{demo.borrowed} − {demo.fee} = {demo.received}</strong>
+        </>}
+        {(step === 2 || done) && <>
+          {!pick && <p className="label">{t.payments}</p>}
+          {pick && !done && <div className="tour-verdict" tabIndex={-1} ref={feedback} role="status">
+            <p>{t.picked(pick)}</p>
+            <strong>{demo.conclusion}</strong>
+          </div>}
+          <div className="tour-offers">
+            {demo.schedules.map((schedule, i) => {
+              const letter = i ? "B" : "A";
+              return pick ? <div key={letter}>
+                <strong>{letter} · {schedule.monthly} = {schedule.paid}</strong>
+                <p>{loanText[lang].rows.cost}</p>
+                <p>{schedule.cost}</p>
+              </div> : <button key={letter} className="plain" onClick={() => select(letter)}>
+                <span>{letter}</span> {schedule.monthly} <span aria-hidden="true">→</span>
+              </button>;
+            })}
+          </div>
+          <details>
+            <summary>{t.sources}</summary>
+            {Object.values(demo.sources).map(source => <Source key={source.label} {...source} />)}
+          </details>
+        </>}
+        {step === 3 && <>
+          <p className="label">{t.agent}</p>
+          <p className="tour-greeting">{agent.greeting}</p>
+          <div className="tools">{agent.asks.map(item =>
+            <button key={item.id} className="link" onClick={() => send(item.example)}>{item.example}</button>
+          )}</div>
+          <form className="tour-ask" onSubmit={event => {
+            event.preventDefault();
+            if (question.trim()) { send(question.trim()); edit(""); }
+          }}>
+            <label htmlFor="ask-agent">{call.say}</label>
+            <input id="ask-agent" autoComplete="off" maxLength={300} value={question} onChange={event => edit(event.target.value)} />
+            <button className="primary" disabled={!question.trim()}>{call.send}</button>
+          </form>
+          {last && <div className="tour-reply" ref={feedback} tabIndex={-1} role="status">
+            <p>{call.you} · {last.line}</p>
+            <strong>{call.lender} · {agent.reply(last.line, last.turn)}</strong>
+            {sources.map(item => item.paper?.lines.map(text =>
+              <Source key={text} label={item.id === "total" ? demo.sources.repayment.label : demo.sources.fee.label} text={text} />
+            ))}
+            {!sources.length && <p>{call.unsure}</p>}
+          </div>}
+        </>}
+        {advance && <button className="primary tour-next" ref={next} onClick={() => go(step + 1)}>{current.next} <span aria-hidden="true">→</span></button>}
+        {done && <a className="button" download="yaani-example.txt" href={"data:text/plain;charset=utf-8," + encodeURIComponent(demo.report)}>
+          {t.download}
+        </a>}
+      </div>
+
       <footer>
-        <p>{t.made} {tr("For help, ask a person at the lender.", "मदद के लिए ऋणदाता से बात करें।", "मदतीसाठी कर्जदात्याशी बोला.")}</p>
-        <button className="link" onClick={restart}>{tr("Start again", "फिर से शुरू करें", "पुन्हा सुरू करा")}</button>
+        {done && <div className="tour-practice">
+          <a href="/offers?sample=1">{t.negotiate}</a>
+          <a href="/practice">{call.title}</a>
+        </div>}
+        <div className="tour-actions">
+          <div>
+            <a href="/film">{t.film}</a>
+            <a href="/benchmarks">{t.evidence}</a>
+          </div>
+          <div>
+            {step > 1 && <button className="link" onClick={() => go(step - 1)}><span aria-hidden="true">←</span> {t.back}</button>}
+            <button className="link" onClick={restart}>{t.restart}</button>
+          </div>
+        </div>
+        <p>{call.made} {t.help}</p>
       </footer>
     </main>
   );
