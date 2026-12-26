@@ -29,7 +29,7 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 - Mayura puts summaries into eight more Indian languages, and Sarvam Translate into Assamese, Maithili and Urdu.
 - A Cowork agent, run by our own code on Sarvam Managed Agents, makes up answers to trick a question. Yaani grades them, and we [publish what got through](EVIDENCE.md).
 - Cowork also drafted 84 lines for four typed practice offers. We [checked them all and changed 18](../cowork/README.md), and code sets every figure.
-- Content Studio dubbed the 40-second homepage guide into Hindi, through its [dubbing API](../scripts/dub-guide.mjs). Its Marathi said 56,400 instead of 46,400, so we [re-recorded that](../dubbing/README.md).
+- We used the [Content Studio dubbing API](../scripts/dub-guide.mjs) to turn the [English guide](https://yaani.angarkar.tech/guide-en.mp4) into a [40-second Hindi version](https://yaani.angarkar.tech/guide-hi.mp4). We replaced one unclear Hindi line with Bulbul. The Marathi dub said 56,400 instead of 46,400, so we [re-recorded that track](../dubbing/README.md).
 - Voice Agents plays a pushy loan agent in a one-minute practice call. It worked in one real Hindi call, and opened on the public site on 26 December with five calls in all.
 - An embedded check gives the host a single-use token for server verification. Standalone practice never issues a token.
 

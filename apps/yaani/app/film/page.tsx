@@ -25,8 +25,16 @@ export default function Film() {
           <summary>Read the English transcript</summary>
           {cues.map(cue => <p key={cue}>{cue.split("\n").slice(1).join(" ")}</p>)}
         </details>
-        <p className="fine">Recorded on 27 December 2026. Sarvam Content Studio dubbed the opening guide. The agent follows a typed script. The grading figures show saved tests at recording time. <a href="/benchmarks">See current results</a>.</p>
-        <a className="button" href="/offers?sample=1">Try both fictional offers</a>
+        <div className="actions">
+          <a className="button" href="/demo/loan">Try the loan by voice or text</a>
+          <a className="button second" href="/offers?sample=1">Compare both offers</a>
+        </div>
+        <p className="fine">
+          Compare the <a href="/guide-en.mp4">English original</a> with the <a href="/guide-hi.mp4">Hindi dub</a> in the first 40 seconds.
+          Sarvam Content Studio dubbed the guide. We recorded one Hindi line again with Bulbul.{" "}
+          <a href="https://github.com/ArnavBallinCode/yaani/tree/main/dubbing">See the subtitles and how we checked the amounts</a>.
+        </p>
+        <p className="fine">Recorded on 27 December 2026. The agent follows a typed script. The grading figures show saved tests at recording time. <a href="/benchmarks">See current results</a>.</p>
       </main>
     </div>
   );

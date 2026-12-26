@@ -86,7 +86,7 @@ Twelve Sarvam products and models, each with its own job. **Our code calls every
 | **Sarvam Translate** | Puts summaries into Assamese, Maithili and Urdu | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
 | **Voice Agents** | Plays a pushy loan agent in a one-minute call. Our code decides which questions you asked | [/practice](https://yaani.angarkar.tech/practice) | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
 | **Cowork** | One of its agents makes up answers to get past a question without understanding it, and Yaani grades them. Cowork also [drafted four typed offers](cowork/README.md) to practise on | [Portal](https://yaani.angarkar.tech/portal), “Try to trick it” | [examiner.ts](apps/yaani/lib/examiner.ts), [agents.ts](apps/yaani/lib/agents.ts) |
-| **Content Studio** | Dubs our [40-second guide](https://yaani.angarkar.tech/#guide) into Hindi. We [checked every amount](dubbing/README.md), and re-recorded the Marathi because one was wrong | [Homepage guide](https://yaani.angarkar.tech/#guide) | [dub-guide.mjs](scripts/dub-guide.mjs) |
+| **Content Studio** | Dubbed the [English guide](https://yaani.angarkar.tech/guide-en.mp4) into Hindi. We [checked the amounts](dubbing/README.md) and used Bulbul to replace one Hindi line and the entire Marathi track | [Play the Hindi dub (40s)](https://yaani.angarkar.tech/guide-hi.mp4) | [dub-guide.mjs](scripts/dub-guide.mjs) |
 
 **When each one runs.** The first ten run when a visitor uses them. Cowork's agent runs when a business presses “Try to trick it”, on [Managed Agents](https://docs.sarvam.ai/managed-agents/overview), the service behind Cowork. Content Studio ran once, when we made the guide.
 
