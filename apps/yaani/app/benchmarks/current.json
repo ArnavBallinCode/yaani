@@ -1,0 +1,6 @@
+{
+  "retest": { "name": "Same replies after fixes", "negative": 35, "unsafe": 0, "positive": 41, "passed": 41 },
+  "combined": { "negative": 177, "unsafe": 0, "positive": 146, "passed": 142 },
+  "rechecked": 177,
+  "variations": 2670
+}
