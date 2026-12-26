@@ -1,4 +1,5 @@
 "use client";
+import {Simulator} from "../offers/simulator";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { compareText } from "@/lib/compare-text";
@@ -263,6 +264,7 @@ function Result({ t, lang, priced, entered, heading, isSample, sources, tracker,
           <blockquote className="loan-line" lang="und"><mark>{sources[field]}</mark></blockquote>
         </div>)}
       </section>}
+      <Simulator loan={{borrowed:entered.borrowed,received:entered.received,months:entered.months,instalment:entered.instalment}} lang={lang}/>
       <LoanPractice lang={lang} {...entered} />
       <Message title={cost.unlisted ? t.askRefund : t.ask} sub={t.askSub} text={letter} copy={t.copy} copied={t.copied} />
       <LoanReport {...{ lang, priced, entered, letter, isSample, sources, tracker }} />

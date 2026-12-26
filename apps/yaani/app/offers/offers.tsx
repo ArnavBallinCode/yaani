@@ -1,4 +1,5 @@
 "use client";
+import {Simulator} from "../offers/simulator";
 import { useEffect, useState, useRef } from "react";
 import { extractLoan } from "@/lib/loan-extract";
 import { readLoanInput } from "@/lib/loan-input";
@@ -224,7 +225,8 @@ export function Offers() {
                         </mark>
                       </div>
                     ))}
-                  </article>
+                  <Simulator loan={o} lang={lang}/>
+      </article>
                 );
               })}
             </div>
