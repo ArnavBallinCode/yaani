@@ -2,13 +2,13 @@
 import type { LoanProblem } from "@yaani/core";
 import type { SummaryLang } from "./summary-view";
 
-const rupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+const rupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 export const money = (value: number) => `₹${rupees.format(value)}`;
 
 const en = {
   language: "Language",
   title: "What is this loan really costing you?",
-  lead: "Six numbers from your messages and papers. Yaani works out the true yearly rate, then writes the letter to send.",
+  lead: "Type four numbers or start with your loan paper. Yaani works out the true yearly rate, then writes the letter to send.",
   sample: "Try a made-up example",
   sampleNote: "This is a made-up loan.",
   fields: {
@@ -55,7 +55,7 @@ const en = {
   nextSub: "For lenders covered by RBI's Ombudsman, you can complain free if there's no proper reply after 30 days. Do it within the next 90 days.",
   portal: "RBI complaint portal",
   help: "RBI's helpline is 14448. It can guide you, but it doesn't take complaints.",
-  checked: "Worked out by code from the numbers you typed, for equal monthly instalments. The date of the first instalment can change the rate a little. This is not legal advice.",
+  checked: "Worked out by code from the numbers you provided, for equal monthly instalments. The date of the first instalment can change the rate a little. This is not legal advice.",
   privacy: "Your numbers go to Yaani's server to be worked out. They aren't kept.",
   problems: {
     received_more: "More money reached you than the loan amount. Check those two numbers.",
@@ -68,7 +68,7 @@ export type LoanText = typeof en;
 const hi: LoanText = {
   language: "भाषा",
   title: "ये लोन असल में कितने का पड़ रहा है?",
-  lead: "अपने मैसेज और काग़ज़ से छह नंबर भरिए। Yaani असली सालाना दर निकालेगी और भेजने के लिए चिट्ठी लिख देगी।",
+  lead: "चार नंबर भरिए या लोन के काग़ज़ से शुरू कीजिए। Yaani असली सालाना दर निकालेगी और भेजने के लिए चिट्ठी लिख देगी।",
   sample: "एक बनाया हुआ उदाहरण देखिए",
   sampleNote: "ये लोन असली नहीं है।",
   fields: {
@@ -127,7 +127,7 @@ const hi: LoanText = {
 const mr: LoanText = {
   language: "भाषा",
   title: "हे कर्ज खरं तर कितीला पडतंय?",
-  lead: "तुमच्या मेसेज आणि कागदांमधले सहा आकडे भरा. Yaani खरा वार्षिक दर काढेल आणि पाठवायचं पत्र लिहून देईल.",
+  lead: "चार आकडे भरा किंवा कर्जाच्या कागदापासून सुरुवात करा. Yaani खरा वार्षिक दर काढेल आणि पाठवायचं पत्र लिहून देईल.",
   sample: "एक बनवलेलं उदाहरण पाहा",
   sampleNote: "हे कर्ज खरं नाही.",
   fields: {

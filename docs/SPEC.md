@@ -339,7 +339,13 @@ The page is `/compare`. Photos are made smaller in the browser, which also drops
 
 ### What a loan really costs
 
-`/loan` takes the loan amount, what reached the bank, the monthly instalment and the number of instalments, plus the rate they were told and the fees in the Key Facts Statement (KFS) if they have them. No model is used. `loanCost` in `packages/core` does the sums and code writes every sentence.
+`/loan` takes the loan amount, what reached the bank, the monthly instalment and the number of instalments, plus the rate they were told and the fees in the Key Facts Statement (KFS) if they have them. The calculator uses no model. `loanCost` in `packages/core` does the sums and code writes every sentence.
+
+A person can type the figures, paste loan terms or upload photos or PDFs via `/api/v1/paper`. The paper and result screens in `/compare` can open the calculator with a copy of the paper in memory. Going back restores the comparison. The handoff uses neither the URL nor browser storage.
+
+- `extractLoan` reads labelled lines in the browser. It leaves conflicting or missing figures blank and never fills the quoted rate or KFS fee total. Document users must check the figures, including the actual bank credit, before calculating. Editing the paper resets the figures and confirmation. Only matching source lines appear beside the figures and in the report.
+- Optional practice uses the person's own numbers and typed answers. It creates no token or receipt and never blocks the letter.
+- A person may download a text report with the figures, supporting lines, costs, letter and an optional follow-up status and date. Follow-up details stay in memory until they leave or change the figures. No reminders are sent.
 
 - The yearly rate is the monthly rate at which the instalments are worth exactly what reached the person, times twelve. Every charge is counted, as in the APR that RBI's KFS rule asks lenders to show.
 - The instalment is compared with the one that the told rate gives on what is still owed. It is called a flat rate only when it matches interest on the full loan for the whole time.

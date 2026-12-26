@@ -45,9 +45,6 @@ export const reportText = {
   },
 };
 
-// Preserve paise in the inputs. The calculator rounds only the results to whole rupees.
-const amount = (value: number) => `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 20 })}`;
-
 export function loanReport({ lang, entered, priced, letter, isSample, sources }: ReportData, follow = initialFollowUp): string {
   const t = loanText[lang];
   const r = reportText[lang];
@@ -56,7 +53,7 @@ export function loanReport({ lang, entered, priced, letter, isSample, sources }:
     const value = entered[field];
     const label = t.fields[field][0];
     if (value === null) return `${label} — ${r.missing}`;
-    const shown = field === "months" ? value : field === "told" ? `${value}%` : amount(value);
+    const shown = field === "months" ? value : field === "told" ? `${value}%` : money(value);
     const row = `${label} — ${shown}`;
     if (isSample) return row;
     if (field !== "told" && field !== "listed") {

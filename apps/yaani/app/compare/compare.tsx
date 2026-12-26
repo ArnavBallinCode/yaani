@@ -4,11 +4,12 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "reac
 import { compareText, SAMPLE_PAPER, SAMPLE_TOLD, type CompareText } from "@/lib/compare-text";
 import { MAX_TOLD, type Compared, type Comparison } from "@/lib/compare-view";
 import { savedLang, saveLang } from "@/lib/saved-lang";
-import { shrink } from "@/lib/shrink";
+import { paperText, readPage } from "@/lib/loan-paper";
 import type { SummaryLang } from "@/lib/summary-view";
 import { errorText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
 import type { ErrorCode } from "@/lib/view";
+import { LoanCostPage } from "../loan/loan";
 import { ListenButton, Message, ToolHeader, useReader } from "../tool";
 import { Mic } from "../widget/ask";
 import { useRecorder } from "../widget/use-voice";
@@ -28,6 +29,7 @@ const join = (before: string, more: string, by: string) => [before.trim(), more.
 export function Compare() {
   const [lang, setLang] = useState<SummaryLang>("en");
   const [told, setTold] = useState("");
+  const [loan, setLoan] = useState(false);
   const [paper, setPaper] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
   const [notice, setNotice] = useState<{ place: Place; code: ErrorCode } | null>(null);
@@ -41,7 +43,7 @@ export function Compare() {
   const isSample = paper === SAMPLE_PAPER;
 
   useEffect(() => { setLang(savedLang()); }, []);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { if (!loan) document.documentElement.lang = lang; }, [lang, loan]);
   useEffect(() => { if (result) heading.current?.focus(); }, [result]);
 
   const hear = useCallback(async (audio: Blob) => {
@@ -65,8 +67,7 @@ export function Compare() {
     setNotice(null);
     // One at a time, so that the pages stay in order.
     for (const file of files) {
-      const page = await shrink(file);
-      const reply = page.size > 4_000_000 ? { error: "bad_file" as const } : await post<{ text: string }>("/api/v1/paper", page);
+      const reply = await readPage(file);
       if (failed(reply)) {
         setNotice({ place: "paper", code: reply.error });
         break;
@@ -102,6 +103,14 @@ export function Compare() {
     requestAnimationFrame(() => first.current?.focus());
   }
 
+  if (loan) return <LoanCostPage initialPaper={paper} initialLang={lang} onBack={() => {
+    setLoan(false);
+    requestAnimationFrame(() => (result ? heading : first).current?.focus());
+  }} />;
+
+  const openLoan = !isSample && paper.trim() && (
+    <button className="link" disabled={!isReady || !!busy || recorder.recording} onClick={() => { recorder.stop(false); setLoan(true); }}>{paperText[lang].open}</button>
+  );
   const problem = (place: Place) => notice?.place === place && <p className="note" role="alert">{t.errors[notice.code] ?? errorText[lang][notice.code]}</p>;
   return (
     <div className="tool" lang={lang}>
@@ -109,7 +118,10 @@ export function Compare() {
 
       <main className="site">
         {result ? (
-          <Results key={lang} t={t} lang={lang} result={result} heading={heading} onEdit={edit} isSample={isSample} />
+          <>
+            <Results key={lang} t={t} lang={lang} result={result} heading={heading} onEdit={edit} isSample={isSample} />
+            {openLoan}
+          </>
         ) : busy === "comparing" ? (
           <section className="waiting" role="status">
             <h1>{t.comparing}</h1>
@@ -140,6 +152,7 @@ export function Compare() {
                 </label>
                 <p className="fine">{isSample ? t.sampleNote : t.cover}</p>
                 {problem("paper")}
+                {openLoan}
               </section>
             </div>
             <button className="primary go" disabled={!isReady || busy !== null || recorder.recording || told.trim().length < 2 || paper.trim().length < 2} onClick={() => void check(lang, told, paper)}>{t.compare}</button>
