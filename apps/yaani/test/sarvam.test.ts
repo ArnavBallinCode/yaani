@@ -1,18 +1,116 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { POST as speak } from "@/app/api/v1/summary/speech/route";
+import { deps } from "@/lib/http";
 import { createSarvam } from "@/lib/sarvam";
+import { line } from "@/lib/summary";
 
 const answers = Object.fromEntries(["yes", "no", "reason_match"].map((label) => [label, { noul: 0.5 }]));
 function fake(...statuses: (number | [number, string])[]) {
-  const sent: { url: string; body: unknown }[] = [];
+  const sent: { url: string; body: unknown; key: string | null }[] = [];
   const send = (async (url: string, init: RequestInit) => {
-    sent.push({ url, body: init.body });
+    sent.push({ url, body: init.body, key: new Headers(init.headers).get("api-subscription-key") });
     const next = statuses.shift() ?? 200;
     const [status, body] = Array.isArray(next) ? next : [next, JSON.stringify({ answers, transcript: " hello " })];
     return new Response(body, { status });
   }) as unknown as typeof fetch;
-  return { sent, sarvam: createSarvam({ key: "k", fetch: send, wait: async () => {} }) };
+  return { sent, send, sarvam: createSarvam({ key: "k", fetch: send, wait: async () => {} }) };
 }
 const input = { question: "Q", answer: "A", rubric: "R" };
+
+test("a 402 switches the rest of this request to backup and the next request starts on primary", async () => {
+  const { sent, send } = fake(402, 200, 200, 200);
+  vi.stubEnv("SARVAM_API_KEY", "primary");
+  vi.stubEnv("SARVAM_API_KEY_SECONDARY", "backup");
+  vi.stubGlobal("fetch", send);
+  try {
+    const { sarvam } = deps();
+    expect(await sarvam.judge(input)).toEqual({ yes: 0.5, no: 0.5, reason_match: 0.5 });
+    await sarvam.judge(input);
+    await deps().sarvam.judge(input);
+    expect(sent.map(r => r.key)).toEqual(["primary", "backup", "backup", "primary"]);
+    expect(sent[1]?.body).toBe(sent[0]?.body);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
+test.each(["", "  ", "k", " k ", "backup"])("no loop when both balances are empty or the backup is unusable (%j)", async secondaryKey => {
+  const { sent, send } = fake(402, 402);
+  await expect(createSarvam({ key: "k", secondaryKey, fetch: send }).judge(input)).rejects.toMatchObject({ code: "no_credits" });
+  expect(sent.map(r => r.key)).toEqual(secondaryKey === "backup" ? ["k", "backup"] : ["k"]);
+});
+
+test("rate limits, server errors and authorization failures never switch accounts", async () => {
+  const { sent, send } = fake(429, 503, 403, 401, [429, "seat_budget_exhausted_error"]);
+  const sarvam = createSarvam({ key: "k", secondaryKey: "backup", fetch: send, wait: async () => {} });
+  for (const code of ["wrong_key", "wrong_key", "busy"]) await expect(sarvam.judge(input)).rejects.toMatchObject({ code });
+  expect(sent.map(r => r.key)).toEqual(["k", "k", "k", "k", "k"]);
+});
+
+test("a timeout never sends a possibly accepted operation to the other account", async () => {
+  const send = vi.fn<typeof fetch>().mockRejectedValue(new DOMException("timeout", "TimeoutError"));
+  await expect(createSarvam({ key: "k", secondaryKey: "backup", fetch: send }).judge(input)).rejects.toMatchObject({ code: "timeout" });
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("signed speech still plays on backup and returns the usual failure when both balances are empty", async () => {
+  const { sent, send } = fake(402, [200, '{"audios":["AQID"]}'], 402, 402);
+  vi.stubEnv("SARVAM_API_KEY", "primary");
+  vi.stubEnv("SARVAM_API_KEY_SECONDARY", "backup");
+  vi.stubGlobal("fetch", send);
+  try {
+    const body = JSON.stringify({ lang: "en", ...line("en", "Fee", "A fee applies.") });
+    const play = () => speak(new Request("https://yaani.test/api/v1/summary/speech", { method: "POST", body }));
+    const audio = await play();
+    expect(audio.headers.get("content-type")).toBe("audio/mpeg");
+    expect(new Uint8Array(await audio.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    const error = await play();
+    expect(error.status).toBe(503);
+    expect(await error.json()).toEqual({ error: "voice_unavailable" });
+    expect(sent.map(r => r.key)).toEqual(["primary", "backup", "primary", "backup"]);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
+test("parallel speech requests each replay their own upload on a 402", async () => {
+  const { sent, send } = fake(402, 402);
+  const sarvam = createSarvam({ key: "k", secondaryKey: "backup", fetch: send });
+  expect(await sarvam.transcribe(new Blob(["a"]), "hi")).toEqual({ original: "hello", english: "hello" });
+  expect(sent.map(r => r.key)).toEqual(["k", "k", "backup", "backup"]);
+  for (const mode of ["transcribe", "translate"]) {
+    const forms = sent.map(r => r.body as FormData).filter(f => f.get("mode") === mode);
+    expect(forms).toHaveLength(2);
+    expect(forms[1]).not.toBe(forms[0]);
+    expect(await (forms[1]!.get("file") as Blob).text()).toBe("a");
+  }
+});
+
+test("a document submitted on backup stays on that account for status and results", async () => {
+  const { sent, send } = fake(402, [200, '{"job_id":"a"}'], [200, '{"status":"completed"}'], [200, '{"documents":[]}']);
+  const sarvam = createSarvam({ key: "k", secondaryKey: "backup", fetch: send, wait: async () => {} });
+  expect(await sarvam.read(new Blob(["x"]), "paper.jpg")).toBe("");
+  expect(sent.map(r => r.key)).toEqual(["k", "backup", "backup", "backup"]);
+});
+
+test("a credit error while polling never sends the job ID to another account", async () => {
+  const { sent, send } = fake([200, '{"job_id":"a"}'], 402);
+  const sarvam = createSarvam({ key: "k", secondaryKey: "backup", fetch: send, wait: async () => {} });
+  await expect(sarvam.read(new Blob(["x"]), "paper.jpg")).rejects.toMatchObject({ code: "no_credits" });
+  expect(sent.map(r => r.key)).toEqual(["k", "k"]);
+});
+
+test("a switch during a pending upload leaves its status and results with the original account", async () => {
+  const { sent, send } = fake([200, '{"job_id":"a"}'], 402, 200, [200, '{"status":"completed"}'], [200, '{"documents":[]}']);
+  const sarvam = createSarvam({
+    key: "k", secondaryKey: "backup", fetch: send,
+    wait: async () => { await sarvam.judge(input); },
+  });
+  await sarvam.read(new Blob(["x"]), "paper.jpg");
+  expect(sent.map(r => r.key)).toEqual(["k", "k", "backup", "k", "k"]);
+});
 
 test("a busy or broken server is tried again, up to three times", async () => {
   const ok = fake(503, 429);
