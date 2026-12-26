@@ -119,7 +119,7 @@ The table names twelve products and models. The event groups Mayura and Sarvam T
 | **Bulbul** | Reads explanations, questions and summaries aloud | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [service.ts](apps/yaani/lib/service.ts) |
 | **Sarvam Prism** | Judges whether your own words show that you understood, and whether an explanation matches its line | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [engine.ts](apps/yaani/lib/engine.ts) |
 | **Sarvam 105B** | Picks the lines that cost money, and answers "why?" from the terms | [/read](https://yaani.angarkar.tech/read) | [summary.ts](apps/yaani/lib/summary.ts) |
-| **Document AI** | Reads terms from a photo or a scan | [/compare](https://yaani.angarkar.tech/compare) | [paper.ts](apps/yaani/lib/paper.ts) |
+| **Document AI** | Reads terms from a photo or a scan | [Try a fictional scan](https://yaani.angarkar.tech/read?sample=scan) · [What we checked](docs/READER-CHECK.md) | [paper.ts](apps/yaani/lib/paper.ts) |
 | **Dictate** | Tidies a longer spoken account of what the seller promised | [/compare](https://yaani.angarkar.tech/compare) | [compare.ts](apps/yaani/lib/compare.ts) |
 | **Token Factory** | Runs Gemma as a second reader before Yaani says that a promise isn't in the paper | [/compare](https://yaani.angarkar.tech/compare) | [compare.ts](apps/yaani/lib/compare.ts) |
 | **Mayura** | Puts summaries into Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
