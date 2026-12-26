@@ -478,7 +478,7 @@ A question goes in the same box as an answer. The grader tells them apart (`read
 - It highlights the quote on the page itself. If the page has changed, it shows the quote in the panel.
 - It escapes page text before showing it, and treats it as data, never as instructions.
 - Test the microphone in the side panel early. If Chrome blocks the permission prompt there, ask for it on a separate extension page. Typing always works.
-- The README explains how to load it from the repo. Chrome Web Store [review](https://developer.chrome.com/docs/webstore/review-process) usually takes a few days and can take weeks, so do not depend on a listing.
+- [The developer guide](DEVELOPERS.md#use-it-on-any-other-site) explains how to load it from the repo. Chrome Web Store [review](https://developer.chrome.com/docs/webstore/review-process) usually takes a few days and can take weeks, so do not depend on a listing.
 
 Test ten varied real pages on 28 December. If more than two give a wrong or misleading point, leave it out of the submission.
 
