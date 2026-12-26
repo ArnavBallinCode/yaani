@@ -24,6 +24,7 @@ NODE_PATH="$driver/node_modules" node scripts/check-phone.cjs 3000
 | Page | What passed |
 | --- | --- |
 | Home | An acknowledgement and a wrong guess kept Agree locked. A different loan appeared. Only the right amount opened the sample. |
+| Listen | Played A and B by keyboard. Starting B paused A. All three pairs revealed the saved results. When audio was blocked, the Marathi scripts and answers still worked. |
 | Practice | Simulated microphone denial offered typing. After disconnecting the loaded page, three typed questions produced three cited answers. With calls marked closed, typing was still available. |
 | Compare | Chrome recorded synthetic audio. A simulated service error offered typing. The comparison button became usable after entering text. |
 | Cancel | The WhatsApp link contained the complete visible draft and source quote with no addressee. The test never opened WhatsApp. |

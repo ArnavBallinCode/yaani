@@ -71,6 +71,7 @@ export default async function Home() {
       <section id="evidence">
         <h2>{t.evidence}</h2>
         <p>{t.evidenceSub}</p>
+        <a href="/listen">{t.listen} <Arrow /></a>
         <a href="/benchmarks">{t.results} <Arrow /></a>
       </section>
     </div>

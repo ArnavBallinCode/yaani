@@ -33,7 +33,7 @@ test("each public clip has its original words, bytes, waveform and saved decisio
           lang, question: round.question, text: clip.text, kind: clip.kind,
         });
         const original = firstRun.find(row => row.id === id && row.condition === "clean")!;
-        expect(original.recovery ?? original).toMatchObject({ fileHash, accepted: false });
+        expect(original.recovery ?? original).toMatchObject({ fileHash, accepted: false, verdict: clip.first });
         expect(replay.find(row => row.id === id)).toMatchObject({
           fileHash, batch: "retest", verdict: clip.verdict, result: clip.passed ? "verified" : "locked",
         });

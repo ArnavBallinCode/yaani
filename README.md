@@ -229,6 +229,8 @@ Every company in these pictures is made up.
 
 Code writes this table, and a test fails when it stops being true. [See every failure, and what we haven't measured yet](docs/EVIDENCE.md).
 
+[**Judge two spoken replies yourself →**](https://yaani.angarkar.tech/listen) Listen or read in English, Hindi or Marathi. Compare your choice with two saved runs on the same synthetic voices. The last pair includes a correct answer Yaani missed.
+
 **How well does it handle new wording?** This is our weakest part. No wrong or uncertain answer got through in these tests, but many right ones are still asked to say it again.
 
 | Test | Right answers accepted | Others accepted |

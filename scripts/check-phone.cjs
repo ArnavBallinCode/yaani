@@ -84,6 +84,30 @@ async function check(browser, width) {
   const guideTop = await page.locator("#guide-title").evaluate(title => title.getBoundingClientRect().top);
   assert(guideTop >= 0 && guideTop < 300, "The widget pushed the guide away from its bookmark");
 
+  await page.locator('a[href="/listen"]').first().click();
+  await button("Play reply A").press("Enter");
+  await page.waitForFunction(() => document.querySelector("audio").currentTime > 0);
+  await button("Play reply B").press("Enter");
+  await page.waitForFunction(() => {
+    const [a, b] = document.querySelectorAll("audio");
+    return a.paused && b.currentTime > 0;
+  });
+  for (const choice of ["Only B", "Neither", "Both"]) {
+    await button(choice).press("Enter");
+    await page.locator("#outcome").filter({ hasText: "You got it." }).waitFor();
+    await fits();
+    if (choice !== "Both") await button("Next pair →").click();
+  }
+  await page.getByText("Missed a correct answer", { exact: true }).waitFor();
+  await button("Start again").click();
+  await page.route("**/replies/**", route => route.abort());
+  await page.locator("button[lang=mr]").click();
+  await page.locator("figure button").first().click();
+  await page.locator('figure [role="status"]').waitFor();
+  await page.locator("fieldset button").first().click();
+  await page.locator("#outcome").waitFor();
+  await fits();
+
   await page.addInitScript(() => {
     if (location.pathname === "/practice") {
       navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("Denied", "NotAllowedError"); };
@@ -141,7 +165,7 @@ async function check(browser, width) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: "chrome", args: ["--use-fake-device-for-media-stream"] });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--mute-audio", "--use-fake-device-for-media-stream"] });
   try {
     for (const width of [360, 1280]) await check(browser, width);
   } finally {
