@@ -6,7 +6,7 @@ You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only �
 
 **Yaani keeps that button locked until you understand.** It explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it asks a real question, and you answer in your own words. "Yes, I understood" doesn't open it.
 
-**[Try it live](https://yaani.angarkar.tech)** · **[Watch the film (1:22)](https://yaani.angarkar.tech/#film)** · **[Talk to it about a sample loan](https://yaani.angarkar.tech/demo/loan)**
+**[Try it live](https://yaani.angarkar.tech)** · **[See how it works (0:40)](https://yaani.angarkar.tech/#guide)** · **[Watch the film (1:22)](https://yaani.angarkar.tech/#film)** · **[Talk to it about a sample loan](https://yaani.angarkar.tech/demo/loan)**
 
 | Locked | You know what reaches your bank |
 |---|---|
@@ -50,7 +50,7 @@ The helper is one page of the agreement. It folds into a paper plane to reach a 
 
 <a href="https://www.sarvam.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-white.svg"><img src="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-black.svg" width="190" alt="Sarvam"></picture></a>
 
-Eleven Sarvam products and models, each with its own job. **Nine run on the live site:**
+Twelve Sarvam products and models, each with its own job. **Nine run on the live site:**
 
 | Product | Its job in Yaani | See it | Code |
 |---|---|---|---|
@@ -64,11 +64,12 @@ Eleven Sarvam products and models, each with its own job. **Nine run on the live
 | **Mayura** | Puts summaries into Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
 | **Sarvam Translate** | Puts summaries into Assamese, Maithili and Urdu | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
 
-**Two more help people practise:**
+**Three more, used differently:**
 
 | Product | Its job in Yaani | State | Code |
 |---|---|---|---|
 | **Cowork** | Drafted what the pushy agent says in four typed offers on [/practice](https://yaani.angarkar.tech/practice). We [checked all 84 lines and changed 18](cowork/README.md) | Live. It worked before the build, so the site doesn't call it | [cowork-lines.mjs](scripts/cowork-lines.mjs) |
+| **Content Studio** | Dubbed the voice of the [40-second guide](https://yaani.angarkar.tech/#guide) into Hindi. We [checked every amount](dubbing/README.md), and re-recorded the Marathi because one was wrong | Live. It worked before the build, so the site doesn't call it | [guide.ts](apps/yaani/lib/guide.ts) |
 | **Voice Agents** | Plays the pushy loan agent in a one-minute call. Our code decides which questions you asked | Worked in one real Hindi call. Not switched on for the public site yet | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
 
 On [/compare](https://yaani.angarkar.tech/compare), six of them work on one question: is what you were told really in the paper?
@@ -134,7 +135,7 @@ Every company in these pictures is made up.
 
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | 1,361 pass |
+| Automated tests, run before every deploy | 1,368 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |

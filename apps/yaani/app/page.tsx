@@ -1,3 +1,4 @@
+import { guideText } from "@/lib/guide";
 import { homeText } from "@/lib/home-text";
 import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
 import { siteLang } from "@/lib/site-lang";
@@ -21,6 +22,7 @@ const DEMOS = [["loan", "Udaan Sample Finance"], ["gym", "Dumroo Sample Fitness"
 export default async function Home() {
   const { lang, isChosen } = await siteLang();
   const t = homeText[lang];
+  const guide = guideText[lang];
   const menu = menuText[lang];
   const tools = (names: readonly ToolName[]) => (
     <ul>{names.map((name) => <li key={name}><a href={`/${name}`}>{menu.tools[name][0]}</a><p>{menu.tools[name][1]}</p></li>)}</ul>
@@ -40,7 +42,7 @@ export default async function Home() {
             <p className="lead">{t.lead}</p>
           </div>
           <OpeningCheck lang={lang} />
-          <div className="actions"><a className="button" href="/demo/loan">{t.voice}</a><a className="button second" href="#film">{t.watch}</a></div>
+          <div className="actions"><a className="button" href="/demo/loan">{t.voice}</a>{lang === "en" ? <a className="button second" href="#film">{t.watch}</a> : <a className="button second" href="#guide">{guide.watch}</a>}</div>
         </section>
       </div>
 
@@ -53,6 +55,21 @@ export default async function Home() {
           </div>
           <LiveWidget title={t.widget} lang={lang} />
         </div>
+      </section>
+
+      <section className="site film guide" id="guide" aria-labelledby="guide-title">
+        <div>
+          <h2 id="guide-title">{guide.title}</h2>
+          <p className="sub">{guide.sub}</p>
+          <details>
+            <summary>{guide.read}</summary>
+            {guide.lines.map((line) => <p key={line}>{line}</p>)}
+            <p>{guide.voices}</p>
+          </details>
+        </div>
+        <video key={lang} aria-labelledby="guide-title" controls playsInline preload="none" width="864" height="1080" poster={`/guide-${lang}.jpg`} src={`/guide-${lang}.mp4`}>
+          <track kind="captions" src={`/guide/${lang}`} srcLang={lang} label={guide.captions} />
+        </video>
       </section>
 
       <section className="site film" id="film" aria-labelledby="film-title">
