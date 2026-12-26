@@ -1,0 +1,14 @@
+.benchmarks blockquote { margin-top: 6px; font-size: 21px; line-height: 1.55; }
+.benchmarks .challenge { display: grid; gap: 12px; }
+.benchmarks .challenge label { padding: 0; font-size: 21px; line-height: 1.28; }
+.benchmarks .examples, .benchmarks .entry { display: flex; flex-wrap: wrap; gap: 8px; }
+.benchmarks .examples button { color: var(--pen); background: var(--desk); border: 0; border-radius: 8px; padding: 8px 12px; min-height: 44px; }
+.benchmarks .examples button:hover { text-decoration: underline; }
+.benchmarks .entry input { min-width: 0; flex: 1 1 260px; height: 56px; border: 1px solid var(--soft); border-radius: 12px; padding: 12px; }
+.benchmarks .entry button { flex: 1 1 auto; justify-content: center; }
+.benchmarks button:disabled { opacity: .6; cursor: default; }
+.benchmarks .challenge [role=status]:not(:empty) { border-left: 3px solid var(--ink); padding-left: 14px; font-weight: 600; }
+.benchmarks table { border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.benchmarks th, .benchmarks td { padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.benchmarks th:first-child { text-align: left; }
+.benchmarks thead { background: var(--desk); }
