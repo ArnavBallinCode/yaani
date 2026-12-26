@@ -79,7 +79,7 @@ export function ListenButton({ isOn, onClick, listen, stop }: { isOn: boolean; o
 export function FilePick({ label, reading, isReading, disabled, onPick }: { label: string; reading: string; isReading: boolean; disabled: boolean; onPick: (file: File) => void }) {
   return (
     <label className="plain pick" data-off={disabled || undefined}>
-      <input type="file" accept="image/jpeg,image/png,application/pdf" disabled={disabled} onChange={(event) => {
+      <input type="file" aria-label={label} accept="image/jpeg,image/png,application/pdf" disabled={disabled} onChange={(event) => {
         const file = event.target.files?.[0];
         event.target.value = "";
         if (file) onPick(file);

@@ -147,7 +147,7 @@ export function Compare() {
                 <p className="fine" id="paper-hint">{t.paperHint}</p>
                 <textarea id="paper" aria-describedby="paper-hint" value={paper} onChange={(event) => setPaper(event.target.value)} rows={7} />
                 <label className="plain pick" data-off={!isReady || busy !== null || undefined}>
-                  <input type="file" accept="image/*,application/pdf" multiple disabled={!isReady || busy !== null} onChange={(event) => void addFiles(event)} />
+                  <input type="file" aria-label={t.add} accept="image/*,application/pdf" multiple disabled={!isReady || busy !== null} onChange={(event) => void addFiles(event)} />
                   <span role="status">{busy === "reading" ? t.reading : t.add}</span>
                 </label>
                 <p className="fine">{isSample ? t.sampleNote : t.cover}</p>
