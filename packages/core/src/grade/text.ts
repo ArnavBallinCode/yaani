@@ -32,6 +32,9 @@ const TAKE_BACK = "\\| (?:right )?(?:(?:oh|no|nope|नहीं|नही|nahi|n
 const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#`);
 /** "दोनचे", for two, is one word, so the number would join the next one: "दोनचे हजार" is 1,000 for both, not 2,000. */
 const FOR_TWO = /(?<![\p{L}\p{M}])दोनच[ेीा](?![\p{L}\p{M}])/gu;
+// Without a hyphen, only combine an identical word in a counted phrase
+// such as "दोनों बार पाँच पाँच सौ" or "दोन्ही वेळचे पाच पाचशे".
+const EACH_HUNDRED = /(?<![\p{L}\p{M}\p{N}])((?:दोनों|तीनों) बार |(?:दोन्ही|तिन्ही) वेळचे )([\p{L}\p{M}]+) +\2(?= ?(?:सौ|शे)(?![\p{L}\p{M}\p{N}]))/gu;
 /** Speech-to-text writes "to" for "two": "500 each, so to make 1,000". Only where nothing else fits, so never "have to make". */
 const HEARD_TWO = /(^\s*|[,.;:]\s*|\b(?:so|and|then|for|if|because|miss|missed|missing|these|those)\s+)too?(?=\s+(?:makes?|missed|payments|instal?lments|emis|dates)\b)/gi;
 const BORROWER = /(?<![\p{L}\p{M}])(?:उधारकर्ता|कर्ज़दार|कर्जदार) को(?![\p{L}\p{M}])/gu;
@@ -45,6 +48,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
   const raw = (lang === "mr" ? splitMarathiSuffixes(input).replace(FOR_TWO, "दोन्हीचे") : input)
     // "पाँच-पाँच सौ" is five hundred each.
     .replace(/(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}]+|\d+)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
+    .replace(EACH_HUNDRED, "$1हर $2")
     .replace(HEARD_TWO, "$1two")
     // "हर एक पर 500": the "one" belongs to "each".
     .replace(/(?<![\p{L}\p{M}])(हर|har) (?:एक|ek)(?![\p{L}\p{M}])/giu, "$1")
