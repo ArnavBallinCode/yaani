@@ -16,6 +16,26 @@ We tested the public API with the same fictional loan, using the existing [image
 - **04:07, separate text input.** We sent the original seven clauses for a summary. All three selected quotes matched the input literally. We got three English, two Hindi and three Marathi explanations. On one point, the Bengali translation was withheld and Urdu was available. English audio came back. This isolates the summary step from errors in the scan.
 - **04:21, one point across all 14 languages.** We repeated the summary and chose the first English explanation containing a digit, from clause 2. All three quotes still matched the source. The selected explanation was available with audio in English, Hindi and Marathi, and as text in Assamese, Maithili and Urdu. The reader withheld that translation in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu. No speech was requested for missing translations.
 
-The last two checks used different summaries. These are individual observations of availability. They do not measure the quality of a translation, the listener’s understanding or how often the service will be available. A fluent speaker still needs to review the results.
+- **04:39, same selection rule after the change.** Clause 2 again supplied the first numeric explanation. This time all 14 languages returned a line. The 11 that support speech returned an MP3. Within this run, eight Mayura renderings failed validation and a second rendering from Sarvam Translate passed for each. The three text-only languages used Sarvam Translate directly. The [two runs](../tests/reader/availability.json) used different summaries, so only the fallback results within the second run compare the same English input.
 
-The [sample test](../apps/yaani/test/sample-scan.test.ts) pins the tested PNG by SHA-256 and compares the printable PDF to the public fixture. A real run may select different points. Only counts, timing and file metadata were retained from the calls.
+These are observations of availability. They do not measure the quality of a translation, the listener’s understanding or how often the service will be available. A fluent speaker still needs to review the results.
+
+## Repeat the complete scan
+
+[Read the check](../scripts/check-scan.mjs). With Node 24 or later, run `node scripts/check-scan.mjs` to check the local image without contacting a service. Adding `--live` sends the original public PNG to the deployed reader and uses the site's real Sarvam allowance. This is a manual check. CI uses the saved observations.
+
+The script stops if the image changes, any whole clause is missing, a quote cannot be located in the extracted text, or a service call fails. It asks for every selected point in each language, then tests the first available audio in each supported language. The API check sends the PNG directly. The web page first resizes it in the browser and lets the reader inspect and edit the words.
+
+### From the scan to the spoken answer
+
+At 04:42 IST we ran the entire chain once on [the public service](https://yaani.angarkar.tech/benchmarks#scan). All seven clauses were present after the same normalisation. We sent that extracted text directly to the summary service. All three selected quotes matched the extracted text literally.
+
+| Language group | Explanations returned | What happened |
+| --- | ---: | --- |
+| English, Hindi and Marathi | 8 of 9 | One Hindi rendering was unavailable. The reader can still show the original. |
+| Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu | 24 of 24 | No initial Mayura rendering passed every check. The same checks passed for the second rendering of each line, from Sarvam Translate. |
+| Assamese, Maithili and Urdu | 9 of 9 | Sarvam Translate handled these directly. These languages are text-only in Yaani. |
+
+That is **41 of 42** point and language combinations for one document. For the first available explanation in each of 11 spoken languages, the API returned a nonempty audio response with an MP3 header. The [saved results](../tests/reader/scan.json) record availability. We did not evaluate the pronunciation, measure user comprehension or establish performance on other documents.
+
+The [sample test](../apps/yaani/test/sample-scan.test.ts) pins the tested PNG by SHA-256 and compares the printable PDF to the public fixture. A real run may select different points. The reports contain only test metadata, counts and statuses.

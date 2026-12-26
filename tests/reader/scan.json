@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-26T23:12:18.932Z",
+  "image": "56cc9f19f2d3bc1ec814f97823a44370f86a17dfdaad0ba4e1f32d48d13783f6",
+  "clauses": 7,
+  "matched": 7,
+  "points": 3,
+  "partial": false,
+  "quotes": 3,
+  "languages": [
+    {"lang": "en", "accepted": 3, "audio": "returned"},
+    {"lang": "hi", "accepted": 2, "audio": "returned"},
+    {"lang": "mr", "accepted": 3, "audio": "returned"},
+    {"lang": "bn", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "gu", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "kn", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "ml", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "od", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "pa", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "ta", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "te", "accepted": 3, "mayura": 0, "formal": 3, "audio": "returned"},
+    {"lang": "as", "accepted": 3, "mayura": 0, "formal": 3, "audio": "text-only"},
+    {"lang": "mai", "accepted": 3, "mayura": 0, "formal": 3, "audio": "text-only"},
+    {"lang": "ur", "accepted": 3, "mayura": 0, "formal": 3, "audio": "text-only"}
+  ]
+}
