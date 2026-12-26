@@ -45,7 +45,25 @@ const FOR_CHARGES = `(?:for|to cover) (?:that|(?:those |these )?${CHARGE})`;
 const TOTALS = ["altogether", "in all", "in total"];
 const BOTH = "(?:for both(?: of them|(?: miss)? (?:instalments|payments))?(?: together)?|both (?:instalments|payments) (?:put )?together)";
 
+// A borrower may recap the original loan before answering the late fee.
+// Only the processing charge can be quoted as an earlier deduction.
+const PROCESSING = "processing (?:fee|charge)";
+const BANK = "(?:my |our )?(?:bank(?: account)?|account)";
 export const late: Row[] = [
+  ["loan", ["# (?:was )?approved(?: loan)?", "(?:my )?loan (?:was )?approved for #"]],
+  ["cut", [
+    `# (?:is |was )?${PROCESSING}(?: (?:is |was |get )?(?:already )?cut(?: first| beforehand| from #)?)?`,
+    `${PROCESSING} (?:(?:is|was) #|# is already gone)`,
+  ]],
+  ["arrives", [
+    `# (?:is what )?(?:come|reach|hits?) (?:in |to )?${BANK}`, `# in ${BANK}`,
+    `(?:i|we) (?:got|receive) # in ${BANK}`, `they credited # to ${BANK}`,
+    `${BANK} (?:got|get) #(?: after # ${PROCESSING})?`,
+    "(?:i|we) get # in end", `पैसे that reach ${BANK} is #`,
+  ]],
+  ["context", ["for miss N instalments", "for late ones", "question is extra for N miss instalments"]],
+  ["context", ["that is separate"]],
+  ["amount", ["late (?:fee|charge) (?:is|are) #(?: extra)?", "# (?:will be|is) (?:extra|late) (?:fee|charge)"]],
   ["dues", [`(?:i|we) ${WILL}still owe (?:both|N) (?:instalments|payments)`]],
   ["each", ["each times (?:i|we) miss (?:one|instalments|payments) it is #"]],
   ["amount", [

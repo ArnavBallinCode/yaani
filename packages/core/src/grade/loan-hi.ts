@@ -48,6 +48,9 @@ const apart = "(?:(?:अपनी|मेरे|हमारी) )?instalments (?
 const total = ["total", "मिलाकर", "extra", "अलग से", "ऊपर से", "मुझे", "हमें"];
 
 export const late: Row[] = [
+  ["loan", ["loan # का (?:था|है)"]],
+  ["cut", ["processing (?:fee|charge) # (?:कटी|था|है)", "# processing (?:fee|charge) (?:था|है)"]],
+  ["arrives", ["(?:मुझे |मेरे )?(?:account|bank) में # (?:आएंगे|मिले(?: था)?)", "(?:मुझे )?# मिले था"]],
   ["dues", [
     `(?:${group} )?instalments (?:भी )?(?:भरनी|देने) (?:है|होंगे|पडेंगे)`,
     `${group} instalments का पैसे अलग है`,

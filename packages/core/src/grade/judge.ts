@@ -86,6 +86,7 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
     const figures = [topic.loan, topic.needed, topic.arrives, topic.fee, topic.needed - topic.arrives];
     if (text.amounts.some(({ value }) => !figures.includes(value))) claims.reject();
   }
+  if (topic.kind === "late_charge" && !validDisbursal(statements, text, topic)) claims.reject();
   statements.forEach((statement, i) => {
     // After the answer a denial takes it back. A plain "no" may still open a full one: "no, it will not cover the fee".
     const next = statements[i + 1];
@@ -275,6 +276,27 @@ function clearCharge({ role, clause }: Statement, next?: Statement): boolean {
     /(?:^| )(?:penalty|charge|fee|extra|फाइन|अलावा|अलग|ऊपर से)(?: |$)/.test(total);
 }
 
+/** A loan recap is only context. It needs a separate, exact late charge
+ * and cannot lend a true amount or a reason to the answer. */
+function validDisbursal(statements: Statement[], text: AnswerText, topic: Of<"late_charge">): boolean {
+  const recap = statements.filter(s => s.role === "loan" || s.role === "cut" || s.role === "arrives");
+  if (!recap.length) return true;
+  const facts = topic.disbursal;
+  if (!facts || facts.loan - facts.fee !== facts.arrives) return false;
+  for (const { role, amounts } of recap) {
+    const [figure, other] = amounts.map(i => text.amounts[i]!.value);
+    if (role === "loan" && (figure !== facts.loan || other !== undefined)) return false;
+    if (role === "cut" && (figure !== facts.fee || (other !== undefined && other !== facts.loan))) return false;
+    if (role === "arrives" && (figure !== facts.arrives || (other !== undefined && other !== facts.fee))) return false;
+  }
+  const answers = statements.filter(s => s.role === "amount");
+  const total = answers[0];
+  if (answers.length !== 1 || !total || total.amounts.length !== 1) return false;
+  if (text.amounts[total.amounts[0]!]!.value !== topic.charge * topic.missed) return false;
+  return /(?:^| )(?:extra|penalty|late (?:charge|fee))(?: |$)/.test(total.clause) ||
+    statements.some(s => s.role === "each" && /(?:extra|miss|instalments)/.test(s.clause));
+}
+
 function startsWithTotal(text: AnswerText): boolean {
   return /^(?:it (?:is|will be) )?#0(?: extra)?$/.test(text.clauses[0]?.join(" ") ?? "");
 }
@@ -299,6 +321,10 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
   /** The answers so far are the charge itself, said this many times. */
   const isCharge = (times: number) => claims.answers.length === times && claims.answers.every((said) => said === topic.charge);
   switch (role) {
+    case "loan":
+    case "cut":
+    case "arrives":
+      return; // Checked by validDisbursal and kept out of the calculation.
     case "dues":
       if (!isMissed) claims.reject();
       return;
