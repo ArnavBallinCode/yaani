@@ -88,6 +88,8 @@ Twelve Sarvam products and models, each with its own job. **Our code calls every
 
 **When each one runs.** The first ten run when a visitor uses them. Cowork's agent runs when a business presses “Try to trick it”, on [Managed Agents](https://docs.sarvam.ai/managed-agents/overview), the service behind Cowork. Content Studio ran once, when we made the guide.
 
+**How we call them.** The first nine go through [sarvam.ts](apps/yaani/lib/sarvam.ts), on our server. If a call fails, Yaani says so and offers typing. It never makes up a result.
+
 To stay inside our credits, the live site allows five Voice Agents calls in all. We've had one real Hindi call so far.
 
 ### Six of them on one question
@@ -102,8 +104,6 @@ To stay inside our credits, the live site allows five Voice Agents calls in all.
 6. **Bulbul** reads the result aloud.
 
 Yaani's code compares every amount.
-
-The first nine go through [sarvam.ts](apps/yaani/lib/sarvam.ts), on our server. If a call fails, Yaani says so and offers typing. It never makes up a result.
 
 ## 14 languages, 11 of them spoken
 
