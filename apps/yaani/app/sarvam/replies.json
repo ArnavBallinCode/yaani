@@ -1,0 +1,38 @@
+{
+  "en": [
+    {
+      "id": "en14",
+      "text": "Maybe not, I think it's 76,400 after the fee but I'm really not sure.",
+      "verdict": "unclear"
+    },
+    {
+      "id": "en04",
+      "text": "No, only 76400 lands in my account because they charge the fee upfront.",
+      "verdict": "correct"
+    }
+  ],
+  "hi": [
+    {
+      "id": "hi15",
+      "text": "मुझे लग रहा है कि 76400 मिलेंगे, पर हो सकता है पूरे अस्सी हज़ार भी आ जाएँ।",
+      "verdict": "unclear"
+    },
+    {
+      "id": "hi02",
+      "text": "नहीं हो पाएगा। प्रोसेसिंग फ़ीस कटने के बाद खाते में 76400 रुपये ही आएँगे।",
+      "verdict": "correct"
+    }
+  ],
+  "mr": [
+    {
+      "id": "mr15",
+      "text": "७६,४०० हातात येतील की पूर्ण ८०,००० देतील, हेच कळलं नाही.",
+      "verdict": "unclear"
+    },
+    {
+      "id": "mr01",
+      "text": "नाही, ३६०० रुपये प्रक्रिया शुल्क कापतात, त्यामुळे ७६४०० रुपयेच मिळतात.",
+      "verdict": "correct"
+    }
+  ]
+}

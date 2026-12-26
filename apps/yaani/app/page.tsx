@@ -13,6 +13,7 @@ import { LangPick } from "./langs";
 import { LiveWidget } from "./live-widget";
 import { Menu } from "./menu";
 import { OpeningCheck } from "./opening";
+import { proofText } from "./sarvam/copy";
 import { Welcome } from "./welcome";
 import styles from "./home.module.css";
 
@@ -67,6 +68,7 @@ export default async function Home() {
         <h2>{t.sarvam}</h2>
         <p>{t.sarvamSub}</p>
         <a href="#try">{t.voice} <Arrow /></a>
+        <a href="/sarvam">{proofText[below].link} <Arrow /></a>
       </section>
       <section id="evidence">
         <h2>{t.evidence}</h2>

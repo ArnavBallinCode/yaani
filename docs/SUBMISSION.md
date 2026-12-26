@@ -22,6 +22,8 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 
 ## How Sarvam fits
 
+[Follow the decision](https://yaani.angarkar.tech/sarvam) on one fictional loan. Switch between two recorded replies that both mention the right bank deposit. Only the clear reply passed the fee check. The scripts, audio hashes and outcomes are [checked against the saved tests](../apps/yaani/test/sarvam-walkthrough.test.ts).
+
 - Saaras transcribes questions and spoken answers. Bulbul reads explanations aloud.
 - Sarvam 105B Conversations suggests terms and answers questions. Prism checks support against the quoted lines. Code verifies figures, calculates costs and controls grading.
 - Dictate tidies a spoken account of what the seller promised. Code keeps the raw words if a number changed.
