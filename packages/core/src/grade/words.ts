@@ -45,10 +45,14 @@ loan: लोन
 remaining: left remain remains balance बाकी baki baaki बचे bache bacha bachi बचा बची बचते bachte bachta bachti बचता बचती बचेगा बचेंगे बचेगी bachega bachegi bachenge शेष shesh
 fall: falls falling fell
 make: makes making
+add: adds adding
+amounts: amounting
 course: कोर्स
 payments: payment date dates तारीख तारीखें तारीखों tareekh tarikh tareekhen भुगतान भुगतानों पेमेंट bhugtan
 joining: जॉइनिंग जोइनिंग जॉईनिंग ज्वाइनिंग
 instalments: instalment installment installments emi emis kist kisht kisten kiston kistein kishten kishton किस्त किस्तें किस्तों किश्त किश्तें किश्तों ईएमआई
+borrower: borrowers
+भेजेंगे: भेजेगा भेजेगी भेजते भेजता bhejenge bhejega bhejegi
 month: mahina महीना
 months: mahine mahino mahinon महीने महीनों महिने
 times: time baar बार दफा

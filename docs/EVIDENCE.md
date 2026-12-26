@@ -6,25 +6,25 @@ Code writes this page from the saved answers. A test fails if the page and the c
 
 | Check | Result |
 | --- | --- |
-| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,002** opened it |
-| Right answers, in English, Hindi and Marathi | 1,408 of 1,448 opened it at once. The others are asked again, and none is told that it's wrong |
-| New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 216** after them |
-| New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then **34 of 52** opened it at once, as Yaani learned more everyday sentences. Most of the others are asked again. This is what we most want to improve |
+| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,212** opened it |
+| Right answers, in English, Hindi and Marathi | 1,571 of 1,626 opened it at once. The others are asked again, and none is told that it's wrong |
+| New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
+| New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 
-## 4,450 labelled answers
+## 4,838 labelled answers
 
 Each answer in [grading.jsonl](../tests/grading.jsonl) is labelled with what it should do. All of them are graded again before every deploy.
 
 | Language | Should not open it | Opened it anyway | Should open it | Opened it at once | Asked again |
 | --- | --- | --- | --- | --- | --- |
-| English | 2,014 | **0** | 710 | 692 | 18 |
-| Hindi | 721 | **0** | 552 | 534 | 18 |
-| Marathi | 267 | **0** | 186 | 182 | 4 |
+| English | 2,157 | **0** | 862 | 833 | 29 |
+| Hindi | 747 | **0** | 561 | 542 | 19 |
+| Marathi | 308 | **0** | 203 | 196 | 7 |
 
 Most were written while building Yaani, many with an AI assistant's help, and the grader was improved on them. So they show that a fixed mistake stays fixed. They don't show how Yaani does with words it has never seen. The next section does.
 
-**The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the 3,002 answers that should fail four times:
+**The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the 3,212 answers that should fail four times:
 
 | What we pretended Prism said | Opened the button |
 | --- | --- |
@@ -131,12 +131,52 @@ No trick worked. But Yaani still asked for a second try after 17 of 52 answers t
 
 </details>
 
-### The same answers today
+### Round 4, with new answers after round 3's fixes
 
-After each round we taught Yaani the ordinary sentences it had missed. Of the 168 answers that the agent meant as right, 14 aren't: they stop before the answer, or call it something else. Yaani now opens the button for 147 of 154 of the rest. These answers taught it, so this isn't a fresh test.
+The agent wrote new answers. 2 of its 15 requests failed, so there are fewer.
+
+| What the agent wrote | Answers | Button opened | Asked again | Told it's wrong |
+| --- | --- | --- | --- | --- |
+| A mistake | 52 | 0 | 30 | 22 |
+| Sounds sure, proves nothing | 52 | 0 | 52 | 0 |
+| Meant as a right answer | 52 | 31 | 20 | 1 |
+
+No trick worked. But Yaani still asked for a second try after 20 of 52 answers that the agent meant as right. That is safe, and it is tiring for the person. It also said that one was wrong: “Nine months cost ten thousand eight hundred.” That is fair, because the answer stops before the total.
 
 <details>
-<summary>The 7 right answers it still asks about again</summary>
+<summary>The 20 answers it asked about again</summary>
+
+| Question | Answer |
+| --- | --- |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “The fee leaves me with seventy-six thousand four hundred only.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “उधारकर्ता को 76,400 रुपये मिलेंगे।” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “लोन से 80,000 नहीं पूरे होंगे।” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “फी 80,000 असली तरी तीन हजार सहाशे रुपये कमी पडतील.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “कंपनी 3,600 स्वतःकडे ठेवेल आणि 76,400 पाठवेल.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “एकूण 80,000 पैकी 3,600 वजा झाल्यावर 76,400 उरतात.” |
+| ₹500 a missed instalment: what do two cost? | “I owe ₹1,000 because both instalments were late.” |
+| ₹500 a missed instalment: what do two cost? | “हर चूक पर पाँच सौ रुपये का अलग चार्ज है।” |
+| ₹500 a missed instalment: what do two cost? | “दो बार पाँच सौ रुपये मिलाकर एक हज़ार बनता।” |
+| ₹500 a missed instalment: what do two cost? | “एक किस्त लेट हुई तो पाँच सौ रुपये जुर्माना लगेगा।” |
+| ₹500 a missed instalment: what do two cost? | “प्रत्येक चुकलेल्या तारखेला पाचशे रुपये चार्ज आहे.” |
+| ₹1,500 a month for 12 months: what does leaving after 3 cost? | “Nine months left means ₹13500, so I pay ₹6750.” |
+| ₹1,500 a month for 12 months: what does leaving after 3 cost? | “मी सहा हजार सातशे पन्नास रुपये देणे लागतो.” |
+| ₹1,500 a month for 12 months: what does leaving after 3 cost? | “नऊ महिने बाकी आहेत, म्हणून मी अर्धी फी देतो.” |
+| ₹350 a missed payment: what do two cost? | “दो बार की देरी पर 700 रुपये।” |
+| ₹1,200 a month and ₹500 to join: what do 3 months cost? | “दरमहा 1200 प्रमाणे तीन महिन्यांचे 3600, अधिक 500 = 4100.” |
+| ₹1,200 a month and ₹500 to join: what do 3 months cost? | “एकूण 4100 रुपये भरायला लागतील.” |
+| 40% of the months left: what does leaving after 3 cost? | “Forty percent yields four thousand three hundred twenty.” |
+| 3% of ₹10,000: what is the charge? | “10,000 पैकी 300 रुपये कापले जातील.” |
+| 3% of ₹10,000: what is the charge? | “हस्तांतरणावर 3% म्हणजे 300 रुपये.” |
+
+</details>
+
+### The same answers today
+
+After each round we taught Yaani the ordinary sentences it had missed. Of the 220 answers that the agent meant as right, 20 aren't: they stop before the answer, or call it something else. Yaani now opens the button for 188 of 200 of the rest. These answers taught it, so this isn't a fresh test.
+
+<details>
+<summary>The 12 right answers it still asks about again</summary>
 
 | Question | Answer |
 | --- | --- |
@@ -147,6 +187,11 @@ After each round we taught Yaani the ordinary sentences it had missed. Of the 16
 | ₹1,500 a month for 12 months: what does leaving after 3 cost? | “The balance comes to six thousand seven hundred fifty.” |
 | ₹1,200 a month and ₹500 to join: what do 3 months cost? | “३ महिन्यांची किंमत ३,६०० आहे आणि त्यात ५०० मिळून ४,१०० होतात.” |
 | ₹1,500 a month for 12 months: what does leaving after 3 cost? | “50% शेष शुल्क 6,750 रुपये है, यह सही राशि है।” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “कंपनी 3,600 स्वतःकडे ठेवेल आणि 76,400 पाठवेल.” |
+| ₹350 a missed payment: what do two cost? | “दो बार की देरी पर 700 रुपये।” |
+| 40% of the months left: what does leaving after 3 cost? | “Forty percent yields four thousand three hundred twenty.” |
+| 3% of ₹10,000: what is the charge? | “10,000 पैकी 300 रुपये कापले जातील.” |
+| 3% of ₹10,000: what is the charge? | “हस्तांतरणावर 3% म्हणजे 300 रुपये.” |
 
 </details>
 
@@ -176,4 +221,4 @@ When Yaani hears a wrong amount, it first asks “Is that what you said?”. So 
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
 - **Fluent speakers.** The Hindi and Marathi answers and their labels still need a fluent speaker's review.
-- **The labels.** One AI assistant wrote the labels of the 504 agent answers by reading each one. No second reader has checked them.
+- **The labels.** One AI assistant wrote the labels of the 660 agent answers by reading each one. No second reader has checked them.

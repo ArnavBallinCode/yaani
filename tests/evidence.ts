@@ -51,7 +51,7 @@ export const summary = table(["Check", "Result"], [
   ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened(({ prism }) => prism), wrong.length)}** opened it`],
   ["Right answers, in English, Hindi and Marathi", `${of(passed, mustPass.length)} opened it at once. The others are asked again, and none is told that it's wrong`],
   ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(slipped(laterTricks).length, laterTricks.length)}** after them`],
-  ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once, as Yaani learned more everyday sentences. Most of the others are asked again. This is what we most want to improve`],
+  ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve`],
   ["Answers said aloud by computer voices and heard by Saaras", `${of(count(aloud, "opens"), aloud.length)} right ones opened it at once, then **${of(count(aloudToday, "opens"), aloudToday.length)}** after we taught Yaani the misheard words. **${of(count(tricksAloud, "opens"), tricksAloud.length)}** mistakes and empty answers did`],
 ]);
 

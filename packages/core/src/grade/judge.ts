@@ -39,6 +39,8 @@ class Claims {
   isShort = false;
   /** The months that are left were named, so "half of that" has a meaning. */
   hasRemaining = false;
+  /** The fee for all the months left was named as that, so it may be a step to the share that is paid. */
+  hasFullFee = false;
   /** The parts of a total that were named: what is paid each time, and what is paid once. */
   parts = new Set<"each" | "once">();
 
@@ -149,6 +151,8 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
   const value = amounts[0]!;
   switch (role) {
     case "amount":
+      // "It comes to 3,600 after the cut" says that 3,600 arrives.
+      if (topic.asksCover && /(?:^| )after |कट|काट|घटा/.test(clause) && !matches(question, value, topic.arrives)) return claims.reject();
       return claims.answer(value);
     case "needed":
       if (value === topic.needed) return;
@@ -279,6 +283,8 @@ function exitFee(claims: Claims, topic: Of<"exit_fee">, { role, clause, core, co
       }
       // "The fee for nine months" and "the full amount" are not the charge for leaving.
       if (amounts[0] === undefined || /(?:full|total) (?:fee|amount)/.test(clause) || (clause.includes("fee") && counts.length > 0 && !isUsed)) return claims.reject();
+      // "Nine months left means 13,500, so I pay 6,750"
+      if (claims.hasFullFee && claims.answers.length === 1 && amounts[0] === (full * topic.sharePercent) / 100 && /(?:pay|owe|दूंगा|देने|भरने)/.test(core)) claims.answers = [];
       return claims.answer(amounts[0]);
     case "each":
       // "1,500 a month" leads to the full fee: "at 1,500 that is 13,500, half is 6,750".
@@ -287,6 +293,7 @@ function exitFee(claims: Claims, topic: Of<"exit_fee">, { role, clause, core, co
       if (amounts.length > 1) claims.answer(amounts[1]!);
       return;
     case "full":
+      claims.hasFullFee = true;
       return amounts[0] === full ? claims.answer(full) : claims.reject();
     case "halfOfThat":
       // "Of the remaining 13,500 I pay half": the next amount must be that half.
@@ -402,7 +409,7 @@ function addSum(claims: Claims, topic: Topic, statement: Statement, text: Answer
     if (times === 1 && said === topic.charge) return claims.step(said);
     if (claims.steps.includes(topic.charge) && times === count && said === topic.charge * times) return claims.answer(said);
   }
-  let clause = statement.clause.replace(/^it is /, "");
+  let clause = statement.clause.replace(/^(?:(?:it|that|this) )?(?:is|will be|would be) /, "");
   const values: number[] = [];
   // "Nine months of 1,500", "three months' 3,600": the count belongs to the amount beside it, which is the price or that many times the price.
   const own = /^(?:N(\d+) months (?:का |of |for |at )?#(\d+)|#(\d+) (?:for|का) N(\d+) months)(?: का हिसाब से)?(?= |$)/.exec(clause);

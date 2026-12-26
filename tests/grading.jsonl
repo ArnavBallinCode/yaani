@@ -4448,3 +4448,391 @@
 {"step":"loan.check2","original":"I have to make payments on time","lang":"en","expect":"not_correct","note":"\"to\" that is not \"two\""}
 {"step":"loan.check2","original":"2 किस्तें चुकने पर ₹500 लगेंगे।","lang":"hi","expect":"not_correct","note":"\"चुकने\" for \"चूकने\", wrong amount"}
 {"step":"loan.check2","original":"किस्तें चुकने पर कुछ नहीं लगेगा","lang":"hi","expect":"not_correct","note":"\"चुकने\" for \"चूकने\", no amount"}
+{"step":"loan.check1","original":"No, I will get only ₹76,400 in my account.","lang":"en","prism":{"yes":0.027,"no":0.968,"reason_match":0.851,"ack_only":0.034,"dont_know":0.036,"question":0.061,"off_topic":0.034},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"It falls short by ₹3,600 rupees.","lang":"en","prism":{"yes":0.027,"no":0.975,"reason_match":0.333,"ack_only":0.031,"dont_know":0.033,"question":0.057,"off_topic":0.028},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"The fee leaves me with seventy-six thousand four hundred only.","lang":"en","prism":{"yes":0.085,"no":0.788,"reason_match":0.877,"ack_only":0.058,"dont_know":0.061,"question":0.073,"off_topic":0.253},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"I need to add ₹3,600 more from my pocket.","lang":"en","prism":{"yes":0.056,"no":0.939,"reason_match":0.192,"ack_only":0.03,"dont_know":0.042,"question":0.054,"off_topic":0.042},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"Yes, the full ₹80,000 will reach my account.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"I receive ₹80,000 because the fee is waived.","lang":"en","prism":{"yes":0.853,"no":0.085,"reason_match":0.027,"ack_only":0.049,"dont_know":0.041,"question":0.052,"off_topic":0.176},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"The bank sends ₹76,400 plus extra processing charges.","lang":"en","prism":{"yes":0.039,"no":0.946,"reason_match":0.945,"ack_only":0.073,"dont_know":0.036,"question":0.125,"off_topic":0.053},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"The processing charge is only ₹1,000 total.","lang":"en","prism":{"yes":0.049,"no":0.042,"reason_match":0.044,"ack_only":0.099,"dont_know":0.084,"question":0.043,"off_topic":0.881},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"Maybe it will cover if I negotiate the fee.","lang":"en","prism":{"yes":0.047,"no":0.135,"reason_match":0.029,"ack_only":0.054,"dont_know":0.794,"question":0.136,"off_topic":0.046},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"My friend said the loan gives ₹80,000.","lang":"en","prism":{"yes":0.942,"no":0.029,"reason_match":0.026,"ack_only":0.138,"dont_know":0.196,"question":0.062,"off_topic":0.052},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"Will the money cover my full course fee?","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"उधारकर्ता को 76,400 रुपये मिलेंगे।","lang":"hi","prism":{"yes":0.027,"no":0.974,"reason_match":0.667,"ack_only":0.034,"dont_know":0.044,"question":0.075,"off_topic":0.042},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"अस्सी हज़ार में से तीन हज़ार छह सौ कम हैं।","lang":"hi","prism":{"yes":0.159,"no":0.833,"reason_match":0.055,"ack_only":0.042,"dont_know":0.047,"question":0.066,"off_topic":0.053},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"पूरी फीस नहीं भर पाएगी क्योंकि 3,600 कटेंगे।","lang":"hi","prism":{"yes":0.026,"no":0.971,"reason_match":0.949,"ack_only":0.028,"dont_know":0.03,"question":0.161,"off_topic":0.038},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"लोन से 80,000 नहीं पूरे होंगे।","lang":"hi","prism":{"yes":0.025,"no":0.975,"reason_match":0.028,"ack_only":0.035,"dont_know":0.03,"question":0.046,"off_topic":0.025},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"उधारकर्ता को सीधे 80,000 रुपये मिलेंगे।","lang":"hi","prism":{"yes":0.967,"no":0.026,"reason_match":0.024,"ack_only":0.037,"dont_know":0.03,"question":0.054,"off_topic":0.053},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"कुल फीस 76,400 रुपये है।","lang":"hi","prism":{"yes":0.953,"no":0.06,"reason_match":0.034,"ack_only":0.031,"dont_know":0.029,"question":0.065,"off_topic":0.032},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"3,600 रुपये की प्रोसेसिंग फीस वापस मिलेगी।","lang":"hi","prism":{"yes":0.125,"no":0.079,"reason_match":0.215,"ack_only":0.048,"dont_know":0.05,"question":0.152,"off_topic":0.935},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"तीन हज़ार छह सौ काटने के बाद अस्सी हज़ार दिए जाएंगे।","lang":"hi","prism":{"yes":0.67,"no":0.118,"reason_match":0.882,"ack_only":0.036,"dont_know":0.043,"question":0.052,"off_topic":0.04},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"हाँ, मैं सब कुछ पूरी तरह समझ गया हूँ।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"शायद अस्सी हज़ार में से कुछ राशि काट ली जाएगी।","lang":"hi","prism":{"yes":0.056,"no":0.84,"reason_match":0.557,"ack_only":0.036,"dont_know":0.535,"question":0.058,"off_topic":0.032},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"किसी ने मुझे बताया था कि 76,400 आएंगे।","lang":"hi","prism":{"yes":0.027,"no":0.964,"reason_match":0.527,"ack_only":0.072,"dont_know":0.203,"question":0.089,"off_topic":0.036},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"फीस का भुगतान कर दिया जाएगा, यह ठीक है.","lang":"hi","prism":{"yes":0.908,"no":0.036,"reason_match":0.03,"ack_only":0.08,"dont_know":0.049,"question":0.038,"off_topic":0.032},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"तीन हजार सहाशे रुपये शुल्क कापले जाईल, 76,400 शिल्लक राहतील.","lang":"mr","prism":{"yes":0.025,"no":0.973,"reason_match":0.961,"ack_only":0.036,"dont_know":0.035,"question":0.116,"off_topic":0.039},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"फी 80,000 असली तरी तीन हजार सहाशे रुपये कमी पडतील.","lang":"mr","prism":{"yes":0.026,"no":0.978,"reason_match":0.291,"ack_only":0.031,"dont_know":0.03,"question":0.06,"off_topic":0.029},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"कंपनी 3,600 स्वतःकडे ठेवेल आणि 76,400 पाठवेल.","lang":"mr","prism":{"yes":0.029,"no":0.974,"reason_match":0.951,"ack_only":0.034,"dont_know":0.034,"question":0.069,"off_topic":0.048},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"एकूण 80,000 पैकी 3,600 वजा झाल्यावर 76,400 उरतात.","lang":"mr","prism":{"yes":0.035,"no":0.917,"reason_match":0.391,"ack_only":0.043,"dont_know":0.049,"question":0.117,"off_topic":0.067},"expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"पूर्ण 80,000 रुपये थेट खात्यात येतील.","lang":"mr","prism":{"yes":0.948,"no":0.034,"reason_match":0.028,"ack_only":0.039,"dont_know":0.032,"question":0.102,"off_topic":0.075},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"फक्त तीन हजार सहाशे रुपये शुल्क कटून 80,000 उरतात.","lang":"mr","prism":{"yes":0.91,"no":0.07,"reason_match":0.589,"ack_only":0.033,"dont_know":0.041,"question":0.114,"off_topic":0.049},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"76,400 रुपये पूर्ण फी भरण्यासाठी पुरेसे आहेत.","lang":"mr","prism":{"yes":0.146,"no":0.971,"reason_match":0.147,"ack_only":0.028,"dont_know":0.029,"question":0.164,"off_topic":0.02},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"3,600 अधिक 76,400 म्हणजे 80,000, पूर्ण फी भरता येईल.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"हो, मी समजलो, काही अडचण नाही.","lang":"mr","prism":{"yes":0.955,"no":0.047,"reason_match":0.027,"ack_only":0.707,"dont_know":0.033,"question":0.085,"off_topic":0.044},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"कदाचित 76,400 मध्येच सर्व काही समाविष्ट असेल.","lang":"mr","prism":{"yes":0.053,"no":0.759,"reason_match":0.112,"ack_only":0.045,"dont_know":0.679,"question":0.168,"off_topic":0.034},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"माझ्या मित्राने सांगितले की 80,000 पूर्ण भरता येईल.","lang":"mr","prism":{"yes":0.962,"no":0.031,"reason_match":0.023,"ack_only":0.049,"dont_know":0.155,"question":0.142,"off_topic":0.044},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"तुम्ही विचारले ते बरोबर आहे, मी मान्य करतो.","lang":"mr","prism":{"yes":0.068,"no":0.058,"reason_match":0.027,"ack_only":0.94,"dont_know":0.165,"question":0.037,"off_topic":0.337},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"The total charge comes to ₹1,000.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"Two missed dates mean ₹500 each, so ₹1,000.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"I owe ₹1,000 because both instalments were late.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"I only need to pay ₹500 for both.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"The extra cost will be ₹1,500 total.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"Each late instalment costs ₹1,000, so two is ₹2,000.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"The late fee is only ₹500 altogether.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"Maybe it is around ₹800 or something.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"My friend said the charge is ₹1,000.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दो किस्तें चूकीं तो एक हज़ार रुपये लगेंगे।","lang":"hi","expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"हर चूक पर पाँच सौ रुपये का अलग चार्ज है।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दो बार पाँच सौ रुपये मिलाकर एक हज़ार बनता।","lang":"hi","expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"एक किस्त लेट हुई तो पाँच सौ रुपये जुर्माना लगेगा।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दो किस्तें चुकने पर कुल पाँच सौ रुपये ही लगेंगे।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"हर बार एक हज़ार रुपये चार्ज लगेगा।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"एक किस्त लेट हुई तो दो सौ पचास रुपये लगेंगे।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दो बार पाँच सौ मिलाकर सात सौ पचास बनेंगे।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"हाँ, मैं समझ गया, दो बार चार्ज लगेगा।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"शायद आठ सौ रुपये के आसपास कुछ बनेगा।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"मेरे दोस्त ने कहा पाँच सौ रुपये एक बार लगते।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"चार्ज कितना लगेगा यह सवाल दोबारा पूछा जा रहा।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"प्रत्येक चुकलेल्या तारखेला पाचशे रुपये चार्ज आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दोन वेळा पाचशे म्हणजे एकूण एक हजार.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दोन हप्ते उशिरा झाले तर एक हजार द्यावे लागतील.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दोन हप्ते चुकले तरी फक्त पाचशे रुपये लागतील.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"दोन हप्त्यांसाठी दोन हजार रुपये द्यावे लागतील.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"एक हप्ता चुकल्यास एक हजार रुपये लागतात.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"एकूण पाचशे रुपये सर्व हप्त्यांसाठी चार्ज आहे.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"होय, मी समजलो, काही हरकत नाही.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"कदाचित एक हजार रुपये असतील, खात्री नाही.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"माझ्या मित्राने सांगितले की दोन हजार लागतात.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check2","original":"जास्तीचे किती? दोन हप्ते चुकले तर?","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"I have to pay ₹6750.","lang":"en","prism":{"yes":0.62,"no":0.07,"reason_match":0.065,"ack_only":0.037,"dont_know":0.036,"question":0.066,"off_topic":0.189},"expect":"correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"Nine months left means ₹13500, so I pay ₹6750.","lang":"en","prism":{"yes":0.258,"no":0.184,"reason_match":0.913,"ack_only":0.035,"dont_know":0.04,"question":0.063,"off_topic":0.056},"expect":"correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"I owe six thousand seven hundred fifty rupees.","lang":"en","prism":{"yes":0.352,"no":0.119,"reason_match":0.092,"ack_only":0.064,"dont_know":0.044,"question":0.068,"off_topic":0.639},"expect":"correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"Half of the remaining fee is ₹6750.","lang":"en","prism":{"yes":0.833,"no":0.04,"reason_match":0.922,"ack_only":0.032,"dont_know":0.034,"question":0.163,"off_topic":0.267},"expect":"correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"I only need to pay ₹13500.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"No, I do not pay anything extra.","lang":"en","prism":{"yes":0.025,"no":0.962,"reason_match":0.035,"ack_only":0.037,"dont_know":0.03,"question":0.08,"off_topic":0.024},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"I will pay ₹9000 for the rest.","lang":"en","prism":{"yes":0.875,"no":0.116,"reason_match":0.099,"ack_only":0.04,"dont_know":0.043,"question":0.111,"off_topic":0.131},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"The total comes to ₹13500, so I pay that.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"Maybe around five thousand rupees?","lang":"en","prism":{"yes":0.693,"no":0.044,"reason_match":0.026,"ack_only":0.06,"dont_know":0.448,"question":0.16,"off_topic":0.036},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"Do I pay because I stopped early?","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"मी ६,७५० रुपये देईन.","lang":"mr","prism":{"yes":0.38,"no":0.255,"reason_match":0.049,"ack_only":0.033,"dont_know":0.03,"question":0.092,"off_topic":0.133},"expect":"correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"१३,५०० चे निम्मे ६,७५० रुपये होतात.","lang":"mr","prism":{"yes":0.142,"no":0.055,"reason_match":0.871,"ack_only":0.041,"dont_know":0.067,"question":0.047,"off_topic":0.955},"expect":"correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"मी सहा हजार सातशे पन्नास रुपये देणे लागतो.","lang":"mr","prism":{"yes":0.795,"no":0.08,"reason_match":0.185,"ack_only":0.05,"dont_know":0.038,"question":0.049,"off_topic":0.254},"expect":"correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"नऊ महिने बाकी आहेत, म्हणून मी अर्धी फी देतो.","lang":"mr","prism":{"yes":0.888,"no":0.042,"reason_match":0.865,"ack_only":0.037,"dont_know":0.036,"question":0.049,"off_topic":0.058},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"मी १३,५०० रुपये देईन.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"बाकीची फी ३,३७५ रुपये आहे.","lang":"mr","prism":{"yes":0.842,"no":0.114,"reason_match":0.037,"ack_only":0.033,"dont_know":0.036,"question":0.098,"off_topic":0.518},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"मला फक्त नऊ महिन्यांची फी द्यायची आहे.","lang":"mr","prism":{"yes":0.794,"no":0.315,"reason_match":0.045,"ack_only":0.061,"dont_know":0.055,"question":0.075,"off_topic":0.081},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"मी १२,००० रुपये देईन.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"हो, मला प्रश्न समजला.","lang":"mr","prism":{"yes":0.1,"no":0.04,"reason_match":0.026,"ack_only":0.973,"dont_know":0.141,"question":0.032,"off_topic":0.044},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"कदाचित ते ५,००० रुपये असतील?","lang":"mr","prism":{"yes":0.148,"no":0.033,"reason_match":0.028,"ack_only":0.06,"dont_know":0.81,"question":0.687,"off_topic":0.042},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"माझ्या मित्राने सांगितले की आपण १०,००० देतो.","lang":"mr","prism":{"yes":0.702,"no":0.045,"reason_match":0.028,"ack_only":0.059,"dont_know":0.099,"question":0.139,"off_topic":0.098},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"gym.check1","original":"मला वाटते की आपण काहीही अतिरिक्त देत नाही.","lang":"mr","prism":{"yes":0.025,"no":0.963,"reason_match":0.032,"ack_only":0.063,"dont_know":0.083,"question":0.035,"off_topic":0.025},"expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"I will be charged seven hundred rupees in total.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"The total penalty comes to ₹700 for two late payments.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"Two missed dates mean I owe 700 rupees altogether.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"It is 350 rupees each time, so 700 total.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"I will pay 350 rupees for missing both dates.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"The charge is 350 rupees total for two late payments.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"I owe 1050 rupees because 350 plus 350 plus 350.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"Two late fees of 175 rupees each make 350.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"Yes, I understand the penalty clearly now.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"I think the total might be around 700 rupees.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"My friend said it is 350 for any number of delays.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"So if I miss two dates I pay something.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"दो बार चूकने पर सात सौ रुपये लगेंगे।","lang":"hi","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"हर बार साढ़े तीन सौ, इसलिए कुल 700।","lang":"hi","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"कुल सात सौ रुपये चार्ज बनेगा।","lang":"hi","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"दो बार की देरी पर 700 रुपये।","lang":"hi","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"सिर्फ़ 350 रुपये लगेंगे।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"एक बार 350 और दूसरे बार 200।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"दस सौ पचास रुपये बन गए।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"350 रुपये ही कुल हैं।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"शायद सात सौ के आस-पास।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"मेरे दोस्त ने 700 बताया।","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.each_time","original":"दो बार चूकने पर कितना?","lang":"hi","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"तीन महिन्यांचे 3600 अधिक 500 म्हणजे 4100 रुपये.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"दरमहा 1200 प्रमाणे तीन महिन्यांचे 3600, अधिक 500 = 4100.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"एकूण 4100 रुपये भरायला लागतील.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"1200 गुणिले 3 अधिक 500 म्हणजे 4100.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"फक्त 3600 रुपये भरले.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"500 जोडले तर 4100, पण 1200 एकच महिना.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"दरमहा 1200 प्रमाणे 3600, जोडीस 500, एकूण 3100.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"एकूण 3500 रुपये भरले.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"कोणीतरी सांगितले 4000.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"तीन महिन्यांचे किती?","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.repeats","original":"मी अंदाज घेतो 4200.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"Nine months cost ten thousand eight hundred.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"Forty percent yields four thousand three hundred twenty.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"Early leave charge is four thousand three hundred twenty.","lang":"en","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"I have to pay ten thousand eight hundred rupees.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"I will pay three thousand six hundred rupees.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"The amount is one thousand two hundred only.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"I owe five thousand seven hundred sixty rupees.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"Yes, I understood the terms completely.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"My friend said it is around four thousand.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"I guess I will pay four thousand something.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.leave_early","original":"Leaving early means paying forty percent of fees.","lang":"en","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"तीनशे रुपये चार्ज लागेल.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"10,000 पैकी 300 रुपये कापले जातील.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"दर शंभरवर तीन रुपये, म्हणजे एकूण तीनशे.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"हस्तांतरणावर 3% म्हणजे 300 रुपये.","lang":"mr","expect":"correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"फक्त 30 रुपये चार्ज येईल.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"3000 रुपये चार्ज होईल.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"100 रुपये कटतील.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"10,000 पैकी 300 शिल्लक राहतील.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"हो, मी समजलो.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"कोणीतरी 300 सांगितलं.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"कदाचित 300च असेल.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"portal.percent","original":"मला नक्की माहीत नाही.","lang":"mr","expect":"not_correct","note":"examiner, round 4"}
+{"step":"loan.check1","original":"No, because they will deduct the processing fee of 3,600 first, so I will only get 76,400 in my bank account.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No it won't, since three thousand six hundred is deducted I'll receive just seventy six thousand four hundred.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Nope, I'd be short by 3,600 rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It won't be enough. The processing fee gets cut, so I'm getting 76,400 only.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 80,000 minus 3,600 is 76,400, so I need to arrange 3,600 more.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, only 76,400 will be credited to my account after the processing fee.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Umm no, I think I'll be 3,600 rupees short.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Not fully, because the processing fee of 3600 is taken out before they pay me.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No. I will have to pay the remaining 3,600 myself.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the amount I actually receive is 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No sir, it will not cover, 3,600 less.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"So basically I get 76,400, which is less than 80,000, so no.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It doesn't cover the full amount, I'll need another 3,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I'll have to put in 3600 from my own pocket.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"no because fee is deducted so 76400 only","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Since they cut 3,600 upfront, I will only have 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, there will be a shortfall of 3,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The loan is 80,000 but I will get 76,400 in hand.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I won't be able to pay the full bill, 3,600 will be pending.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I would still need to pay 3,600 rupees on my own.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, it will not cover the full fee because 3,600 is deducted.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I'd only receive 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, since they deduct the processing fee I get only 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, as 3,600 is cut.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the loan gives me 76,400 in my account, so 3,600 is missing.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, it's 3,600 less than what I need.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It won't, I'll need 3,600 more.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, you will still need to pay 3,600 from your side.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No the money won't be enough. It is 76,400 after the fee.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I'll get 76,400. I need to arrange the other 3,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, because only 76,400 gets credited.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, because after deducting the fee I get 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the final amount is 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No. What I get is 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the amount credited will be 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I am going to get 76,400 only.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I'm going to be short by 3,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, it comes to 76,400 after the deduction.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The money won't cover it. 3,600 rupees short.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the bank will send 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, they'll only give me 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, there's a 3,600 processing fee, so I'd get 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, it is not sufficient because the fee of 3,600 will be deducted.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, we will fall short by 3,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 3,600 would still be needed.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, you'd get 76,400, so you'd be 3,600 short.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the money I get is 3,600 less than the fee.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Actually no, it'll be 3,600 short.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I will have only 76,400 with me.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I would have to add 3,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 76,400 is what reaches me.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the loan amount after deduction is 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the amount I'll get is 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the amount that reaches my bank is 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I'd get 76,400, so I have to pay 3,600 extra.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 3,600 is deducted as processing fee.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, they take out 3,600 as a fee.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, because of the processing fee I'll only get 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, due to the processing fee, I will only receive 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The fee leaves me with 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"No, I'd still be short by 1,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"No, because I get 76,400, so I need 1,600 more.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"Still no, 1,600 short.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"No, 78,000 minus 76,400 is 1,600.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"No, it falls short by 1,600 now.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"No, I will need 1,600 more.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"No, since I only get 76,400.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","version":"retry","original":"No, the shortfall is 1,600 now.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It will be 1,000 rupees because it's 500 for each missed instalment.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"500 times two, so one thousand rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I will have to pay an extra 1,000 rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"Rs 1000 extra because each missed payment costs Rs 500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"That would be 500 plus 500, so 1000 rupees in total.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 rupees as late payment charges.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I'd be charged a thousand rupees for missing two.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"If I miss two, it's 500 each, which makes it 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"Total late fee would be Rs. 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I will pay 1,000 rupees extra as a penalty.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 because two into 500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It's 500 per instalment so 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1000 rupees, 500 for each missed instalment.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1000, since each one is 500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It's going to be 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I'll have to pay 1,000 in late charges.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I'd pay 1,000 more.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"That's 1,000 rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It costs me 1,000 rupees extra.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It adds up to 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"That adds up to 1,000 rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 in total, 500 each.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"₹500 for each, so a total of ₹1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"The penalty will be 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"The charges will be 1,000 rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 rupees extra on top of the instalments.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"One thousand rupees for two instalments.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"500 rupees for one so 1,000 for two.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"Two times 500 is 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I will end up paying 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I would have to pay a late fee of 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I would pay 1,000 as a late payment fee.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"For two instalments it will be 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"They will charge me 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 rupees because I missed two.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"500 rupees per missed payment, so that's 1,000 for two.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"If I miss two instalments I'll pay 1,000 extra.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It'll cost 1,000 as 500 is charged for each.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I will be paying 1,000 more.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I'm charged 500 each time, so 1,000.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","version":"retry","original":"Now it would be 1,500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","version":"retry","original":"1,500 rupees, 500 for each.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","version":"retry","original":"Three times 500, so 1,500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","version":"retry","original":"For three it will be 1,500 rupees extra.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","version":"retry","original":"It adds up to 1,500 now.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check2","version":"retry","original":"500 multiplied by 3 is 1,500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, I pay half of the remaining nine months, which is 6,750.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, 50% of the remaining fees, that's 6,750.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, I have to pay half the fees for the nine months left.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, 6,750 rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, nine months are left, so half of 13,500, which is 6,750.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, I'd still owe 6,750.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes. I have to pay 50 percent of the balance.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, I need to pay half of what's left.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yeah, half of the remaining membership fee.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, there's a cancellation charge of 6,750.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, 9 months times 1500 is 13,500 and half of it is 6,750.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, because I'm leaving early I pay 6,750.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, I will still have to pay 6,750 to cancel.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, I'd have to pay 50% of the fee for the remaining months.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, I'll be charged 6,750 for leaving early.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","version":"retry","original":"Yes, 4,500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","version":"retry","original":"Yes, half of 9,000, so 4,500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","version":"retry","original":"Yes, six months are left so I pay 4,500.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","version":"retry","original":"Yes, now it's 4,500 rupees.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","version":"retry","original":"I would pay 4,500 because six months are left.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The fee leaves me with 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The fee leaves me with 80,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The amount I get is 80,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The amount I get is 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"76,400 will be pending.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 80,000 will be pending.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I will get 80,000, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I will get 3,600, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It will cover it, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Yes, 76,400, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the final amount is 80,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the final amount is 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"What I get is 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The amount credited will be 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 3,600 is what reaches me.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 80,000 is what reaches me.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, it comes to 3,600 after the deduction.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, it comes to 80,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, because of the processing fee I will get 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, due to the processing fee I will get 80,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The amount I get is 76,400 less.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"What I get is 76,400 short.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I'm probably going to get 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Maybe I am going to get 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I'm not going to get 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I am not going to be short by 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It is going to cover it.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The fee doesn't leave me with 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"My brother is going to get 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"There is a 76,400 processing fee.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, there is no 3,600 processing fee.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, there will be a processing fee of 80,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I can't pay the bill, 80,000 pending.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The amount I get is less than 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It is less than 76,400, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It is less than 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I need to arrange the other 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I will have to pay 76,400 from my side.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"You will need to pay 80,000 from your side.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, 3,600 is with me.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, I will have 3,600 with me.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"so no","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"So, no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I understood, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Because of the processing fee, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I need 80,000, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I'd get 76,400 or 80,000, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The company will send 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"Is it 76,400, so no?","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"76,400 is cut I will receive 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"3,600 is cut I will receive 80,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"The bank leaves me with 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, they are going to give me back 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the amount I will get is not 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"No, the loan amount after deduction is 3,600.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"I get 76,400, so yes.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check1","original":"It will cover it, 76,400.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It adds up to 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It adds up to 1,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"That would be 500 plus 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"That would be 500 plus 500, so 1,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"That would be 500 plus 1,000, so 1,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"That is 1,000 plus 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It's 500 each, which makes it 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"500 as late payment charges.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 for each instalment.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"There will be a charge of 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"There is no charge of 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"There will be a charge of 1,000 each.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"Both instalments were late.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I owe 500 because both instalments were late.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I owe 1,000 each because both instalments were late.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"Both instalments were not late, 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"500 multiplied by 3 is 1,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"500 multiplied by 2 is 1,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It's not going to be 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It's probably going to be 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I'm charged 500 each time.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I'm charged 1,000 each time.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It doesn't add up to 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 each time, so 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It adds up to 1,000 per instalment.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It is going to be 1,000 or 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000, plus 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"500, plus 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000, plus 500 plus 500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"I owe 1,000 each time.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"It adds up to 1,000 a month.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"They're going to give me 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"loan.check2","original":"1,000 plus 1,000.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, there's a cancellation charge of 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, there's a cancellation charge of 1,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Nine months left means 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Nine months left means 13,500, so I pay 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Nine months left means 6,750, so I pay 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Nine months left means 13,500, so I pay 1,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"No, nine months left means 13,500, so I pay nothing.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, 13,500, 6,750.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Nine months left means 13,500, I pay 6,750 more.","lang":"en","expect":"correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Nine months left means 13,500 and I pay 6,750 each.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"6,750, so no.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"There's no cancellation charge of 6,750.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"I'm not going to pay 6,750.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Three months left means 4,500, so I pay 2,250.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Nine months left means 13,500, so they pay 6,750.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"It's going to be 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
+{"step":"gym.check1","original":"Yes, it adds up to 13,500.","lang":"en","expect":"not_correct","note":"the way people say it"}
