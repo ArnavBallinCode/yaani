@@ -30,6 +30,8 @@ export const fee: Row[] = [
   ["arrives", [
     `${lender} # (?:देंगे|भेजेंगे)`, "# (?:remaining|आएंगे|मिलेंगे)(?: है)?",
   ], [afterCut, "(?:इस )?loan में से", "(?:मेरे )?(?:bank )?(?:हाथ|account) में", "मुझे", "हमें"]],
+  ["arrives", [`${upfront} पैसे काट लेंगे (?:मेरे )?(?:bank|(?:bank )?account) में # (?:आएंगे|मिलेंगे)`]],
+  ["needed", ["(?:course|कॉलेज|स्कूल) वाले (?:पूरे )?# मांग रहे है"]],
   ["needed", ["(?:कॉलेज|स्कूल) को # (?:देने|भरने) (?:है|होंगे|पडेंगे)"]],
   ["needed", ["(?:इस )?course (?:का (?:पूरे )?fee )?का लिए # चाहिए(?: होंगे)?"], ["मुझे", "हमें"]],
   // The fee being kept must be the amount in the preceding statement.
@@ -46,6 +48,14 @@ const apart = "(?:(?:अपनी|मेरे|हमारी) )?instalments (?
 const total = ["total", "मिलाकर", "extra", "अलग से", "ऊपर से", "मुझे", "हमें"];
 
 export const late: Row[] = [
+  ["dues", [
+    `(?:${group} )?instalments (?:भी )?(?:भरनी|देने) (?:है|होंगे|पडेंगे)`,
+    `${group} instalments का पैसे अलग है`,
+  ]],
+  ["amount", [
+    `उनका ऊपर से # (?:का )?${penalty} (?:भी )?${pay}`,
+    `late करने का (?:मुझे|हमें) # अलग से ${pay}`,
+  ]],
   // Keep every operand in the core. judge.ts recalculates the sum.
   ["sum", [`# और #(?: और #)? मिलाकर (?:total )?# (?:ऊपर से )?${due}`]],
   ["each", [
@@ -58,7 +68,6 @@ export const late: Row[] = [
     `(?:अगर )?(?:(?:मैं|हम) )?${misses} miss(?: हो (?:गईं|जाएंगे))?(?: है)?`,
     `(?:अगर )?(?:(?:मैं|हम) )?${group} instalments (?:टाइम|समय) पर नहीं (?:भर|दे) (?:पाई|पाया|पाए|पाएगी)`,
     `${group} का ${penalty} (?:जोड (?:लें|दें)|जोडें)`,
-    "instalments (?:भी )?(?:भरनी|देने) (?:है|होंगे|पडेंगे)",
   ]],
   ["amount", [
     `${group} (?:का|को) मिलाकर # (?:का )?${penalty} ${due}`,

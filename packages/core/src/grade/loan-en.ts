@@ -30,6 +30,8 @@ export const fee: Row[] = [
   ], [AFTER, "for (?:my |our )?(?:college|course)(?: fee)?"]],
   ["arrives", ["what (?:i|we) (?:get|receive) is #"]],
   ["needed", ["(?:college|course|institute|university) (?:wants?|needs?|requires?|charge) (?:full )?#"]],
+  ["needed", ["(?:full )?# is due (?:at|on) admission"]],
+  ["short", [`${NEED_TO} (?:put in|contribute|add) # (?:myself|ourselves)`]],
   ["denied", ["no (?:chance|way) of (?:pay|cover) (?:all |full |whole )?# with (?:this(?: loan)?|loan|it)"]],
   ["shortReference", [`${NEED_TO} (?:put in|pay|add) that much from (?:my|our) side`, `(?:i|we) (?:am|are|${WILL}(?:be|fall)) (?:short (?:by )?that much|that much short)`]],
   ["context", [`${NEED_TO} (?:find|cover|pay|make up) (?:remaining|rest|difference|gap)`], ["myself", "ourselves", "from my own जेब"]],
@@ -38,13 +40,17 @@ export const fee: Row[] = [
 const CHARGE = "(?:late |late payments |extra )?(?:charge|penalty|fee)";
 const TOTAL = "(?:combined|total|overall)";
 const EXTRA = "(?:(?:another|extra) #|# (?:extra|more))";
-const APART = "(?:apart from|on top of|in addition to|besides) (?:(?:my |our )?(?:regular |usual )?(?:instalments|payments|dues)(?: themselves)?|what (?:i|we) (?:already owe|owe already|owe))";
+const APART = "(?:apart from|on top of|in addition to|besides) (?:(?:my |our )?(?:both |N )?(?:regular |usual )?(?:instalments|payments|dues)(?: themselves)?|what (?:i|we) (?:already owe|owe already|owe))";
 const FOR_CHARGES = `(?:for|to cover) (?:that|(?:those |these )?${CHARGE})`;
 const TOTALS = ["altogether", "in all", "in total"];
 const BOTH = "(?:for both(?: of them|(?: miss)? (?:instalments|payments))?(?: together)?|both (?:instalments|payments) (?:put )?together)";
 
 export const late: Row[] = [
+  ["dues", [`(?:i|we) ${WILL}still owe (?:both|N) (?:instalments|payments)`]],
   ["amount", [
+    `${EXTRA} for (?:me|us)`,
+    `${EXTRA} (?:as|in) ${CHARGE}`,
+    `${NEED_TO} clear ${CHARGE} of #`,
     `(?:it|that|this) (?:brings?|takes?) (?:${CHARGE}|total) (?:up )?to #`,
     `(?:it|that|this|${TOTAL} ${CHARGE}) works? out to #(?: extra)?`,
     `${TOTAL} ${CHARGE} (?:is|come to|${WILL}be) #`,

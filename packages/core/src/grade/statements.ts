@@ -16,6 +16,7 @@ export type Role =
   | "amount" // the amount as an answer: "1,000", "I will pay 6,750"
   | "short" | "arrives" | "cut" | "fee" | "needed" | "loan" | "denied" // the course fee's amounts
   | "each" // 500 for one instalment, 1,500 for one month
+  | "dues" // regular instalments are still owed, separate from the following charge
   | "full" // the fee for all the months that are left
   | "half" // the amount is half of the one before
   | "halfOfThat" // half of the months or the fee just named
@@ -127,11 +128,12 @@ const LATE_CHARGE: Row[] = [
     `${EACH} (?:it is |is |cost |have |add |carry |means |bring |cost me |${LENDER} ${WILL}(?:charge|add|take) )?(?:${CHARGE} of )?#(?: का(?: ${CHARGE})?)?(?: ${DUE}| करके)?`, `(?:${LENDER} )?${EACH} # ${HINDI_TAKE}`, `${CHARGE_NAME} of # ${EACH}`, `${NTH} (?:${VERB} )?#(?: ${DUE})?`, `N ${CHARGE} of #`, "# का हिसाब (?:से|होंगे|है)", `N times हर #(?: ${DUE})?`, "at (?:rate of )?#(?: each)?",
   ], [...NOW, "(?:on )?(?:both|दोनों)(?: instalments)?(?: पर)?", "extra", "late", CHARGE, `${MISSED} (?:(?:होने|करने) )?(?:का|पर|में)`, "उनका(?= (?:extra )?हर)"]],
   ["denied", ["(?:(?:it|that) )?(?:(?:is|will be) )?not #", "# नहीं"]],
+  ["dues", [`(?:N )?instalments (?:${HINDI_PAY}|${MUST_BE_PAID}(?: anyway)?)`], ["still"]],
   ["context", [
     // "और कुछ नहीं": nothing else. "कुछ नहीं" alone is nothing at all.
     "और कुछ नहीं", "miss instalments N(?: है)?", "it is N instalments", `(?:${CHARGE_NAME} )?N times (?:लगेंगे|हुए)`, "N charge", BOTH, "apart from (?:my )?instalments(?: themselves)?", `both(?: (?:of them|instalments|payments))? (?:are|were) ${LATE}`, `of N(?: ${LATE})*(?: ${PAYMENTS})?`, "N times instalments miss(?: हुए| हो जाएंगे)?", "(?:(?:if|when|अगर) )?(?:(?:i|we|you) )?(?:miss instalments|instalments miss)", `(?:(?:if|when|on|for|there are|i|we|you|my|अगर|मैंने|मैं|हम|मेरे) )*${MISSED}(?: (?:का|है))?`, `(?:(?:if|when|on) )?(?:i |we |you )?miss ${MISSED}`,
     "that is lot(?: for me)?", ...TOTAL, "(?:apart from|without|not counting) (?:my |two )?instalments", "(?:my |two )?instalments are separate", "instalments भरने है(?: है)?(?: अलग से)?",
-    "i (?:owe|have to pay) (?:my |two )?instalments", "instalments (?:which )?i have to pay", `(?:N )?instalments (?:${HINDI_PAY}|${MUST_BE_PAID}(?: anyway)?)`,
+    "i (?:owe|have to pay) (?:my |two )?instalments", "instalments (?:which )?i have to pay",
   ], ["still"]],
 ];
 
