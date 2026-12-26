@@ -29,14 +29,9 @@ For personal and small-business loans, [RBI already tells lenders](https://www.r
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A["<b>Hear it</b><br/>The costly line,<br/>in your language"] --> B["<b>Say it back</b><br/>A real question,<br/>your own words"]
-  B --> C{"Understood?"}
-  C -- "Not yet" --> D["<b>Go back to the line</b><br/>Explain it another way,<br/>with new numbers"]
-  D --> B
-  C -- "Yes" --> E["<b>Agree opens</b><br/>The website's server<br/>checks a one-time pass"]
-```
+| 1. Hear it | 2. Say it back | 3. Not yet? | 4. Agree opens |
+|---|---|---|---|
+| Yaani reads the costly line aloud, in your language | It asks a real question. You answer in your own words | It goes back to the exact line, explains it another way and asks with new numbers | The website's own server checks a one-time pass before it accepts anything |
 
 - **It checks the person, not only the paper.** Many tools can summarise terms. Yaani makes sure you can use what you heard.
 - **A wrong answer teaches.** The next question has different numbers, so repeating an answer doesn't work.
@@ -77,7 +72,7 @@ On [/compare](https://yaani.angarkar.tech/compare), six of them work on one ques
 
 ![Dictate tidies what you were promised, Document AI reads the photo, Sarvam 105B finds the line, Sarvam Prism scores whether it agrees, Token Factory asks a second reader before Yaani says a promise isn't there, and Bulbul reads the result aloud. Yaani's code compares every amount.](assets/screenshots/sarvam-together.webp)
 
-If a Sarvam call fails, Yaani says so and offers typing. It never makes up a result.
+Every call to the nine live products goes through [sarvam.ts](apps/yaani/lib/sarvam.ts), on the server. If one fails, Yaani says so and offers typing. It never makes up a result.
 
 ## 14 languages, 11 of them spoken
 

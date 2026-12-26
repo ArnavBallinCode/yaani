@@ -27,7 +27,7 @@ That is all: no sign-up and no key. Visitors get an "Explain this page" button, 
 
 ## Use it on any other site
 
-Unzip the extension (or use `apps/extension`), open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the folder. Then press the Yaani button on any page, or select text and choose "Explain with Yaani". It reads a page only when asked. It cannot read Chrome's own pages. In a PDF, select text and right-click.
+Download and unzip [the extension](https://yaani.angarkar.tech/yaani-extension.zip) (or use `apps/extension`), open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the folder. Then press the Yaani button on any page, or select text and choose "Explain with Yaani". It reads a page only when asked. It cannot read Chrome's own pages. In a PDF, select text and right-click.
 
 On a phone, open `/read` and paste the terms. Remove personal information first. Yaani sends them for analysis only when you press Explain.
 
