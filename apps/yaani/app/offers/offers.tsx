@@ -1,4 +1,5 @@
 "use client";
+import { Actions } from "../offers/actions";
 import { Conversation } from "../lens/conversation";
 import { Simulator } from "../offers/simulator";
 import { useEffect, useState, useRef } from "react";
@@ -230,9 +231,46 @@ export function Offers() {
                       <Conversation lang={lang} text={data[i].text} />
                     )}
                     <Simulator loan={o} lang={lang} />
+                    <Actions lang={lang} loan={o} sample={data[i].sample} />
                   </article>
                 );
               })}
+            </div>
+            <div className="tools">
+              <button
+                className="plain"
+                onClick={() => {
+                  const report = [
+                    result.summary.text,
+                    ...ids.flatMap((i) => [
+                      i.toUpperCase() + (data[i].sample ? " · " + t.sampleNote : ""),
+                      ...keys.map(
+                        (k) =>
+                          t.fields[k][0] +
+                          " · " +
+                          (k === "months" ? result[i][k] : money(result[i][k])) +
+                          " — " +
+                          (evidence(data[i], k, lang) ?? tr("Entered by you", "आपने भरा", "तुम्ही भरले")),
+                      ),
+                      result[i].voice.text,
+                    ]),
+                  ].join("\n");
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(new Blob([report], { type: "text/plain;charset=utf-8" }));
+                  a.download = "yaani-offers.txt";
+                  a.click();
+                  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                }}
+              >
+                {tr("Download evidence", "प्रमाण डाउनलोड करें", "पुरावा डाउनलोड करा")}
+              </button>
+              <button className="link" onClick={() => edit({ a: data.a, b: draft() })}>
+                {tr(
+                  "Keep A and replace B with a revision",
+                  "A रखें और B में नया प्रस्ताव डालें",
+                  "A ठेवा आणि B मध्ये नवा प्रस्ताव भरा",
+                )}
+              </button>
             </div>
           </div>
         )}

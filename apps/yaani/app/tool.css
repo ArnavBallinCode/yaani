@@ -87,3 +87,5 @@
 .conversation, .conversation form { display:grid; gap:12px; min-width:0; }
 .conversation .found { overflow-wrap:anywhere; }
 .conversation figure { margin: 12px 0; }
+.scenario textarea {width:100%;padding:12px;font:inherit;resize:vertical;border-radius:10px}
+.scenario button[aria-pressed=true] {font-weight:700;color:var(--ink)}
