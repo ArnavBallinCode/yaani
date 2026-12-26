@@ -59,14 +59,14 @@ export const late: Row[] = [
   // Keep every operand in the core. judge.ts recalculates the sum.
   ["sum", [`# और #(?: और #)? मिलाकर (?:total )?# (?:ऊपर से )?${due}`]],
   ["each", [
-    "हर times # जुडते है", "(?:दोनों|तीनों) times हर # लगेंगे",
+    "हर times # जुडेंगे है", "(?:दोनों|तीनों) times हर # लगेंगे",
     `हर (?:miss (?:हुए )?)?(?:times|instalments)(?: (?:पर|का))? #(?: का ${penalty})?(?: है| लगेंगे)?`,
     "(?:अगर )?एक और instalments miss # और (?:जुडेंगे|जुड जाएंगे)",
   ]],
   // Only a missed payment can explain a count. A payment made on time
   // or another person's missed payment cannot match this context.
   ["context", [
-    `(?:अगर )?${misses} miss(?: हो (?:गईं|जाएंगे))?(?: है)?`,
+    `(?:अगर )?(?:(?:मैं|हम) )?${misses} miss(?: हो (?:गईं|जाएंगे))?(?: है)?`,
     `(?:अगर )?(?:(?:मैं|हम) )?${group} instalments (?:टाइम|समय) पर नहीं (?:भर|दे) (?:पाई|पाया|पाए|पाएगी)`,
     `${group} का ${penalty} (?:जोड (?:लें|दें)|जोडें)`,
   ]],

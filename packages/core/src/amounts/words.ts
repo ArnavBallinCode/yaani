@@ -109,7 +109,8 @@ export const ENGLISH = table(
     ["more|extra|additional", { adjective: true, lead: true }],
     [
       `the|is|was|be|about|around|approximately|roughly|nearly|almost|only|just|exactly|another|to|for|by
-       |than|over|under|pay|cost|costs|charge|fee|total|yes|no|not|it|its|me|get|short|maybe|equals|means|mean|make|makes|comes|owe|bank|company|they|we|i|so`.replace(/\s/g, ""),
+       |than|over|under|pay|cost|costs|charge|fee|total|yes|no|not|it|its|me|get|short|maybe|equals|means|mean|make|makes|comes|owe|bank|company|they|we|i|so
+       |both|them|that|this|altogether|overall|becomes|penalty|penalties|charges|gives|spend|lose|sir|madam|okay|ok|then|will|would`.replace(/\s/g, ""),
       { lead: true },
     ],
   ],
@@ -148,7 +149,7 @@ export const HINDI = table(
     ["या|माइनस", { or: true, lead: true }],
     ["रुपये|रुपए|रुपया|रुपय|रुपयों|रुपयो|रूपये|रूपए|रूपया|रूपयों|रुपैया|रुपैये|रु|रू", { currency: true, lead: true }],
     ["महीना|महीने|महीनों|महिना|महिने|माह|मास|मंथ|मंथ्स", { unit: "months", lead: true }],
-    ["किस्त|किस्तें|किस्तों|किश्त|किश्तें|किश्तों|क़िस्त|ईएमआई|तारीख|तारीखें|तारीखों", { unit: "instalments", lead: true }],
+    ["किस्त|किस्तें|किस्तों|किश्त|किश्तें|किश्तों|क़िस्त|ईएमआई|इंस्टॉलमेंट|इंस्टॉलमेंट्स|इन्स्टॉलमेंट|इंस्टालमेंट|तारीख|तारीखें|तारीखों", { unit: "instalments", lead: true }],
     ["दिन|दिनों", { unit: "days", lead: true }],
     ["साल|सालों|वर्ष|वर्षों", { unit: "years", lead: true }],
     ["प्रतिशत|फ़ीसदी|फ़ीसद|परसेंट|पर्सेंट", { unit: "percent", lead: true }],
@@ -158,7 +159,7 @@ export const HINDI = table(
     // "हर सौ पर": for every hundred.
     ["हर|प्रति", { lead: true }],
     [
-      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद|लिए|दोनों|पर|पे|अलावा|मैं|हम|बैंक|कंपनी|मेरे|तक|अगर|फिर|अब|इसलिए|मिलाकर|लगेंगे|होंगे|पास",
+      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद|लिए|दोनों|पर|पे|मैं|हम|बैंक|कंपनी|मेरे|तक|अगर|फिर|अब|इसलिए|मिलाकर|लगेंगे|होंगे|पास|टोटल|ऊपर|अलावा|अलग|साथ|देने|देना|भरने|भरना|चुकाने|चुकाना|पड़ेंगे|पड़ेगा|होगा|हुआ|हुए|बनेगा|बनता|लगेगा|लगता|आएंगे|जाएंगे|मिलेंगे|दूंगा|दूंगी|पेनल्टी|फाइन|क्योंकि|सर|मैडम|भाई|यार|अरे",
       { lead: true },
     ],
   ],
@@ -202,7 +203,7 @@ export const HINDI_ROMAN = table(
     ["baar|guna|dafa", { unit: "times", lead: true }],
     ["chhuti|chhooti|hui|miss|baaki|pure|puri|zyada|jyada", { adjective: true, lead: true }],
     [
-      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad|liye|dono|par|main|hum|bank|company|mere|tak|agar|phir|ab|isliye|milakar|lagenge|honge|paas",
+      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad|liye|dono|par|main|hum|bank|company|mere|tak|agar|phir|ab|isliye|milakar|lagenge|honge|paas|upar|alawa|alava|alag|dene|dena|bharne|bharna|chukane|chukana|padenge|padega|hoga|hua|hue|banega|banta|lagega|lagta|aayenge|jayenge|milenge|dunga|doonga|dungi|kyunki|bhai|yaar",
       { lead: true },
     ],
   ],

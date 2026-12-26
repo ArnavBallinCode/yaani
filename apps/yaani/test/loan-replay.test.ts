@@ -64,6 +64,12 @@ test("loan decisions change only for reviewed clarifications, through receipt an
       expected.set(id, "correct");
     }
   }
+  // Both name a wrong amount. They used to be asked to repeat, and now hear why the amount is wrong.
+  for (const id of ["hi32", "fresh45"]) {
+    expect(cases.find(c => c.id === id)).toMatchObject({ kind: "wrong" });
+    expect(expected.get(id), id).toBe("unclear");
+    expected.set(id, "wrong");
+  }
   const passed = new Set<string>();
   for (const c of cases) {
     const decision = await replay(c);

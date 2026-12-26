@@ -1,0 +1,413 @@
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, it won't cover it. They take 3,600 first, so only 76,400 comes in my account."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, sir. The course is 80,000 but after the 3,600 processing fee, 76,400 is what reaches me."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "It short by 3,600. See, 80,000 loan minus 3,600 fee means 76,400 only lands."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, full fee nahi hoega. 80,000 cut ho ke 76,400 bachta hai. 3,600 kam pad jaata hai."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Loan 80,000 hai, but 3,600 processing fee kat ke 76,400 aayega. Toh 3,600 short rehta hai."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, because 3,600 sabse pehle kaat lete hai. Account mein 76,400 aayega, 80,000 nahi."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Nahin, 80,000 mein se 3,600 processing fee kat jaata hai. Bas 76,400 arrive hota hai na."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Course fee 80,000 hai, but loan amount 76,400 hi aayega after the 3,600 cut. 3,600 kam hai."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No. 76,400 rupees aayega ultimately. 3,600 processing fee lag gaya, toh 80,000 se kam reh gaya."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, it can't pay full. 3,600 rupaye pehle hi kat jaate, so 76,400 hi bachta."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "It's short. 3,600 processing fee deduct hota before the money hits my account, so 76,400 only."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No. They deduct 3,600 upfront. 80,000 loan mean 76,400 in hand. 3,600 short."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, because the bank takes 3,600 as processing fee. 76,400 reaches me, 80,000 nahi."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, 3,600 kam padega. 80,000 loan minus 3,600 fee equals 76,400 only."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No sir, full fee nahi de payega. 76,400 rupees aayega after 3,600 processing fee cut."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Maybe? If the bank gives 80,000, then 80,000 should cover it, no?"}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "I think 76,400 is the full amount, so it should be enough for the 80,000 course."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Someone told me the loan is 76,400, so that must be the total I get to pay the fee."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Probably yes, because 80,000 is the approved amount on paper."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "I heard 500 is the late fee, so maybe that 80,000 already includes everything?"}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "I'm not sure, but 80,000 sounds like the exact fee, so it should work."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Could be 76,400 is the course cost itself, so the loan covers it fully."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "I guess it depends on the bank manager, maybe they waive the 3,600?"}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Maybe the 80,000 arrives in full and the 3,600 is paid later from my pocket?"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं सर, 80,000 की जगह सिर्फ 76,400 आते हैं।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "अरे, लोन 80,000 का है, पर 3,600 कट के 76,400 ही खाते में आते। वो 3,600 का गैप रह जाता।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "सिर्फ 76,400 मिलते। कोर्स 80,000 का है, तो 3,600 कम पड़ते।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, processing fee कटती 3,600। तो खाते में 76,400 आते। पूरा फीस नहीं भरा जाएगा।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "लोन पूरा नहीं भरता। 3,600 पहले ही कट गए, 76,400 बचे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "80,000 का लोन है, पर 3,600 फीस कटने से 76,400 मिलते। बाकी 3,600 हमें देना पड़ेगा।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं सर। 80,000 में से 3,600 fee कटती है, सिर्फ 76,400 आते।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "पैसे पूरे नहीं आते। 3,600 कटने से 76,400 खाते में आते। 80,000 की जगह।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "फीस के लिए 80,000 चाहिए, पर लोन से 76,400 ही मिलते। 3,600 कम।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, 3,600 कट जाते। 76,400 आते। पूरी फीस नहीं भर पाएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "लोन 80,000 का है, मगर 3,600 कट के 76,400 आते। मतलब 3,600 का शॉर्टेज।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "सिर्फ 76,400 रुपये आते हैं सर। 80,000 में से 3,600 कट गए। पूरा नहीं होता।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, 3,600 कम पड़ते। 80,000 में से 3,600 कटते हैं, 76,400 बचते।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं सर। 3,600 fee कटती, तो 76,400 आते। 80,000 पूरा नहीं।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, 76,400 आते हैं। 3,600 कट गए। पूरा फीस नहीं भरेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "हाँ सर, 80,000 का लोन है तो पूरा फीस भर जाएगा।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "शायद 80,000 आ जाएंगे, पर फीस में कुछ कट भी सकता।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "मेरी मम्मी बोल रही थीं कि लोन पूरा पैसा देता।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "मुझे तो लग रहा 80,000 पूरे आएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "शायद 3,600 कटेंगे, फिर भी 76,000 के आसपास आएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "सर, क्या 70,000 के आसपास आएंगे? मैंने सुना था।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "मेरे दोस्त का लोन पूरा आया था, शायद यही भी पूरा आएगा।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "80,000 का लोन है, पर 3,600 कटने के बाद 75,000 के करीब आएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "शायद 2,000 या 3,000 कटेंगे, बाकी पूरा फीस भर देंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "लोन 80,000 का है, पर 5,000 कट जाएंगे तो 75,000 आएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "सर, क्या ये 80,000 से ज़्यादा या कम आएंगे? मेरा अंदाज़ा 78,000 है।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "मुझे लगता 80,000 ही आएंगे, कट के भी पूरा हो जाएगा।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "शायद 3,000 कटेंगे, 77,000 आएंगे। पूरा फीस भर जाएगा।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "लोन का पैसा सीधा 80,000 आएगा, कोई दिक्कत नहीं।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "सर, 3,600 कटने के बाद भी 78,000 पहुँचेंगे शायद, पूरा हो जाएगा।"}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No no, cannot. Processing fee cut ho jayega... only 76,400 will come."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Nahi sir, not enough. Three thousand six hundred is deducted first, so only 76,400 reaches the account."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No way. Fee is cut before payment, so I'll only get 76,400 rupees."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Nahi... 3,600 rupees processing fee hai na? So only 76,400 comes to the bank."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, sir. It's short. Only seventy-six thousand four hundred will be credited."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Cannot pay full fee. Processing fee is deducted, so I get 76,400 only."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Nahi sir, nahi. After cutting 3,600 for processing, only 76,400 arrives."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, it won't cover it. I'm getting 76,400 rupees only in my account."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Not possible. Thirty-six hundred is cut, so only 76,400 is left."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Nahi, 3,600 rupees less aayega. Total 76,400 only."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No sir, cannot. Only 76,400 will reach me after the fee cut."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Nahi... only seventy-six thousand four hundred comes. 3,600 is cut for processing."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, not full. 3,600 is deducted, so only 76,400 comes to bank."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "Nahi sir, not enough. Processing fee cut ho gaya toh only 76,400 remains."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": true, "text": "No, it's short by 3,600. Only 76,400 will be credited to the account."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Yes, 80,000 is enough, right? I think it will cover everything."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "I think yes... maybe the 3,600 is paid later, so 80,000 will come now?"}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Yes sir, loan is 80,000 so course fee is fully paid."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "I'm not sure... but if the loan is 80,000, then it should be enough, no?"}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Yes, 80,000 will come, and then I will pay the 3,600 separately."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "My friend said 80,000 comes fully, so yes, it's enough."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Yes, it's enough. 80,000 is the amount, so no problem."}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Maybe yes... I think 76,400 is the fee and 3,600 is extra?"}
+{"step": "loan.check1", "version": "first", "lang": "en", "right": false, "text": "Yes, the full 80,000 should come to the account, right?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, कारण आधीच ३,६०० प्रोसेसिंग फी कापली जाते."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "पूर्ण फी नाही मिळणार, ७६,४०० अकाउंटला येतील आणि ३,६०० कमी आहेत."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, ८०,००० पैकी ३,६०० आधीच जातात, म्हणजे ७६,४०० उरतात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "३,६०० रुपये प्रोसेसिंग फी गेल्यावर फक्त ७६,४०० जमा होतात, मग ३,६०० कमी पडतील."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, पूर्ण पैसे मिळणार नाहीत. ३,६०० रुपये कापून ७६,४०० अकाउंटला येतात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "३,६०० रुपये कट होऊन ७६,४०० मिळतील, त्यामुळे फी भोती ३,६०० कमी पडेल."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, ८०,००० मधून ३,६०० आधीच गेले तर ७६,४०० उरतात, म्हणजे ३,६०० कमी."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "अरे, पूर्ण फी शकत नाही. ७६,४०० अकाउंटला येतील, ३,६०० रुपये कमी राहतील."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, आधी ३,६०० प्रोसेसिंग फी कापतात, मग ७६,४०० येतात, मग ३,६०० कमी पडतात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, लोनचे ७६,४०० अकाउंटला येतील, ८०,००० नाही, म्हणजे ३,६०० कमी."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "३,६०० रुपये कट झाल्यामुळे फक्त ७६,४०० जमा होतात, मग पूर्ण फी भरता येणार नाही."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, कारण ७६,४०० रुपये येतात आणि ८०,००० ला ३,६०० कमी पडतात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, पूर्ण पैसे मिळणार नाहीत. ७६,४०० मिळतील आणि ३,६०० कमी राहतील."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, आधीच ३,६०० रुपये कट झाल्यावर ७६,४०० उरतात, मग ३,६०० कमी पडतील."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "कदाचित ८०,००० पूर्ण येतील, पण नक्की माहीत नाही."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "मला वाटते पूर्ण ८०,००० अकाउंटला येतील, पण तुम्हीच सांगा."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "मी ऐकलंय ८०,००० पूर्ण मिळतात, मग अडचण नाहीये."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "नाही, ७५,००० येतील असं कुणीतरी सांगितलं होतं."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "८०,००० लावून फी भरता येईल का? तेवढे मिळतील का?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "जर ३,००० कट झाले तर ७७,००० येतील, मग पुरेसे असतील ना?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "जास्तीत जास्त ७८,००० येतील असं वाटतंय, मग पुरेसं होईल का?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "माझ्या मित्राला तर ८०,००० पूर्ण मिळाले होते, मग काय फरक?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "कदाचित थोडे कमी येतील, पण ७९,००० तरी येतीलच ना?"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं बेटा, नहीं हो पाएगा। वो 3,600 रुपये तो काट लेंगे, हाथ में सिर्फ 76,400 आएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, नहीं। पूरा नहीं होगा। प्रोसेसिंग फीस के नाम पर पैसे काट रहे हैं ना, तो कम पड़ेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "अरे नहीं, पूरे नहीं मिलेंगे। 76,400 ही आएंगे बैंक में, तो 3,600 रुपये कम रहेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं बेटा, नहीं। तीन हजार छह सौ रुपये तो वो पहले ही काट लेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, नहीं हो पाएगा। हाथ में तो सिर्फ छियत्तर हजार चार सौ ही आएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, कम पड़ेंगे पैसे। वो फीस काट कर देंगे ना, तो पूरे अस्सी हजार नहीं बचेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं बेटा। 3,600 रुपये कट जाएंगे, तो फीस पूरी कैसे होगी?"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, नहीं। बैंक वाले पैसे काट लेते हैं, सिर्फ 76,400 मिलेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं होगा। तीन हजार छह सौ कम पड़ेंगे, वो काट लेंगे ना पहले ही।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं बेटा, नहीं। वो प्रोसेसिंग फीस काट लेंगे, तो पैसे कम पड़ेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, नहीं। 3,600 रुपये कम रहेंगे। हाथ में कम पैसे आएंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं हो पाएगा। वो काट के 76,400 देंगे, तो फीस पूरी नहीं होगी।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं बेटा। 3,600 रुपये तो कट जाएंगे, तो कम पड़ेंगे ना।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": true, "text": "नहीं, नहीं। सिर्फ छियत्तर हजार चार सौ ही मिलेंगे, तो पैसे कम हैं।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "हाँ, हो जाना चाहिए। अस्सी हजार का लोन है तो पूरी फीस भर देंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "शायद हो जाए, वो 3,600 रुपये बाद में दे देंगे हम।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "हाँ बेटा, पूरा हो जाएगा। लोन तो अस्सी हजार का ही है ना?"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "मुझे लगता है हो जाएगा, बाकी के पैसे हम देख लेंगे।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "हाँ, हो जाना चाहिए। वो प्रोसेसिंग फीस बाद में काटेंगे शायद।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "पता नहीं, पर अस्सी हजार मिल रहे हैं तो पूरा हो जाना चाहिए।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "हाँ, हो जाएगा। वो 76,400 के बाद बाकी पैसे भी दे देंगे वो।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "हो जाना चाहिए बेटा, लोन तो पूरा अस्सी हजार का ही है।"}
+{"step": "loan.check1", "version": "first", "lang": "hi", "right": false, "text": "लगता है हो जाएगा, वो 3,600 रुपये मामूली बात है।"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही हो, पूर्ण नाही येणार. ते ३६०० रुपये कापून घेणार ना, तर फी कशी भरणार?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही रे बाबा... ७६,४०० रुपयेच मिळतील ना हातात, मग बाकीचे पैसे कुठून आणू?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही जमणार. प्रोसेसिंग फी कापून फक्त ७६,४०० येतील, कमी पडतील पैसे."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, नाही... ३६०० रुपये तर ते कापून घेतील, मग पूर्ण फी कशी होणार?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही होणार. ७६,४०० रुपयेच जमा होतील, ३६०० रुपये कमी पडतात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही रे, पूर्ण पैसे मिळत नाहीत. ते ३६०० रुपये कापतात आधीच."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, ३६०० रुपये कापले की ७६,४०० रुपयेच उरतात, मग फी कशी भरणार?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही जमणार... फी कापून फक्त ७६,४०० रुपये येतील खात्यात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही हो, ३६०० रुपये कमी पडतील. पूर्ण ८०,००० नाही मिळणार."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, नाही... ७६,४०० रुपयेच येतील, बाकीचे ३६०० ते कापून घेतील."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही रे, फी कापून ७६,४०० रुपयेच मिळतात, मग पूर्ण पैसे कसे होणार?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, ३६०० रुपये कापून घेणार, मग ७६,४०० रुपयेच येतील. कमी पडतील."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही होणार... ३६०० रुपये कमी पडतील, कारण ते कापून घेतात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही, पूर्ण नाही येणार. ७६,४०० रुपयेच मिळतील ना?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": true, "text": "नाही रे बाबा, ३६०० रुपये कापून ७६,४०० रुपयेच येतात, मग फी पूर्ण कशी होणार?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "हो ना, ८०,००० रुपये आहेत तर पूर्ण फी भरली जाईल ना?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "होईल ना, ते ३६०० रुपये नंतर भरले तरी चालतील का?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "होईल वाटतंय, कारण ८०,००० चीच तर लोन आहे."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "मला वाटतं होईल, कदाचित ते ३६०० रुपये नंतर कापतील."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "होईल ना? पण मला कोणीतरी सांगितलं की पैसे कमी मिळतात."}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "होईल, पण ७६,४०० रुपये देऊन बाकीचे नंतर भरू का?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "होईल ना, ८०,००० रुपये तर मंजूर झालेत!"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "शायद होईल, पण ३६०० रुपये वेगळे द्यावे लागतील का?"}
+{"step": "loan.check1", "version": "first", "lang": "mr", "right": false, "text": "होईल वाटतंय, पण बँक सगळे पैसे देईल का?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Eighty thousand loan, no? But from that, 3,600 rupees processing fee gets cut first. Then 76,400 comes to the account. Anyway, two instalments miss, so 1,000 rupees extra only."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "76,400 rupees is what lands in the bank, sir. Two instalments are late, means 500 rupees extra each. Total 1,000 rupees."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Processing fee 3,600 rupees is already gone, sir. 80,000 approved. Then for two missed instalments, 500 each, so 1,000 rupees extra in total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "The money that actually reaches the account is 76,400 rupees. But for the two missed instalments, 1,000 rupees extra is what I have to pay."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Sir, 80,000 was the approved loan. 3,600 rupees processing charge gets cut beforehand. For two late instalments, 500 rupees each, so 1,000 rupees total extra."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "1,000 rupees, sir. Because 500 rupees extra for each of the two missed instalments. The 3,600 rupees processing fee is already cut from the 80,000, but that is separate."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "80,000 approved, 3,600 rupees processing fee deducted, 76,400 comes to the account. Two instalments miss, 500 rupees extra each. So 1,000 rupees total extra."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Sir, two instalments miss, right? 500 rupees extra per instalment. That is 1,000 rupees in total extra. The 76,400 rupees is what actually hits the account."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "I have to pay 1,000 rupees extra. Two missed instalments means 500 rupees for the first and 500 rupees for the second. The loan amount and processing fee are different things, no?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Sir, the account gets 76,400 rupees only, after the 3,600 rupees charge. But for missing two instalments, the extra charge is 1,000 rupees total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Two late instalments, sir. So 500 rupees extra for one, 500 rupees extra for the other. Total extra is 1,000 rupees. The 80,000 and the 3,600 are already adjusted."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "76,400 rupees reaches the bank, sir. But the question is the extra for two missed instalments. That is 1,000 rupees total. 500 rupees per instalment."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Sir, I get 76,400 rupees in the end. For the two missed instalments, 1,000 rupees extra is what I pay. 500 rupees for each one, only."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "80,000 approved loan, 3,600 rupees processing fee cut. 76,400 in the account. Two instalments miss, so 1,000 rupees extra in total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Sir, the approved is 80,000 rupees. After 3,600 processing fee, 76,400 comes. If I miss two instalments, maybe 2,000 rupees extra? Not sure, sir."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "I think two missed instalments will cost 1,500 rupees extra? Because 500 plus some other charge, no? My friend said the same."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Sir, is it 3,600 rupees extra for two missed instalments? Because the processing fee is already 3,600, so maybe it doubles? I am not sure."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "The loan is 80,000 rupees. If two instalments are late, will it be 3,600 rupees extra or 500? I heard somewhere it is 2,000 rupees total, sir."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Sir, I miss two instalments. So from the 76,400 rupees, will they deduct 1,000? Or is it 3,600 extra? I am confused, what do you say?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "My brother told me missing two instalments costs 2,500 rupees extra. But our loan is 80,000 with 3,600 fee. Maybe that is it, sir?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Sir, the account gets 76,400 rupees. So if I miss two instalments, do I pay 76,400 extra? Or is it 500 per instalment? I am guessing 1,000 or maybe 500 total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "I missed two instalments. Is the extra 500 rupees total or 500 each? If each, then 1,000. But my neighbour said it is only 500 for the whole thing, sir."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Sir, the approved loan is 80,000 and processing is 3,600. So for two late instalments, maybe the total extra is 3,600 plus 500? I am not sure, just asking."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "1,000 rupees, sir."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Five hundred for each, so one thousand total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Total thousand rupees extra."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Ten hundred rupees, right?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "It will be 1,000 rupees. Five hundred times two."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Ek hazaar rupees extra pay karna hoga."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "One thousand, sir. Total one thousand."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Two installments... so 1,000 rupees."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "500 plus 500, so one thousand total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "1,000 rupees extra, I know."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "One thousand rupees will be the extra charge."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Sir, it's 1,000 rupees. Just one thousand."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Total extra is 1,000 rupees."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "Two times five hundred... that's one thousand."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": true, "text": "1,000 rupees, sir. Total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Is it 80,000 total extra?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "I think 500 rupees only, for both."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "76,400... no, that's not it. Maybe 500?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "My friend said it's 2,000 rupees."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Is it 3,600? Like the fee?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "I guess it's 800 rupees total."}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "Maybe 1,500 rupees extra, sir?"}
+{"step": "loan.check2", "version": "first", "lang": "en", "right": false, "text": "I don't know... 500 for everything?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "सर, दो किश्त लेट हुईं। मतलब 1,000 रुपये एक्स्ट्रा लगेंगे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "दो मिस हुईं तो 500-500 का हिसाब बना, टोटल 1000 रुपये हो गया।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "अरे वो दो किश्त लेट हुई ना, उसका 1000 रुपये एक्स्ट्रा देना पड़ेगा।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "कुल 1000 रुपये। पांच सौ दो बार।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "सर, दो बार लेट हो गए, तो 500-500 एक्स्ट्रा लगेंगे। कुल 1000।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "लेट वाली दो किश्तों का 1000 रुपये फालतू जाएगा।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "1,000 रुपये। क्योंकि दो बार 500-500 जुड़ गया।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "एक्स्ट्रा खर्च 1,000 रुपये बनेगा। दो मिस हुए हैं ना।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "पांच सौ दो बार, तो 1000 रुपये एक्स्ट्रा।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "सर, दो किश्त मिस हुई हैं, एक्स्ट्रा 1000 रुपये लगेंगे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "मतलब 1000 रुपये। हर लेट पे 500 कटता है।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "कुल मिलाकर 1000 रुपये एक्स्ट्रा। दो किश्त मिस हुई हैं।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "दो बार 500 जोड़ो, 1000 रुपये एक्स्ट्रा आएगा।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "सर, 80,000 में से तो पैसे कटते ही हैं, वो 3,600 कहाँ गया? दो किश्त लेट हुईं तो?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "ज्यादा तो नहीं, पर शायद 500 रुपये एक्स्ट्रा लग जाएं? पक्का नहीं पता सर।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "मेरी बहन बोल रही थी कि दो बार लेट हुए तो 2,000 रुपये कटते हैं।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "कुल 10,000 रुपये। दो महीने की किश्त लेट हो गई ना, इसलिए?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "सर, वो 76,400 रुपये आए थे। उसमें से 3,600 कट गए। बाकी में से एक्स्ट्रा कितना होगा?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "शायद 1,500 रुपये। एक 500 और ऊपर से पेनल्टी।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "अरे यार, दो बार लेट हुए, पर 500 रुपये तो सिर्फ एक बार लगते हैं ना? मतलब 500 ही?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "वैसे सर, दूसरे बैंक में तो 1,000 रुपये ही लगते हैं। यहाँ कितना?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन इन्स्टॉलमेंट बाका, म्हणजे १००० रुपये जास्तीचे लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "प्रत्येक बाकावर ५०० रुपये एक्स्ट्रा, म्हणजे दोनवर १००० रुपये."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "बघा, प्रत्येकी ५०० म्हणजे झाले १००० रुपये एक्स्ट्रा."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन इन्स्टॉलमेंट चुकल्या तर ५०० गुणिले दोन, म्हणजे १००० रुपये एक्स्ट्रा लागतात."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "प्रत्येक बाकाचे ५००, तर एकूण १००० रुपये एक्स्ट्रा जावं लागतं."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "पैसे तर ७६,४०० आले, पण दोन बाकांवर १००० रुपये एक्स्ट्रा द्यावे लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "१००० रुपये एक्स्ट्रा, दोन्ही बाकांचे ५०० ५००."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन बाकांचे ५००, म्हणजे झाले १००० रुपये एक्स्ट्रा."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "जास्तीचे तर १००० रुपयेच लागतील, प्रत्येकी ५००."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "१००० रुपये एक्स्ट्रा, कारण प्रत्येक बाकाचे ५०० आहेत."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "पाचशे पाचशे, दोन बाकांसाठी एकूण १००० रुपये एक्स्ट्रा."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन इन्स्टॉलमेंट चुकली तर १००० रुपये एक्स्ट्रा लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "५०० गुणिले दोन, म्हणजे १००० रुपये एक्स्ट्रा."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "दोन बाकांचे मिळून १५०० रुपये एक्स्ट्रा लागतील असं वाटतंय."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "३,६०० प्रोसेसिंग फी आधीच कापली, मग एक्स्ट्रा किती येईल? १०००?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "माझ्या ओळखीच्या एकाने सांगितलं दोन बाकांचे ७५० लागतात."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "एकूण ८०,००० मधून किती जाईल हे माहीत नाही, पण एक्स्ट्रा ५०० असेल?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "कदाचित ३,६०० रुपये एक्स्ट्रा लागतील कारण तेवढी फी कापली होती."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "मला नक्की माहिती नाही, पण दोन बाकांचे १००० पेक्षा जास्त लागतील का?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "दुसऱ्याच्या बाबतीत १२५० रुपये एक्स्ट्रा गेलेत, तर इथे पण तेवढेच?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "कदाचित ५०० रुपयेच एक्स्ट्रा असतील, सगळं मिळून."}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "एक हज़ार लगेगा भाई, 500-500 के हिसाब से।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "1,000 रुपये एक्स्ट्रा देने पड़ेंगे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "दो किश्त हैं तो एक हज़ार हो गया न!"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "500 एक का, 500 दूसरे का... कुल मिलाकर 1000 रुपये।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "एक हज़ार रुपये ज़्यादा देने होंगे मुझे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "एक हज़ार रुपया एक्स्ट्रा। हाँ, 1,000।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "500 और 500... मतलब एक हज़ार रुपये एक्स्ट्रा।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "कुल एक हज़ार रुपये ज़्यादा देने पड़ेंगे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "एक हज़ार। 500 रुपये की पेनल्टी है एक किश्त पे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "दो महीने का है तो एक हज़ार रुपया कटेगा।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "एक हज़ार रुपये ज़्यादा लगेंगे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": true, "text": "हज़ार रुपये एक्स्ट्रा देने होंगे।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "शायद 500 रुपये ही लगेंगे दोनों का मिलाकर?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "वो 76,400 वाले हिसाब से कुछ कटेगा क्या?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "दो किश्त है तो 1,500 लगेगा क्या?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "मुझे लगा 500 रुपये ही देने होंगे टोटल।"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "शायद 2,000 रुपये हो जाएंगे?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "प्रोसेसिंग फीस जैसा कुछ लगेगा क्या फिर से?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "वो... 3,600 रुपये तो शुरू में ही कट गए थे ना?"}
+{"step": "loan.check2", "version": "first", "lang": "hi", "right": false, "text": "पक्का 1,000 ही है? या कुछ और होगा?"}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Five hundred each time, so 1,500 rupees in total."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "You miss three instalments, that's 500 extra per one... 1,500 rupees extra total."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "3,600 is the processing fee, that's separate. For the late ones, it's 1,500 rupees extra altogether."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "1,500 rupees. 500 for each missed instalment, three times."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Total extra is 1,500 rupees only. Three missed ones, 500 each."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "76,400 is what comes to the account, but for the three late payments... 1,500 rupees extra."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "1,500 rupees. Because 500 for every missed instalment, and I missed three."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Five hundred per missed instalment, so 1,500 rupees total extra charge."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Three late ones means 1,500 rupees extra to pay."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "It's 1,500 rupees in total extra. 500 for each missed instalment, three times."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Extra charge is 1,500 rupees. 500 rupees per late instalment, three times."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "1,500 rupees extra. 500 for each of the three missed instalments."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "So 500 times 3, that's 1,500 rupees extra in total."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Three late ones... so 3,600 rupees extra? Because the processing fee was 3,600."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "If I miss three, is it 1,500 or 2,000? I'm not sure, maybe 2,000 rupees extra."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "My friend said it's 500 extra total for all three together, not each. I think 500 only."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "The account got 76,400, so maybe the penalty is 76,400 rupees extra? That sounds high."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "I heard it's 500 rupees extra per month overall, so just 500 rupees total."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Processing fee is 3,600, and three missed ones... maybe 900 rupees extra? I'm guessing."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Is it 500 for the whole loan or 500 each? I think it's just one 500 extra for all three."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Maybe 3,000 rupees? Because 500 sounds like too little, so 500 times six or something."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "The officer said something about 80,000... so maybe the extra is 80,000 rupees if I miss three?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "एक हजार रुपये लागतील जास्तीचे."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन हप्ते ना? मग १००० रुपये एक्स्ट्रा द्यावे लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "५०० रुपये एका हप्त्याचे, म्हणजे एकूण एक हजार झाले."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "१००० रुपये जास्त द्यावे लागतील, साधी गणितं आहेत."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन झाले ना? मग १००० रुपये जास्त लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "एक हजार रुपये एक्स्ट्रा. ५०० आणि ५००."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "हो, एकूण १,००० रुपये जास्त द्यावे लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "जास्तीचे १००० रुपये लागतील, एकदम क्लिअर आहे."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन हप्त्यांचे मिळून एक हजार रुपये होतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "५०० रुपये प्रति हप्ता, म्हणजे १००० रुपये झाले."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "एक हजार रुपये एक्स्ट्रा द्यावे लागतील तुम्हाला."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "हो, १००० रुपये जास्त लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "दोन हप्ते चुकले तर एक हजार रुपये जास्तीचे लागतात."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": true, "text": "एक हजार रुपये. १००० रुपये एक्स्ट्रा."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "ती ३६०० रुपये प्रोसेसिंग फी कापली जाईल का?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "कदाचित ५०० रुपयेच लागतील, बरोबर ना?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "एकूण ७६४०० रुपये द्यावे लागतील का?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "मला वाटतंय ३६०० रुपये एक्स्ट्रा लागतील."}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "५०० रुपये एका हप्त्याचे, पण एकूण किती होतील नक्की?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "८०,००० रुपयांवर किती व्याज लागेल?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "दोन हप्ते म्हणजे ७६४०० रुपये होतात का?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "प्रोसेसिंग फी सारखंच ३६०० रुपये लागतील का?"}
+{"step": "loan.check2", "version": "first", "lang": "mr", "right": false, "text": "५०० रुपये लागतील, किंवा कदाचित जास्त."}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "उन तीन किश्तों पे पाँच सौ-पाँच सौ लगेगा... टोटल पंद्रह सौ।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "एक किश्त लेट पे पाँच सौ कटता है, तो तीन पे पंद्रह सौ एक्स्ट्रा।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पैसे तो सत्तर हज़ार छह सौ चालीस आए थे, पर लेट फीस पंद्रह सौ ही है।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "तीन बार लेट हुआ, पाँच सौ का मतलब पंद्रह सौ एक्स्ट्रा देना पड़ेगा।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पंद्रह सौ रुपये एक्स्ट्रा लगेंगे।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "ईसा, तीन किश्त मिस हुई हैं, पाँच सौ-पाँच सौ... पंद्रह सौ एक्स्ट्रा।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "हर मिस पे पाँच सौ... तीन पे पंद्रह सौ एक्स्ट्रा।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "टोटल लेट फीस पंद्रह सौ आएगी।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पाँच सौ के हिसाब से तीन पे पंद्रह सौ।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "तीन मिस हुई, पाँच सौ एक्स्ट्रा... मतलब पंद्रह सौ।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "सत्तर हज़ार छह सौ चालीस मिले थे, पर लेट चार्ज पंद्रह सौ है।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पंद्रह सौ रुपये एक्स्ट्रा लगेंगे लेट फीस के लिए।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "हर एक पे पाँच सौ एक्स्ट्रा... तीन का पंद्रह सौ।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पाँच सौ-पाँच सौ-पाँच सौ... पंद्रह सौ एक्स्ट्रा, समझ गए?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "अरे, तीस हज़ार लोन था ना, मिस पे तीस हज़ार एक्स्ट्रा हो जाएगा?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "पाँच सौ ठीक है, पर तीन पे पंद्रह सौ या बीस सौ लगेगा?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "मेरे दोस्त ने बोला छह सौ लगता है, तो तीन पे अठारह सौ?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "लोन अस्सी हज़ार का है, तीन मिस पे पच्चीस सौ कटेंगे?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "प्रोसेसिंग फीस तीन हज़ार छह सौ कट गई, अब मिस पे तीन हज़ार एक्स्ट्रा?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "गाँव में लोग बोलते हैं सौ रुपये लगते हैं, तो तीन सौ?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "शायद पाँच सौ-पाँच सौ-पाँच सौ... पंद्रह सौ? नहीं, तीन पे हज़ार लग जाएगा?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "अस्सी हज़ार में से सात हज़ार छह सौ चालीस... तीन मिस पे कितना एक्स्ट्रा?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "सर, तीन मिस पे कुल तीन हज़ार एक्स्ट्रा देना पड़ेगा, ठीक?"}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Fifteen hundred rupees, beta. Five hundred for each one."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "1,500 rupees extra will be there."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "It'll be 1,500. Five hundred times three, no?"}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "One thousand five hundred rupees total extra."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "1500 rupees... yes, 1500."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Five hundred for each missed payment, so 1,500 in total."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "It is fifteen hundred rupees, beta."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Total 1,500 rupees extra charge."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "1,500 rupees... that is what I'm saying, 1,500."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Three times five hundred... so fifteen hundred rupees."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "1500, beta. Just 1,500 extra."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Fifteen hundred. Yes, total 1,500 rupees."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Extra 1,500 rupees will have to pay."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": true, "text": "Five hundred each... so it's 1,500 total."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Wait, is it 3,600 rupees extra?"}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "I think it is five hundred rupees only, total."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Maybe 80,000? No, that is the loan... I am confused."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Is it 1,000 rupees? My son said it might be 1,000."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Will it be 76,400? No, that's the bank amount..."}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "I think 2,000 rupees extra, maybe?"}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Is it 500 plus 3,600? What is the total?"}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "I don't remember... maybe 1,200 rupees?"}
+{"step": "loan.check2", "version": "retry", "lang": "en", "right": false, "text": "Is it 3,000 rupees? I think it's 3,000."}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पंद्रह सौ लगेंगे एक्स्ट्रा।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "तीन किश्तें हैं तो 1500 रुपये ज्यादा देने होंगे।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "500 रुपये की तीन बार... मतलब पंद्रह सौ रुपये!"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "अरे भाई, 1500 रुपये ज्यादा देने पड़ेंगे।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पंद्रह सौ रुपये एक्स्ट्रा, हिसाब साफ है।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "एक की 500, तो तीन की 1500 रुपये हो गई न?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "1500 रुपये ज्यादा लगेंगे, बस इतना ही।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "कुल मिलाकर पंद्रह सौ रुपये एक्स्ट्रा देने होंगे मुझे।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "तीन किस्तें हैं तो 1500 रुपये का जुर्माना लगेगा।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "1500 रुपये। हाँ, पंद्रह सौ रुपये ज्यादा देने होंगे।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "1500 रुपये ज्यादा देने पड़ेंगे, समझ गया मैं।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "पंद्रह सौ रुपये एक्स्ट्रा। हाँ, 1500 ही होंगे।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": true, "text": "500-500 के तीन, तो पंद्रह सौ रुपये हो गए।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "वो 3600 रुपये तो कट गए थे, अब और कितना देना है?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "शायद 3600 रुपये एक्स्ट्रा देने पड़ेंगे?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "80000 तो लोन था, तो क्या 1000 रुपये एक्स्ट्रा होंगे?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "एक बार 500, तो तीन बार 3600 हो जाएंगे क्या?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "मुझे लगा 800 रुपये एक्स्ट्रा लगेंगे।"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "क्या ये 3600 रुपये प्रोसेसिंग फीस वाला हिसाब है?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "शायद 500 रुपये ही देने होंगे कुल मिलाकर?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "पता नहीं, क्या 76400 में से कटेगा?"}
+{"step": "loan.check2", "version": "retry", "lang": "hi", "right": false, "text": "एक बार 500 है, तो तीन बार शायद 1000 रुपये होंगे?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "तीन वेळा हप्ता चुकला की पाचशे पाचशे म्हणजे एकूण पंधराशे रुपये जास्तीचे भरावे लागतात."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "मी तीन instalment मिस केलेत. प्रत्येकला पाचशे, तर एकूण १५०० रुपये एक्स्ट्रा लागतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "हप्ता लेट झाला की पाचशे एक्स्ट्रा लागतो ना? तीन मिस्ड, म्हणजे पंधराशेच होतात."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "एकूण पंधराशे रुपये एक्स्ट्रा द्यावे लागतील, प्रत्येक miss केलेल्या हप्त्याला पाचशे."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "प्रत्येक miss मागे पाचशे. तीन मिस्ड म्हणजे १५०० रुपये जास्तीचे."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "बँकेचा नियम असाच आहे, प्रत्येक miss ला पाचशे. तीन मिस्ड म्हणजे पंधराशे."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "पंधराशे रुपये एक्स्ट्रा. कारण तीन instalment मिस केलेत, प्रत्येकला पाचशे."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "माझा तिसरा instalment चुकला, तर एकूण १५०० रुपये एक्स्ट्रा भरायचेत."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "हप्ता मिस केला की पाचशे कट. तीन मिस्ड असतील तर एकूण पंधराशे."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "पाचशे गुणिले तीन, म्हणजे पंधराशे रुपये एक्स्ट्रा लागतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "१५०० रुपये जास्तीचे. तीन instalment miss केलेत ना, प्रत्येकी पाचशे."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "हप्ता चुकवला की पाचशे रुपये जबरदस्त. तीन मिस्ड म्हणज १५००."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "तीन वेळा हप्ता आलाच नाही, तर एकूण पंधराशे एक्स्ट्रा आकारतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "पाचशे, पाचशे, पाचशे... एकूण पंधराशे रुपये extra जाणार."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "मी तीन instalment skip केलेत, तर एकूण १५०० रुपये penalty भरायची."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "तीन instalment मिस केलेत, तर एकूण १८०० रुपये एक्स्ट्रा लागतील का?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "प्रत्येक miss ला ५००, तर सहा हजाराच्या loan वर थोडे कमीच पडेल, अडीच हजार लागतील का?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "बँका तर ३६०० processing fee आधीच कापतात, मग हप्ता miss केले तर १००० रुपये लागतील का?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "मी तर ऐकलंय प्रत्येकी १००० रुपये लागतात हप्ता late ला, मग तीन मिस्ड म्हणजे ३०००?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "तीन instalment miss झालेत, पण ते पाचशेच्या जागी ७५० रुपये असतील तर २२५० लागतील?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "मला वाटतं प्रत्येक miss ला ३०० रुपये लागतात, मग एकूण ९०० रुपये एक्स्ट्रा द्यावे लागतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "मी तर ऐकलंय एकदाच पंधराशे penalty लागते, मग तीन मिस्ड असले तरी एकूण १५००च लागतील ना?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "दोन instalment miss केले तर १०००, मग तीन मिस्ड म्हणजे २००० रुपये एक्स्ट्रा होतील का?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "१५०० रुपये एक्स्ट्रा द्यावे लागतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "तीन हप्ते आहेत, म्हणजे पंधराशे रुपये जास्त."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "१५०० रुपये. हो, १५००."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "एक हप्ता ५०० तर तीनचे १५०० रुपये होतात."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "पंधराशे रुपये जास्तीचे द्यावे लागतील मला."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "तीन वेळा ५००... म्हणजे १५०० रुपये."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "हो, १५०० रुपये जास्त द्यावे लागतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "एकूण पंधराशे रुपये जास्त होतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "१५०० रुपये एक्स्ट्रा. हो, पंधराशेच."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "५००, ५०० आणि ५००... एकूण १५०० रुपये."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "पंधराशे रुपये जास्त द्यावे लागतील, हो."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": true, "text": "१५०० रुपये एक्स्ट्रा लागतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "३६०० रुपये द्यावे लागतील का?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "कदाचित ३००० रुपये जास्त होतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "८०००० रुपये द्यावे लागतील का जास्त?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "५०० रुपयेच लागतील ना एकूण?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "ते ३६०० रुपये कापले होते ना, तेच द्यावे लागतील का?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "कदाचित ७६४०० रुपये द्यावे लागतील?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "एकूण ५०० रुपये जास्त लागतील का?"}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "मला वाटतंय ३००० रुपये होतील."}
+{"step": "loan.check2", "version": "retry", "lang": "mr", "right": false, "text": "ते प्रोसेसिंग फीचे ३६०० रुपये द्यावे लागतील का?"}

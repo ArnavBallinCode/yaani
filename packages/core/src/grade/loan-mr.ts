@@ -2,19 +2,19 @@ import type { Row } from "./statements";
 
 // As elsewhere, these are whole statements after ./marathi has translated shared words.
 const COURSE = "(?:course का )?(?:पूरे )?fee";
-const FROM_LOAN = "(?:loan में से|यातून|त्यातून|तेवढ्याने)";
+const FROM_LOAN = "loan (?:में )?से";
 const DEDUCTED = "(?:processing )?fee (?:कटने का बाद|कटकर)";
 
 export const fee: Row[] = [
   ["no", [`(?:${FROM_LOAN} (?:${COURSE} )?|${COURSE} ${FROM_LOAN} )नहीं भर जाएंगे`]],
   ["loan", ["(?:loan )?# मंजूर (?:होंगे|है)"]],
   ["cut", [
-    "processing fee का # जातील", "# (?:processing )?(?:फीपोटी|शुल्कापोटी) (?:कटेंगे|काटेंगे|जातील)",
-    "(?:processing )?(?:फीपोटी|शुल्कापोटी) # (?:लेंगे(?: है)?|काटेंगे|जातील)",
+    "processing fee का # जाएंगे", "# (?:processing )?(?:fee|charge) (?:कटेंगे|काटेंगे|जाएंगे)",
+    "(?:processing )?(?:fee|charge) # (?:लेंगे(?: है)?|काटेंगे|जाएंगे)",
   ], ["पहले", "फिर भी", FROM_LOAN, "bank"]],
   ["short", [`${DEDUCTED} # कम पडेंगे`], ["मुझे", "हमें"]],
   ["short", ["(?:क्लासची|course का) fee पूरे भरायची (?:मुझे|हमें) अपनी तरफ से # (?:डालने|भरने|देने) पडेंगे"]],
-  ["shortReference", ["(?:तेवढे|तितके) कम पडेंगे"]],
+  ["shortReference", ["उतना कम पडेंगे"]],
   ["context", ["remaining (?:पैसे )?(?:मुझे|हमें) (?:भरने|देने) पडेंगे"]],
   // The loan, deduction and remainder keep their own markers for courseFee in ./judge.
   ["arrives", [
@@ -22,7 +22,7 @@ export const fee: Row[] = [
   ], ["bank", "(?:मेरे )?(?:account|हाथ) में", "मुझे", "पहले"]],
 ];
 
-const EXTRA = "(?:वरचे|वरून|extra)";
+const EXTRA = "(?:ऊपर से|extra)";
 const PAY = "(?:भरने|देने)(?: पडेंगे| है)?";
 const MISSED = "(?:N|दोनों|तीनों)(?: instalments)? (?:miss|का)";
 export const late: Row[] = [
@@ -35,8 +35,8 @@ export const late: Row[] = [
   // "For that many payments together" names the total. The count still belongs to the claim.
   ["amount", ["ऐसा N (?:instalments|times) का मिलाकर (?:total )?#(?: होंगे| लगेंगे)?"]],
   ["amount", [
-    `(?:${EXTRA} #|# ${EXTRA}) (?:जातील(?: मेरे)?|पडेंगे|${PAY})`,
-    "penalty (?:होंगे #|# बसेल)", "# (?:का )?फटका बसेल", "penalty का आकडा # वर जाईल",
-  ], [MISSED, "मिलाकर", "total", "अशा वेळी", "मुझे", "हमें"]],
+    `(?:${EXTRA} #|# ${EXTRA}) (?:जाएंगे(?: मेरे)?|पडेंगे|${PAY})`,
+    "penalty (?:होंगे #|# लगेंगे)", "# (?:का )?फटका लगेंगे", "penalty का आकडा # वर जाएंगे",
+  ], [MISSED, "मिलाकर", "total", "मुझे", "हमें"]],
   ["sum", [`N times का # मिलाकर (?:total )?#(?: ${PAY}| होंगे)?`]],
 ];

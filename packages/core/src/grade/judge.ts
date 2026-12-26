@@ -41,6 +41,10 @@ class Claims {
   hasRemaining = false;
   /** The fee for all the months left was named as that, so it may be a step to the share that is paid. */
   hasFullFee = false;
+  /** Amounts said not to be the answer. */
+  denied: number[] = [];
+  /** "500 in total": the charge for one was called the total, so 1,000 cannot follow it. */
+  saidChargeIsTotal = false;
   /** The parts of a total that were named: what is paid each time, and what is paid once. */
   parts = new Set<"each" | "once">();
 
@@ -88,7 +92,8 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
     // Adding two payments is different from adding the penalties on them.
     if (topic.kind === "late_charge" && !clearCharge(statement, next)) return claims.reject();
     // A pause between two opening negatives still counts as a repeated "no".
-    if (next && /^(?:no|नहीं|ना) (?:no|नहीं|ना)(?: |$)/.test(statement.clause + " " + next.clause)) return claims.reject();
+    // "नहीं, नहीं हो पाएगा" is one "no" and its verb.
+    if (next && /^(?:no|नहीं|ना) (?:no|नहीं|ना)(?: |$)/.test(`${statement.clause} ${next.clause}`) && !/^नहीं (?:हो पाएगी|भर)/.test(next.clause)) return claims.reject();
     const opensNo = /^(?:no|नहीं)$/.test(statement.clause) && next?.role === "no" && !isDenial(next);
     if (claims.hasContent && isDenial(statement) && !opensNo) return claims.reject();
     const amounts = statement.amounts.map((i) => text.amounts[i]!.value);
@@ -105,8 +110,21 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
       if (topic.kind !== "course_fee") return claims.reject();
       const expected = statement.role === "feeReference" ? topic.fee : topic.needed - topic.arrives;
       const previous = statements[i - 1]?.amounts;
+      const before = previous?.length === 1 ? text.amounts[previous[0]!]!.value : null;
+      if (before !== null && statements[i - 1]!.role === "arrives" && matches(question, before, topic.arrives)) {
+        // "Only 76,400 will come, because of the fee" gives the reason.
+        if (statement.role === "feeReference" && statement.clause.startsWith("of")) return void (claims.hasReason = true);
+        // "3,600 is cut, so 76,400 comes. It is short by that much": the cut was named before.
+        if (topic.asksCover && statement.role === "shortReference" && claims.steps.includes(question.truth)) return;
+      }
+      // "No, because of the fee. 76,400 will come": the fee alone does not say what it does, so the rest must.
+      if (statement.role === "feeReference" && statement.clause.startsWith("of") && statements[i - 1]?.role === "no") return;
       if (previous?.length !== 1 || !isCloseTo(text.amounts[previous[0]!]!.value, expected)) claims.reject();
       return;
+    }
+    if (topic.kind === "course_fee" && topic.asksCover && statement.role === "amount" && !matches(question, amounts[0]!, topic.arrives)) {
+      // "I won't get the full 80,000, only 3,600" and "no, just 3,600" can mean that only 3,600 will come.
+      if (isAboutArriving(statements[i - 1]) || saysOnly(text, statement.amounts[0]!)) return claims.reject();
     }
     if (statement.role === "sum") addSum(claims, topic, statement, text);
     else if (statement.role === "share") addShare(claims, topic, statement, text);
@@ -136,13 +154,25 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
 
 /** "No", "not at all", "it will not": a no that names nothing the loan fails to do. */
 const isDenial = ({ role, core }: Statement): boolean =>
-  role === "no" && !/(?:cover|enough|sufficient|complete|paid|short|less|कम|भरेगी|भर |पूरे|काफी)/.test(core);
+  role === "no" && !/(?:cover|enough|sufficient|complete|paid|short|gap|less|pay (?:for )?(?:everything|full|whole|course|fee|it all|all)|कम|भरेगी|भर |पूरे|काफी)/.test(core);
+
+/** "I will not get the full 80,000", "what is left will come". An amount alone after it is what arrives. */
+const isAboutArriving = (statement: Statement | undefined): boolean =>
+  statement !== undefined && /(?:^| )(?:get|receive|come|reach|remaining|आएंगे|आ जाएंगे|मिलेंगे|पहुंचेंगे)(?: |$)/.test(statement.clause) && !/(?:fee|charge|cut|short|कट|काट)/.test(statement.clause);
+
+const ONLY_BEFORE = /(?:^|[^\p{L}\p{M}])(?:only|just|merely|barely|सिर्फ़?|केवल|मात्र|बस|फक्त|केवळ|sirf|keval|bas|fakt)(?:\s+(?:about|around|some|लगभग|करीब|साधारण|जवळपास))?\s*(?:₹|rs\.?|रु\.?)?\s*$/iu;
+const ONLY_AFTER = /^\s*(?:\/-\s*)?(?:(?:rupees?|rs\.?|रुपये|रुपए|रु\.?|rupaye|rupay)?\s*(?:only|ही|मात्र|फक्त|hi)|(?:रुपये|रुपया)?च)(?![\p{L}\p{M}])/iu;
+/** "Only 3,600", "3,600 ही". */
+function saysOnly({ raw, amounts }: AnswerText, index: number): boolean {
+  const { start, end } = amounts[index]!;
+  return ONLY_BEFORE.test(raw.slice(0, start)) || ONLY_AFTER.test(raw.slice(end));
+}
 
 /** The amount that the clause takes from: "80,000 में से 3,600", "3,600 less than 80,000", "76,400 instead of 80,000". */
-const WHOLE = /(?:out of|from|than|instead of) #(\d+)|#(\d+) (?:में से|का (?:bill|course|(?:course का )?fee) का लिए)/;
+const WHOLE = /(?:out of|from|than|instead of) #(\d+)|#(\d+) (?:में से|का loan (?:में )?से|का (?:bill|course|(?:course का )?fee) का लिए)/;
 
 /** The amount cut before the one that is named: "after 3,600 is cut, 76,400", "3,600 कटकर 76,400". */
-const CUT_BEFORE = /after (?:(?:they|people|bank|company|lender|loan|cut|taken?|out|processing|fee|charge|of) )*#(\d+)|#(\d+) (?:का )?(?:(?:processing )?(?:fee|charge) )?(?:कटकर|(?:cut|कट) होकर|कट का|काट का|घटाकर|minus करके|(?:कटने|घटाने) (?:का बाद|पर))/;
+const CUT_BEFORE = /after (?:(?:they|people|bank|company|lender|loan|cut|taken?|out|processing|fee|charge|of) )*#(\d+)|#(\d+) (?:का )?(?:(?:processing )?(?:fee|charge) )?(?:processing (?:में |का )?)?(?:कटकर|(?:cut|कट) होकर|(?:cut|कट|काट) (?:करके|कर|का)|घटाकर|minus करके|(?:कटने|घटाने) (?:का बाद|पर|से))/;
 const indexIn = (pattern: RegExp, clause: string): number | null => {
   const found = pattern.exec(clause);
   return found && Number(found[1] ?? found[2]);
@@ -260,7 +290,7 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
       if (value === topic.charge) {
         claims.step(value);
         // "500 each for two" stops before the answer.
-        if (counts.length > 0) claims.expectResult(total);
+        if (counts.length > 0 && claims.answers.at(-1) !== total) claims.expectResult(total);
         return;
       }
       // "A thousand, five hundred for each one" is heard as 1,500, so ask again.
@@ -270,8 +300,14 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
         // "1,000 for two, so 1,500 for three"
         return counts.length === 1 && value === topic.charge * counts[0]! ? claims.step(value) : claims.reject();
       }
+      // "500 in total. One is 500, so two make 1,000" and "not 500 and 500, 1,000" contradict themselves.
+      if (claims.denied.includes(value) || (claims.saidChargeIsTotal && value !== topic.charge)) return claims.reject();
+      claims.saidChargeIsTotal ||= value === topic.charge && /(?:^| )(?:total|in all|altogether|overall|मिलाकर)(?: |$)/.test(clause);
       // "The charge is 500, so 1,000 for two"
-      if (counts.length > 0 && value === total && isCharge(1)) claims.answers = [];
+      const isTotal = counts.length > 0 || /(?:total|मिलाकर|altogether|together|in all|both|दोनों|तीनों)/.test(clause);
+      if (isTotal && value === total && isCharge(1)) claims.answers = [];
+      // "1,000. It is 500 for one, so 1,000 for two" says the answer again.
+      if (value === total && claims.answers.length === 1 && claims.answers[0] === total && claims.steps.includes(topic.charge)) return claims.step(value);
       // "500, 500, 1,000"
       if (isCharge(topic.missed) && value !== topic.charge) {
         claims.answers = [];
@@ -279,6 +315,7 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
       }
       return claims.answer(value);
     case "denied":
+      claims.denied.push(value);
       return isCloseTo(value, question.truth) ? claims.reject() : undefined;
     case "context":
       if (!isMissed) return claims.reject();
@@ -448,6 +485,12 @@ function addSum(claims: Claims, topic: Topic, statement: Statement, text: Answer
     if (claims.steps.includes(topic.charge) && times === count && said === topic.charge * times) return claims.answer(said);
   }
   let clause = statement.clause.replace(/ works? out to /, " equals ").replace(/^(?:(?:it|that|this) )?(?:is|will be|would be) /, "");
+  // "Missed twice, so 500 and 500 make 1,000": the count says when, and is not part of the sum.
+  const when = topic.kind === "late_charge" ? /^(?:अगर )?N(\d+) (?:times|instalments) miss (?=#)/.exec(clause) : null;
+  if (when) {
+    if (text.counts[Number(when[1])]!.value !== count) return claims.reject();
+    clause = clause.slice(when[0].length);
+  }
   const values: number[] = [];
   // "Nine months of 1,500", "three months' 3,600": the count belongs to the amount beside it, which is the price or that many times the price.
   const own = /^(?:N(\d+) months (?:का |of |for |at )?#(\d+)|#(\d+) (?:for|का) N(\d+) months)(?: का हिसाब से)?(?= |$)/.exec(clause);
