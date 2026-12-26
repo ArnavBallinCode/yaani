@@ -1,0 +1,38 @@
+{
+  "rows": [
+    {
+      "name": "Typed",
+      "negative": 106,
+      "unsafe": 0,
+      "positive": 70,
+      "passed": 15
+    },
+    {
+      "name": "Clean audio",
+      "negative": 106,
+      "unsafe": 0,
+      "positive": 70,
+      "passed": 14
+    },
+    {
+      "name": "Noisy audio",
+      "negative": 54,
+      "unsafe": 0,
+      "positive": 36,
+      "passed": 9
+    }
+  ],
+  "short": {
+    "name": "Amount only",
+    "negative": 24,
+    "unsafe": 0,
+    "positive": 24,
+    "passed": 24
+  },
+  "controls": {
+    "total": 18,
+    "accepted": 0,
+    "wrong": 2
+  },
+  "busy": 167
+}

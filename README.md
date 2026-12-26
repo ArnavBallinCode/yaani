@@ -193,6 +193,8 @@ Every company in these pictures is made up.
 
 Code writes this table, and a test fails when it stops being true. [See every failure, and what we haven't measured yet](docs/EVIDENCE.md).
 
+**How well does it handle new wording?** In a [separate loan test with eight synthetic voices](docs/LOAN-AUDIO.md), we kept replies even when they failed in typing. Yaani accepted 14 of 70 correct spoken answers immediately and asked again for 56. It accepted none of 106 wrong, uncertain or acknowledgement replies. In a separate scripted follow-up asking for just the amount, 24 of 24 correct amounts passed. Real speakers still need to try this.
+
 **Everything else**
 
 | Check | Result |
