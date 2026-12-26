@@ -343,3 +343,17 @@ describe("the pen", () => {
     expect(view.understood).toEqual([expect.stringContaining("processing fee of Rs. 3,600")]);
   });
 });
+
+test("a rounded deposit must be backed up by the actual shortfall before the loan advances", async () => {
+  for (const spoken of [true, false]) {
+    const rounded = "No, after the fee I'll get only ₹76,000.";
+    const { deps } = setup({ hears: [rounded] });
+    const open = await play(deps, await begin(deps), ...toCheck1);
+    const asked = await play(deps, open, spoken ? { audio: true } : rounded);
+    expect(asked).toMatchObject({ step: { id: "check1" }, verdict: "follow_up", prompt: { text: "How much will be short?" } });
+    await expect(agree(deps, asked.id)).rejects.toEqual(failsWith("not_passed"));
+    const stillOpen = await play(deps, asked, "3550");
+    expect(stillOpen.step.id).toBe("check1");
+    expect(await play(deps, stillOpen, "3600")).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+  }
+});

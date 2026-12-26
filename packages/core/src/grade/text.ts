@@ -1,6 +1,6 @@
 import { isHinglish, readAmounts, type Amount, type AmountLang } from "../amounts";
 import { clean } from "./clean";
-import { fromMarathi } from "./marathi";
+import { fromMarathi, splitMarathiSuffixes } from "./marathi";
 import { canonical, FILLER_PHRASES, PERSON } from "./words";
 
 /** Longer answers are not read. */
@@ -42,7 +42,7 @@ const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*":
 const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
 
 export function parseAnswer(input: string, lang: AmountLang): AnswerText {
-  const raw = (lang === "mr" ? input.replace(FOR_TWO, "दोन्हीचे") : input)
+  const raw = (lang === "mr" ? splitMarathiSuffixes(input).replace(FOR_TWO, "दोन्हीचे") : input)
     // "पाँच-पाँच सौ" is five hundred each.
     .replace(/(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}]+|\d+)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
     .replace(HEARD_TWO, "$1two")
