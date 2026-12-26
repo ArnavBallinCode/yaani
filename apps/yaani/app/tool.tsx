@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LANG_NAMES, SUMMARY_LANGS, type SummaryLang, type SummaryLine } from "@/lib/summary-view";
+import { whatsappLink, whatsappText } from "@/lib/whatsapp";
 import { AskTab } from "./ask-tab";
 import { Menu } from "./menu";
 import { usePlayer } from "./widget/use-voice";
@@ -88,14 +89,23 @@ export function FilePick({ label, reading, isReading, disabled, onPick }: { labe
   );
 }
 
-export function Message({ title, sub, text, copy, copied }: { title: string; sub: string; text: string; copy: string; copied: string }) {
+/** Nothing leaves this page until the person presses it. */
+export function WhatsAppLink({ text, lang }: { text: string; lang: SummaryLang }) {
+  const link = whatsappLink(text);
+  return link && <a className="plain" href={link} target="_blank" rel="noopener noreferrer">{whatsappText[lang]}</a>;
+}
+
+export function Message({ title, sub, text, copy, copied, lang }: { title: string; sub: string; text: string; copy: string; copied: string; lang: SummaryLang }) {
   const [isCopied, setCopied] = useState(false);
   return (
     <section className="message">
       <h2>{title}</h2>
       <p>{sub}</p>
       <pre tabIndex={0}>{text}</pre>
-      <button className="plain" onClick={() => { void navigator.clipboard.writeText(text).then(() => setCopied(true), () => {}); }}><span role="status">{isCopied ? copied : copy}</span></button>
+      <div className="send">
+        <button className="plain" onClick={() => { void navigator.clipboard.writeText(text).then(() => setCopied(true), () => {}); }}><span role="status">{isCopied ? copied : copy}</span></button>
+        <WhatsAppLink text={text} lang={lang} />
+      </div>
     </section>
   );
 }

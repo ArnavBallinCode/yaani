@@ -209,7 +209,7 @@ function Results({ t, lang, result: { points, partial }, heading, onEdit, isSamp
         {points.map((point, i) => <Promised key={point.said + i} t={t} point={point} isNow={i === now} />)}
       </ol>
       {partial && <p className="note">{t.partial}</p>}
-      {open.length > 0 && <Message title={t.ask} sub={t.askSub} text={message} copy={t.copy} copied={t.copied} />}
+      {open.length > 0 && <Message title={t.ask} sub={t.askSub} text={message} copy={t.copy} copied={t.copied} lang={lang} />}
     </section>
   );
 }
