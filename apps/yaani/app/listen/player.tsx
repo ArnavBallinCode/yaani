@@ -170,6 +170,7 @@ export function Player({ initial, line, rule, two, three }: {
         )}
         <footer className={styles.foot}>
           <p>{t.source}</p>
+          <a href="/film/voices">{t.film} · 0:42 →</a>
           <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/LOAN-AUDIO.md">{t.evidence} →</a>
           {(!last || pick === undefined) && <a href="/demo/loan">{t.real} →</a>}
         </footer>
