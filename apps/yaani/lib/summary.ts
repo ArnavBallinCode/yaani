@@ -7,6 +7,7 @@ import { SarvamError, type Sarvam } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { sign, signed } from "./signature";
 import { sameDigits } from "./summary-digits";
+import { addsInterest } from "./summary-terms";
 import { hasVoice, READ_LANGS, type ReadLang, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "./summary-view";
 
 export const MAX_PAGE = 150_000;
@@ -124,7 +125,10 @@ export const listOf = (reply: Record<string, unknown>, key: string): unknown[] =
  */
 export async function restate(sarvam: Sarvam, source: string): Promise<{ title: string; text: string } | null> {
   const { title, text } = await sarvam.chat(RESTATE, source).catch((): Record<string, unknown> => ({}));
-  return isText(title, 80) && isText(text, 400) && numbersHold(spoken({ title, text }), "en", source) ? { title: title.trim().replace(/[.।]$/, ""), text: tidy(text.trim()) } : null;
+  if (!isText(title, 80) || !isText(text, 400)) return null;
+  const rendering = spoken({ title, text });
+  if (!numbersHold(rendering, "en", source) || addsInterest(source, rendering, "en")) return null;
+  return { title: title.trim().replace(/[.।]$/, ""), text: tidy(text.trim()) };
 }
 /** "3rd year" would stay as "3rd" in a Hindi line. Only the customer can surrender a policy, whatever the model writes. */
 const ORDINALS: Readonly<Record<string, string>> = { "1st": "first", "2nd": "second", "3rd": "third", "4th": "fourth", "5th": "fifth" };
@@ -157,7 +161,7 @@ export async function translate(sarvam: Sarvam, points: readonly Omit<Found, "ha
     if (!sameDigits(said.title, point.title) || !sameDigits(said.text, point.text)) return null;
     const rendering = spoken({ title: said.title, text: said.text });
     if (!numbersHold(rendering, lang, point.quote)) return null;
-    return (await sameMeaning(sarvam, spoken(point), rendering)) ? line(lang, said.title, said.text) : null;
+    return (await sameMeaning(sarvam, spoken(point), rendering, lang)) ? line(lang, said.title, said.text) : null;
   };
   const lines = await Promise.all(points.map((point, i) => check(point, replies[i])));
   // Only the reader reserves a second attempt. Limit it to the first withheld
@@ -176,7 +180,8 @@ export async function translate(sarvam: Sarvam, points: readonly Omit<Found, "ha
   return lines;
 }
 
-export async function sameMeaning(sarvam: Sarvam, english: string, translation: string): Promise<boolean> {
+export async function sameMeaning(sarvam: Sarvam, english: string, translation: string, lang: ReadLang): Promise<boolean> {
+  if (addsInterest(english, translation, lang)) return false;
   const { same } = await sarvam.score({ english, translation }, {
     same: "Does the translation mean the same as the English, with nothing added, left out or reversed?",
   });
@@ -216,7 +221,7 @@ export async function summarise({ db, sarvam, now }: Deps, input: Record<string,
         const said = isRetry ? null : await restate(sarvam, point.quote);
         return said ? judge({ ...point, ...said }, true, harmful) : [];
       };
-      if (!numbersHold(spoken(point), "en", point.quote)) return again(isHarmful);
+      if (!numbersHold(spoken(point), "en", point.quote) || addsInterest(point.quote, spoken(point), "en")) return again(isHarmful);
       const { supported = 0, harmful = 0 } = await sarvam.score({ term: point.quote, heading: point.title, explanation: point.text }, {
         supported: "Are both the heading and explanation supported by the term, with nothing added, changed or reversed?",
         harmful: "Could this term cost an ordinary customer money, make it hard to leave, share their personal data, or limit their rights?",

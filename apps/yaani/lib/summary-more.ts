@@ -15,7 +15,7 @@ async function translated(sarvam: Sarvam, english: SummaryLine, lang: MoreLang, 
   const [title, text] = await Promise.all([sarvam.translate(english.title, lang, model), sarvam.translate(english.text, lang, model)]);
   if (!isText(title, 120) || !isText(text, 600) || !SCRIPTS[lang].test(title) || !SCRIPTS[lang].test(text)) return null;
   if (!digitsHold(title, english.title) || !digitsHold(text, english.text)) return null;
-  return (await sameMeaning(sarvam, spoken(english), spoken({ title, text }))) ? line(lang, title, text) : null;
+  return (await sameMeaning(sarvam, spoken(english), spoken({ title, text }), lang)) ? line(lang, title, text) : null;
 }
 
 function readLines(given: unknown): SummaryLine[] {
