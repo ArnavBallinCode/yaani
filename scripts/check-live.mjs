@@ -31,6 +31,9 @@ await Promise.all([
     return Buffer.from(await r.arrayBuffer()).toString("ascii", 4, 8) === "ftyp";
   })),
   ...["/", "/docs", "/sample", "/compare", "/loan", "/offers", "/savings", "/cancel", "/practice", "/lens", "/read", "/privacy", "/v1.js", "/pen.js", "/summary.js", "/yaani-extension.zip"].map((path) => check(path, path, {}, (r) => r.ok)),
+  ...["/demo", "/learn", "/benchmarks", "/impact"].map(path => check(path, path, {}, r => r.ok)),
+  ...["en", "hi", "mr"].map(lang => check(`walkthrough audio in ${lang}`, `/demo/hear/${lang}`, {}, async r =>
+    r.ok && r.headers.get("content-type")?.startsWith("audio/mpeg") && (await r.arrayBuffer()).byteLength > 0)),
   check("agreement starts locked", "/demo/agreement", {}, async (r) => r.ok && /<button[^>]*disabled[^>]*>I understand and sign/.test(await r.text())),
   check("agreement refuses a missing pass", "/demo/agreement/apply", { method: "POST" }, (r) => r.status === 403),
   ...samples.flatMap(([name, docId]) => [

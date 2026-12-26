@@ -2,6 +2,15 @@
 
 [Watch the loan film (1:22)](https://yaani.angarkar.tech/#film) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
 
+## Try it in one sitting
+
+1. [Start the walkthrough](https://yaani.angarkar.tech/demo) in English, Hindi or Marathi. Try “Yes, I understood”, then choose ₹80,000. Read the fee line and apply it to the next loan.
+2. Listen to the original deduction. Pick the smaller EMI and check the full repayment figures. Ask the scripted agent about the fee, then download the two offers with their source lines.
+3. [Practise negotiating](https://yaani.angarkar.tech/offers?sample=1) after confirming the fictional figures. Choose either offer, request a waiver and compare a written revision. Nobody contacts a lender automatically.
+4. [Challenge the grader](https://yaani.angarkar.tech/benchmarks) with a guess, then a definite answer. Inspect the saved examples and the failures on fresh ones.
+
+[Three money lessons](https://yaani.angarkar.tech/learn) include the verified Hindi dub. The [voluntary study](https://yaani.angarkar.tech/impact) measures paired answers on fictional examples. We have no participant outcomes or verified savings to report. See the [study protocol](STUDY.md) and [phone checks](PHONE-QA.md).
+
 ## Pitch
 
 You need ₹80,000 for a course. The lender approves ₹80,000. Will that cover the bill?
