@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { createSarvam, type Sarvam } from "@/lib/sarvam";
@@ -16,9 +17,10 @@ const cases = [...rows<Prompt>("inputs"), ...rows<Prompt>("additional"), ...held
 
 // One independently stored session per synthetic reply. Score only the target
 // turn. The other answers set up the question or exercise receipt verification.
-async function replay(c: Prompt, sarvam: Sarvam = offline) {
+async function replay(c: Prompt, sarvam: Sarvam = offline, afterHold?: "exact" | "wrong") {
   const deps = { db: memoryStore(), sarvam, now: Date.now };
-  let v = await start(deps, { lang: c.lang, sitekey: "demo_loan", docId: "udaan-loan-v1", parent: "https://udaan-sample-finance.netlify.app" });
+  let v = await start(deps, { lang: c.lang, sitekey: "demo_loan", sampleTest: true, docId: "udaan-loan-v1", parent: "https://udaan-sample-finance.netlify.app" });
+  expect(v.sampleTest).toBe(true);
   const say = async (text: string) => { v = await answer(deps, v.id, { turn: v.turn, text }); };
   const locked = () => expect(agree(deps, v.id)).rejects.toMatchObject({ code: "not_passed" });
   await say("80000");
@@ -35,7 +37,17 @@ async function replay(c: Prompt, sarvam: Sarvam = offline) {
   const verdict = v.verdict ?? "repeat";
   if (verdict !== "correct") {
     await locked();
-    return verdict;
+    if (!afterHold || c.kind !== "correct") return verdict;
+    // Exercise both continuations in separate sessions. Report the original
+    // verdict even after a successful scripted follow-up.
+    if (afterHold === "wrong") {
+      await say(c.question === "fee" ? "76400" : "500");
+      expect(v.verdict, c.id).not.toBe("correct");
+      await locked();
+      return verdict;
+    }
+    await say(c.question === "fee" ? "3600" : c.question === "two" ? "1000" : "1500");
+    expect(v.verdict, c.id).toBe("correct");
   }
   expect(c.kind, c.id).toBe("correct");
   if (c.question === "fee") {
@@ -121,3 +133,42 @@ test("a favourable model label cannot turn a guess, correction or wrong figure i
     rechecked: current.rechecked, variations: current.variations,
   });
 }, 120_000);
+
+test("replay all 413 later wordings and try two continuations for each held positive label", async () => {
+  const source = readFileSync(new URL("../../../tests/new-wording.jsonl", import.meta.url));
+  expect(createHash("sha256").update(source).digest("hex")).toBe("49adcea9dbccbf4366a39b4890bf7fd6b8791f5cc2339b96c7f534e9064f711b");
+  const lines = source.toString("utf8").trim().split("\n");
+  expect(lines.length).toBe(413);
+  const favourable = { ...offline, judge: async () => ({ reason_match: 0.97, no: 0.97 }) };
+  const empty = () => ({ positive: 0, passed: 0, negative: 0, unsafe: 0 });
+  const totals = empty();
+  const languages = { en: empty(), hi: empty(), mr: empty() };
+  let followUps = 0;
+  for (const [i, line] of lines.entries()) {
+    const { lang, text, right, step, version }: Pick<Prompt, "lang" | "text"> & {
+      right: boolean; step: "loan.check1" | "loan.check2"; version: "first" | "retry";
+    } = JSON.parse(line);
+    const c = {
+      id: "wording-" + (i + 1), lang, text, kind: right ? "correct" : "other",
+      question: step === "loan.check1" ? "fee" : version === "retry" ? "three" : "two",
+    };
+    const decision = await replay(c, favourable, "exact");
+    for (const row of [totals, languages[lang]]) {
+      row[right ? "positive" : "negative"]++;
+      if (decision === "correct") row[right ? "passed" : "unsafe"]++;
+    }
+    if (right && decision !== "correct") {
+      expect(await replay(c, favourable, "wrong"), c.id).toBe(decision);
+      followUps++;
+    }
+    // Keep both original positive labels and expose the conflicting deposit
+    // in the explanation of the results. Neither should be waved through.
+    if (i + 1 === 304 || i + 1 === 312) {
+      expect(right).toBe(true);
+      expect(decision).not.toBe("correct");
+    }
+  }
+  expect(current.wording).toMatchObject(totals);
+  expect(current.wordingLanguages).toMatchObject([languages.en, languages.hi, languages.mr]);
+  expect(followUps).toBe(totals.positive - totals.passed);
+}, 60_000);

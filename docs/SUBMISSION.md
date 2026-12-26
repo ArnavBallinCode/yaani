@@ -60,6 +60,8 @@ A first run on ten public pages returned 39 points. Of those, 38 quotes matched 
 
 On [153 matching synthetic recordings](LOAN-AUDIO.md), Yaani accepted 55 of 62 correct replies after the wording changes, up from 14 on the same clips. Neither run accepted any of 91 wrong, uncertain or acknowledgement replies. A later deployed revision accepted 6 of 8 correct and 0 of 15 other replies on the remaining recordings. On a separate set of unfamiliar typed replies, it accepted 25 of 41 correct answers on the first run and 41 of 41 after we worked on the misses. All 35 wrong or uncertain answers stayed locked both times. These are AI-written regression cases. We still need uncoached speakers on real phones.
 
+On [413 more AI-written typed replies](https://yaani.angarkar.tech/benchmarks#wording), immediate acceptance of positive labels rose from 106 to 179 of 250. All 163 other replies stayed locked. We replayed each of the 71 remaining positive labels twice. A scripted correct amount always advanced, and a wrong one never did. These are [regression tests with known limitations](LOAN-AUDIO.md#larger-wording-test).
+
 The loan journey passed at 360 pixels wide in Chrome and WebKit. The unpacked extension panel was tested with simulated responses. Real phone microphones, real speakers and fluent review of the Hindi and Marathi copy remain outstanding. Yaani provides evidence of understanding and does not certify legal compliance.
 
 ## Try the smaller EMI

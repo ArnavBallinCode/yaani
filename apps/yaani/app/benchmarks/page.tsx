@@ -63,6 +63,23 @@ export default function Benchmarks() {
           <Counts rows={languages} label="Language" />
           <p>We used these answers to improve Yaani. The test tells us when an old mistake returns.</p>
         </section>
+        <section id="wording">
+          <h2>When does Yaani ask again?</h2>
+          <p>A borrower may explain the fee in Hindi and name the amount in English. We tested 413 more AI-written replies before and after changing how Yaani reads mixed languages, deductions and totals. Two models supplied the labels.</p>
+          <Counts rows={[{ name: "First run", positive: 250, passed: 106, negative: 163, unsafe: 0 }, current.wording]} label="Typed replies" />
+          <p><strong>{current.wording.positive - current.wording.passed} replies labelled correct needed another try.</strong> We replayed each twice. The exact amount advanced every time. A wrong amount never did. A script supplied those follow-ups, so this cannot tell us how many people would finish.</p>
+          <details>
+            <summary>Compare languages and see why some replies stayed locked</summary>
+            <Counts rows={current.wordingLanguages} label="After changes" />
+            <p>Two Hindi replies labelled correct gave a different bank deposit from the fictional agreement. We kept them in the count. A correct late fee cannot erase a conflicting deposit.</p>
+            <figure>
+              <figcaption className="fine">Udaan Sample Finance · Fictional loan · Processing fee</figcaption>
+              <blockquote>{loanFixture.facts.received.quotes[0].text}</blockquote>
+            </figure>
+            <p>We ran offline sessions and supplied favourable model scores. For every completed session, we checked the receipt and tried to use the confirmation twice. The second use always failed.</p>
+            <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/LOAN-AUDIO.md#larger-wording-test">Check the labels and replay method →</a>
+          </details>
+        </section>
         <section>
           <h2>Can I say it my way?</h2>
           <p>“I still owe two instalments” and “I also owe a late fee” describe different costs. We held back a set of AI-written replies in English, Hindi and Marathi to see how Yaani handled unfamiliar wording.</p>

@@ -1,6 +1,12 @@
 {
   "retest": { "name": "Same replies after fixes", "negative": 35, "unsafe": 0, "positive": 41, "passed": 41 },
   "combined": { "negative": 177, "unsafe": 0, "positive": 146, "passed": 142 },
+  "wording": { "name": "After changes", "negative": 163, "unsafe": 0, "positive": 250, "passed": 179 },
+  "wordingLanguages": [
+    { "name": "English", "negative": 53, "unsafe": 0, "positive": 86, "passed": 71 },
+    { "name": "Hindi", "negative": 58, "unsafe": 0, "positive": 81, "passed": 57 },
+    { "name": "Marathi", "negative": 52, "unsafe": 0, "positive": 83, "passed": 51 }
+  ],
   "rechecked": 177,
   "variations": 2670
 }
