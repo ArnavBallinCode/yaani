@@ -8,7 +8,7 @@ const SPEECH_LEVEL = 0.035;
 const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 
 /** Records one answer. Stops when tapped, after a pause once the person has spoken, or at 25 seconds. */
-export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void) {
+export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void, quietMs = QUIET_MS) {
   const [recording, setRecording] = useState(false);
   const stopRef = useRef<((send: boolean) => void) | null>(null);
   const meter = useRef<HTMLButtonElement>(null);
@@ -64,13 +64,13 @@ export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void
         spoke = true;
         lastSound = now;
       }
-      if ((spoke && now - lastSound > QUIET_MS) || now - began > MAX_MS) return stopRef.current?.(true);
+      if ((spoke && now - lastSound > quietMs) || now - began > MAX_MS) return stopRef.current?.(true);
       frame = requestAnimationFrame(watch);
     };
     recorder.start();
     setRecording(true);
     watch();
-  }, [onDone, onBlocked]);
+  }, [onDone, onBlocked, quietMs]);
 
   const stop = useCallback((send = true) => stopRef.current?.(send), []);
   useEffect(() => () => stopRef.current?.(false), []);

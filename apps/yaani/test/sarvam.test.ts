@@ -48,6 +48,17 @@ test("audio is heard twice: as spoken and in English", async () => {
   expect(sent.map(({ body }) => (body as FormData).get("mode")).sort()).toEqual(["transcribe", "translate"]);
 });
 
+test("a question can be in any language, and a language that Sarvam only guesses is left out", async () => {
+  const says = (sure: number | null, code: string | null = "ta-IN"): [number, string] => [200, JSON.stringify({ transcript: " வணக்கம் ", language_code: code, language_probability: sure })];
+  const { sarvam, sent } = fake(says(0.9), says(0.2), says(null), says(null, null));
+  const audio = new Blob(["x"], { type: "audio/webm" });
+  expect(await sarvam.hear(audio)).toEqual({ text: "வணக்கம்", code: "ta-IN" });
+  expect((sent[0]!.body as FormData).get("language_code")).toBe("unknown");
+  expect((await sarvam.hear(audio)).code).toBeNull();
+  expect((await sarvam.hear(audio)).code).toBe("ta-IN");
+  expect((await sarvam.hear(audio)).code).toBeNull();
+});
+
 test("a promise is dictated in one call, with what was heard kept beside the clean text", async () => {
   const sent: { url: string; body: FormData }[] = [];
   const send = (async (url: string, init: RequestInit) => (sent.push({ url, body: init.body as FormData }), Response.json({ transcript: " um he said, he said 5 years ", text: " He said 5 years. ", degraded: null }))) as unknown as typeof fetch;

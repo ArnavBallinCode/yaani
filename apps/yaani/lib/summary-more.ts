@@ -6,17 +6,10 @@ import { SarvamError, type Sarvam } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { signed } from "./signature";
 import { isText, line, MAX_POINTS, sameMeaning, spoken } from "./summary";
-import { MORE_LANGS, type MoreLang, type SummaryLine } from "./summary-view";
+import { MORE_LANGS, SCRIPTS, type MoreLang, type SummaryLine } from "./summary-view";
 
 /** Two translations, the title and the text, and one check. */
 const CALLS_PER_LINE = 3;
-
-const SCRIPTS: Record<MoreLang, RegExp> = {
-  bn: /\p{Script=Bengali}/u, gu: /\p{Script=Gujarati}/u, kn: /\p{Script=Kannada}/u, ml: /\p{Script=Malayalam}/u,
-  od: /\p{Script=Oriya}/u, pa: /\p{Script=Gurmukhi}/u, ta: /\p{Script=Tamil}/u, te: /\p{Script=Telugu}/u,
-  // Assamese shares its script with Bengali but never uses Bengali's letter for r. Maithili can't be told from Hindi this way.
-  as: /^(?!.*\u09b0).*\p{Script=Bengali}/su, mai: /\p{Script=Devanagari}/u, ur: /\p{Script=Arabic}/u,
-};
 
 /** The first digit of each script, so that ৯ and 9 count as the same. */
 const ZEROS = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66];

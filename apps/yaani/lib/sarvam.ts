@@ -29,6 +29,8 @@ type Reader = "sarvam-105b-conversations" | typeof SECOND_READER;
 
 export interface Sarvam {
   transcribe(audio: Blob, lang: Lang): Promise<Transcripts>;
+  /** Words in any Indian language, and Sarvam's code for the language, such as "ta-IN". The code is null if Sarvam isn't sure. */
+  hear(audio: Blob): Promise<{ text: string; code: string | null }>;
   /** For a longer account in the person's own words, up to 30 seconds. Never used to grade an answer. */
   dictate(audio: Blob, lang: Lang): Promise<Dictation>;
   judge(input: { question: string; answer: string; rubric: string | null }): Promise<PrismResult>;
@@ -64,6 +66,8 @@ const VOICES: Record<SpokenLang, string> = {
   bn: "roopa_bn_conversational", gu: "pooja_gu_customer", kn: "spoorthi_kn_customer", ml: "sreejith_ml_customer",
   od: "ipsita_or_customer", pa: "anand_pa_customer", ta: "nila_ta_customer", te: "bindu_te_customer",
 };
+/** Below this, the language that Sarvam names is only a guess. */
+const SURE_OF_LANGUAGE = 0.5;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const listed = <T>(value: unknown): T[] => (Array.isArray(value) ? value : []);
 export const languageCode = (lang: Lang) => `${lang}-IN`;
@@ -109,18 +113,19 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
   }
 
   const named = (audio: Blob) => `answer.${audio.type.includes("mp4") ? "mp4" : audio.type.includes("wav") ? "wav" : "webm"}`;
-  const listen = async (audio: Blob, lang: Lang, mode: "transcribe" | "translate"): Promise<string> => {
+  const listenFor = async (audio: Blob, language: string, mode: "transcribe" | "translate") => {
     const result = await call("/speech-to-text", () => {
       const form = new FormData();
       form.append("file", audio, named(audio));
       form.append("model", "saaras:v4");
       form.append("mode", mode);
-      form.append("language_code", languageCode(lang));
+      form.append("language_code", language);
       return form;
     });
     if (typeof result.transcript !== "string") throw new SarvamError("failed");
-    return result.transcript.trim();
+    return { text: result.transcript.trim(), code: result.language_code, sure: result.language_probability };
   };
+  const listen = async (audio: Blob, lang: Lang, mode: "transcribe" | "translate") => (await listenFor(audio, languageCode(lang), mode)).text;
 
   return {
     async chat(system, user, model = "sarvam-105b-conversations") {
@@ -190,6 +195,10 @@ export function createSarvam({ key, fetch: send = fetch, timeoutMs = 9_000, wait
     async transcribe(audio, lang) {
       const [original, english] = await Promise.all([listen(audio, lang, "transcribe"), listen(audio, lang, "translate")]);
       return { original, english };
+    },
+    async hear(audio) {
+      const { text, code, sure } = await listenFor(audio, "unknown", "transcribe");
+      return { text, code: typeof code === "string" && !(typeof sure === "number" && sure < SURE_OF_LANGUAGE) ? code : null };
     },
     async dictate(audio, lang) {
       const { transcript, text } = await call("/v2/dictate", () => {
