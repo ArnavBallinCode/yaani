@@ -1,0 +1,36 @@
+# What works, and what has been tried
+
+As of 26 December 2026. The short version is in the [README](../README.md).
+
+| Part | State |
+|---|---|
+| Loan check: guess, reveal, explanations, two questions, agree | Live |
+| Gym check | Live |
+| Hindi, Marathi and English, speaking or typing | Live. The Hindi and Marathi still need a fluent speaker's review |
+| One script tag for any site, with one-time passes checked by the site's server | Live |
+| A small helper that marks the exact words while it explains, and goes back to them after a wrong answer | Live |
+| Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
+| Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in all three languages |
+| Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Live. Tried with about 175 real Sarvam questions in all three languages. The new Hindi and Marathi lines need a fluent speaker's review |
+| Read terms from a photo, scan or PDF, and compare what you were told with what the paper says | Screens at `/compare` and `/loan` |
+| Receipt the person can keep or delete | Live |
+| Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
+| The same summary in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, read and spoken | Live. Bengali, Tamil and Telugu tried once with real Sarvam translations. The other five and all the voices are untried, and every new language needs a fluent speaker's review |
+| The same summary in Assamese, Maithili and Urdu, to read only, because Sarvam has no voice for them | Live. Each tried once with real Sarvam translations. Each needs a fluent speaker's review |
+| One script tag that adds the summary to any site | Live |
+| Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](CHROME_WEB_STORE.md) |
+| Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
+| On that page, Dictate tidies what you say, and a second AI model reads the paper again before Yaani says that a promise isn't in it | Live. Tried once with real Sarvam answers and a computer voice |
+| Pick a language on the first visit, then read the homepage and the portal's first pages in it | English, Hindi and Marathi. The portal's editor and the docs are still in English. The Hindi and Marathi need a fluent speaker's review |
+| Practise with a made-up loan agent | Typing works with a fixed script, and code decides which questions were asked. There are five made-up offers, and you can practise with your own loan terms by typing: code takes the figures from clear, simple lines, and leaves out any cost it can't read. The voice call worked in one real Hindi call with a computer voice: the agent gave all three figures correctly and the page found all three questions. English and Marathi calls are untried, and it isn't on the public site yet. [How to set it up](PRACTICE-CALL.md). The Hindi and Marathi need a fluent speaker's review |
+| Find the line that lets you cancel, count the days left and add the last safe day to a calendar | Code reads the line and counts the days. It uses the strictest count, and leaves out anything unclear. The Hindi and Marathi need a fluent speaker's review |
+| Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
+| Check I understood on a page or pasted terms | Available when two distinct terms support a clear question in the chosen language |
+
+**Tested on the live site:** typed passes in all three languages, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
+
+## Check a loan
+
+Open `/loan` or use **Is this a loan? Check its cost** in `/compare` to reuse the paper in the same tab. Type four figures, paste terms or add a photo or PDF. Hide personal details before uploading. Yaani may send files to Sarvam to read them.
+
+Check each suggested figure against its highlighted line and the actual bank credit. Fill in missing numbers. The quoted rate and total fees listed in the Key Facts Statement are optional and always entered by hand. You can practise with your figures, copy the letter or download a private text report with a follow-up date and status. Download before leaving the calculator. Yaani doesn't save the report, send the letter or schedule reminders.

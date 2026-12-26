@@ -17,6 +17,9 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 - Dictate tidies a spoken account of what the seller promised. Code keeps the raw words if a number changed.
 - Gemma 4 on Token Factory reads the paper again before Yaani says that a promise is not in it. Its findings pass the same checks.
 - Document AI reads photos and scans. Text PDFs use their existing text when possible.
+- Mayura puts summaries into eight more Indian languages, and Sarvam Translate into Assamese, Maithili and Urdu.
+- Cowork drafted 84 lines for four typed practice offers. We [checked them all and changed 18](../cowork/README.md), and code sets every figure.
+- Voice Agents plays a pushy loan agent in a one-minute practice call. It worked in one real Hindi call and is not on the public site yet.
 - An embedded check gives the host a single-use token for server verification. Standalone practice never issues a token.
 
 ## Reproduce the demonstration
