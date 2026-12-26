@@ -2,6 +2,8 @@
 
 This is a **study protocol**. It contains no participant results. The [exercise](/apps/yaani/app/impact/page.tsx) measures three decisions about fictional loans. It cannot establish money saved, the accuracy of speech recognition or a causal effect.
 
+In `yaani-loans-v2`, the smaller monthly payment runs for longer on both [sheets](/apps/yaani/lib/impact.ts). It costs more overall on X and less on Y. The lesson shows how to multiply each payment by the number of months and compare the totals. Do not tell participants which pattern to expect.
+
 ## Run a session
 
 1. Recruit consenting adults outside the project. Aim for 15–25 first-time participants. Decide the sample size before starting. Ask fluent speakers to review the language they will use. No real loan, personal details, account or microphone is needed.
@@ -14,9 +16,13 @@ This is a **study protocol**. It contains no participant results. The [exercise]
 
 Count one completed pair per consenting participant. Exclude test runs and repeated attempts. Record dropouts as a count only, with permission. Do not infer unique people from downloads. Keep no contact details or individual files after tallying. Do not publish participant files or small groups that might identify someone.
 
-For each topic, report how many answered correctly before and after out of the same number of pairs. Keep “unsure” separate from incorrect. Report how many improved, stayed the same or declined out of three, median time on each sheet, how many needed help, and how many completed both sheets independently. State both order counts and any unevenness, failures or missing data. A small volunteer sample, multiple-choice guessing, reading practice and differences between sheets can all affect these results.
+For each topic, report how many answered correctly before and after out of the same number of pairs. Keep “unsure” separate from incorrect. Report how many improved, stayed the same or declined out of three, median time on each sheet, how many needed help, and how many completed both sheets independently. State both order counts and any unevenness, failures or missing data.
+
+A small volunteer sample, reading practice and differences between sheets can all affect the results. Someone could guess or simply switch letters after the worked example. A correct choice alone cannot show how they reached it.
 
 ## Tally consented summaries offline
+
+Keep versions separate. In `yaani-loans-v1` the larger payment won on both sheets. Never relabel or pool those exports with v2. The current script accepts only `yaani-loans-v2` and labels its output with that version. A missing or different version stops the whole batch without printing counts.
 
 Keep the files outside the repository. Remove trial runs, copies and repeat attempts before running the command. The script catches repeated file references but cannot tell whether two files came from the same person.
 

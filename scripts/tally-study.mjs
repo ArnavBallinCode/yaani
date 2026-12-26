@@ -4,6 +4,7 @@
 // tallying. The script reads one export at a time and only prints aggregates.
 import { lstatSync, readFileSync } from "node:fs";
 
+const study = "yaani-loans-v2";
 const topics = ["credit", "late", "cheaper"];
 const outcomes = ["correct", "incorrect", "unsure"];
 const count = n => Number.isSafeInteger(n) && n >= 0;
@@ -19,7 +20,7 @@ function validRound(round) {
 
 function validPair(pair) {
   return exact(pair, ["study", "language", "order", "before", "after"])
-    && pair.study === "yaani-loans-v1" && ["en", "hi", "mr"].includes(pair.language)
+    && pair.study === study && ["en", "hi", "mr"].includes(pair.language)
     && ["xy", "yx"].includes(pair.order) && validRound(pair.before) && validRound(pair.after);
 }
 
@@ -68,7 +69,7 @@ for (const [index, path] of paths.entries()) {
     pair = JSON.parse(readFileSync(path, "utf8"));
     if (!validPair(pair)) throw new Error();
   } catch {
-    fail(`Input ${index + 1} is unreadable or not a complete study export. No results produced.`);
+    fail(`Input ${index + 1} is unreadable or not a complete ${study} export. No results produced.`);
   }
   order[pair.order]++;
   const delta = pair.after.correct - pair.before.correct;
@@ -83,7 +84,7 @@ for (const [index, path] of paths.entries()) {
 }
 
 console.log(JSON.stringify({
-  completedPairs: paths.length, dropouts, order, unevenOrders: order.xy !== order.yx,
+  study, completedPairs: paths.length, dropouts, order, unevenOrders: order.xy !== order.yx,
   before: summarize(rounds.before), after: summarize(rounds.after), changeOutOfThree: change,
   neededHelp, independentBoth: paths.length - neededHelp,
   limits: "Counts completed pairs. Downloads cannot establish unique people. Exclude repeat attempts and test runs. Null dropouts means unreported. Do not publish small groups. These results cannot establish cause or actual savings.",

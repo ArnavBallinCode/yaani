@@ -1,11 +1,13 @@
 import { money } from "./loan-text";
 import type { SummaryLang } from "./summary-view";
 
-// Both offers on a sheet pay out the same amount. The smaller EMI costs more
-// in each pair, but the correct letter changes. Never reuse the worked amounts.
+export const STUDY_ID = "yaani-loans-v2";
+
+// Both offers pay out the same amount. B has smaller payments for longer
+// on both sheets, but only on Y does it cost less overall.
 const sheets = {
   x: { loan: 50000, fee: 1500, late: 300, a: [4600, 12], b: [3200, 18] },
-  y: { loan: 60000, fee: 2500, late: 400, a: [3800, 18], b: [5500, 12] },
+  y: { loan: 60000, fee: 2500, late: 400, a: [5500, 13], b: [3800, 18] },
 } as const;
 
 export type Order = "xy" | "yx";
@@ -64,5 +66,5 @@ export function measure({ questions }: Sheet, choices: FormData, seconds: number
 
 export type Score = NonNullable<ReturnType<typeof measure>>;
 export function studyFile(language: SummaryLang, order: Order, before: Score, after: Score) {
-  return JSON.stringify({ study: "yaani-loans-v1", language, order, before, after }, null, 2);
+  return JSON.stringify({ study: STUDY_ID, language, order, before, after }, null, 2);
 }
