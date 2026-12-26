@@ -94,7 +94,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .mic[data-live] { background: var(--pen); color: #fff; }
 .mic[data-live] .disc { background: #fff; color: var(--pen); box-shadow: 0 0 0 calc(var(--level) * 12px) rgb(255 255 255 / 0.35); }
 
-.type { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+/* Let WebKit shrink a text field before it pushes Send off a narrow phone. */
+.type { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 .type input { min-width: 0; min-height: 56px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 12px; font-size: 19px; background: var(--paper); }
 
 .type label { grid-column: 1 / -1; font-size: 17px; font-weight: 600; }

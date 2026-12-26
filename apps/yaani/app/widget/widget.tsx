@@ -92,7 +92,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   // Runs before the first beat of the new step, so the old marks are gone by the time the pen sets off.
   useEffect(() => {
     pen.clear();
-    tell({ type: "quotes", quotes: view?.quotes ?? [], understood: view?.understood ?? [] });
+    tell({ type: "quotes", step: view !== null, quotes: view?.quotes ?? [], understood: view?.understood ?? [] });
   }, [tell, view, pen.clear]);
 
   const tracks = (v: View, aloud: boolean): Track[] =>

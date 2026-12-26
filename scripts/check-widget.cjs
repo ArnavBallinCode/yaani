@@ -1,8 +1,9 @@
 // Real local widget + sample host. See docs/PHONE-QA.md for the isolated setup.
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright-core");
+const { chromium, webkit } = require("playwright-core");
 
 const base = "http://127.0.0.1:3000";
+const viewport = process.argv.includes("--narrow") ? { width: 320, height: 650 } : { width: 360, height: 800 };
 const replies = [
   ["en", "Maybe 76400", "Maybe 1000"],
   ["hi", "शायद ७६४००", "शायद 1000"],
@@ -11,7 +12,7 @@ const replies = [
 
 async function check(browser, lang, uncertain, guess) {
   const context = await browser.newContext({
-    viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, locale: "en-IN", serviceWorkers: "block",
+    viewport, isMobile: true, hasTouch: true, locale: "en-IN", serviceWorkers: "block",
   });
   await context.route(/^https?:/, route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
   const page = await context.newPage();
@@ -35,10 +36,27 @@ async function check(browser, lang, uncertain, guess) {
     return send(widget.locator(".dock form button.primary"));
   }
 
-  await widget.locator(`button.lang[lang=${lang}]`).click();
+  async function stepInView() {
+    // A long explanation can be taller than the phone. Keep its beginning
+    // visible. On shorter steps both the question and controls should fit.
+    await page.waitForFunction(() => {
+      const rect = document.querySelector(".yaani iframe").getBoundingClientRect();
+      return rect.top >= -1 && (rect.bottom <= innerHeight + 1 || rect.top <= 14);
+    }, null, { timeout: 3000 });
+  }
+  const choice = widget.locator(`button.lang[lang=${lang}]`);
+  await choice.waitFor();
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await host.evaluate(button => button.scrollIntoView({ block: "end" }));
+  await choice.click();
   await widget.locator(".dock .links button").first().click();
   await type("80000");
-  for (let i = 0; i < 4; i++) await send(widget.locator("footer.dock > button.primary"));
+  await widget.locator("footer.dock > button.primary").waitFor();
+  await stepInView();
+  for (let i = 0; i < 4; i++) {
+    await send(widget.locator("footer.dock > button.primary"));
+    await stepInView();
+  }
   assert.equal((await type(uncertain)).verdict, "unclear");
   await toggle.waitFor();
   assert(await host.isDisabled());
@@ -68,7 +86,8 @@ async function check(browser, lang, uncertain, guess) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--mute-audio"] });
+  const browser = process.argv.includes("--webkit") ? await webkit.launch({ headless: true })
+    : await chromium.launch({ channel: "chrome", headless: true, args: ["--mute-audio"] });
   try {
     for (const reply of replies) await check(browser, ...reply);
   } finally {
