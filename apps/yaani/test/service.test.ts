@@ -3,6 +3,7 @@ import { LANGS, publicDocs } from "@yaani/core";
 import { commonScripts, serverFixtures, type PrismResult } from "@yaani/core/server";
 import { isSample, sampleDoc } from "@/lib/docs";
 import { lineFor } from "@/lib/engine";
+import { resultsFor } from "@/lib/results";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { agree, answer, clipAllowed, readReceipt, receiptIdFor, ServiceError, start, type Deps, type Input } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
@@ -58,6 +59,50 @@ async function play(deps: Deps, view: View, ...said: Said[]): Promise<View> {
 const next = { continue: true } as const;
 const toCheck1: Said[] = ["80,000", next, next, next, next];
 const failsWith = (code: string) => expect.objectContaining({ code });
+
+describe("loan demo replays", () => {
+  test("only the start confirms the replay, which still needs a pass and gets a receipt and single-use token", async () => {
+    const { deps } = setup();
+    const open = await begin(deps, { sampleTest: true });
+    expect(open).toHaveProperty("sampleTest", true);
+    await expect(agree(deps, open.id)).rejects.toEqual(failsWith("not_passed"));
+    const check = await play(deps, open, ...toCheck1, "3600 short");
+    expect(check).not.toHaveProperty("sampleTest");
+    const last = { turn: check.turn, text: "1000", sampleTest: false };
+    const done = await answer(deps, open.id, last);
+    expect(done.status).toBe("passed");
+    expect(done).not.toHaveProperty("sampleTest");
+    expect(await readReceipt(deps.db, await receiptIdFor(deps, open.id))).toMatchObject({ status: "passed" });
+    const { token } = await agree(deps, open.id);
+    const verifyOnce = () => verify(deps.db, "local-demo_loan", token, deps.now());
+    expect(await verifyOnce()).toMatchObject({ success: true, checks_passed: 2 });
+    expect(await verifyOnce()).toMatchObject({ success: false, error_codes: ["timeout-or-duplicate"] });
+    expect(await deps.db.get("results/demo_loan")).toBeNull();
+  });
+
+  test("replays needing help stay out of the counts and ordinary answers cannot opt out", async () => {
+    const { deps } = setup();
+    const lost = await play(deps, await begin(deps, { sampleTest: true }), ...toCheck1, "yes", "yes");
+    expect(lost.status).toBe("needs_help");
+    expect(await deps.db.get("results/demo_loan")).toBeNull();
+    for (const extra of [{}, { sampleTest: false }, { sampleTest: "true" }, { sampleTest: 1 }, { sampleTest: null }]) {
+      const open = await begin(deps, extra);
+      expect(open).not.toHaveProperty("sampleTest");
+      const check = await play(deps, open, ...toCheck1, "3600 short");
+      const last = { turn: check.turn, text: "1000", sampleTest: true };
+      expect((await answer(deps, open.id, last)).status).toBe("passed");
+    }
+    expect(await resultsFor(deps.db, "demo_loan", "udaan-loan-v1")).toMatchObject({ finished: 5, guessed: 0, understood: 5 });
+  });
+
+  test("the gym ignores the loan replay flag", async () => {
+    const { deps } = setup();
+    const open = await begin(deps, { sitekey: "demo_gym", docId: "dumroo-gym-v1", parent: "https://dumroo-sample-fitness.netlify.app", sampleTest: true });
+    expect(open).not.toHaveProperty("sampleTest");
+    expect((await play(deps, open, "18000", next, next, next, next, "6750")).status).toBe("passed");
+    expect(await deps.db.get("results/demo_gym")).not.toBeNull();
+  });
+});
 
 describe("the loan flow", () => {
   test("a person who learns the fee passes both checks", async () => {

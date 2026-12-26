@@ -12,6 +12,8 @@ import type { Line, Result, View } from "./view";
 export interface Session {
   readonly id: string;
   readonly siteKey: string;
+  /** Set only at the start of an automated replay of the sample loan. */
+  readonly sampleTest?: true;
   readonly docId: DocId;
   readonly lang: Lang;
   readonly createdAt: number;
