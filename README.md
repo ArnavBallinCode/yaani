@@ -18,6 +18,7 @@ After a wrong answer, Yaani goes back to the exact line, explains it, and asks a
 |---|---|
 | Compare two loan offers and try a change | https://yaani.angarkar.tech/offers |
 | Ask about paperwork or compare pay-later costs | https://yaani.angarkar.tech/lens |
+| Find how long you have to cancel, and put the last safe day in your calendar | https://yaani.angarkar.tech/cancel |
 | Optional money records in this browser | https://yaani.angarkar.tech/savings |
 | Sample loan, the main demo | https://yaani.angarkar.tech/demo/loan |
 | Long agreement with a compact check before signing | https://yaani.angarkar.tech/demo/agreement |
@@ -76,6 +77,7 @@ As of 25 December 2026.
 | Chrome extension for the summary | Works when loaded by hand. Not in the Chrome Web Store yet. [How to publish it](docs/CHROME_WEB_STORE.md) |
 | Compare a promise with the paper: say what you were told, add a photo or PDF, and see each promise beside its line | Tried with real Sarvam answers and computer voices. The Hindi and Marathi need a fluent speaker's review |
 | On that page, Dictate tidies what you say, and a second AI model reads the paper again before Yaani says that a promise isn't in it | Live. Tried once with real Sarvam answers and a computer voice |
+| Find the line that lets you cancel, count the days left and add the last safe day to a calendar | Code reads the line and counts the days. It uses the strictest count, and leaves out anything unclear. The Hindi and Marathi need a fluent speaker's review |
 | Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
 | Check I understood on a page or pasted terms | Available when two distinct terms support a clear question in the chosen language |
 

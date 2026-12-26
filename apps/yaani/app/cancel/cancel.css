@@ -1,0 +1,15 @@
+.cancel-terms { display: grid; gap: 12px; width: 100%; max-width: 760px; }
+.cancel-terms label[for] { font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+.cancel-terms textarea { width: 100%; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); font: inherit; font-size: 16px; line-height: 1.55; resize: vertical; }
+.cancel-terms .pick { justify-self: start; }
+.windows { display: grid; gap: 32px; width: 100%; min-width: 0; scroll-margin-top: 12px; }
+.windows:focus { outline: none; }
+.window { min-width: 0; display: grid; gap: 20px; justify-items: start; width: 100%; padding-top: 32px; border-top: 2px solid var(--ink); }
+.window blockquote { margin: 0; font-size: 19px; line-height: 1.7; max-width: 38em; overflow-wrap: anywhere; }
+.window .when { display: grid; gap: 8px; }
+.window .when label { font-size: 20px; line-height: 1.35; font-weight: 600; max-width: 28em; }
+.window input { width: min(100%, 280px); min-height: 60px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: inherit; font: inherit; font-size: 20px; font-weight: 600; }
+.window .left { display: grid; gap: 8px; }
+.window .left strong { font-size: clamp(44px, 8vw, 84px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 700; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.window .left strong:lang(hi), .window .left strong:lang(mr) { line-height: 1.2; letter-spacing: -0.01em; }
+.window .left p:not(.fine) { font-size: 22px; line-height: 1.4; }

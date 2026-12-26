@@ -64,7 +64,7 @@ export default function Home() {
           <div><q>It&apos;s like a fixed deposit.</q><p><mark>This is a non-linked, participating life insurance policy. It is not a bank deposit.</mark></p></div>
           <div><q>You can take it out any time.</q><p><mark>A policy surrendered in the third year pays 35% of the total premiums paid.</mark></p></div>
         </div>
-        <div className="actions"><a className="button" href="/compare">Compare a promise</a></div>
+        <div className="actions"><a className="button" href="/compare">Compare a promise</a><a className="button second" href="/cancel">How long can I cancel?</a></div>
       </section>
 
       <section className="site block" id="loan">

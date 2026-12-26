@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { type Entry, append, key, records, today, totals } from "@/lib/savings";
 import { money } from "@/lib/loan-text";
 import { readLoanInput } from "@/lib/loan-input";
+import { daysLeft } from "@/lib/cancel";
+import { cancelText, leftText } from "@/lib/cancel-text";
 import { ToolHeader } from "../tool";
 import { savedLang, saveLang } from "@/lib/saved-lang";
 import type { SummaryLang } from "@/lib/summary-view";
@@ -65,6 +67,7 @@ export default function Savings() {
         </p>
         <nav className="tools">
           <a href="/offers">{tr("Compare offers", "तुलना", "तुलना")}</a>
+          <a href="/cancel">{cancelText[lang].title}</a>
           <a href="/lens">{tr("Scan terms", "शर्तें पढ़ें", "अटी वाचा")}</a>
         </nav>
         {bad ? (
@@ -154,7 +157,7 @@ export default function Savings() {
                     {names[e.kind]} · {e.date}
                   </strong>
                   {e.kind === "deadline" ? (
-                    <mark>{e.date < today() ? tr("Past", "बीता", "मागील") : tr("Upcoming", "आगामी", "आगामी")}</mark>
+                    <mark>{leftText(lang, daysLeft(e.date, today()))}</mark>
                   ) : (
                     money(e.paise / 100)
                   )}
