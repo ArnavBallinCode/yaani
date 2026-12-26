@@ -100,7 +100,9 @@ The helper is one page of the agreement. It folds into a paper plane to reach a 
 
 <a href="https://www.sarvam.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-white.svg"><img src="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-black.svg" width="190" alt="Sarvam"></picture></a>
 
-Twelve Sarvam products and models, each with its own job. **Our code calls every one of them:**
+[**Follow a voice answer from the fee line to the decision →**](https://yaani.angarkar.tech/sarvam) Compare a guess and a clear reply in English, Hindi or Marathi. The page uses saved speech tests, so it works without microphone access.
+
+The table names twelve products and models. The event groups Mayura and Sarvam Translate under one choice, giving eleven product categories. Some run in the live loan. Others support document reading, practice, testing or production of the guide.
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="assets/readme/sarvam-wide-dark.svg">

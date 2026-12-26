@@ -149,6 +149,18 @@ Three other AI instances labelled the shuffled replies without the writer labels
 - The [Sarvam client](../apps/yaani/lib/sarvam.ts) ran Saaras v4 transcription and translation. The [session engine](../apps/yaani/lib/engine.ts) used the original speech and, for Hindi and Marathi, the English check. It called Prism where the grading rules requested it. We started at the relevant question, with one prior miss for the retry. The test bypassed the web interface, microphone, storage, site budgets and token issuance.
 - Across both experiments there were 332 audio trials and 176 typed trials. The audio covers about 19 minutes of stimuli. Repeated voices, figures, noise variants, the same silence and service retries are not additional independent answers.
 
+## Which recordings are in the spoken answer walkthrough?
+
+[Follow a voice answer](https://yaani.angarkar.tech/sarvam) uses the same fictional course question and the fee explanation from the loan demo. Both replies in each language mention the right deposit. The uncertain speaker leaves the answer in doubt. The clear speaker explains why the loan falls short.
+
+| Language | Asked again | Fee check passed |
+|---|---|---|
+| English | [en14](../apps/yaani/public/replies/en14.wav) | [en04](../apps/yaani/public/replies/en04.wav) |
+| Hindi | [hi15](../apps/yaani/public/replies/hi15.wav) | [hi02](../apps/yaani/public/replies/hi02.wav) |
+| Marathi | [mr15](../apps/yaani/public/replies/mr15.wav) | [mr01](../apps/yaani/public/replies/mr01.wav) |
+
+These six Bulbul recordings are part of the first 153 replays. All six went through live Saaras and a successful Prism call. The page displays the original test scripts. It does not publish recognition transcripts or send audio for a new decision. Passing this question still leaves the late-charge check. The [verification test](../apps/yaani/test/sarvam-walkthrough.test.ts) matches each file hash, prompt, label and verdict to the saved run.
+
 ## Which recordings are in the short film?
 
 The [42-second film](https://yaani.angarkar.tech/film/voices) uses the fictional loan’s recorded [late fee](../apps/yaani/audio/en/loan.late.mp3) and [two-instalment question](../apps/yaani/audio/en/loan.check2.mp3). The six replies come from the first replay batch. The timestamps show when each pair appears.
