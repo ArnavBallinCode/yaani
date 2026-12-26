@@ -1,12 +1,22 @@
 // Checks a deployed Yaani without using any Sarvam credit: node scripts/check-live.mjs [address]
 const base = process.argv[2] ?? "https://yaani.angarkar.tech";
 const failed = [];
+/** Right after a release a connection is sometimes dropped, so that is tried again. A wrong answer never is. */
+const TRIES = 3;
 async function check(name, path, init, passes) {
-  try {
-    const response = await fetch(base + path, { ...init, signal: AbortSignal.timeout(20_000) });
-    if (!(await passes(response))) failed.push(`${name} (status ${response.status})`);
-  } catch (error) {
-    failed.push(`${name} (${error.name})`);
+  for (let tries = 1; ; tries++) {
+    try {
+      const response = await fetch(base + path, { ...init, signal: AbortSignal.timeout(20_000) });
+      if (!(await passes(response))) failed.push(`${name} (status ${response.status})`);
+      return;
+    } catch (error) {
+      if (tries === TRIES) {
+        failed.push(`${name} (${error.name}, ${TRIES} times)`);
+        return;
+      }
+      console.warn(`${name}: ${error.name}, trying again`);
+      await new Promise((done) => setTimeout(done, 3000));
+    }
   }
 }
 const json = (body) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
