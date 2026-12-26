@@ -4,6 +4,7 @@ import type { CheckDoc } from "@yaani/core/server";
 import { docFor, isSample } from "./docs";
 import { newSession, respond, scriptText, viewOf, type Answer, type Session } from "./engine";
 import { spend, spendOnPortal } from "./limits";
+import { wavHasNoSpeech } from "./no-speech";
 import { countResult } from "./results";
 import { SarvamError, type Sarvam } from "./sarvam";
 import { siteFor } from "./sites";
@@ -85,6 +86,7 @@ export async function answer(deps: Deps, id: string, input: Input): Promise<View
     reply = { type: "said", original: heard, english: null, spoken: false };
   } else {
     if (input.audio.size === 0 || input.audio.size > MAX_AUDIO_BYTES) throw new ServiceError("bad_request", 400);
+    if (await wavHasNoSpeech(input.audio)) throw new ServiceError("not_heard", 422);
     if (!(await budget(db, 3, now()))) throw new ServiceError("voice_paused", 503);
     try {
       const { original, english } = await sarvam.transcribe(input.audio, session.lang);
