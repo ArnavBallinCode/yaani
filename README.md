@@ -38,6 +38,21 @@ On the loan page, pick Hindi, Marathi or English and guess how much reaches your
 
 **What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's helper walks through the document as it talks, takes out a marker to circle the amounts, and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line. Tap the helper while it talks to ask "why?", and it answers from the terms, then carries on.
 
+## Sarvam products it uses
+
+| Product | What it does in Yaani |
+|---|---|
+| Sarvam 105B | Picks the lines that matter in a page, matches a promise to the paper, suggests clauses in the portal and helps answer questions about the terms |
+| Sarvam Prism | Judges whether an answer in the person's own words shows that they understood, and checks that an explanation matches its line |
+| Saaras | Turns spoken answers and questions into text |
+| Bulbul | Reads explanations, questions and summaries aloud |
+| Document AI | Reads terms from a photo or a scan |
+| Mayura and Sarvam Translate | Put page summaries into eleven more Indian languages |
+| Dictate | Tidies a longer spoken account of what the seller promised, on `/compare` |
+| Token Factory | Runs Gemma as a second reader before `/compare` says that a promise isn't in the paper |
+
+All of these calls are in [`apps/yaani/lib/sarvam.ts`](apps/yaani/lib/sarvam.ts). Code, not a model, decides every number.
+
 ## What it looks like
 
 Every company in these pictures is made up.
@@ -56,7 +71,7 @@ Every company in these pictures is made up.
 
 ## Progress
 
-As of 25 December 2026.
+As of 26 December 2026.
 
 | Part | State |
 |---|---|
