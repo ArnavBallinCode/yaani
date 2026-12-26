@@ -58,6 +58,9 @@ const QUESTION_WORDS = words(
   "क्या|कितना|कितने|कितनी|कब|कैसे|कैसा|क्यों|कौन|कौनसा|कहां|kya|kitna|kitne|kitni|kab|kaise|kaisa|kyu|kyun|kyon|kaun|kahan|kaha",
 );
 const BECAUSE = /(?<= )(?:क्यों कि|kyu ki|kyun ki|kyon ki)(?= )/gu;
+// "Cannot pay the full fee" is a statement. Keep "can't I", any
+// question mark and questions in the other clauses as questions.
+const CANNOT_PAY = /^ can not(?: (?:pay|cover|afford) (?:the )?(?:full |whole )?(?:course )?fee)? $/;
 const ENGLISH_QUESTION = new RegExp(
   "^ (?:(?:but|so|sir|madam|ok|okay|and|sorry|excuse me|wait|hey|well|please|yes|no|toh|to) )*" +
     "(?:which(?! (?:is|come|comes|means|makes|will|would|i|we|you|they|the|he|she|it|a|this|that|my) )|(?:what|how|why|when|where|who|whose)(?! (?:is (?:left|remaining)|i|we|you|they|the|he|she|it|a|this|that|my) )" +
@@ -132,7 +135,7 @@ export function readPhrases(text: AnswerText): Phrases {
     question:
       /[?？]/.test(text.raw) ||
       QUESTION_WORDS.test(all.replace(BECAUSE, " ")) ||
-      clauses.some((clause) => ENGLISH_QUESTION.test(clause)) ||
+      clauses.some((clause) => ENGLISH_QUESTION.test(clause) && !CANNOT_PAY.test(clause)) ||
       REPEAT.test(all),
     repeat: REPEAT.test(all) && split(all.replace(REPEAT, " ")).every((token) => token === "" || AROUND_REPEAT.has(token)),
   };
