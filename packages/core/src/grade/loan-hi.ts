@@ -59,6 +59,7 @@ export const late: Row[] = [
   // Keep every operand in the core. judge.ts recalculates the sum.
   ["sum", [`# और #(?: और #)? मिलाकर (?:total )?# (?:ऊपर से )?${due}`]],
   ["each", [
+    "हर times # जुडते है", "(?:दोनों|तीनों) times हर # लगेंगे",
     `हर (?:miss (?:हुए )?)?(?:times|instalments)(?: (?:पर|का))? #(?: का ${penalty})?(?: है| लगेंगे)?`,
     "(?:अगर )?एक और instalments miss # और (?:जुडेंगे|जुड जाएंगे)",
   ]],
