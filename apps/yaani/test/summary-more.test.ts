@@ -3,7 +3,8 @@ import { createSarvam, SarvamError, translatorsFor, type Sarvam } from "@/lib/sa
 import type { Deps } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
 import { line, speakLine } from "@/lib/summary";
-import { digitsHold, translateMore } from "@/lib/summary-more";
+import { digitsHold } from "@/lib/summary-digits";
+import { translateMore } from "@/lib/summary-more";
 import { summaryText } from "@/lib/summary-text";
 import { moreText } from "@/lib/summary-text-more";
 import { dirOf, hasVoice, MORE_LANGS, READ_LANGS, SUMMARY_LANGS, type MoreLang } from "@/lib/summary-view";
@@ -155,6 +156,23 @@ describe("a summary in one of the languages made on request", () => {
     expect(spoken).toEqual([]);
   });
 
+  test("a heading cannot take an amount from the body, even if Prism would allow it", async () => {
+    const { deps } = setup({ says: text => text === FEE.title ? "999 விலகும் கட்டணம்" : TAMIL[text]!.replace("999", "") });
+    expect((await translateMore(deps, { lang: "ta", lines: english(FEE) })).lines).toEqual([null]);
+  });
+
+  test("the meaning check also sees the translated heading", async () => {
+    const { deps } = setup();
+    const seen: Record<string, string>[] = [];
+    deps.sarvam.score = async state => { seen.push(state); return { same: 0.3 } as never; };
+    expect((await translateMore(deps, { lang: "ta", lines: english(FEE) })).lines).toEqual([null]);
+    expect(seen).toHaveLength(2);
+    for (const pair of seen) expect(pair).toEqual({
+      english: FEE.title + ". " + FEE.text,
+      translation: TAMIL[FEE.title] + ". " + TAMIL[FEE.text],
+    });
+  });
+
   test("a line whose meaning changed is not shown", async () => {
     expect((await translateMore(setup({ same: 0.1 }).deps, { lang: "ta", lines: english(FEE) })).lines).toEqual([null]);
   });
@@ -202,6 +220,13 @@ test.each([
   ["a decimal", "2.5% a month", "மாதம் 2.5%", true],
   ["a moved decimal point", "2.5% a month", "மாதம் 25%", false],
   ["a percentage turned into rupees", "2% a month", "மாதம் ₹2", false],
+  ["amount and percent swapped", "Pay ₹500 or 5%.", "₹5 அல்லது 500% செலுத்தவும்", false],
+  ["a percentage moved to the duration", "Pay 3% over 12 months.", "3 மாதங்களில் 12% செலுத்தவும்", false],
+  ["a percent becomes an amount twice", "Pay ₹5 or 5%.", "₹5 அல்லது ₹5 செலுத்தவும்", false],
+  ["a second symbol on one amount", "Pay ₹500", "₹500% செலுத்தவும்", false],
+  ["an unexpected script", "You cannot leave", "கட்டணம் ５", false],
+  ["very large unequal integers", "Code 99999999999999998", "குறியீடு 99999999999999999", false],
+  ["zeros after decimal", "Rate 2.50%.", "வீதம் 02.5%", true],
   ["one of two equal numbers lost", "Rs. 500 now and Rs. 500 later", "இப்போது ரூ. 500", false],
   ["an amount in words, which code cannot follow", "Pay five hundred rupees.", "ஐநூறு ரூபாய்", false],
   ["a sum in lakh, which code cannot follow", "Pay Rs. 5 lakh.", "ரூ. 5 லட்சம்", false],

@@ -1,42 +1,21 @@
 // The languages a summary is put into only when a person picks one. Sarvam translates, code checks the numbers, and
 // Prism checks the meaning. A line that fails is not shown. Nothing here can pass a check.
-import { readAmounts } from "@yaani/core";
 import { spendOnSummaries } from "./limits";
 import { SarvamError, translatorsFor, type Sarvam, type Translator } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { signed } from "./signature";
 import { isText, line, MAX_POINTS, sameMeaning, spoken } from "./summary";
+import { digitsHold } from "./summary-digits";
 import { MORE_LANGS, SCRIPTS, type MoreLang, type SummaryLine } from "./summary-view";
 
 /** Two translations, the title and the text, and one check. */
 const CALLS_PER_LINE = 3;
 
-/** The first digit of each script, so that ৯ and 9 count as the same. */
-const ZEROS = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66];
-const plainDigits = (text: string) => text.replace(/\p{Nd}/gu, (digit) => {
-  const code = digit.codePointAt(0)!;
-  const zero = ZEROS.find((first) => code >= first && code < first + 10);
-  return zero === undefined ? digit : String(code - zero);
-});
-const numbersIn = (text: string) => (plainDigits(text).replaceAll("٬", ",").replaceAll("٫", ".").match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((number) => Number(number.replaceAll(",", ""))).toSorted((a, b) => a - b);
-
-/**
- * True if a translation has exactly the numbers of its English line. The amount reader does not know number words in these
- * languages, so an amount that is not written out in digits, such as "5 lakh", can't be checked and is turned down.
- */
-export function digitsHold(said: string, english: string): boolean {
-  const source = numbersIn(english);
-  const found = numbersIn(said);
-  if (source.length !== found.length || source.some((number, i) => number !== found[i])) return false;
-  if (/₹/.test(said) && !/₹|\b(?:rs|inr|rupees?)\b/i.test(english)) return false;
-  return readAmounts(english, "en").every(({ value, unit, unreadable }) => !(unit === "INR" || unit === "percent") || (!unreadable && value !== null && source.includes(value)));
-}
-
 async function translated(sarvam: Sarvam, english: SummaryLine, lang: MoreLang, model: Translator): Promise<SummaryLine | null> {
   const [title, text] = await Promise.all([sarvam.translate(english.title, lang, model), sarvam.translate(english.text, lang, model)]);
   if (!isText(title, 120) || !isText(text, 600) || !SCRIPTS[lang].test(title) || !SCRIPTS[lang].test(text)) return null;
-  if (!digitsHold(spoken({ title, text }), spoken(english))) return null;
-  return (await sameMeaning(sarvam, english.text, text)) ? line(lang, title, text) : null;
+  if (!digitsHold(title, english.title) || !digitsHold(text, english.text)) return null;
+  return (await sameMeaning(sarvam, spoken(english), spoken({ title, text }))) ? line(lang, title, text) : null;
 }
 
 function readLines(given: unknown): SummaryLine[] {
