@@ -29,9 +29,12 @@ For personal and small-business loans, [RBI already tells lenders](https://www.r
 
 ## How it works
 
-| 1. Hear it | 2. Say it back | 3. Not yet? | 4. Agree opens |
-|---|---|---|---|
-| Yaani reads the costly line aloud, in your language | It asks a real question. You answer in your own words | It goes back to the exact line, explains it another way and asks with new numbers | The website's own server checks a one-time pass before it accepts anything |
+1. **Hear it.** Yaani reads the costly line aloud, in your language.
+2. **Say it back.** It asks a real question, and you answer in your own words.
+3. **Not yet?** It goes back to the exact line, explains it another way and asks with new numbers.
+4. **Agree opens.** The website's own server checks a one-time pass before it accepts anything.
+
+What makes it different:
 
 - **It checks the person, not only the paper.** Many tools can summarise terms. Yaani makes sure you can use what you heard.
 - **A wrong answer teaches.** The next question has different numbers, so repeating an answer doesn't work.
