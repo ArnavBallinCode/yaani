@@ -5,7 +5,7 @@ export interface HomeText {
   readonly title: string; readonly lead: string; readonly voice: string; readonly watch: string;
   readonly demo: string; readonly how: string; readonly tools: string; readonly evidence: string; readonly sampleLoan: string;
   readonly outcome: string; readonly outcomeSub: string; readonly compare: string;
-  readonly sarvam: string; readonly sarvamSub: string; readonly evidenceSub: string; readonly results: string; readonly study: string;
+  readonly sarvam: string; readonly sarvamSub: string; readonly evidenceSub: string; readonly listen: string; readonly results: string; readonly study: string;
   readonly fullLoan: string; readonly examples: string; readonly fictional: string;
   readonly opening: {
     readonly ask: (borrowed: string) => string; readonly same: string; readonly yes: string; readonly right: string;
@@ -32,7 +32,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
     demo: "Try the loan demo", how: "How it works", tools: "Tools", evidence: "Evidence", sampleLoan: "Fictional loan",
     outcome: "What will you pay?", outcomeSub: "A smaller monthly payment can cost more over time. Compare the full cost of two loans.", compare: "Compare two offers",
     sarvam: "How Sarvam helps", sarvamSub: "Bulbul reads the terms, Saaras transcribes your answer and Prism checks its meaning. Code checks the maths.",
-    evidenceSub: "See which answers Yaani accepts, where it asks again and what it gets wrong in our tests.",
+    listen: "Judge two spoken replies", evidenceSub: "See which answers Yaani accepts, where it asks again and what it gets wrong in our tests.",
     results: "See test results", study: "Join the loan study", fullLoan: "Open the full loan example", examples: "See example answers", fictional: "Fictional companies",
     opening: {
       ask: (borrowed) => `You borrow ${borrowed}. How much reaches your bank?`, same: "Same fee.", yes: "Yes, I understood", right: "That's right.",
@@ -79,7 +79,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
     demo: "लोन का डेमो आज़माइए", how: "कैसे काम करती है", tools: "साधन", evidence: "जाँच के नतीजे", sampleLoan: "काल्पनिक लोन",
     outcome: "कितना चुकाना होगा?", outcomeSub: "छोटी किस्त वाला लोन भी महँगा पड़ सकता है। दो लोन की पूरी लागत की तुलना कीजिए।", compare: "दो ऑफ़र की तुलना कीजिए",
     sarvam: "Sarvam कैसे मदद करता है", sarvamSub: "Bulbul शर्तें पढ़कर सुनाता है, Saaras आपका जवाब लिखता है और Prism उसका मतलब जाँचता है। हिसाब कोड जाँचता है।",
-    evidenceSub: "देखिए कि हमारी जाँच में Yaani ने कौन-से जवाब माने, कब दोबारा पूछा और कहाँ गलती की।",
+    listen: "दो जवाब सुनकर परखें", evidenceSub: "देखिए कि हमारी जाँच में Yaani ने कौन-से जवाब माने, कब दोबारा पूछा और कहाँ गलती की।",
     results: "नतीजे देखिए (अंग्रेज़ी में)", study: "लोन के अध्ययन में भाग लीजिए", fullLoan: "लोन का पूरा उदाहरण खोलिए", examples: "जवाबों के उदाहरण देखिए", fictional: "काल्पनिक कंपनियाँ",
     opening: {
       ask: (borrowed) => `आपने ${borrowed} का लोन लिया। आपके खाते में कितने पैसे आएँगे?`, same: "फ़ीस वही है।", yes: "हाँ, समझ आ गया", right: "सही जवाब।",
@@ -126,7 +126,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
     demo: "कर्जाचा डेमो पाहा", how: "कसं काम करतं", tools: "साधनं", evidence: "चाचणीचे निकाल", sampleLoan: "काल्पनिक कर्ज",
     outcome: "किती फेडावं लागेल?", outcomeSub: "कमी हप्त्याचं कर्जही महाग पडू शकतं. दोन कर्जांच्या एकूण खर्चाची तुलना करा.", compare: "दोन ऑफरची तुलना करा",
     sarvam: "Sarvam कशी मदत करतं", sarvamSub: "Bulbul अटी वाचून दाखवतं, Saaras तुमचं उत्तर लिहून घेतं आणि Prism त्याचा अर्थ तपासतं. हिशोब कोड तपासतो.",
-    evidenceSub: "आमच्या चाचणीत Yaani ने कोणती उत्तरं स्वीकारली, कधी पुन्हा विचारलं आणि कुठे चूक झाली ते पाहा.",
+    listen: "दोन उत्तरं ऐकून तपासा", evidenceSub: "आमच्या चाचणीत Yaani ने कोणती उत्तरं स्वीकारली, कधी पुन्हा विचारलं आणि कुठे चूक झाली ते पाहा.",
     results: "निकाल पाहा (इंग्रजीत)", study: "कर्जाच्या अभ्यासात सहभागी व्हा", fullLoan: "कर्जाचं पूर्ण उदाहरण उघडा", examples: "उत्तरांची उदाहरणं पाहा", fictional: "काल्पनिक कंपन्या",
     opening: {
       ask: (borrowed) => `तुम्ही ${borrowed} चं कर्ज घेतलं. तुमच्या खात्यात किती पैसे येतील?`, same: "फी तीच आहे.", yes: "हो, समजलं", right: "बरोबर.",
