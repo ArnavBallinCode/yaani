@@ -115,3 +115,15 @@ test("understands ordinary descriptions of the bill, the credit and the combined
   expect(verdict(late, "I owe another 1000 on top of my usual dues.")).toBe("correct");
   expect(verdict(late, "I might owe another 1000 on top of my usual dues.")).not.toBe("correct");
 });
+
+test("the admission bill and a personal contribution are separate claims", () => {
+  const reply = (bill: number, gap: number) =>
+    `The full ${bill} is due on admission, so we have to put in ${gap} ourselves.`;
+  expect(verdict(fee, reply(80000, 3600))).toBe("correct");
+  expect(verdict(fee, reply(78000, 1600), "retry")).toBe("correct");
+  expect(verdict(fee, reply(80000, 1600), "retry")).not.toBe("correct");
+  expect(verdict(fee, reply(3600, 76400))).not.toBe("correct");
+  expect(verdict(fee, reply(80000, 76400))).not.toBe("correct");
+  expect(verdict(fee, "The full 80000 is due at admission.")).not.toBe("correct");
+  expect(verdict(fee, "They have to put in 3600 themselves.")).not.toBe("correct");
+});

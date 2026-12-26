@@ -77,3 +77,12 @@ test("inflections keep the count, the rupee value and any uncertainty", () => {
     expect(passes("check2", text)).toBe(false);
   }
 });
+
+test("finishing the course payment requires the borrower's own contribution", () => {
+  const cover = (amount: number) => `कोर्सची फी पूर्ण भरायची तर मला स्वतःचे ${amount} रुपये घालावे लागतील.`;
+  expect(passes("check1", cover(3600))).toBe(true);
+  expect(passes("check1", cover(1600), "retry")).toBe(true);
+  expect(passes("check1", cover(3600), "retry")).toBe(false);
+  expect(passes("check1", cover(76400))).toBe(false);
+  expect(passes("check1", "क्लासची फी पूर्ण भरायची तर मला स्वतःचे ३६०० रुपये घालावे लागणार नाहीत.")).toBe(false);
+});

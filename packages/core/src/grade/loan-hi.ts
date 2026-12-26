@@ -30,6 +30,8 @@ export const fee: Row[] = [
   ["arrives", [
     `${lender} # (?:देंगे|भेजेंगे)`, "# (?:remaining|आएंगे|मिलेंगे)(?: है)?",
   ], [afterCut, "(?:इस )?loan में से", "(?:मेरे )?(?:bank )?(?:हाथ|account) में", "मुझे", "हमें"]],
+  ["arrives", [`${upfront} पैसे काट लेंगे (?:मेरे )?(?:bank|(?:bank )?account) में # (?:आएंगे|मिलेंगे)`]],
+  ["needed", ["(?:course|कॉलेज|स्कूल) वाले (?:पूरे )?# मांग रहे है"]],
   ["needed", ["(?:कॉलेज|स्कूल) को # (?:देने|भरने) (?:है|होंगे|पडेंगे)"]],
   ["needed", ["(?:इस )?course (?:का (?:पूरे )?fee )?का लिए # चाहिए(?: होंगे)?"], ["मुझे", "हमें"]],
   // The fee being kept must be the amount in the preceding statement.

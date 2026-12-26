@@ -13,6 +13,7 @@ export const fee: Row[] = [
     "(?:processing )?(?:फीपोटी|शुल्कापोटी) # (?:लेंगे(?: है)?|काटेंगे|जातील)",
   ], ["पहले", "फिर भी", FROM_LOAN, "bank"]],
   ["short", [`${DEDUCTED} # कम पडेंगे`], ["मुझे", "हमें"]],
+  ["short", ["(?:क्लासची|course का) fee पूरे भरायची (?:मुझे|हमें) अपनी तरफ से # (?:डालने|भरने|देने) पडेंगे"]],
   ["shortReference", ["(?:तेवढे|तितके) कम पडेंगे"]],
   ["context", ["remaining (?:पैसे )?(?:मुझे|हमें) (?:भरने|देने) पडेंगे"]],
   // The loan, deduction and remainder keep their own markers for courseFee in ./judge.
