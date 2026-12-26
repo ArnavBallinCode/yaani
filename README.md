@@ -221,7 +221,7 @@ Every company in these pictures is made up.
 | Check | Result |
 | --- | --- |
 | Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,859** opened it |
-| Right answers, in English, Hindi and Marathi | 2,093 of 2,192 opened it at once. The others are asked again, and none is told that it's wrong |
+| Right answers, in English, Hindi and Marathi | 2,094 of 2,192 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
@@ -238,7 +238,7 @@ Code writes this table, and a test fails when it stops being true. [See every fa
 | [153 synthetic recordings](docs/LOAN-AUDIO.md), replayed after we taught it their words | 55 of 62, up from 14 | **0 of 91** |
 | The remaining recordings, on the live site | 6 of 8 | **0 of 15** |
 | Typed answers it had never seen, first set | 25 of 41, then 41 of 41 after we taught it the misses | **0 of 35** both times |
-| [Typed answers it had never seen](tests/new-wording.jsonl), second and larger set | 106 of 250, up from 80 | **0 of 163** |
+| [Typed answers it had never seen](tests/new-wording.jsonl), second and larger set | 106 of 250 on the first run, then 116 of 250 after checking repeated totals | **0 of 163** both times |
 
 An AI wrote all of these answers. We still need uncoached speakers on real phones.
 

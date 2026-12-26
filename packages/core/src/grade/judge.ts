@@ -138,6 +138,8 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
   const { answers, steps } = claims;
   // "1,200 a month for three months, that's 4,100" leaves out the joining fee.
   if (topic.kind === "amount" && topic.figures.length > 2 && claims.parts.size === 1) claims.reject();
+  if (topic.kind === "late_charge" && answers.length === 2 &&
+    answers.every(value => value === topic.charge * topic.missed) && repeatsTotal(text)) answers.pop();
   if (answers.length > 1 || claims.owed !== null) claims.reject();
   // One conclusion. "1,600 short but 3,600 short" holds the right amount and takes it back.
   const isAccepted = (amount: number) => [...question.acceptedAmounts, question.truth].some((right) => matches(question, amount, right));
@@ -271,6 +273,21 @@ function clearCharge({ role, clause }: Statement, next?: Statement): boolean {
   const total = duesFirst || role === "context" ? next?.clause : clause;
   return (!duesFirst || next?.role === "amount") && !!total &&
     /(?:^| )(?:penalty|charge|fee|extra|फाइन|अलावा|अलग|ऊपर से)(?: |$)/.test(total);
+}
+
+function startsWithTotal(text: AnswerText): boolean {
+  return /^(?:it (?:is|will be) )?#0(?: extra)?$/.test(text.clauses[0]?.join(" ") ?? "");
+}
+
+/** Only an explicit restatement can name the same total twice. Two bare
+ * amounts may be different charges, even if the numbers are identical. */
+function repeatsTotal(text: AnswerText): boolean {
+  if (!startsWithTotal(text) || text.amounts.length !== 2) return false;
+  const again = text.clauses.slice(1).flat().join(" ");
+  if (/^(?:yes )?(?:(?:in )?total #1|that is #1|#1 (?:in all|in total|total))$/.test(again)) return true;
+  if (/^yes #1(?: extra| होंगे| ज्यादा(?: देने होंगे)?)?$/.test(again)) return true;
+  // "Just" and "only" are normally fillers. Keep their scope here.
+  return again === "#1" && /^(?:just|only) (?:a )?#(?: rupees)?$/.test(text.said.at(-1)!.join(" "));
 }
 
 function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQuestion, { role, clause }: Statement, amounts: readonly number[], counts: readonly number[]): void {
@@ -536,6 +553,12 @@ function addSum(claims: Claims, topic: Topic, statement: Statement, text: Answer
   const rupees = values.filter((value) => figures.includes(value)).length;
   if (!ok || (operator === null && !own) || (operator === "x" ? rupees !== 1 : rupees !== values.length)) return claims.reject();
   const total = values.reduce((sum, value) => (operator === "+" ? sum + value : operator === "-" ? sum - value : sum * value));
+  // A separate explanation can follow the total. Check the exact charge,
+  // count and calculation before treating it as working for the first answer.
+  if (topic.kind === "late_charge" && result === null && total === topic.charge * topic.missed &&
+    claims.answers.length === 1 && claims.answers[0] === total && text.clauses.length === 2 &&
+    startsWithTotal(text) && statement.amounts.every(i => text.amounts[i]!.value === topic.charge) &&
+    /^(?:#1 (?:x|times|into) N0|N0 (?:x|times|into) #1|#1(?: plus #\d+)+)$/.test(text.clauses[1]!.join(" "))) return;
   // A sum of figures names every part it needs.
   if (topic.kind === "amount") claims.parts = new Set(["each", "once"]);
   if (result === null) claims.expectResult(total);

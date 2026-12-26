@@ -90,3 +90,25 @@ test("change the contract and vary the spoken rate, count and result independent
     }
   }
 });
+
+test("repeating or explaining an exact total works for other loan terms", () => {
+  for (const charge of [275, 400, 730]) {
+    const step = missedPayment(charge);
+    for (const version of ["first", "retry"] as const) {
+      const question = step[version];
+      const missed = version === "first" ? 2 : 3;
+      const total = charge * missed;
+      const pass = (original: string) => grade({ question, version, isFollowUp: false, lang: "en", original }).verdict === "correct";
+      for (const said of [total - 1, total, total + 1]) {
+        for (const repeated of [total - 1, total, total + 1]) {
+          expect(pass(`${said}. In total ${repeated}.`)).toBe(said === total && repeated === total);
+        }
+        for (const rate of [charge, charge + 1]) {
+          for (const count of [2, 3]) {
+            expect(pass(`${said}. ${rate} times ${count}.`)).toBe(said === total && rate === charge && count === missed);
+          }
+        }
+      }
+    }
+  }
+});

@@ -5,11 +5,11 @@ import type { AmountQuestion } from "../packages/core/src/types";
 import { EXAMINED } from "./examined";
 
 // Written by an AI after the wording rules were frozen, and labelled blind by two models. A right answer is kept only when
-// both called it right, a wrong one only when neither did. The rules were not changed to fit these answers.
+// both called it right, a wrong one only when neither did. The first run preceded further changes to the rules.
 type Row = { step: string; version: "first" | "retry"; lang: "en" | "hi" | "mr"; right: boolean; text: string };
 const rows: Row[] = readFileSync(new URL("./new-wording.jsonl", import.meta.url), "utf8").trim().split("\n").map((line) => JSON.parse(line));
-/** How many right answers opened the button on the first run. The others are asked to say it again. */
-const OPENED_ON_FIRST_RUN = 106;
+// The original run accepted 106 of 250. The same replies form a regression set after revision.
+const AFTER_RESTATEMENTS = 116;
 
 const opens = ({ step, version, lang, text }: Row): boolean =>
   // Even with a model that is sure the reason matches.
@@ -19,6 +19,6 @@ test("no wrong answer in new words opens the button", () => {
   expect(rows.filter((row) => !row.right && opens(row)).map(({ text }) => text)).toEqual([]);
 });
 
-test("right answers in new words open it at least as often as on the first run", () => {
-  expect(rows.filter((row) => row.right && opens(row)).length).toBeGreaterThanOrEqual(OPENED_ON_FIRST_RUN);
+test("right answers keep the gains made after the original run", () => {
+  expect(rows.filter((row) => row.right && opens(row)).length).toBeGreaterThanOrEqual(AFTER_RESTATEMENTS);
 });
