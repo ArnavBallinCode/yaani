@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { publicDocs } from "@yaani/core";
 import { readPage } from "@/lib/loan-paper";
-import { loanExample, readText } from "@/lib/read-text";
+import { loanExample, readText, scanAction } from "@/lib/read-text";
 import { savedReadLang } from "@/lib/saved-lang";
 import { dirOf, htmlLang, READ_LANGS, type ReadLang } from "@/lib/summary-view";
 import type { ErrorCode } from "@/lib/view";
@@ -13,11 +13,14 @@ import { Menu } from "../menu";
 import { FilePick } from "../tool";
 
 const sample = publicDocs["udaan-loan-v1"];
+const scan = "/examples/fictional-loan.png";
 
 export function Reader({ limit }: { limit: number }) {
   const [lang, setLang] = useState<ReadLang>("en");
   const [text, setText] = useState("");
   const [reading, setReading] = useState(false);
+  const [offerScan, setOfferScan] = useState(false);
+  const [fromScan, setFromScan] = useState(false);
   const [isAdding, setAdding] = useState(false);
   const [badFile, setBadFile] = useState<ErrorCode | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -26,14 +29,18 @@ export function Reader({ limit }: { limit: number }) {
   const t = readText[lang];
   const terms = text.trim();
   const tooLong = terms.length > limit;
-  const isExample = terms === sample.terms;
+  const isExample = fromScan || terms === sample.terms;
+  const preview = offerScan && (!text || fromScan);
   const [loadExample, fictional] = loanExample[lang];
+  const privacy = <p id="privacy">{t.privacy}</p>;
   const label = <span ref={exampleLabel} tabIndex={-1} className="sample-label">{fictional} · <bdi lang="en">{sample.company}</bdi></span>;
 
   useEffect(() => {
     setLang(savedReadLang());
     // Only prefill the known example. The user still decides whether to send it.
-    if (new URLSearchParams(location.search).get("sample") === "1") setText((before) => before || sample.terms);
+    const example = new URLSearchParams(location.search).get("sample");
+    if (example === "1") setText((before) => before || sample.terms);
+    if (example === "scan") setOfferScan(true);
   }, []);
 
   useEffect(() => {
@@ -62,17 +69,34 @@ export function Reader({ limit }: { limit: number }) {
   }, [reading, terms]);
 
   /** A photo's words go under what is already there, where the person can check them first. */
-  async function add(file: File) {
+  async function add(file?: File) {
     setAdding(true);
     setBadFile(null);
-    const page = await readPage(file);
-    setAdding(false);
-    if ("error" in page) setBadFile(page.error);
-    else setText((before) => [before.trimEnd(), page.text].filter(Boolean).join("\n"));
+    try {
+      let source = file;
+      if (!source) {
+        // Never accept a URL from the query string. Use the normal photo pipeline.
+        const response = await fetch(scan, { redirect: "error" });
+        if (!response.ok || response.headers.get("content-type")?.split(";")[0] !== "image/png") return setBadFile("bad_file");
+        source = new File([await response.blob()], "fictional-loan.png", { type: "image/png" });
+      }
+      const page = await readPage(source);
+      if ("error" in page) return setBadFile(page.error);
+      setText((before) => [before.trimEnd(), page.text].filter(Boolean).join("\n"));
+      if (!file) {
+        setFromScan(true);
+        requestAnimationFrame(() => exampleLabel.current?.focus());
+      }
+    } catch {
+      setBadFile("server");
+    } finally {
+      setAdding(false);
+    }
   }
 
   function clear() {
     setReading(false);
+    setFromScan(false);
     setBadFile(null);
     setText("");
     input.current?.focus();
@@ -99,8 +123,18 @@ export function Reader({ limit }: { limit: number }) {
           </header>
           <main className="site">
             <h1>{t.title}</h1>
-            <p className="lead">{t.lead}</p>
+            {!preview && <p className="lead">{t.lead}</p>}
             <div className="loan-paper">
+              {preview && privacy}
+              {preview && <div className="sample-scan">
+                <a href={scan} target="_blank" rel="noopener">
+                  <img src={scan} alt="" width={68} height={96} />
+                  <span>{fictional} · PNG ↗</span>
+                </a>
+                {!text && <button type="button" className="primary" disabled={isAdding} aria-describedby="privacy" onClick={() => void add()}>
+                  {isAdding ? t.reading : scanAction[lang]}
+                </button>}
+              </div>}
               <div className="tools">
                 <label htmlFor="terms">{t.label}</label>
                 {isExample && label}
@@ -111,14 +145,17 @@ export function Reader({ limit }: { limit: number }) {
                   requestAnimationFrame(() => exampleLabel.current?.focus());
                 }}>{loadExample}</button>}
               </div>
-              <p id="privacy">{t.privacy}</p>
-              <textarea id="terms" dir="auto" ref={input} rows={7} autoComplete="off" spellCheck={false} aria-describedby="privacy" value={text} onChange={(event) => setText(event.target.value)} />
-              {!isExample && <FilePick label={t.add} reading={t.reading} isReading={isAdding} disabled={isAdding} onPick={(file) => void add(file)} />}
+              {!preview && privacy}
               {badFile && <p className="note" role="alert">{t.errors[badFile] ?? t.errors.server}</p>}
+              <textarea id="terms" dir="auto" ref={input} rows={7} readOnly={isAdding} autoComplete="off" spellCheck={false} aria-describedby="privacy" value={text} onChange={(event) => {
+                setFromScan(false);
+                setText(event.target.value);
+              }} />
+              {!isExample && <FilePick label={t.add} reading={t.reading} isReading={isAdding} disabled={isAdding} onPick={(file) => void add(file)} />}
               {tooLong && <p className="note" role="alert">{t.long}</p>}
               <div className="tools">
                 <button className="primary go" disabled={!terms || tooLong || isAdding} onClick={() => setReading(true)}>{t.go}</button>
-                {text && <button className="link" onClick={clear}>{t.clear}</button>}
+                {text && <button className="link" disabled={isAdding} onClick={clear}>{t.clear}</button>}
               </div>
             </div>
           </main>

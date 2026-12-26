@@ -155,3 +155,21 @@ export const loanExample: Record<ReadLang, readonly [string, string]> = {
   mai: ["काल्पनिक कर्जक उदाहरण देखू", "काल्पनिक कर्ज"],
   ur: ["فرضی قرض کی مثال دیکھیں", "فرضی قرض"],
 };
+
+/** The scan is always the same public image. It only goes to Document AI on request. */
+export const scanAction: Record<ReadLang, string> = {
+  en: "Read this image with Sarvam",
+  hi: "Sarvam से यह तस्वीर पढ़वाएँ",
+  mr: "Sarvam कडून हा फोटो वाचून घ्या",
+  bn: "Sarvam দিয়ে এই ছবিটি পড়ুন",
+  gu: "Sarvam વડે આ ફોટો વાંચો",
+  kn: "Sarvam ಮೂಲಕ ಈ ಚಿತ್ರವನ್ನು ಓದಿ",
+  ml: "Sarvam ഉപയോഗിച്ച് ഈ ചിത്രം വായിക്കുക",
+  od: "Sarvam ଦ୍ୱାରା ଏହି ଛବି ପଢ଼ନ୍ତୁ",
+  pa: "Sarvam ਨਾਲ ਇਹ ਤਸਵੀਰ ਪੜ੍ਹੋ",
+  ta: "Sarvam மூலம் இந்தப் படத்தைப் படிக்கவும்",
+  te: "Sarvam తో ఈ చిత్రాన్ని చదవండి",
+  as: "Sarvam ৰ সহায়ত এই ছবিখন পঢ়ক",
+  mai: "Sarvam सँ ई फोटो पढ़ाउ",
+  ur: "Sarvam کی مدد سے یہ تصویر پڑھیں",
+};
