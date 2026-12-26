@@ -149,8 +149,18 @@ function apply(doc: CheckDoc, session: Session, step: CheckStep, verdict: Verdic
     case "question":
       // The widget looks up the answer with `askInSession`, then asks this again.
       return say(counted, again);
-    default:
+    default: {
+      // "Say just the amount" needs a number question. Reuse the recorded
+      // version with the current course price, and grade only the shortfall.
+      const version = versionOf(step, counted);
+      if (reply === "just_amount" && version.topic.kind === "course_fee" && version.topic.asksCover &&
+        !counted.isFollowUp && !counted.amountsOnly) {
+        return say({ ...counted, isFollowUp: true }, {
+          verdict, feedback: [reply], prompt: version.prismOutage.question,
+        });
+      }
       return reply && reply !== "just_amount" ? say(counted, { verdict, prompt: reply }) : say(counted, { ...again, feedback: [reply ?? "unclear"] });
+    }
   }
 }
 

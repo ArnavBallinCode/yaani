@@ -163,7 +163,7 @@ Pure functions in `packages/core`, with tests, built before any interface.
 
 An answer is **understood** when, in every text, no statement is unknown, every role and sum is true, and exactly one conclusion is left. A wrong amount given as an answer beside a right one ("1,600 short but 3,600 short") leaves two. So does a correction between amounts ("500, no, 1,000"): code does not choose between them. A "no", "not really" or "I don't think so" after the answer takes it back, with or without a full stop: "3,600 short, not at all". Only a full true statement may follow, such as "3,600 short, it won't cover the fee". Rules 3, 7, 12 and 13 pass only understood answers. On a situation step Prism can stop a pass: a yes/no that differs from the expected one does. It can never make one by itself, or rescue an unknown word.
 
-A bare amount is always understood: digits or number words, with or without "rupees". So when an amount was said but not understood, Yaani asks for just that: "Please say just the amount, in rupees." (`just_amount`) With no amount in the answer, it repeats the question, or the follow-up if that was the question.
+A person can give a bare amount in digits or number words, with or without "rupees". When Yaani cannot interpret a reply containing an amount, it asks for the amount alone (`just_amount`). On the course question it repeats the current course price and asks how much will be short. Only the exact shortfall clears that question. The amount credited to the bank prompts another clarification. With no amount in the answer, Yaani repeats the question or its current follow-up.
 
 **"No" at the start:**
 

@@ -470,3 +470,33 @@ test("a rounded deposit must be backed up by the actual shortfall before the loa
     expect(await play(deps, stillOpen, "3600")).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
   }
 });
+
+test.each(LANGS)("an unclear course amount gets a precise shortfall question in %s", async (lang) => {
+  for (const spoken of [false, true]) {
+    const uncertain = { en: "Maybe 76400", hi: "शायद ७६४००", mr: "बहुतेक ७६४००" }[lang];
+    const { deps } = setup({ hears: [uncertain], prism: { no: 1, reason_match: 1 } });
+    const view = await play(deps, await begin(deps, { lang }), ...toCheck1, spoken ? { audio: true } : uncertain);
+    expect(view).toMatchObject({
+      verdict: "unclear", feedback: [{ clip: "just_amount" }], prompt: { clip: "loan.check1_outage" },
+      points: [{ tries: 0 }, {}],
+    });
+    await expect(agree(deps, view.id)).rejects.toEqual(failsWith("not_passed"));
+    const net = await play(deps, view, "76400");
+    expect(net).toMatchObject({ step: { id: "check1" }, verdict: "unclear" });
+    const correct = await play(deps, net, "3600");
+    expect(correct).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+    await expect(agree(deps, correct.id)).rejects.toEqual(failsWith("not_passed"));
+  }
+});
+
+test("the shortfall prompt names the new course price after a wrong answer", async () => {
+  const { deps } = setup();
+  const held = await play(deps, await begin(deps), ...toCheck1, "Yes", "Maybe 1600");
+  expect(held).toMatchObject({
+    verdict: "unclear", feedback: [{ clip: "just_amount" }], prompt: { clip: "loan.check1_retry_outage" },
+    points: [{ tries: 1 }, {}],
+  });
+  expect(held.prompt?.text).toContain("78,000");
+  expect(held.prompt?.text).not.toContain("1,600");
+  expect(await play(deps, held, "1600")).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+});
