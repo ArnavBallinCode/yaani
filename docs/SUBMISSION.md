@@ -33,7 +33,7 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 - Dictate tidies a spoken account of what the seller promised. Code keeps the raw words if a number changed.
 - Gemma 4 on Token Factory reads the paper again before Yaani says that a promise is not in it. Its findings pass the same checks.
 - Document AI reads photos and scans. [Try a fictional scan](https://yaani.angarkar.tech/read?sample=scan), then compare the extracted amounts with the original. Text PDFs use their existing text when possible. [Scan results and language gaps](READER-CHECK.md).
-- Mayura puts summaries into eight more Indian languages, and Sarvam Translate into Assamese, Maithili and Urdu.
+- For eight other languages, Sarvam Translate handles lines with digits first and Mayura handles the rest first. A rejected line gets one checked retry when the budget allows. Sarvam Translate also covers Assamese, Maithili and Urdu.
 - A Cowork agent, run by our own code on Sarvam Managed Agents, makes up answers to trick a question. Yaani grades them, and we [publish what got through](EVIDENCE.md).
 - Cowork also drafted 84 lines for four typed practice offers. We [checked them all and changed 18](../cowork/README.md), and code sets every figure.
 - We used the [Content Studio dubbing API](../scripts/dub-guide.mjs) to turn the [English guide](https://yaani.angarkar.tech/guide-en.mp4) into a [40-second Hindi version](https://yaani.angarkar.tech/guide-hi.mp4). We replaced one unclear Hindi line with Bulbul. The Marathi dub said 56,400 instead of 46,400, so we [re-recorded that track](../dubbing/README.md).
