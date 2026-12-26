@@ -64,7 +64,7 @@ Twelve Sarvam products and models, each with its own job:
   <source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="assets/readme/sarvam-wide-dark.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/sarvam-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/readme/sarvam-phone-light.svg">
-  <img src="assets/readme/sarvam-wide-light.svg" width="100%" alt="When you answer: Bulbul asks the question aloud. Saaras writes down what you say. Sarvam Prism judges whether your own words show that you understood. When you bring the paper: Document AI reads the photo. Sarvam 105B finds the lines that cost you money. Dictate tidies what the seller promised, and Token Factory asks a second reader. Mayura and Sarvam Translate put summaries into 11 more languages. When you practise: Voice Agents plays a pushy loan agent, in testing now. Cowork drafted four typed offers. Content Studio dubbed our guide into Hindi. Yaani’s code checks every number.">
+  <img src="assets/readme/sarvam-wide-light.svg" width="100%" alt="When you answer: Bulbul asks the question aloud. Saaras writes down what you say. Sarvam Prism judges whether your own words show that you understood. When you bring the paper: Document AI reads the photo. Sarvam 105B finds the lines that cost you money. Dictate tidies what the seller promised, and Token Factory asks a second reader. Mayura and Sarvam Translate put summaries into 11 more languages. When you practise: Voice Agents plays a pushy loan agent in a one-minute call. Cowork drafted four typed offers. Content Studio dubbed our guide into Hindi. Yaani’s code checks every number.">
 </picture>
 
 **Nine run on the live site:**
@@ -87,7 +87,7 @@ Twelve Sarvam products and models, each with its own job:
 |---|---|---|---|
 | **Cowork** | Drafted what the pushy agent says in four typed offers on [/practice](https://yaani.angarkar.tech/practice). We [checked all 84 lines and changed 18](cowork/README.md) | Live. It worked before the build, so the site doesn't call it | [cowork-lines.mjs](scripts/cowork-lines.mjs) |
 | **Content Studio** | Dubbed the voice of the [40-second guide](https://yaani.angarkar.tech/#guide) into Hindi. We [checked every amount](dubbing/README.md), and re-recorded the Marathi because one was wrong | Live. It worked before the build, so the site doesn't call it | [guide.ts](apps/yaani/lib/guide.ts) |
-| **Voice Agents** | Plays the pushy loan agent in a one-minute call. Our code decides which questions you asked | Worked in one real Hindi call. Not switched on for the public site yet | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
+| **Voice Agents** | Plays the pushy loan agent in a one-minute call. Our code decides which questions you asked | Open on [/practice](https://yaani.angarkar.tech/practice) since 26 December, with five calls in all. Tried in one real Hindi call so far | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
 
 ### Six of them on one question
 
