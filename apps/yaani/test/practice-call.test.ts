@@ -57,7 +57,15 @@ test("the typed lender gives a figure only when asked for it", () => {
   }
 });
 
-test("allows five calls a day and six in all, then stops", async () => {
+test("allows five calls in all, then stops, even on another day", async () => {
+  const db = memoryStore();
+  const calls = [];
+  for (let i = 0; i < 6; i++) calls.push(await claimCall(db, NOW + i * DAY));
+  expect(calls).toEqual([true, true, true, true, true, false]);
+});
+
+test("with more calls allowed in all, still allows only five a day", async () => {
+  vi.stubEnv("YAANI_PRACTICE_CALLS_TOTAL", "6");
   const db = memoryStore();
   const first = [];
   for (let i = 0; i < 6; i++) first.push(await claimCall(db, NOW));
