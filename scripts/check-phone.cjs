@@ -1,0 +1,124 @@
+// Run against a local production build. See docs/PHONE-QA.md for the physical checks.
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright-core");
+
+const port = Number(process.argv[2] || 3000);
+assert(Number.isInteger(port) && port > 0 && port <= 65535, "Expected a local port");
+const base = "http://127.0.0.1:" + port;
+
+async function check(browser, width) {
+  const context = await browser.newContext({
+    viewport: { width, height: 800 }, locale: "en-IN", serviceWorkers: "block",
+    hasTouch: width === 360, isMobile: width === 360,
+  });
+  let open = true;
+  let unexpected = 0;
+  // Never contact a provider, create a widget session or send a message.
+  await context.route("**/*", route => {
+    const request = route.request();
+    const { origin, pathname } = new URL(request.url());
+    if (origin === base) {
+      if (pathname === "/widget") return route.fulfill({ status: 200, contentType: "text/html", body: "" });
+      if (pathname === "/api/v1/practice" && request.method() === "GET") return route.fulfill({ json: { isOpen: open } });
+      if (pathname === "/api/v1/compare/told" && request.method() === "POST") {
+        return route.fulfill({ status: 503, json: { error: "voice_unavailable" } });
+      }
+      if (request.method() === "GET" && !pathname.startsWith("/api/")) return route.continue();
+    }
+    unexpected++;
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  let errors = 0;
+  page.on("pageerror", () => errors++);
+  const button = name => page.getByRole("button", { name, exact: true });
+  const fits = async () => {
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Horizontal overflow on " + new URL(page.url()).pathname);
+  };
+
+  await page.goto(base);
+  await page.locator("dialog button[lang=en]").click();
+  await button("Let's start").click();
+  const agree = page.locator(".opening-agree");
+  assert(await agree.isDisabled());
+  await button("Yes, I understood").press("Enter");
+  await page.locator("#agree-hint").filter({ hasText: /Everyone says yes/ }).waitFor();
+  assert(await agree.isDisabled());
+  await button("₹80,000").click();
+  await page.locator(".opening-answer strong").filter({ hasText: "₹76,400" }).waitFor();
+  assert(await agree.isDisabled());
+  await button("Ask me with a different loan").click();
+  await button("₹46,400").click();
+  await agree.click();
+  await page.getByText(/nothing was signed/).waitFor();
+  await fits();
+
+  await page.addInitScript(() => {
+    if (location.pathname === "/practice") {
+      navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("Denied", "NotAllowedError"); };
+    }
+  });
+  await page.goto(base + "/practice");
+  await button("Start a 1-minute call").click();
+  await page.getByRole("alert").filter({ hasText: /practise by typing/ }).waitFor();
+  await fits();
+  await context.setOffline(true);
+  await button("Personal loan").click();
+  for (const question of ["Is any fee cut from the loan?", "How much will reach my bank account?", "How much will I repay in total?"]) {
+    await page.locator("#say").fill(question);
+    await page.locator("#say").press("Enter");
+  }
+  await button("Finish and see what I asked").click();
+  await page.getByText("3 of 3 found").waitFor();
+  assert.equal(await page.locator(".found-out li[data-asked] blockquote").count(), 3);
+  await fits();
+  await context.setOffline(false);
+  open = false;
+  await Promise.all([page.waitForResponse(base + "/api/v1/practice"), page.reload()]);
+  await page.getByText(/Voice calls are closed/).waitFor();
+  assert.equal(await button("Start a 1-minute call").count(), 0);
+  await button("Personal loan").click();
+  await page.locator("#say").waitFor();
+
+  // Chromium supplies synthetic input. No real microphone or speech service is used.
+  await context.grantPermissions(["microphone"], { origin: base });
+  await page.goto(base + "/compare");
+  await page.locator(".mic").click();
+  await page.locator(".mic[data-live]").waitFor();
+  await page.waitForTimeout(350); // Give MediaRecorder time to produce a nonempty chunk.
+  await Promise.all([page.waitForResponse(base + "/api/v1/compare/told"), page.locator(".mic").click()]);
+  await page.getByRole("alert").filter({ hasText: /Voice isn't working/ }).waitFor();
+  await page.locator("#told").fill("I was promised no fee.");
+  await page.locator("#paper").fill("A fee of Rs. 500 applies.");
+  assert(await button("Compare").isEnabled());
+  await fits();
+
+  await page.goto(base + "/cancel");
+  await button("Try a made-up loan, paid yesterday").click();
+  const link = page.getByRole("link", { name: "Open in WhatsApp" });
+  const draft = new URL(await link.getAttribute("href"));
+  assert.equal(draft.origin + draft.pathname, "https://wa.me/");
+  assert.deepEqual([...draft.searchParams.keys()], ["text"]);
+  assert(draft.searchParams.get("text") === await page.locator(".message pre").textContent(), "Draft differs from the preview");
+  assert(draft.searchParams.get("text").includes(await page.locator(".window mark").innerText()), "Source line missing");
+  await fits();
+  assert.equal(context.pages().length, 1);
+  assert.equal(unexpected, 0, "Unexpected request blocked");
+  assert.equal(errors, 0, "Uncaught page error");
+  await context.close();
+  console.log(width, "passed");
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: "chrome", args: ["--use-fake-device-for-media-stream"] });
+  try {
+    for (const width of [360, 1280]) await check(browser, width);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

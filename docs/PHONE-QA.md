@@ -1,0 +1,46 @@
+# Can someone finish a loan check on their phone?
+
+## Repeatable browser checks
+
+Use Node 24 and Chrome. Start a production build from the repository root in one terminal.
+
+```sh
+npm ci
+npm run build
+cd apps/yaani
+node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+```
+
+In a second terminal, install the driver outside the repository. The optional argument is the local port.
+
+```sh
+driver=$(mktemp -d)
+npm install --prefix "$driver" playwright-core@1.66.1
+NODE_PATH="$driver/node_modules" node scripts/check-phone.cjs 3000
+```
+
+**Automated run, 27 December 2026.** The local production build passed in headless Chrome at 360 × 800 with a touch viewport and 1280 × 800. Each width used a fresh browser context.
+
+| Page | What passed |
+| --- | --- |
+| Home | An acknowledgement and a wrong guess kept Agree locked. A different loan appeared. Only the right amount opened the sample. |
+| Practice | Simulated microphone denial offered typing. After disconnecting the loaded page, three typed questions produced three cited answers. With calls marked closed, typing was still available. |
+| Compare | Chrome recorded synthetic audio. A simulated service error offered typing. The comparison button became usable after entering text. |
+| Cancel | The WhatsApp link contained the complete visible draft and source quote with no addressee. The test never opened WhatsApp. |
+
+The script checks horizontal overflow and uncaught page errors. It isolates the homepage exercise from the embedded widget and blocks external requests and server writes. The simulated call availability and speech failure tell us nothing about live credits, phone acoustics or how a browser handles permission prompts.
+
+## Physical devices and fluent speakers
+
+**Pending.** Use a fresh tab on the HTTPS site. Try Android Chrome on an entry-level phone and Safari on an iPhone. Repeat once on a slow connection. Use the fictional samples only. Before voice testing, explain where audio goes and get permission. A live practice call may be recorded by Sarvam and uses a limited slot. Skip it unless the team has budgeted for the test.
+
+1. On the homepage, pick a language, try “Yes, I understood”, then choose ₹80,000. Check the ₹3,600 source line and the ₹76,400 result. On the next loan, confirm that the old answer cannot unlock it.
+2. Open [the full loan](https://yaani.angarkar.tech/demo/loan). Deny the microphone and finish by typing. In a separate run, stop twice on the same question with a wrong answer. Confirm the agreement stays locked and human help is offered.
+3. With permission, try the spoken check in a quiet room and with background noise. Check captions against what you said. Correct a misheard amount and make sure it does not count as a wrong attempt. Leave during recording and check the phone’s microphone indicator turns off.
+4. In practice, ask about the deduction, bank credit and total repayment. Verify each answer against its line. On the offers example, check the smaller monthly payment costs ₹6,156 more overall and that the downloaded report opens.
+5. In the cancellation example, preview the WhatsApp draft only with the tester’s consent. Confirm the full quote, then back out without choosing a recipient or sending anything.
+6. Repeat key steps with large text and TalkBack or VoiceOver. Check focus after a retry, tap targets, labels and whether the keyboard hides an action. Switch to typing if speech fails.
+
+Ask a fluent Hindi speaker and a fluent Marathi speaker to review the prompts, captions, audio, retry explanations and labels independently. Have each explain in their own words who receives the money, which fee is deducted first and whether the late charge applies once or per missed date. Check amounts, negations and mixed-language replies. Flag any changed meaning before marking a translation reviewed.
+
+Record only the build, device model, OS/browser versions, language, connection, step, outcome (passed, failed or skipped), and a reproducible issue using fictional figures. Keep names, recordings, transcripts and private papers out of the log. Leave untested combinations marked pending.
