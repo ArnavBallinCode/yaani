@@ -247,6 +247,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   }
 
   const isOver = view.status !== "active";
+  const asksAmount = view.feedback.some(line => line.clip === "just_amount");
   const asking = isAsking;
   /** Yaani stops mid-sentence and turns to the person. The same line goes on from there after the answer. */
   function openAsk() {
@@ -382,7 +383,8 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
             </div>
           )}
           {view.input === "answer" && (typing ? (
-            <TypeBox t={t} busy={busy} value={draft} onChange={setDraft} onSend={() => { player.unlock(); aside.unlock(); void send({ text: draft }); }} />
+            <TypeBox key={asksAmount ? "amount" : "reply"} asksAmount={asksAmount} t={t} busy={busy} value={draft}
+              onChange={setDraft} onSend={() => { player.unlock(); aside.unlock(); void send({ text: draft }); }} />
           ) : (
             <button
               className="mic" ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
@@ -392,7 +394,8 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
               <span role="status">{busy ? `${t.checking}…` : recorder.recording ? t.listening : t.answer}</span>
             </button>
           ))}
-          {view.input === "answer" && !recorder.recording && <p className="fine">{view.step.kind === "guess" && `${t.guessHint} `}{askText[lang].hint}</p>}
+          {view.input === "answer" && !recorder.recording && !(typing && asksAmount) &&
+            <p className="fine">{view.step.kind === "guess" && `${t.guessHint} `}{askText[lang].hint}</p>}
           <div className="links">
             {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
             {asking ? null : player.playing === "off"
@@ -451,16 +454,30 @@ function Ending({ view, t, heading, children }: { children: ReactNode; view: Vie
   );
 }
 
-function TypeBox({ t, busy, value, onChange, onSend }: { t: (typeof uiText)[Lang]; busy: boolean; value: string; onChange: (value: string) => void; onSend: () => void }): ReactNode {
+function TypeBox({ t, busy, value, asksAmount, onChange, onSend }: {
+  t: (typeof uiText)[Lang]; busy: boolean; value: string; asksAmount: boolean;
+  onChange: (value: string) => void; onSend: () => void;
+}): ReactNode {
+  const [words, setWords] = useState(false);
+  const digits = asksAmount && !words;
   function submit(event: FormEvent) {
     event.preventDefault();
     if (value.trim()) onSend();
   }
   return (
-    <form className="type" onSubmit={submit}>
-      <input aria-label={t.placeholder} placeholder={t.placeholder} value={value} onChange={(event) => onChange(event.target.value)} maxLength={300} autoComplete="off" autoFocus enterKeyHint="send" />
-      <button className="primary" disabled={busy || !value.trim()}>{busy ? `${t.checking}…` : t.send}</button>
-    </form>
+    <>
+      <form className="type" onSubmit={submit}>
+        <input key={digits ? "digits" : "words"} inputMode={digits ? "decimal" : "text"}
+          aria-label={digits ? t.amountHint : t.placeholder} placeholder={digits ? t.amountHint : t.typeHint}
+          value={value} onChange={event => onChange(event.target.value)} maxLength={300} autoComplete="off" autoFocus enterKeyHint="send" />
+        <button className="primary" disabled={busy || !value.trim()}>{busy ? `${t.checking}…` : t.send}</button>
+      </form>
+      {asksAmount && <div className="links">
+        <button type="button" className="switch-input" disabled={busy} onClick={() => setWords(!words)}>
+          {digits ? t.useWords : t.useDigits}
+        </button>
+      </div>}
+    </>
   );
 }
 
