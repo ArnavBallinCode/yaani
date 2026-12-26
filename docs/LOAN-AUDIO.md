@@ -123,12 +123,14 @@ Three other AI instances labelled the shuffled replies without the writer labels
 
 [Main results](../tests/audio-audit/results.json) · [Follow-up results](../tests/audio-audit/amount-results.json) · [Runner](../scripts/loan-audio-check.mjs) · [Checks](../tests/audio-audit.test.ts)
 
-The repository includes authored synthetic prompts and decision records with clip hashes. Speech recognition text, audio and credentials stay out of these files. The equality flag compares the recogniser's output to the authored text after normalising case and removing spaces and punctuation. It is sensitive to digits versus words.
+The decision records include clip hashes. The equality flag compares the recogniser's output to the authored text after normalising case and removing spaces and punctuation. It is sensitive to digits versus words. We omit speech recognition text and credentials.
+
+You can [listen to 18 of the original Bulbul clips](../apps/yaani/public/replies). These are selected synthetic examples, six per language, with no participant recordings. For each language, the [pairs](../apps/yaani/app/listen/library.ts) cover a guess and a clear answer, an acknowledgement and a wrong amount, then two correct answers where the replay missed one. The [offline check](../apps/yaani/test/listen.test.ts) compares every WAV with its SHA-256 in both runs, checks the original script and verdict, and recomputes the duration and waveform. Use the full counts above to assess performance.
 
 With Node 24 and dependencies installed, run the offline checks from the repository root.
 
 ```sh
-npm test -- tests/audio-audit.test.ts
+npm test -- tests/audio-audit.test.ts apps/yaani/test/listen.test.ts
 node scripts/loan-audio-check.mjs
 node scripts/loan-audio-check.mjs --amounts
 ```
