@@ -78,11 +78,10 @@ export function makeType() {
     return { letters, wide: pen / 2000 };
   };
   const width = (words, { size, weight = 400, track = 0 }) => set(words, weight, track).wide * size;
-  const text = (words, { x, y, size, weight = 400, track = 0, fill, anchor = "start", cls }) => {
-    const { letters, wide } = set(words, weight, track);
-    const from = x - (anchor === "middle" ? (wide * size) / 2 : anchor === "end" ? wide * size : 0);
+  const text = (words, { x, y, size, weight = 400, track = 0, fill }) => {
+    const { letters } = set(words, weight, track);
     const s = +(size / 2000).toFixed(5);
-    return `<g${cls ? ` class="${cls}"` : ""}${fill ? ` fill="${fill}"` : ""} transform="translate(${+from.toFixed(1)} ${+y.toFixed(1)}) scale(${s} -${s})">${letters.map(([id, at, up]) => `<use href="#${id}"${at ? ` x="${at}"` : ""}${up ? ` y="${up}"` : ""}/>`).join("")}</g>`;
+    return `<g fill="${fill}" transform="translate(${+x.toFixed(1)} ${+y.toFixed(1)}) scale(${s} -${s})">${letters.map(([id, at, up]) => `<use href="#${id}"${at ? ` x="${at}"` : ""}${up ? ` y="${up}"` : ""}/>`).join("")}</g>`;
   };
   /** Words broken into lines that fit, each with where it starts. */
   const wrap = (words, style, room) => words.split(" ").reduce((lines, word) => {

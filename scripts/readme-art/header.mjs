@@ -136,7 +136,7 @@ export function header(theme, shape) {
     `<rect x="${x}" y="${top}" width="${wide}" height="${high}" rx="12" fill="#fff" stroke="${c.edge}"/>`,
     ...marks.map(([a, b, y], i) => `<path class="m${i}" d="M${a.toFixed(1)} ${(y + 0.8).toFixed(1)}L${b.toFixed(1)} ${(y - 0.8).toFixed(1)}" pathLength="1" stroke-dasharray="1 2" fill="none" stroke="${MARKER}" stroke-width="${L.print * 1.12}"/>`),
     rows, talk(t, L, left + 130, mid, room - 130), agree(t, L, left, buttonY, room),
-    `<g class="fly">${poses.map(([pose, how]) => `<g class="p ${pose}"${pose === "yay" ? "" : ' opacity="0"'}>${character({ size: L.pen, ...how })}</g>`).join("")}</g>`,
+    `<g class="fly">${poses.map(([pose, how]) => `<g class="${pose}"${pose === "yay" ? "" : ' opacity="0"'}>${character({ size: L.pen, ...how })}</g>`).join("")}</g>`,
   ].join("");
   return picture({ w: L.w, h: L.h, title: "Yaani: the Agree button that opens only when you understand", style: moves(L, home, swipes, poses, tall), defs: t.defs(), body });
 }
