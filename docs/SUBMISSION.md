@@ -1,6 +1,6 @@
 # Yaani · Save More Money
 
-[Watch the loan film (1:22)](https://yaani.angarkar.tech/#film) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
+[Watch the loan film (1:54)](https://yaani.angarkar.tech/film) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
 
 ## Pitch
 

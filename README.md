@@ -11,7 +11,7 @@ You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only �
 
 <a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
 
-[Watch the film (1:22)](https://yaani.angarkar.tech/#film) · [Talk to it about a sample loan](https://yaani.angarkar.tech/demo/loan)
+[Watch the film (1:54)](https://yaani.angarkar.tech/film) · [Talk to it about a sample loan](https://yaani.angarkar.tech/demo/loan)
 
 ## Try it in 30 seconds
 

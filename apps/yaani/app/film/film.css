@@ -1,0 +1,7 @@
+.screening .film { padding-top: 12px; }
+.screening h1 { font-size: clamp(34px, 4vw, 52px); line-height: 1.12; letter-spacing: -.03em; margin-bottom: 8px; }
+.screening video { max-height: 64vh; margin-top: 16px; }
+.screening .chapters { display: flex; flex-wrap: wrap; gap: 6px; }
+.screening .chapters button { font-weight: 600; min-height: 44px; padding: 6px 14px; color: var(--pen); border: 0; background: var(--desk); border-radius: 9px; }
+.screening .chapters button:hover { text-decoration: underline; }
+.screening .fine { margin: 18px 0 24px; max-width: 65ch; }
