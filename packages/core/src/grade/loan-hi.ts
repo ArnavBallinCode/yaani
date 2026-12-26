@@ -60,6 +60,8 @@ export const late: Row[] = [
     `(?:${group} )?instalments (?:भी )?(?:भरनी|देने) (?:है|होंगे|पडेंगे)`,
     `${group} instalments का पैसे अलग है`,
   ]],
+  ["amount", ["late वाली N instalments का # extra जाएंगे", "# extra लगेंगे late fee का लिए"]],
+  ["sum", ["N times # मिलाकर"]],
   ["amount", [
     `उनका ऊपर से # (?:का )?${penalty} (?:भी )?${pay}`,
     `late करने का (?:मुझे|हमें) # अलग से ${pay}`,
@@ -68,7 +70,8 @@ export const late: Row[] = [
   ["sum", [`# और #(?: और #)? मिलाकर (?:total )?# (?:ऊपर से )?${due}`]],
   ["each", [
     "हर times # जुडेंगे है", "(?:दोनों|तीनों) times हर # लगेंगे",
-    `हर (?:miss (?:हुए )?)?(?:times|instalments)(?: (?:पर|का))? #(?: का ${penalty})?(?: है| लगेंगे)?`,
+    `हर (?:miss (?:हुए )?)?(?:times|instalments)(?: (?:पर|का))? #(?: का ${penalty})?(?: है| लगेंगे| जुडा| जुडेंगे)?`,
+    `(?:उन )?${group} instalments पर हर # लगेंगे`, "N times हर # जुड जाएंगे",
     "(?:अगर )?एक और instalments miss # और (?:जुडेंगे|जुड जाएंगे)",
   ]],
   // Only a missed payment can explain a count. A payment made on time

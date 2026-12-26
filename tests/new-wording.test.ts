@@ -9,7 +9,7 @@ import { EXAMINED } from "./examined";
 type Row = { step: string; version: "first" | "retry"; lang: "en" | "hi" | "mr"; right: boolean; text: string };
 const rows: Row[] = readFileSync(new URL("./new-wording.jsonl", import.meta.url), "utf8").trim().split("\n").map((line) => JSON.parse(line));
 // The original run accepted 106 of 250. The same replies form a regression set after revision.
-const AFTER_DEDUCTIONS = 144;
+const AFTER_RATE_EXPLANATIONS = 163;
 
 const opens = ({ step, version, lang, text }: Row): boolean =>
   // Even with a model that is sure the reason matches.
@@ -20,5 +20,5 @@ test("no wrong answer in new words opens the button", () => {
 });
 
 test("right answers keep the gains made after the original run", () => {
-  expect(rows.filter((row) => row.right && opens(row)).length).toBeGreaterThanOrEqual(AFTER_DEDUCTIONS);
+  expect(rows.filter((row) => row.right && opens(row)).length).toBeGreaterThanOrEqual(AFTER_RATE_EXPLANATIONS);
 });
