@@ -30,6 +30,8 @@ export const fee: Row[] = [
   ], [AFTER, "for (?:my |our )?(?:college|course)(?: fee)?"]],
   ["arrives", ["what (?:i|we) (?:get|receive) is #"]],
   ["needed", ["(?:college|course|institute|university) (?:wants?|needs?|requires?|charge) (?:full )?#"]],
+  ["needed", ["(?:full )?# is due (?:at|on) admission"]],
+  ["short", [`${NEED_TO} (?:put in|contribute|add) # (?:myself|ourselves)`]],
   ["denied", ["no (?:chance|way) of (?:pay|cover) (?:all |full |whole )?# with (?:this(?: loan)?|loan|it)"]],
   ["shortReference", [`${NEED_TO} (?:put in|pay|add) that much from (?:my|our) side`, `(?:i|we) (?:am|are|${WILL}(?:be|fall)) (?:short (?:by )?that much|that much short)`]],
   ["context", [`${NEED_TO} (?:find|cover|pay|make up) (?:remaining|rest|difference|gap)`], ["myself", "ourselves", "from my own जेब"]],

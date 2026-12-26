@@ -105,3 +105,15 @@ test.each([
 ])("does not infer a total from %s", (text) => {
   expect(verdict("late", text)).not.toBe("correct");
 });
+
+test("the school asks for the course price, the bank credits the remainder", () => {
+  const pay = (price: number, gap: number) =>
+    `कोर्स वाले ${price} मांग रहे हैं और ${gap} मुझे अपनी जेब से देने पड़ेंगे।`;
+  expect(verdict("fee", pay(80000, 3600))).toBe("correct");
+  expect(verdict("fee", pay(78000, 1600), "retry")).toBe("correct");
+  expect(verdict("fee", pay(80000, 1600), "retry")).not.toBe("correct");
+  expect(verdict("fee", pay(3600, 76400))).not.toBe("correct");
+  expect(verdict("fee", "पहले पैसे काट लेंगे तो मेरे खाते में 76400 आएंगे।")).toBe("correct");
+  expect(verdict("fee", "पहले पैसे काट लेंगे तो मेरे खाते में 3600 आएंगे।")).not.toBe("correct");
+  expect(verdict("fee", "पहले पैसे नहीं काट लेंगे तो मेरे बैंक में 76400 आएंगे।")).not.toBe("correct");
+});

@@ -4,6 +4,7 @@ import { createSarvam } from "@/lib/sarvam";
 import { agree, answer, readReceipt, receiptIdFor, start } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
 import { verify } from "@/lib/tokens";
+import clarifications from "../../../tests/audio-audit/clarifications.json";
 
 type Prompt = { id: string; text: string; kind: string; lang: string; question: string };
 type Decision = { id: string; verdict: string };
@@ -48,10 +49,18 @@ async function replay(c: Prompt) {
   return verdict;
 }
 
-test("loan answers reach the recorded decisions through the session, receipt and one-time confirmation", async () => {
+test("loan decisions change only for reviewed clarifications, through receipt and one-time confirmation", async () => {
   const cases = ["inputs", "additional", "unseen"].flatMap(name => rows<Prompt>(name));
   const expected = new Map(rows<Decision>("typed-replay").map(r => [r.id, r.verdict]));
   expect(new Set(cases.map(c => c.id)).size).toBe(323);
   expect(expected.size).toBe(cases.length);
+  // Preserve the first run, including the misses that led to the rule changes.
+  for (const [question, ids] of Object.entries(clarifications)) {
+    for (const id of ids) {
+      expect(cases.find(c => c.id === id)).toMatchObject({ question, kind: "correct" });
+      expect(expected.get(id), id).toBe("unclear");
+      expected.set(id, "correct");
+    }
+  }
   for (const c of cases) expect(await replay(c), c.id).toBe(expected.get(c.id));
 }, 30_000);
