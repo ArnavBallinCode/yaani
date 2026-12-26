@@ -70,16 +70,11 @@ Because hearing an explanation isn't the same as understanding it. Nurses and do
 **The AI listens. Code decides.**
 
 ```mermaid
-flowchart LR
-  A["You speak"] --> B["Saaras<br>writes it down"]
-  T["You type"] --> C
-  B --> C{"Our code<br>checks every amount<br>and decides"}
-  B --> P["Sarvam Prism<br>judges the meaning"]
-  T --> P
-  P --> C
+flowchart TD
+  A["You answer aloud or by typing"] --> B["Saaras writes down speech, and Sarvam Prism judges the meaning"]
+  B --> C["Our code checks every amount and decides"]
   C -- "You understood" --> D["Agree opens"]
-  C -- "Not yet" --> E["Bulbul explains the exact line,<br>then asks with new numbers"]
-  E --> A
+  C -- "Not yet" --> E["Bulbul explains the exact line, then asks with new numbers"]
 ```
 
 ### What could go wrong, and what stops it
