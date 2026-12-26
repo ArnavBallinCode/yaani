@@ -70,6 +70,20 @@ export function ListenButton({ isOn, onClick, listen, stop }: { isOn: boolean; o
   );
 }
 
+/** One file at a time, as a button that says what it does and when it is reading. */
+export function FilePick({ label, reading, isReading, disabled, onPick }: { label: string; reading: string; isReading: boolean; disabled: boolean; onPick: (file: File) => void }) {
+  return (
+    <label className="plain pick" data-off={disabled || undefined}>
+      <input type="file" accept="image/jpeg,image/png,application/pdf" disabled={disabled} onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (file) onPick(file);
+      }} />
+      <span role="status">{isReading ? reading : label}</span>
+    </label>
+  );
+}
+
 export function Message({ title, sub, text, copy, copied }: { title: string; sub: string; text: string; copy: string; copied: string }) {
   const [isCopied, setCopied] = useState(false);
   return (

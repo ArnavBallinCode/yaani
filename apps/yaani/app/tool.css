@@ -48,6 +48,8 @@
 }
 @media (max-width: 480px) {
   .tool .nav { gap: 8px; }
+  /* The summary panel gives the languages a row of their own. Here they fit beside the name. */
+  .tool .tongues { order: 0; flex: 0 1 auto; margin: 0; }
   .tool .tongues button { padding: 0 6px; font-size: 16px; }
 }
 

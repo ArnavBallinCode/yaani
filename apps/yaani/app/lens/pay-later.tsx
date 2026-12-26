@@ -24,6 +24,7 @@ export function PayLater({ lang }: { lang: SummaryLang }) {
           "तपासलेली रक्कम भरा. शुल्क एकदाच मोजा. नसल्यास 0.",
         )}
       </p>
+      <div className="fields">
       {labels.map((label, i) => (
         <label key={i}>
           {label}
@@ -35,6 +36,7 @@ export function PayLater({ lang }: { lang: SummaryLang }) {
           />
         </label>
       ))}
+      </div>
       {result ? (
         <>
           <p>
