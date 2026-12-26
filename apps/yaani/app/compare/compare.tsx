@@ -5,12 +5,13 @@ import { compareText, SAMPLE_PAPER, SAMPLE_TOLD, type CompareText } from "@/lib/
 import { MAX_TOLD, type Compared, type Comparison } from "@/lib/compare-view";
 import { savedLang, saveLang } from "@/lib/saved-lang";
 import { shrink } from "@/lib/shrink";
-import { LANG_NAMES, SUMMARY_LANGS, type SummaryLang } from "@/lib/summary-view";
+import type { SummaryLang } from "@/lib/summary-view";
 import { errorText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
 import type { ErrorCode } from "@/lib/view";
+import { ListenButton, Message, ToolHeader, useReader } from "../tool";
 import { Mic } from "../widget/ask";
-import { usePlayer, useRecorder } from "../widget/use-voice";
+import { useRecorder } from "../widget/use-voice";
 
 type Busy = "hearing" | "reading" | "comparing" | null;
 type Place = "told" | "paper" | "compare";
@@ -88,7 +89,6 @@ export function Compare() {
   }
 
   function choose(next: SummaryLang) {
-    if (next === lang) return;
     setLang(next);
     saveLang(next);
     const words = told === SAMPLE_TOLD[lang] ? SAMPLE_TOLD[next] : told;
@@ -104,13 +104,8 @@ export function Compare() {
 
   const problem = (place: Place) => notice?.place === place && <p className="note" role="alert">{t.errors[notice.code] ?? errorText[lang][notice.code]}</p>;
   return (
-    <div className="compare" lang={lang}>
-      <header className="site nav">
-        <a className="wordmark" href="/" aria-label="Yaani"><mark>yaani</mark></a>
-        <div className="tongues" role="group" aria-label={t.language}>
-          {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} disabled={!isReady || recorder.recording} onClick={() => choose(code)}>{LANG_NAMES[code]}</button>)}
-        </div>
-      </header>
+    <div className="tool" lang={lang}>
+      <ToolHeader lang={lang} label={t.language} disabled={!isReady || recorder.recording} onChoose={choose} />
 
       <main className="site">
         {result ? (
@@ -170,50 +165,9 @@ interface ResultsProps {
 }
 
 function Results({ t, lang, result: { points, partial }, heading, onEdit, isSample }: ResultsProps) {
-  const [voiceDown, setVoiceDown] = useState(false);
-  const [now, setNow] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
-  const clips = useRef(new Map<string, string>());
-  const turn = useRef(0);
-  const { play, stop, unlock, speaking } = usePlayer();
-  useEffect(() => {
-    const made = clips.current;
-    return () => {
-      turn.current++;
-      made.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, []);
-
+  const { now, voiceDown, quiet, toggle } = useReader(points.map(({ line }) => line), lang);
   const count = points.filter(({ verdict }) => verdict === "different").length;
   const open = points.filter(({ verdict }) => verdict !== "same");
-  const spoken = points.flatMap(({ line }, i) => (line ? [{ line, i }] : []));
-  const isOn = now !== null;
-
-  function quiet() {
-    turn.current++;
-    stop();
-    setNow(null);
-  }
-  async function listen() {
-    unlock();
-    const mine = ++turn.current;
-    setVoiceDown(false);
-    for (const { line, i } of spoken) {
-      setNow(i);
-      let url = clips.current.get(line.signature);
-      if (!url) {
-        const response = await fetch("/api/v1/summary/speech", { method: "POST", headers: JSON_TYPE, body: JSON.stringify({ lang, ...line }) }).catch(() => null);
-        if (response?.ok) clips.current.set(line.signature, (url = URL.createObjectURL(await response.blob())));
-      }
-      if (turn.current !== mine) return;
-      if (!url) {
-        setVoiceDown(true);
-        break;
-      }
-      if (!(await play([url])) || turn.current !== mine) break;
-    }
-    if (turn.current === mine) setNow(null);
-  }
   const message = [
     t.message.start,
     ...open.map(({ said, quotes, verdict }, i) => `${i + 1}. ${t.message.told}: “${said}”\n${verdict === "different" ? `${t.message.paper}: “${quotes.join(" ")}”` : t.message.none}`),
@@ -234,12 +188,7 @@ function Results({ t, lang, result: { points, partial }, heading, onEdit, isSamp
       {open.length === 0 && <p className="lead">{t.noneSub}</p>}
       {isSample && <p className="fine">{t.sampleNote}</p>}
       <div className="tools">
-        {spoken.length > 0 && (
-          <button className="primary listen" onClick={() => { if (isOn || speaking) quiet(); else void listen(); }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">{isOn ? <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /> : <path d="M8 5v14l11-7z" fill="currentColor" />}</svg>
-            {isOn ? t.stop : t.listen}
-          </button>
-        )}
+        {points.some(({ line }) => line) && <ListenButton isOn={now !== null} onClick={toggle} listen={t.listen} stop={t.stop} />}
         <button className="link" onClick={() => { quiet(); onEdit(); }}>{t.edit}</button>
       </div>
       {voiceDown && <p className="note" role="status">{t.voiceDown}</p>}
@@ -247,14 +196,7 @@ function Results({ t, lang, result: { points, partial }, heading, onEdit, isSamp
         {points.map((point, i) => <Promised key={point.said + i} t={t} point={point} isNow={i === now} />)}
       </ol>
       {partial && <p className="note">{t.partial}</p>}
-      {open.length > 0 && (
-        <section className="message">
-          <h2>{t.ask}</h2>
-          <p>{t.askSub}</p>
-          <pre tabIndex={0}>{message}</pre>
-          <button className="plain" onClick={() => { void navigator.clipboard.writeText(message).then(() => setCopied(true), () => {}); }}><span role="status">{copied ? t.copied : t.copy}</span></button>
-        </section>
-      )}
+      {open.length > 0 && <Message title={t.ask} sub={t.askSub} text={message} copy={t.copy} copied={t.copied} />}
     </section>
   );
 }
