@@ -311,8 +311,10 @@ button:disabled { opacity: 0.55; cursor: default; }
 
 /* One button for fourteen languages */
 .lang-pick { position: relative; flex: none; display: flex; align-items: center; margin-left: auto; color: var(--pen); }
-.lang-pick svg { position: absolute; left: 10px; width: 20px; pointer-events: none; }
-.lang-pick select { min-height: 44px; max-width: 9.5em; padding: 0 8px 0 36px; border: 1.5px solid var(--pen); border-radius: 10px; background: var(--paper); color: var(--pen); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.lang-pick svg { position: absolute; left: 11px; width: 20px; pointer-events: none; }
+.lang-pick svg + svg { left: auto; right: 11px; width: 14px; }
+/* Safari ignores the padding of its own dropdown, which put the globe on top of the word. So the arrow is ours too. */
+.lang-pick select { appearance: none; -webkit-appearance: none; min-height: 44px; margin: 0; padding: 0 32px 0 39px; border: 1.5px solid var(--pen); border-radius: 10px; background: var(--paper); color: var(--pen); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
 .lang-pick select:disabled { opacity: 1; }
 .lang-pick option { color: var(--ink); background: var(--paper); }
 .welcome { width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0 24px 26px; border: 2px solid var(--ink); border-radius: 22px; background: var(--paper); color: var(--ink); text-align: center; overflow: hidden auto; }

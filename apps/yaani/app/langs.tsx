@@ -31,6 +31,7 @@ export function LangPick({ lang, label, onChoose }: { lang: ReadLang; label: str
   return (
     <div className="lang-pick">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       <select aria-label={label} lang={htmlLang(lang)} value={lang} disabled={!isReady} onChange={(event) => choose(event.target.value as ReadLang)}>
         {READ_LANGS.map((code) => <option key={code} value={code} lang={htmlLang(code)}>{LANG_NAMES[code]}</option>)}
       </select>
