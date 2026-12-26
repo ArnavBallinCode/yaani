@@ -1,16 +1,17 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
-
-# Yaani: the Agree button that opens only when you understand
+<h1><a href="https://yaani.angarkar.tech"><picture>
+  <source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="assets/readme/header-wide-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/header-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/header-phone-light.svg">
+  <img src="assets/readme/header-wide-light.svg" width="100%" alt="Yaani: the Agree button that opens only when you understand">
+</picture></a></h1>
 
 You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only ₹76,400 reaches your bank. It's easy to miss that line and tap **I agree**.
 
 **Yaani keeps that button locked until you understand.** It explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it asks a real question, and you answer in your own words. "Yes, I understood" doesn't open it.
 
-**[Try it live](https://yaani.angarkar.tech)** · **[See how it works (0:40)](https://yaani.angarkar.tech/#guide)** · **[Watch the film (1:22)](https://yaani.angarkar.tech/#film)** · **[Talk to it about a sample loan](https://yaani.angarkar.tech/demo/loan)**
+<a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
 
-| Locked | You know what reaches your bank |
-|---|---|
-| <img src="assets/screenshots/locked-phone.webp" width="300" alt="Yaani's homepage on a phone. It asks how much of an ₹80,000 loan reaches your bank, above a grey, locked I agree button."> | <img src="assets/screenshots/open-phone.webp" width="300" alt="The same page after the right answer. The helper has marked the ₹3,600 fee and written the sum, and the I agree button is blue and open."> |
+[Watch the film (1:22)](https://yaani.angarkar.tech/#film) · [Talk to it about a sample loan](https://yaani.angarkar.tech/demo/loan)
 
 ## Try it in 30 seconds
 
@@ -29,6 +30,15 @@ For personal and small-business loans, [RBI already tells lenders](https://www.r
 
 ## How it works
 
+<p><a href="https://yaani.angarkar.tech/#guide"><picture>
+  <source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="assets/readme/steps-wide-dark.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/steps-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="assets/readme/steps-phone-light.webp">
+  <img src="assets/readme/steps-wide-light.webp" width="100%" alt="Two moments of the check in Hindi. After a wrong answer, the ₹3,600 fee is marked, the sum ₹80,000 − ₹3,600 = ₹76,400 stands beside it, and the button stays locked. Asked again about ₹50,000, the right answer is ₹46,400 and the button opens.">
+</picture></a></p>
+
+*The check in Hindi, from the [40-second guide](https://yaani.angarkar.tech/#guide).*
+
 1. **Hear it.** Yaani reads the costly line aloud, in your language.
 2. **Say it back.** It asks a real question, and you answer in your own words.
 3. **Not yet?** It goes back to the exact line, explains it another way and asks with new numbers.
@@ -42,15 +52,22 @@ What makes it different:
 - **Code decides every number.** A model never does the sums, and every claim shows the exact line it came from.
 - **Any website can add it** with one script tag.
 
-The helper is one page of the agreement. It folds into a paper plane to reach a line, then rolls itself into a marker:
-
-![A paper character folds into a plane, flies to the fee line, rolls into a yellow marker to highlight it, then unrolls beside the sum ₹80,000 − ₹3,600 = ₹76,400.](assets/screenshots/paper-plane.gif)
+The helper is one page of the agreement. It folds into a paper plane to reach a line, then rolls itself into a marker to highlight it.
 
 ## Built with Sarvam
 
 <a href="https://www.sarvam.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-white.svg"><img src="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-black.svg" width="190" alt="Sarvam"></picture></a>
 
-Twelve Sarvam products and models, each with its own job. **Nine run on the live site:**
+Twelve Sarvam products and models, each with its own job:
+
+<picture>
+  <source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="assets/readme/sarvam-wide-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/sarvam-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/sarvam-phone-light.svg">
+  <img src="assets/readme/sarvam-wide-light.svg" width="100%" alt="When you answer: Bulbul asks the question aloud. Saaras writes down what you say. Sarvam Prism judges whether your own words show that you understood. When you bring the paper: Document AI reads the photo. Sarvam 105B finds the lines that cost you money. Dictate tidies what the seller promised, and Token Factory asks a second reader. Mayura and Sarvam Translate put summaries into 11 more languages. When you practise: Voice Agents plays a pushy loan agent in a one-minute call. Cowork drafted four typed offers. Content Studio dubbed our guide into Hindi. Yaani’s code checks every number.">
+</picture>
+
+**Nine run on the live site:**
 
 | Product | Its job in Yaani | See it | Code |
 |---|---|---|---|
@@ -70,11 +87,20 @@ Twelve Sarvam products and models, each with its own job. **Nine run on the live
 |---|---|---|---|
 | **Cowork** | Drafted what the pushy agent says in four typed offers on [/practice](https://yaani.angarkar.tech/practice). We [checked all 84 lines and changed 18](cowork/README.md) | Live. It worked before the build, so the site doesn't call it | [cowork-lines.mjs](scripts/cowork-lines.mjs) |
 | **Content Studio** | Dubbed the voice of the [40-second guide](https://yaani.angarkar.tech/#guide) into Hindi. We [checked every amount](dubbing/README.md), and re-recorded the Marathi because one was wrong | Live. It worked before the build, so the site doesn't call it | [guide.ts](apps/yaani/lib/guide.ts) |
-| **Voice Agents** | Plays the pushy loan agent in a one-minute call. Our code decides which questions you asked | Worked in one real Hindi call. Not switched on for the public site yet | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
+| **Voice Agents** | Plays the pushy loan agent in a one-minute call. Our code decides which questions you asked | Open on [/practice](https://yaani.angarkar.tech/practice) since 26 December, with five calls in all. Tried in one real Hindi call so far | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
 
-On [/compare](https://yaani.angarkar.tech/compare), six of them work on one question: is what you were told really in the paper?
+### Six of them on one question
 
-![Dictate tidies what you were promised, Document AI reads the photo, Sarvam 105B finds the line, Sarvam Prism scores whether it agrees, Token Factory asks a second reader before Yaani says a promise isn't there, and Bulbul reads the result aloud. Yaani's code compares every amount.](assets/screenshots/sarvam-together.webp)
+"They told me there was no fee." Is that what the paper says? On [/compare](https://yaani.angarkar.tech/compare):
+
+1. **Dictate** tidies what you say you were promised.
+2. **Document AI** reads the photo of the paper.
+3. **Sarvam 105B** finds the line about each promise.
+4. **Sarvam Prism** scores whether the line really agrees.
+5. **Token Factory** asks a second reader before Yaani says a promise isn't there.
+6. **Bulbul** reads the result aloud.
+
+Yaani's code compares every amount.
 
 Every call to the nine live products goes through [sarvam.ts](apps/yaani/lib/sarvam.ts), on the server. If one fails, Yaani says so and offers typing. It never makes up a result.
 
@@ -119,11 +145,11 @@ Every company in these pictures is made up.
 
 | What you agreed to, in one place | A real practice call in Hindi |
 |---|---|
-| ![The end of the check in Hindi, listing the amounts that matter.](assets/screenshots/result.webp) | ![The practice call with 23 seconds left. Asked in Hindi whether a fee is cut and how much reaches the bank, the made-up agent answers ₹3,600 and ₹76,400, and pushes for a yes each time.](assets/screenshots/practice-call.webp) |
+| ![The end of the check in Hindi, listing the amounts that matter, with the helper cheering.](assets/screenshots/result.webp) | ![The practice call with 23 seconds left. Asked in Hindi whether a fee is cut and how much reaches the bank, the made-up agent answers ₹3,600 and ₹76,400, and pushes for a yes each time.](assets/screenshots/practice-call.webp) |
 
 | The developer portal | A summary of any page |
 |---|---|
-| ![The portal. The terms are on the left with clauses highlighted, and each question waits for approval on the right.](assets/screenshots/portal.webp) | ![The summary panel in Hindi beside the terms of a music plan.](assets/screenshots/summary.webp) |
+| ![The portal. The terms are on the left with clauses highlighted, and each question waits for approval on the right.](assets/screenshots/portal.webp) | ![The summary panel in Hindi beside the terms of a music plan. The helper stands under the marked line that says ₹149 is charged every month.](assets/screenshots/summary.webp) |
 
 | On a phone, in Hindi | On a phone, in Marathi |
 |---|---|

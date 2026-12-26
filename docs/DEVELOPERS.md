@@ -63,3 +63,4 @@ It uses one GitHub secret, `NETLIFY_AUTH_TOKEN`. The app's own secrets stay in N
 | `docs` | [Requirements](BRD.md) and [specification](SPEC.md) |
 | `dubbing` | What Sarvam Content Studio said in the homepage guide, and our changes |
 | `cowork` | What Sarvam Cowork drafted for the practice page, and our edits |
+| `scripts/readme-art` | Draws the pictures in `assets/readme` from the site's own font and character. To change one, edit its words there, then run `npm run build` and `node scripts/readme-art/draw.mjs` |
