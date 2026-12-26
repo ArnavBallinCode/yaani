@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { savedLang, saveLang } from "@/lib/saved-lang";
 import { summaryText, type SummaryText } from "@/lib/summary-text";
 import { LANG_NAMES, SUMMARY_LANGS, type Summary, type SummaryKind, type SummaryLang, type SummaryLine } from "@/lib/summary-view";
+import { PageCheck } from "./check";
 import { Ask } from "../widget/ask";
 import { usePlayer } from "../widget/use-voice";
 
@@ -15,12 +16,12 @@ interface Job {
 type State =
   | { readonly is: "waiting" }
   | { readonly is: "reading"; readonly words: number }
-  | { readonly is: "done"; readonly summary: Summary }
+  | { readonly is: "done"; readonly summary: Summary; readonly request: number }
   | { readonly is: "failed"; readonly why: keyof SummaryText["errors"] };
 
 const linesIn = (summary: Summary, lang: SummaryLang) => summary.points.flatMap(({ quote, lines }) => (lines[lang] ? [{ quote, line: lines[lang] }] : []));
 
-export function SummaryPanel({ parent }: { parent: string }) {
+export function SummaryPanel({ parent, pasted }: { parent: string; pasted?: boolean }) {
   const [lang, setLang] = useState<SummaryLang>("en");
   const [state, setState] = useState<State>({ is: "waiting" });
   const [active, setActive] = useState<number | null>(null);
@@ -88,7 +89,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
       const why = body?.error;
       return setState({ is: "failed", why: why === "nothing_to_read" || why === "too_many" || why === "summary_paused" ? why : "other" });
     }
-    setState({ is: "done", summary: body });
+    setState({ is: "done", summary: body, request: mine });
     heading.current?.focus({ preventScroll: true });
     void speak(body, langNow.current, 0);
   }, [quiet, speak, tell]);
@@ -152,7 +153,7 @@ export function SummaryPanel({ parent }: { parent: string }) {
       )}
 
       {state.is === "done" && (
-        <section className="stage" key={`${turn.current > 0}${lang}`}>
+        <section className="stage" key={`${state.request}${lang}`}>
           <h1 className="ask" ref={heading} tabIndex={-1}>
             {state.summary.points.length === 0 ? (selection ? t.noneSelection : t.none) : selection ? t.selection : lines.length === 1 ? t.page.one : t.page.many.replace("{n}", String(lines.length))}
           </h1>
@@ -178,17 +179,22 @@ export function SummaryPanel({ parent }: { parent: string }) {
             ))}
           </ol>
           {lines.length < state.summary.points.length && <p className="note">{t.missing}</p>}
-          <Ask
-            lang={lang} path="/api/v1/summary/ask" extra={() => ({ text: job.current?.text ?? "" })} sound
-            onAnswer={({ quotes, line }) => { quiet(); setActive(null); if (quotes[0]) tell({ type: "quote", quote: quotes[0], title: line?.title ?? "", lang }); }}
-          />
+          <PageCheck points={state.summary.points} lang={lang} quiet={quiet} highlight={(quote) => {
+            setActive(null);
+            tell(quote ? { type: "quote", quote, title: lines.find((item) => item.quote === quote)?.line.title ?? "", lang } : { type: "clear" });
+          }}>
+            {(paused) => <Ask paused={paused}
+              lang={lang} path="/api/v1/summary/ask" extra={() => ({ text: job.current?.text ?? "" })} sound
+              onAnswer={({ quotes, line }) => { quiet(); setActive(null); if (quotes[0]) tell({ type: "quote", quote: quotes[0], title: line?.title ?? "", lang }); }}
+            />}
+          </PageCheck>
           {state.summary.partial && <p className="note">{t.partial}</p>}
           {selection && <div className="links"><button onClick={() => { unlock(); tell({ type: "read" }); }}>{t.whole}</button></div>}
         </section>
       )}
 
       <footer className="small">
-        {state.is === "done" && <p>{t.tip}</p>}
+        {!pasted && state.is === "done" && <p>{t.tip}</p>}
         {lines.length > 0 && <p>{t.checked}</p>}
         <p>{t.privacy}</p>
       </footer>

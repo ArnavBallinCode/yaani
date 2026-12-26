@@ -29,14 +29,14 @@ export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
   /** Kept only here, in the tab. It goes with the next question and is gone when the check starts again. */
   const memory = useRef<readonly Earlier[]>([]);
   const forget = useCallback(() => { memory.current = []; }, []);
-  const run = useRef(0);
+  const request = useRef<AbortController | null>(null);
   // Sound can be turned off while the answer is on its way.
   const isLoud = useRef(sound);
   useEffect(() => { isLoud.current = sound; }, [sound]);
 
   /** Stops the voice, and drops an answer that is still on its way. */
   const stop = useCallback(() => {
-    run.current++;
+    request.current?.abort();
     hush();
     setBusy(false);
   }, [hush]);
@@ -45,11 +45,12 @@ export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
     setAsked(null);
     setNotice(null);
   }, [stop]);
-  useEffect(() => () => { run.current++; }, []);
+  useEffect(() => () => { request.current?.abort(); }, []);
 
   const send = async (question: string | Blob): Promise<AskEnd> => {
     clear();
-    const mine = run.current;
+    request.current = new AbortController();
+    const { signal } = request.current;
     setBusy(true);
     let init: RequestInit = { headers: { "content-type": "application/json" }, body: JSON.stringify({ ...extra?.(), question, lang, earlier: memory.current }) };
     if (question instanceof Blob) {
@@ -58,9 +59,9 @@ export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
       body.append("earlier", JSON.stringify(memory.current));
       init = { body };
     }
-    const response = await fetch(path, { method: "POST", ...init }).catch(() => null);
+    const response = await fetch(path, { method: "POST", signal, ...init }).catch(() => null);
     const reply = (await response?.json().catch(() => null)) as (Asked & { error?: ErrorCode }) | null | undefined;
-    if (run.current !== mine) return false;
+    if (signal.aborted) return false;
     setBusy(false);
     if (!response?.ok || !reply) {
       setNotice(errorText[lang][reply?.error ?? "server"]);
@@ -70,12 +71,13 @@ export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
     memory.current = [...memory.current, { question: reply.question, quotes: reply.quotes }].slice(-MAX_EARLIER);
     onAnswer(reply);
     if (!reply.line || !isLoud.current) return "shown";
-    const speech = await fetch("/api/v1/summary/speech", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, ...reply.line }) }).catch(() => null);
-    const url = speech?.ok ? URL.createObjectURL(await speech.blob()) : null;
+    const speech = await fetch("/api/v1/summary/speech", { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, ...reply.line }) }).catch(() => null);
+    const clip = speech?.ok ? await speech.blob().catch(() => null) : null;
+    const url = clip && URL.createObjectURL(clip);
     // The answer is on screen either way.
-    const isSaid = url !== null && run.current === mine && isLoud.current && (await play([url]));
+    const isSaid = url !== null && !signal.aborted && isLoud.current && (await play([url]));
     if (url) URL.revokeObjectURL(url);
-    if (run.current !== mine) return false;
+    if (signal.aborted) return false;
     return isSaid ? "spoken" : "shown";
   };
   return { busy, speaking, asked, notice, setNotice, send, stop, clear, forget, unlock };
@@ -152,11 +154,12 @@ export function AskForm({ lang, busy, onAsk, onDraft, mic }: FormProps) {
 }
 
 /** A question about a page, in the summary panel. */
-export function Ask(source: Source) {
-  const { lang } = source;
-  const { busy, asked, notice, send, unlock } = useAsk(source);
+export function Ask(source: Source & { paused: boolean }) {
+  const { lang, paused } = source;
+  const { busy, asked, notice, send, unlock, stop } = useAsk(source);
+  useEffect(() => { if (paused) stop(); }, [paused, stop]);
   return (
-    <section className="asking" aria-label={askText[lang].label}>
+    <section style={paused ? { display: "none" } : undefined} className="asking" aria-label={askText[lang].label}>
       <AskForm lang={lang} busy={busy} onAsk={(question) => { unlock(); void send(question); }} />
       <Answered lang={lang} busy={busy} asked={asked} notice={notice} />
       <p className="fine">{askText[lang].limits}</p>
