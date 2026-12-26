@@ -25,6 +25,7 @@ function draft(text = "", sample = false) {
   const matches = extractLoan(text);
   return { text, sample, matches, values: Object.fromEntries(keys.map((k) => [k, String(matches[k]?.value ?? "")])) };
 }
+const example = () => ({ a: draft(samples[0], true), b: draft(samples[1], true) });
 export type Draft = ReturnType<typeof draft>;
 export function evidence(d: Draft, k: (typeof keys)[number], lang: SummaryLang) {
   const hit = d.matches[k];
@@ -39,11 +40,15 @@ export function Offers() {
     [error, warn] = useState("");
   const [result, show] = useState<Comparison | null>(null);
   const focus = useRef<HTMLHeadingElement>(null);
+  const revision = useRef<HTMLTextAreaElement>(null);
   const t = loanText[lang],
     p = paperText[lang];
   const tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
   const reader = useReader(result ? [result.summary, result.a.voice, result.b.voice] : [], lang);
-  useEffect(() => setLang(savedLang()), []);
+  useEffect(() => {
+    setLang(savedLang());
+    if (new URLSearchParams(window.location.search).get("sample") === "1") set(example());
+  }, []);
   useEffect(() => {
     if (result) focus.current?.focus();
   }, [result]);
@@ -53,6 +58,10 @@ export function Offers() {
     set(next);
     confirm(false);
     warn("");
+  }
+  function revise(original: Draft) {
+    edit({ a: original, b: draft() });
+    requestAnimationFrame(() => revision.current?.focus());
   }
   async function compare() {
     if (!checked || busy) return;
@@ -118,7 +127,7 @@ export function Offers() {
               <button
                 disabled={busy}
                 className="plain"
-                onClick={() => edit({ a: draft(samples[0], true), b: draft(samples[1], true) })}
+                onClick={() => edit(example())}
               >
                 {t.sample}
               </button>
@@ -135,7 +144,7 @@ export function Offers() {
                     <legend>{i.toUpperCase()}</legend>
                     <label>
                       {p.paper}
-                      <textarea rows={4} value={d.text} onChange={(e) => replace(draft(e.target.value, d.sample))} />
+                      <textarea ref={i === "b" ? revision : undefined} rows={4} value={d.text} onChange={(e) => replace(draft(e.target.value, d.sample))} />
                     </label>
                     <FilePick
                       label={compareText[lang].add}
@@ -222,6 +231,11 @@ export function Offers() {
                 </p>
               )}
             </div>
+            <p className="fine">
+              {tr("Practise asking for better terms under either offer. Any saving shown is an estimate. No refund is recorded here.",
+                "किसी भी प्रस्ताव में बेहतर शर्तें माँगने का अभ्यास करें। बचत अनुमानित है। यहाँ रिफ़ंड दर्ज नहीं होता।",
+                "कोणत्याही प्रस्तावात चांगल्या अटी मागण्याचा सराव करा. बचत अंदाजे आहे. इथे परतावा नोंदवला जात नाही.")}
+            </p>
             {!data.a.sample && !data.b.sample && result.delta !== null && (
               <Save amount={Math.abs(result.delta)} kind="comparison" lang={lang} />
             )}
@@ -254,7 +268,7 @@ export function Offers() {
                       <Conversation lang={lang} text={data[i].text} />
                     )}
                     <Simulator paper={data[i].text} loan={o} lang={lang} />
-                    <Actions lang={lang} loan={o} sample={data[i].sample} />
+                    <Actions lang={lang} loan={o} sample={data[i].sample} revise={() => revise(data[i])} />
                   </article>
                 );
               })}
@@ -287,7 +301,7 @@ export function Offers() {
               >
                 {tr("Download evidence", "प्रमाण डाउनलोड करें", "पुरावा डाउनलोड करा")}
               </button>
-              <button className="link" onClick={() => edit({ a: data.a, b: draft() })}>
+              <button className="link" onClick={() => revise(data.a)}>
                 {tr(
                   "Keep A and replace B with a revision",
                   "A रखें और B में नया प्रस्ताव डालें",
