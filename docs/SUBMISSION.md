@@ -12,6 +12,8 @@
 
 [Three money lessons](https://yaani.angarkar.tech/learn) include the verified Hindi dub. The [voluntary study](https://yaani.angarkar.tech/impact) measures paired answers on fictional examples. We have no participant outcomes or verified savings to report. See the [study protocol](STUDY.md) and [phone checks](PHONE-QA.md).
 
+[Watch the real widget in a fictional lender’s form (1:03)](https://yaani.angarkar.tech/film/embed). Skip to “Still locked” to see what happens after “Yes, I understood”. The local recording uses typed replies and selected Bulbul prompts. The last chapter shows server verification.
+
 ## Pitch
 
 You need ₹80,000 for a course. The lender approves ₹80,000. Will that cover the bill?
