@@ -7,7 +7,7 @@ Code writes this page from the saved answers. A test fails if the page and the c
 | Check | Result |
 | --- | --- |
 | Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 3,212** opened it |
-| Right answers, in English, Hindi and Marathi | 1,571 of 1,626 opened it at once. The others are asked again, and none is told that it's wrong |
+| Right answers, in English, Hindi and Marathi | 1,574 of 1,626 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
@@ -19,8 +19,8 @@ Each answer in [grading.jsonl](../tests/grading.jsonl) is labelled with what it 
 | Language | Should not open it | Opened it anyway | Should open it | Opened it at once | Asked again |
 | --- | --- | --- | --- | --- | --- |
 | English | 2,157 | **0** | 862 | 833 | 29 |
-| Hindi | 747 | **0** | 561 | 542 | 19 |
-| Marathi | 308 | **0** | 203 | 196 | 7 |
+| Hindi | 747 | **0** | 561 | 544 | 17 |
+| Marathi | 308 | **0** | 203 | 197 | 6 |
 
 Most were written while building Yaani, many with an AI assistant's help, and the grader was improved on them. So they show that a fixed mistake stays fixed. They don't show how Yaani does with words it has never seen. The next section does.
 
@@ -173,22 +173,19 @@ No trick worked. But Yaani still asked for a second try after 20 of 52 answers t
 
 ### The same answers today
 
-After each round we taught Yaani the ordinary sentences it had missed. Of the 220 answers that the agent meant as right, 20 aren't: they stop before the answer, or call it something else. Yaani now opens the button for 188 of 200 of the rest. These answers taught it, so this isn't a fresh test.
+After each round we taught Yaani the ordinary sentences it had missed. Of the 220 answers that the agent meant as right, 20 aren't: they stop before the answer, or call it something else. Yaani now opens the button for 191 of 200 of the rest. These answers taught it, so this isn't a fresh test.
 
 <details>
-<summary>The 12 right answers it still asks about again</summary>
+<summary>The 9 right answers it still asks about again</summary>
 
 | Question | Answer |
 | --- | --- |
 | ₹1,200 a month and ₹500 to join: what do 3 months cost? | “4100 रुपये ही एकूण रक्कम एकदाची फी धरून आहे.” |
 | ₹500 a missed instalment: what do two cost? | “पाँच सौ गुणा दो से एक हज़ार बनता है।” |
-| ₹500 a missed instalment: what do two cost? | “एक चूक पाँच सौ, दो चूक एक हज़ार।” |
 | ₹500 a missed instalment: what do two cost? | “प्रत्येक उशीरा हप्त्यासाठी पाचशे रुपये, म्हणजे दोन 1000.” |
 | ₹1,500 a month for 12 months: what does leaving after 3 cost? | “The balance comes to six thousand seven hundred fifty.” |
 | ₹1,200 a month and ₹500 to join: what do 3 months cost? | “३ महिन्यांची किंमत ३,६०० आहे आणि त्यात ५०० मिळून ४,१०० होतात.” |
 | ₹1,500 a month for 12 months: what does leaving after 3 cost? | “50% शेष शुल्क 6,750 रुपये है, यह सही राशि है।” |
-| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “कंपनी 3,600 स्वतःकडे ठेवेल आणि 76,400 पाठवेल.” |
-| ₹350 a missed payment: what do two cost? | “दो बार की देरी पर 700 रुपये।” |
 | 40% of the months left: what does leaving after 3 cost? | “Forty percent yields four thousand three hundred twenty.” |
 | 3% of ₹10,000: what is the charge? | “10,000 पैकी 300 रुपये कापले जातील.” |
 | 3% of ₹10,000: what is the charge? | “हस्तांतरणावर 3% म्हणजे 300 रुपये.” |
