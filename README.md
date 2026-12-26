@@ -1,57 +1,85 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Yaani
+# Yaani: the Agree button that opens only when you understand
 
-Yaani ("in other words") explains the terms that cost people money, aloud and in their own language, then checks that they understood before they agree.
+You borrow ₹80,000. A line in the agreement takes ₹3,600 first, so ₹76,400 reaches your bank. It's easy to miss that and tap **I agree**.
 
-Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
+Yaani ("in other words") keeps that button locked. It explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it asks a real question, and you answer in your own words. "Yes, I understood" doesn't open it.
 
-![A long loan agreement beside Yaani's check in Hindi. After a wrong answer, a small hooded helper circles the Rs. 3,600 fee and highlights the Rs. 76,400 that arrives.](assets/screenshots/agreement.webp)
-
-After a wrong answer, Yaani goes back to the exact line, explains it, and asks again with a different amount.
-
-## Try it
-
-[Watch the loan film (1:22)](https://yaani.angarkar.tech/#film) · [Reproduce the walkthrough](docs/SUBMISSION.md)
-
-| What | Where |
+| Locked | You know what reaches your bank |
 |---|---|
-| Compare two loan offers and try a change | https://yaani.angarkar.tech/offers |
-| Ask about paperwork or compare pay-later costs | https://yaani.angarkar.tech/lens |
-| Find how long you have to cancel, and put the last safe day in your calendar | https://yaani.angarkar.tech/cancel |
-| Optional money records in this browser | https://yaani.angarkar.tech/savings |
-| Sample loan, the main demo | https://yaani.angarkar.tech/demo/loan |
-| Long agreement with a compact check before signing | https://yaani.angarkar.tech/demo/agreement |
-| Sample gym | https://yaani.angarkar.tech/demo/gym |
-| Developer portal: put the check on your own terms | https://yaani.angarkar.tech/portal |
-| Developer docs | https://yaani.angarkar.tech/docs |
-| Yaani website | https://yaani.angarkar.tech |
-| Paste your own terms | https://yaani.angarkar.tech/read |
-| Summary of a page, on made-up terms | https://yaani.angarkar.tech/sample |
-| Compare what a seller said with what the paper says | https://yaani.angarkar.tech/compare |
-| What a loan really costs, with the letter to send | https://yaani.angarkar.tech/loan |
-| Chrome extension | https://yaani.angarkar.tech/yaani-extension.zip |
+| <img src="assets/screenshots/locked-phone.webp" width="300" alt="Yaani's homepage on a phone. It asks how much of an ₹80,000 loan reaches your bank, above a grey, locked I agree button."> | <img src="assets/screenshots/open-phone.webp" width="300" alt="The same page after the right answer. The helper has marked the ₹3,600 fee and written the sum, and the I agree button is blue and open."> |
 
-Udaan and Dumroo are made-up companies. No money moves.
+## Try it in 30 seconds
 
-On the loan page, pick Hindi, Marathi or English and guess how much reaches your bank. Then try answering a question with "yes, I understood": Yaani asks again.
+1. Open **https://yaani.angarkar.tech** and tap **I agree**. It stays locked.
+2. Tap **Yes, I understood**. Still locked.
+3. Tap **₹80,000**. Yaani marks the line that takes the fee, then asks again with a different loan.
+4. Give the right amount. The button opens.
 
-**What to look at first:** the [long agreement](https://yaani.angarkar.tech/demo/agreement). Yaani's helper walks through the document as it talks, takes out a marker to circle the amounts, and writes the sums. Answer the first question wrongly ("yes, 80,000") and watch it go back to the exact line. Tap the helper while it talks to ask "why?", and it answers from the terms, then carries on.
+**With your voice, about 90 seconds:** open the [sample loan](https://yaani.angarkar.tech/demo/loan), pick a language and answer aloud. You can type instead at any point.
+
+[Watch the film (1:22)](https://yaani.angarkar.tech/#film) · [Reproduce the walkthrough](docs/SUBMISSION.md)
+
+Every company in the samples is made up. No money moves.
+
+## What is new here
+
+- **It checks the person as well as the paper.** Yaani explains a term, then makes sure you can use it.
+- **A wrong answer teaches.** Yaani goes back to the exact line, explains it another way and asks with different numbers, so repeating an answer doesn't work.
+- **The website's own button depends on it.** One script tag adds the check to a site, and that site's server confirms a one-time pass before it accepts anything.
+- **Code decides every number.** A model never does the sums, and every claim shows the line it came from.
 
 ## Sarvam products it uses
 
-| Product | What it does in Yaani |
-|---|---|
-| Sarvam 105B | Picks the lines that matter in a page, matches a promise to the paper, suggests clauses in the portal and helps answer questions about the terms |
-| Sarvam Prism | Judges whether an answer in the person's own words shows that they understood, and checks that an explanation matches its line |
-| Saaras | Turns spoken answers and questions into text |
-| Bulbul | Reads explanations, questions and summaries aloud |
-| Document AI | Reads terms from a photo or a scan |
-| Mayura and Sarvam Translate | Put page summaries into eleven more Indian languages |
-| Dictate | Tidies a longer spoken account of what the seller promised, on `/compare` |
-| Token Factory | Runs Gemma as a second reader before `/compare` says that a promise isn't in the paper |
+| Product | What it does in Yaani | Without it |
+|---|---|---|
+| Saaras | Turns spoken answers and questions into text | You could only type |
+| Bulbul | Reads explanations, questions and summaries aloud | You would have to read everything yourself |
+| Sarvam Prism | Judges whether an answer in your own words shows that you understood, and checks that an explanation matches its line | Only exact amounts could be marked, not a sentence |
+| Sarvam 105B | Picks the lines that matter, matches a promise to the paper, and helps answer questions about the terms | No summaries, no promise check, no "why?" |
+| Document AI | Reads terms from a photo or a scan | Paper would have to be typed in |
+| Mayura and Sarvam Translate | Put page summaries into eleven more Indian languages | Summaries in three languages, not fourteen |
+| Dictate | Tidies a longer spoken account of what the seller promised, on `/compare` | Raw speech, with its stops and repeats |
+| Token Factory | Runs Gemma as a second reader before `/compare` says that a promise isn't in the paper | One model's word for it |
 
-All of these calls are in [`apps/yaani/lib/sarvam.ts`](apps/yaani/lib/sarvam.ts). Code, not a model, decides every number.
+All of these calls are in [`apps/yaani/lib/sarvam.ts`](apps/yaani/lib/sarvam.ts). If one fails, Yaani says so and offers typing.
+
+## What we measured
+
+| Check | Result |
+|---|---|
+| Automated tests, run before every deploy | 1,231 pass |
+| Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
+| Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
+| Fake or reused passes on the live site | Refused |
+
+## What it can't do yet
+
+- Nobody has tested it on a real phone's microphone, or with a wide range of real voices. Spoken passes so far used computer voices.
+- The spoken check works in Hindi, Marathi and English. The other eleven languages have summaries only.
+- The Hindi, Marathi and newer languages still need a fluent speaker's review.
+- A pass is evidence that someone understood. It isn't legal proof, and Yaani never tells you whether to sign.
+
+## More tools
+
+| When | What | Where |
+|---|---|---|
+| Before you sign | Compare what a seller said with what the paper says | [/compare](https://yaani.angarkar.tech/compare) |
+| | Hear what could cost you, in English or 13 Indian languages | [/read](https://yaani.angarkar.tech/read) |
+| | Compare two loan offers | [/offers](https://yaani.angarkar.tech/offers) |
+| | Ask questions about rent, insurance, gym or card terms | [/lens](https://yaani.angarkar.tech/lens) |
+| After you sign | What a loan really costs, with the letter to send | [/loan](https://yaani.angarkar.tech/loan) |
+| | Days left to cancel, with the last safe day for your calendar | [/cancel](https://yaani.angarkar.tech/cancel) |
+| | Money records kept in your browser | [/savings](https://yaani.angarkar.tech/savings) |
+| For websites | Portal, docs and the check inside a [long agreement](https://yaani.angarkar.tech/demo/agreement) or a [gym plan](https://yaani.angarkar.tech/demo/gym) | [/portal](https://yaani.angarkar.tech/portal), [/docs](https://yaani.angarkar.tech/docs) |
+| | Summary of any page | [Sample](https://yaani.angarkar.tech/sample), [Chrome extension](https://yaani.angarkar.tech/yaani-extension.zip) |
+
+In the long agreement, Yaani's helper walks through the document as it talks and circles the amounts. Tap it to ask "why?". It answers from the terms, then carries on.
+
+![A long loan agreement beside Yaani's check in Hindi. After a wrong answer, a small hooded helper circles the Rs. 3,600 fee and highlights the Rs. 76,400 that arrives.](assets/screenshots/agreement.webp)
+
+Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 
 ## What it looks like
 
@@ -71,7 +99,8 @@ Every company in these pictures is made up.
 
 ## Progress
 
-As of 26 December 2026.
+<details>
+<summary>State of each part, as of 26 December 2026</summary>
 
 | Part | State |
 |---|---|
@@ -98,7 +127,7 @@ As of 26 December 2026.
 
 **Tested on the live site:** typed passes in all three languages, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
 
-**Not tested yet:** speaking on a real iPhone or Android phone, and real people's voices.
+</details>
 
 ### Check a loan
 
