@@ -5,6 +5,7 @@ import { SUMMARY_LANGS } from "@/lib/summary-view";
 import { AskTab } from "../ask-tab";
 import { Menu } from "../menu";
 import { Challenge } from "./challenge";
+import audio from "./voice.json";
 import "../docs/docs.css";
 import "./results.css";
 
@@ -58,6 +59,19 @@ export default function Benchmarks() {
           <p>We rerun {n(all.negative + all.positive)} labelled answers. A false pass means a wrong answer or a guess got through. The last column shows how many correct answers passed immediately.</p>
           <Counts rows={languages} label="Language" />
           <p>We used these answers to improve Yaani. The test tells us when an old mistake returns.</p>
+        </section>
+        <section>
+          <h2>What happens with unfamiliar wording?</h2>
+          <p>We tried 176 new loan replies in English, Hindi and Marathi. AI writers and separate AI reviewers labelled them before testing. We kept every reply, including the ones Yaani struggled to understand.</p>
+          <Counts rows={audio.rows} label="Loan replies" />
+          <p>Eight computer voices read the replies. We added noise to 90 of the recordings. Those same 90 got identical pass decisions with and without noise.</p>
+          <p>Yaani asked again for 56 of 70 correct replies in clean audio. Most also failed when typed. In a separate test after Yaani asked for just the amount, it accepted {audio.short.passed} of {audio.short.positive} correct spoken amounts and {audio.short.unsafe} of {audio.short.negative} wrong ones.</p>
+          <details>
+            <summary>See errors and limits</summary>
+            <p>All {audio.controls.total} silence and noise tests stayed locked. Yaani counted {audio.controls.wrong} as wrong, which could cost someone an attempt. We retried {audio.busy} audio requests that initially hit rate limits. The table uses the first completed decision for each reply.</p>
+            <p>These are individual answers to fictional loan questions. We still need people to test the full conversation on their phones.</p>
+          </details>
+          <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/LOAN-AUDIO.md">See the results by language and question →</a>
         </section>
         <section>
           <h2>What surprised us</h2>
