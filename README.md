@@ -193,7 +193,7 @@ Every company in these pictures is made up.
 
 Code writes this table, and a test fails when it stops being true. [See every failure, and what we haven't measured yet](docs/EVIDENCE.md).
 
-**How well does it handle new wording?** On [153 matching synthetic recordings](docs/LOAN-AUDIO.md), Yaani accepted 55 of 62 correct replies after the wording changes, up from 14 on the same clips. Neither run accepted any of 91 wrong, uncertain or acknowledgement replies. A later deployed revision accepted 6 of 8 correct and 0 of 15 other replies on the remaining recordings. On unseen typed replies it accepted 25 of 41 correct answers and none of 35 others. Those are AI-written examples. We still need uncoached speakers on real phones.
+**How well does it handle new wording?** On [153 matching synthetic recordings](docs/LOAN-AUDIO.md), Yaani accepted 55 of 62 correct replies after the wording changes, up from 14 on the same clips. Neither run accepted any of 91 wrong, uncertain or acknowledgement replies. A later deployed revision accepted 6 of 8 correct and 0 of 15 other replies on the remaining recordings. On a separate set of unfamiliar typed replies, it accepted 25 of 41 correct answers on the first run and 41 of 41 after we worked on the misses. All 35 wrong or uncertain answers stayed locked both times. These are AI-written regression cases. We still need uncoached speakers on real phones.
 
 **Everything else**
 

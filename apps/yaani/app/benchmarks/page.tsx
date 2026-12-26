@@ -7,6 +7,7 @@ import { Menu } from "../menu";
 import { Challenge } from "./challenge";
 import audio from "./voice.json";
 import replay from "./replay.json";
+import current from "./current.json";
 import "../docs/docs.css";
 import "./results.css";
 
@@ -63,10 +64,16 @@ export default function Benchmarks() {
         </section>
         <section>
           <h2>Can I say it my way?</h2>
-          <p>“I’m short” and “that’s all I’ll get” refer to different amounts. We taught Yaani to check which number goes with each phrase. Then we tested wording it had never seen.</p>
-          <Counts rows={replay.typed} label="Typed answers" />
-          <p>On the unseen set, Yaani asked again for 16 correct answers. Twelve involved late fees. It can still struggle when someone explains the penalty and the regular instalment in the same breath.</p>
-          <p>AI writers supplied the English, Hindi and Marathi replies. We used the first two sets to improve the rules. The third was held back. These offline checks use no AI judgement.</p>
+          <p>“I still owe two instalments” and “I also owe a late fee” describe different costs. We held back a set of AI-written replies in English, Hindi and Marathi to see how Yaani handled unfamiliar wording.</p>
+          <Counts rows={[...replay.typed, current.retest]} label="Typed answers" />
+          <p>The first run missed 16 correct replies. We fixed how Yaani reads the shortfall, separates instalments from penalties and checks the arithmetic. The last row repeats the third row after those fixes.</p>
+          <p>Across all three sets, the current rules accepted <strong>{current.combined.passed} of {current.combined.positive}</strong> correct replies. Four still prompted clarification. All {current.combined.negative} wrong or uncertain replies stayed locked. These are familiar typed examples, tested offline.</p>
+          <details>
+            <summary>What if the model is too confident?</summary>
+            <p>We repeated {current.rechecked} negative cases and made {n(current.variations)} variations by adding doubt, corrections or conditions to correct replies. When the check consulted the model, our test supplied favourable labels. None passed.</p>
+            <p>We also varied the fee, count and total across nine fictional agreements. All 54 consistent calculations passed. All 1,242 conflicting ones stayed locked.</p>
+            <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/LOAN-AUDIO.md">See the inputs, rules and limits →</a>
+          </details>
           <h2>Did the same recordings work better?</h2>
           <p>Eight computer voices read the original replies. We replayed the same audio after changing the rules. Each pair of rows compares identical files.</p>
           <Counts rows={replay.voice} label="Spoken answers" />
