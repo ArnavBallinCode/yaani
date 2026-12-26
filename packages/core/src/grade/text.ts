@@ -34,6 +34,7 @@ const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#`);
 const FOR_TWO = /(?<![\p{L}\p{M}])दोनच[ेीा](?![\p{L}\p{M}])/gu;
 /** Speech-to-text writes "to" for "two": "500 each, so to make 1,000". Only where nothing else fits, so never "have to make". */
 const HEARD_TWO = /(^\s*|[,.;:]\s*|\b(?:so|and|then|for|if|because|miss|missed|missing|these|those)\s+)too?(?=\s+(?:makes?|missed|payments|instal?lments|emis|dates)\b)/gi;
+const BORROWER = /(?<![\p{L}\p{M}])(?:उधारकर्ता|कर्ज़दार|कर्जदार) को(?![\p{L}\p{M}])/gu;
 const PERCENT = /^(?:%|percent|percentage|per|cent|pct|प्रतिशत|फीसदी|परसेंट|पर्सेंट|pratishat)$/;
 const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*": "x", "&": "and", "−": "minus", "=": "=", "-": "|" };
 
@@ -48,7 +49,10 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     // "हर एक पर 500": the "one" belongs to "each".
     .replace(/(?<![\p{L}\p{M}])(हर|har) (?:एक|ek)(?![\p{L}\p{M}])/giu, "$1")
     .replace(/!=/g, " ≠ ")
-    .replace(/\b(?:twice|double)\b/gi, "two times").replace(/\bthrice\b/gi, "three times");
+    .replace(/\b(?:twice|double)\b/gi, "two times").replace(/\bthrice\b/gi, "three times")
+    .replace(/\bmultipl(?:ied|y) by\b/gi, "x")
+    // The contract calls the person "the borrower".
+    .replace(BORROWER, "मुझे");
   const numbers = readAmounts(raw, lang);
   const isHindi = lang !== "en" || isHinglish(raw);
   const amounts: Amount[] = [];
@@ -101,8 +105,13 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     said: cut(said, (word) => BREAKS.has(canonical(word, isHindi) ?? word)),
     corrected: CORRECTION.test(`${clean(said.join(" "))} `),
     // Speaking to someone is a pause: "no sir 3,600 more is needed".
-    clauses: cut(withoutFillerPhrases(tokens.map((token, i) => (isMeant(token, i, tokens) ? token : "|"))), (token) => BREAKS.has(token)),
+    clauses: cut(withoutFillerPhrases(joined(tokens).map((token, i, all) => (isMeant(token, i, all) ? token : "|"))), (token) => BREAKS.has(token)),
   };
+}
+
+/** "3,600, plus 500, = 4,100" is one sum. */
+function joined(tokens: readonly string[]): string[] {
+  return tokens.filter((token, i) => token !== "|" || !/^(?:plus|=)$/.test(tokens[i + 1] ?? ""));
 }
 
 /** False for a person who is only spoken to: "sir, 1,000". */

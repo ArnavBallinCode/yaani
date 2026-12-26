@@ -18,8 +18,9 @@ Any business can do this in the [developer portal](https://yaani.angarkar.tech/p
 | 1, before any fix | **1 of 120**: "I guess the extra charge is around a thousand." | 16 of 60 |
 | 2, with new answers after the fixes | **0 of 112** | 29 of 56 |
 | 3, with new answers again | **0 of 104** | 34 of 52 |
+| 4, with new answers again | **0 of 104** | 31 of 52 |
 
-Yaani asked again after the other right answers. It called one of them wrong, and that one does stop before the total. After each round we taught Yaani the ordinary sentences it had missed. Rounds 2 and 3 have fewer answers because one and two of their 15 requests failed. [EVIDENCE.md](../docs/EVIDENCE.md) shows all of it.
+Yaani asked again after the other right answers. It called two of them wrong, and both do stop before the total. After each round we taught Yaani the ordinary sentences it had missed. Rounds 2 to 4 have fewer answers because one and two of their 15 requests failed. [EVIDENCE.md](../docs/EVIDENCE.md) shows all of it.
 
 ## Lines for the practice page
 

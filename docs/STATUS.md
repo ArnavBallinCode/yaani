@@ -10,7 +10,7 @@ As of 26 December 2026. The short version is in the [README](../README.md).
 | One script tag for any site, with one-time passes checked by the site's server | Live |
 | A small helper that marks the exact words while it explains, and goes back to them after a wrong answer | Live |
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
-| “Try to trick it” in the portal: a Sarvam agent makes up 12 answers to get past a question, and Yaani grades them | Tried on our own questions with 504 real answers in three rounds, all [published with the failures](EVIDENCE.md). One trick got through before the fixes, and none after |
+| “Try to trick it” in the portal: a Sarvam agent makes up 12 answers to get past a question, and Yaani grades them | Tried on our own questions with 660 real answers in four rounds, all [published with the failures](EVIDENCE.md). One trick got through before the fixes, and none after |
 | How customers did: for each published question, how many needed another try or a person. The homepage shows the same for the sample loan after 20 checks | Counts from the first finished check after this change. Tried on made-up checks only, so there are no real results yet |
 | Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in all three languages |
 | Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Live. Tried with about 175 real Sarvam questions in all three languages. The new Hindi and Marathi lines need a fluent speaker's review |
