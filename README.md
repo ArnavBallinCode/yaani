@@ -100,7 +100,7 @@ The helper is one page of the agreement. It folds into a paper plane to reach a 
 
 <a href="https://www.sarvam.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-white.svg"><img src="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-black.svg" width="190" alt="Sarvam"></picture></a>
 
-[**Follow a voice answer from the fee line to the decision →**](https://yaani.angarkar.tech/sarvam) Compare a guess and a clear reply in English, Hindi or Marathi. The page uses saved speech tests, so it works without microphone access.
+[**Follow a voice answer from the fee line to the decision →**](https://yaani.angarkar.tech/sarvam) Compare a guess and a clear reply in English, Hindi or Marathi. Listen to the saved reactions or use **Check this recording live** to send the selected sample through the loan again. You can compare what Saaras just heard with the original script, without using a microphone.
 
 [Compare the three guide tracks](https://yaani.angarkar.tech/sarvam#more) at the same moment. Hear the corrected second example, see why a dub was rejected, then try the [document reader with a fictional loan](https://yaani.angarkar.tech/read?sample=1).
 

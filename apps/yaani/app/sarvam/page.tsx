@@ -13,7 +13,7 @@ export default async function Sarvam() {
   const { amount, fee, received } = loanFixture.facts;
   if (amount.value - fee.value !== received.value) throw new Error("The loan deduction must match the quoted deposit");
   return (
-    <Walkthrough initial={lang} terms={[amount.quotes[0].text, fee.quotes[0].text]}
+    <Walkthrough initial={lang} loan={amount.value} terms={[amount.quotes[0].text, fee.quotes[0].text]}
       equation={[money(amount.value), money(fee.value), money(received.value)]}
       explanation={loanFixture.scripts["loan.reveal_wrong"].text}
       question={loanFixture.scripts["loan.check1"].text} />

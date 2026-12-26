@@ -6,12 +6,13 @@ import { SUMMARY_LANGS, type SummaryLang } from "@/lib/summary-view";
 import { languages } from "../listen/copy";
 import { proofText } from "./copy";
 import { More } from "./more";
+import { LiveCheck } from "./live";
 import replies from "./replies.json";
 import { dubbing } from "./uses";
 import s from "./proof.module.css";
 
 type Text = Record<SummaryLang, string>;
-type Props = { initial: SummaryLang; terms: [string, string]; equation: [string, string, string]; explanation: Text; question: Text };
+type Props = { initial: SummaryLang; loan: number; terms: [string, string]; equation: [string, string, string]; explanation: Text; question: Text };
 const repo = "https://github.com/ArnavBallinCode/yaani/blob/main/";
 
 function Recording({ src, label, error }: { src: string; label: string; error: string }) {
@@ -28,7 +29,7 @@ function Recording({ src, label, error }: { src: string; label: string; error: s
   </>;
 }
 
-export function Walkthrough({ initial, terms, equation, explanation, question }: Props) {
+export function Walkthrough({ initial, loan, terms, equation, explanation, question }: Props) {
   const [lang, choose] = useState(initial);
   const [choice, pick] = useState(0);
   const t = proofText[lang];
@@ -77,6 +78,7 @@ export function Walkthrough({ initial, terms, equation, explanation, question }:
               <strong>{t.outcome} · {passed ? t.passed : t.held}</strong>
               <p>{t.reason[choice]}</p>
             </div>
+            <LiveCheck lang={lang} id={clip.id} loan={loan} expected={passed} />
           </section>
         </div>
         <section className={s.steps}>
