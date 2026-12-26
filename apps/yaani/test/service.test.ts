@@ -37,6 +37,7 @@ function setup({ hears = [], english, prism = {}, prismDown, voiceDown }: Setup 
     chat: async () => ({}),
     read: async () => "", translate: async () => "", score: async () => ({}),
     speak: async () => new Uint8Array(),
+    hear: async () => ({ text: "", code: null }),
     dictate: async () => ({ heard: "", clean: "" }),
   };
   const deps: Deps = { db: memoryStore(), sarvam, now: () => clock };

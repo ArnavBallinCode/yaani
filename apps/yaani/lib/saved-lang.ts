@@ -16,13 +16,13 @@ function firstOf<L extends ReadLang>(langs: readonly L[]): L | undefined {
 }
 
 export const savedLang = (): SummaryLang => firstOf(SUMMARY_LANGS) ?? "en";
-/** For the page summary, which can also be read in the languages under "More". */
+/** For what can also be read in the languages under "More". */
 export const savedReadLang = (): ReadLang => firstOf(READ_LANGS) ?? "en";
 
 /** What someone picked before in this browser, or null. Unlike `savedLang`, it doesn't guess. */
-export function pickedLang(): SummaryLang | null {
+export function pickedLang(): ReadLang | null {
   try {
-    return SUMMARY_LANGS.find((lang) => lang === localStorage.getItem(SAVED)) ?? null;
+    return READ_LANGS.find((lang) => lang === localStorage.getItem(SAVED)) ?? null;
   } catch {
     return null;
   }
@@ -32,6 +32,5 @@ export function saveLang(lang: ReadLang): void {
   try {
     localStorage.setItem(SAVED, lang);
   } catch { /* The choice then lasts only until the page closes. */ }
-  // The site's own pages come in three languages, so a wider choice made for one summary doesn't change them.
-  if ((SUMMARY_LANGS as readonly string[]).includes(lang)) document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${YEAR}; samesite=lax`;
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${YEAR}; samesite=lax`;
 }

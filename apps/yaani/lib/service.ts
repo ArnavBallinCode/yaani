@@ -7,6 +7,7 @@ import { spend, spendOnPortal } from "./limits";
 import { SarvamError, type Sarvam } from "./sarvam";
 import { siteFor } from "./sites";
 import type { Store } from "./store";
+import type { SpokenLang } from "./summary-view";
 import { canAgree, hash, mint, newId, revoke, termsHash } from "./tokens";
 import type { ErrorCode, View } from "./view";
 
@@ -148,11 +149,11 @@ export async function clipAllowed(deps: Deps, id: string, clip: string): Promise
 }
 
 /** Speaks a line and keeps the recording, so each line is paid for once. */
-async function speakOnce({ db, sarvam, now }: Deps, text: string, lang: Lang): Promise<Uint8Array<ArrayBuffer>> {
+export async function speakOnce({ db, sarvam, now }: Deps, text: string, lang: SpokenLang, pay = spendOnPortal, calls = 1): Promise<Uint8Array<ArrayBuffer>> {
   const key = `speech/${lang}/${hash(text)}`;
   const kept = await db.get<{ mp3: string }>(key);
   if (kept) return new Uint8Array(Buffer.from(kept.value.mp3, "base64"));
-  if (!(await spendOnPortal(db, 1, now()))) throw new ServiceError("voice_paused", 503);
+  if (!(await pay(db, calls, now()))) throw new ServiceError("voice_paused", 503);
   try {
     const audio = await sarvam.speak(text, lang);
     await db.put(key, { mp3: Buffer.from(audio).toString("base64") }, null);

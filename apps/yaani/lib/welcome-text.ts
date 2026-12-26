@@ -1,9 +1,9 @@
-import type { SummaryLang } from "./summary-view";
+import type { ReadLang } from "./summary-view";
 
 export type Place = "home" | "portal";
-export interface WelcomeText { readonly choose: string; readonly hello: string; readonly about: Readonly<Record<Place, string>>; readonly change: string; readonly start: string }
+export interface WelcomeText { readonly choose: string; readonly hello: string; readonly about: { readonly home: string; /** The portal comes in three languages. */ readonly portal?: string }; readonly change: string; readonly start: string }
 
-export const welcomeText: Record<SummaryLang, WelcomeText> = {
+export const welcomeText: Record<ReadLang, WelcomeText> = {
   hi: {
     choose: "अपनी भाषा चुनिए", hello: "Yaani में आपका स्वागत है!",
     about: { home: "मैं पैसे वाली शर्तें आसान शब्दों में समझाती हूँ, ताकि आप समझकर ही हाँ कहें।", portal: "अपनी शर्तें जोड़िए। मैं आपके ग्राहकों को उन्हें समझने में मदद करूँगी।" },
@@ -18,5 +18,61 @@ export const welcomeText: Record<SummaryLang, WelcomeText> = {
     choose: "Choose your language", hello: "Welcome to Yaani!",
     about: { home: "I explain the terms that cost you money in simple words, so you understand before you agree.", portal: "Add your terms, and I'll help your customers understand them." },
     change: "You can change the language at the top at any time.", start: "Let's start",
+  },
+  // Drafts until fluent speakers check them.
+  bn: {
+    choose: "আপনার ভাষা বাছুন", hello: "Yaani-তে আপনাকে স্বাগত!",
+    about: { home: "কাগজের যে কথাগুলোর জন্য আপনার টাকা কাটতে পারে, আমি সেগুলো সহজ ভাষায় বুঝিয়ে দিই, যাতে আপনি বুঝে তবেই হ্যাঁ বলেন।" },
+    change: "ওপর থেকে যেকোনো সময় ভাষা বদলাতে পারেন।", start: "শুরু করুন",
+  },
+  gu: {
+    choose: "તમારી ભાષા પસંદ કરો", hello: "Yaaniમાં તમારું સ્વાગત છે!",
+    about: { home: "કાગળની જે વાતોથી તમારા પૈસા કપાઈ શકે, તે હું સહેલા શબ્દોમાં સમજાવું છું, જેથી તમે સમજીને જ હા પાડો." },
+    change: "ભાષા ગમે ત્યારે ઉપરથી બદલી શકો છો.", start: "શરૂ કરો",
+  },
+  kn: {
+    choose: "ನಿಮ್ಮ ಭಾಷೆ ಆರಿಸಿ", hello: "Yaani ಗೆ ಸ್ವಾಗತ!",
+    about: { home: "ಕಾಗದದಲ್ಲಿ ನಿಮ್ಮ ಹಣ ಕಡಿತವಾಗಬಹುದಾದ ವಿಷಯಗಳನ್ನು ಸುಲಭ ಪದಗಳಲ್ಲಿ ವಿವರಿಸುತ್ತೇನೆ, ನೀವು ಅರ್ಥಮಾಡಿಕೊಂಡೇ ಹೌದು ಎನ್ನಲಿ ಎಂದು." },
+    change: "ಭಾಷೆಯನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಮೇಲಿನಿಂದ ಬದಲಿಸಬಹುದು.", start: "ಶುರು ಮಾಡಿ",
+  },
+  ml: {
+    choose: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കൂ", hello: "Yaani-യിലേക്ക് സ്വാഗതം!",
+    about: { home: "കടലാസിൽ നിങ്ങളുടെ പണം പോകാൻ ഇടയുള്ള കാര്യങ്ങൾ ലളിതമായ വാക്കുകളിൽ ഞാൻ പറഞ്ഞുതരും, മനസ്സിലാക്കിയ ശേഷം മാത്രം നിങ്ങൾ സമ്മതിക്കാൻ." },
+    change: "ഭാഷ എപ്പോൾ വേണമെങ്കിലും മുകളിൽനിന്ന് മാറ്റാം.", start: "തുടങ്ങാം",
+  },
+  od: {
+    choose: "ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ", hello: "Yaaniକୁ ସ୍ୱାଗତ!",
+    about: { home: "କାଗଜର ଯେଉଁ କଥା ଯୋଗୁଁ ଆପଣଙ୍କ ଟଙ୍କା କଟିପାରେ, ମୁଁ ତାହା ସହଜ ଭାଷାରେ ବୁଝାଏ, ଯେପରି ଆପଣ ବୁଝିସାରି ହିଁ ହଁ କୁହନ୍ତି।" },
+    change: "ଭାଷା ଯେକୌଣସି ସମୟରେ ଉପରୁ ବଦଳାଇ ପାରିବେ।", start: "ଆରମ୍ଭ କରନ୍ତୁ",
+  },
+  pa: {
+    choose: "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ", hello: "Yaani ਵਿੱਚ ਤੁਹਾਡਾ ਸੁਆਗਤ ਹੈ!",
+    about: { home: "ਕਾਗ਼ਜ਼ ਦੀਆਂ ਜਿਨ੍ਹਾਂ ਗੱਲਾਂ ਕਰਕੇ ਤੁਹਾਡੇ ਪੈਸੇ ਕੱਟੇ ਜਾ ਸਕਦੇ ਹਨ, ਮੈਂ ਉਹ ਸੌਖੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਮਝਾਉਂਦੀ ਹਾਂ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਸਮਝ ਕੇ ਹੀ ਹਾਂ ਕਹੋ।" },
+    change: "ਭਾਸ਼ਾ ਕਦੇ ਵੀ ਉੱਪਰੋਂ ਬਦਲ ਸਕਦੇ ਹੋ।", start: "ਸ਼ੁਰੂ ਕਰੋ",
+  },
+  ta: {
+    choose: "உங்கள் மொழியைத் தேர்ந்தெடுங்கள்", hello: "Yaani-க்கு வரவேற்கிறோம்!",
+    about: { home: "காகிதத்தில் உங்கள் பணம் போகக்கூடிய விஷயங்களை எளிய வார்த்தைகளில் விளக்குகிறேன், நீங்கள் புரிந்துகொண்ட பிறகே சரி என்று சொல்ல வேண்டும் என்பதற்காக." },
+    change: "மொழியை எப்போது வேண்டுமானாலும் மேலே மாற்றலாம்.", start: "தொடங்கலாம்",
+  },
+  te: {
+    choose: "మీ భాషను ఎంచుకోండి", hello: "Yaaniకి స్వాగతం!",
+    about: { home: "కాగితంలో మీ డబ్బు పోయే అవకాశం ఉన్న విషయాలను సులభమైన మాటల్లో చెప్తాను, మీరు అర్థం చేసుకున్నాకే సరే అనాలని." },
+    change: "భాషను ఎప్పుడైనా పైనుంచి మార్చుకోవచ్చు.", start: "మొదలుపెడదాం",
+  },
+  as: {
+    choose: "আপোনাৰ ভাষা বাছক", hello: "Yaani-লৈ আপোনাক স্বাগতম!",
+    about: { home: "কাগজৰ যিবোৰ কথাৰ বাবে আপোনাৰ টকা কটা যাব পাৰে, সেইবোৰ মই সহজ ভাষাত বুজাই দিওঁ, যাতে আপুনি বুজি পোৱাৰ পিছতহে “হয়” বুলি কয়।" },
+    change: "ওপৰৰ পৰা যিকোনো সময়ত ভাষা সলনি কৰিব পাৰে।", start: "আৰম্ভ কৰক",
+  },
+  mai: {
+    choose: "अपन भाषा चुनू", hello: "Yaani मे अहाँक स्वागत अछि!",
+    about: { home: "कागतक जाहि बातसँ अहाँक पाइ कटि सकैत अछि, तकरा हम आसान शब्दमे बुझबैत छी, जाहिसँ अहाँ बुझिए क' हँ कही।" },
+    change: "भाषा कखनो ऊपरसँ बदलि सकैत छी।", start: "शुरू करू",
+  },
+  ur: {
+    choose: "اپنی زبان چنیے", hello: "Yaani میں آپ کا خیرمقدم ہے!",
+    about: { home: "کاغذ کی جن باتوں سے آپ کے پیسے کٹ سکتے ہیں، انہیں میں آسان لفظوں میں سمجھاتی ہوں، تاکہ آپ سمجھ کر ہی ہاں کہیں۔" },
+    change: "زبان کبھی بھی اوپر سے بدل سکتے ہیں۔", start: "شروع کیجیے",
   },
 };

@@ -4,7 +4,7 @@ import { increment, type Store } from "./store";
 const HOUR = 3_600_000;
 export const LIMITS = { sessions: 40, answers: 300, questions: 60, verify: 600, summaries: 30, translations: 60, speech: 200, portal: 600, signups: 20, suggestions: 30, practice: 2 } as const;
 
-const perDay = () => Number(process.env.YAANI_DAILY_CALLS ?? 4_000);
+const perDay = () => Number(process.env.YAANI_DAILY_CALLS || 4_000);
 
 /** A visitor's address is stored only as a hash that changes every day. */
 export async function allow(db: Store, kind: keyof typeof LIMITS, ip: string, now = Date.now()): Promise<boolean> {
@@ -20,12 +20,17 @@ export async function spend(db: Store, calls: number, now = Date.now()): Promise
 
 /** Checks built in the portal share a cap of their own, so one busy site can never use up the samples' calls. */
 export async function spendOnPortal(db: Store, calls: number, now = Date.now()): Promise<boolean> {
-  return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}/portal`, calls)) <= Number(process.env.YAANI_DAILY_PORTAL_CALLS ?? 3_000);
+  return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}/portal`, calls)) <= Number(process.env.YAANI_DAILY_PORTAL_CALLS || 3_000);
 }
 
 /** Any website may show the summary, so it has a cap of its own and can never use up the calls the checks need. */
 export async function spendOnSummaries(db: Store, calls: number, now = Date.now()): Promise<boolean> {
-  return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}/summaries`, calls)) <= Number(process.env.YAANI_DAILY_SUMMARY_CALLS ?? 3_000);
+  return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}/summaries`, calls)) <= Number(process.env.YAANI_DAILY_SUMMARY_CALLS || 3_000);
+}
+
+/** The "Ask in your language" box is on every page and open to everyone, so it has a small cap of its own. */
+export async function spendOnHelp(db: Store, calls: number, now = Date.now()): Promise<boolean> {
+  return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}/help`, calls)) <= Number(process.env.YAANI_DAILY_HELP_CALLS || 600);
 }
 
 export const visitor = (request: Request): string =>

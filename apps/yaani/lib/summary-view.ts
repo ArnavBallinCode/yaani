@@ -18,6 +18,14 @@ export const LANG_NAMES: Readonly<Record<ReadLang, string>> = {
   en: "English", hi: "हिन्दी", mr: "मराठी",
   bn: "বাংলা", gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", od: "ଓଡ଼ିଆ", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்", te: "తెలుగు", as: "অসমীয়া", mai: "मैथिली", ur: "اردو",
 };
+/** Finds a language's own letters. */
+export const SCRIPTS: Readonly<Record<ReadLang, RegExp>> = {
+  en: /\p{Script=Latin}/u, hi: /\p{Script=Devanagari}/u, mr: /\p{Script=Devanagari}/u,
+  bn: /\p{Script=Bengali}/u, gu: /\p{Script=Gujarati}/u, kn: /\p{Script=Kannada}/u, ml: /\p{Script=Malayalam}/u,
+  od: /\p{Script=Oriya}/u, pa: /\p{Script=Gurmukhi}/u, ta: /\p{Script=Tamil}/u, te: /\p{Script=Telugu}/u,
+  // Assamese shares its script with Bengali but never uses Bengali's letter for r. Maithili can't be told from Hindi this way.
+  as: /^(?!.*\u09b0).*\p{Script=Bengali}/su, mai: /\p{Script=Devanagari}/u, ur: /\p{Script=Arabic}/u,
+};
 export type SummaryKind = "page" | "selection";
 
 export interface SummaryLine {

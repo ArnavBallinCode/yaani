@@ -6,6 +6,7 @@ import { ownOfferText } from "@/lib/own-offer-text";
 import { portalText } from "@/lib/portal-text";
 import { situationText } from "@/lib/situation-text";
 import { langOf } from "@/lib/site-lang";
+import { MORE_LANGS } from "@/lib/summary-view";
 import { welcomeText } from "@/lib/welcome-text";
 
 vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
@@ -19,8 +20,12 @@ function linesOf(text: unknown, path = ""): [string, string][] {
 const figures = (line: string) => [...line.matchAll(/₹?\d[\d,.]*\d%?/g)].map(([found]) => found).sort();
 
 test("a saved language is used, and anything else means nobody has picked", () => {
-  expect(langOf("hi")).toEqual({ lang: "hi", isChosen: true });
-  for (const saved of [undefined, "", "ta", "<script>"]) expect(langOf(saved)).toEqual({ lang: "en", isChosen: false });
+  expect(langOf("hi")).toEqual({ lang: "hi", isChosen: true, picked: "hi" });
+  for (const saved of [undefined, "", "xx", "<script>"]) expect(langOf(saved)).toEqual({ lang: "en", isChosen: false, picked: null });
+});
+
+test("a page that comes in three languages stays in English for the others, and still knows what was picked", () => {
+  for (const lang of MORE_LANGS) expect(langOf(lang)).toEqual({ lang: "en", isChosen: false, picked: lang });
 });
 
 test.each([["guide", guideText], ["home", homeText], ["menu", menuText], ["own offer", ownOfferText], ["portal", portalText], ["situations", situationText], ["welcome", welcomeText]] as const)("the %s text is complete in every language", (_, text) => {
