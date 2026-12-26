@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { publicDocs } from "@yaani/core";
 import { readPage } from "@/lib/loan-paper";
-import { readText } from "@/lib/read-text";
+import { loanExample, readText } from "@/lib/read-text";
 import { savedReadLang } from "@/lib/saved-lang";
 import { dirOf, htmlLang, READ_LANGS, type ReadLang } from "@/lib/summary-view";
 import type { ErrorCode } from "@/lib/view";
@@ -10,6 +11,8 @@ import { AskTab } from "../ask-tab";
 import { LangPick } from "../langs";
 import { Menu } from "../menu";
 import { FilePick } from "../tool";
+
+const sample = publicDocs["udaan-loan-v1"];
 
 export function Reader({ limit }: { limit: number }) {
   const [lang, setLang] = useState<ReadLang>("en");
@@ -19,11 +22,19 @@ export function Reader({ limit }: { limit: number }) {
   const [badFile, setBadFile] = useState<ErrorCode | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const exampleLabel = useRef<HTMLSpanElement>(null);
   const t = readText[lang];
   const terms = text.trim();
   const tooLong = terms.length > limit;
+  const isExample = terms === sample.terms;
+  const [loadExample, fictional] = loanExample[lang];
+  const label = <span ref={exampleLabel} tabIndex={-1} className="sample-label">{fictional} · <bdi lang="en">{sample.company}</bdi></span>;
 
-  useEffect(() => { setLang(savedReadLang()); }, []);
+  useEffect(() => {
+    setLang(savedReadLang());
+    // Only prefill the known example. The user still decides whether to send it.
+    if (new URLSearchParams(location.search).get("sample") === "1") setText((before) => before || sample.terms);
+  }, []);
 
   useEffect(() => {
     const panel = frame.current;
@@ -74,6 +85,7 @@ export function Reader({ limit }: { limit: number }) {
           <div className="tools">
             <button className="link" onClick={() => setReading(false)}>{t.edit}</button>
             <button className="link" onClick={clear}>{t.clear}</button>
+            {isExample && label}
           </div>
           <iframe ref={frame} title={t.go} allow="autoplay; microphone" />
         </main>
@@ -89,10 +101,19 @@ export function Reader({ limit }: { limit: number }) {
             <h1>{t.title}</h1>
             <p className="lead">{t.lead}</p>
             <div className="loan-paper">
-              <label htmlFor="terms">{t.label}</label>
+              <div className="tools">
+                <label htmlFor="terms">{t.label}</label>
+                {isExample && label}
+                {!text && <button type="button" className="link" disabled={isAdding} onClick={() => {
+                  setBadFile(null);
+                  setText(sample.terms);
+                  // Announce what was loaded without opening the phone keyboard.
+                  requestAnimationFrame(() => exampleLabel.current?.focus());
+                }}>{loadExample}</button>}
+              </div>
               <p id="privacy">{t.privacy}</p>
               <textarea id="terms" dir="auto" ref={input} rows={7} autoComplete="off" spellCheck={false} aria-describedby="privacy" value={text} onChange={(event) => setText(event.target.value)} />
-              <FilePick label={t.add} reading={t.reading} isReading={isAdding} disabled={isAdding} onPick={(file) => void add(file)} />
+              {!isExample && <FilePick label={t.add} reading={t.reading} isReading={isAdding} disabled={isAdding} onPick={(file) => void add(file)} />}
               {badFile && <p className="note" role="alert">{t.errors[badFile] ?? t.errors.server}</p>}
               {tooLong && <p className="note" role="alert">{t.long}</p>}
               <div className="tools">

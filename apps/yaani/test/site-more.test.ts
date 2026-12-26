@@ -4,7 +4,7 @@ import { helpText } from "@/lib/help-text";
 import { homeText } from "@/lib/home-text";
 import { homeTextMore } from "@/lib/home-text-more";
 import { menuText, type ToolName } from "@/lib/menu-text";
-import { readText } from "@/lib/read-text";
+import { loanExample, readText } from "@/lib/read-text";
 import { MORE_LANGS, READ_LANGS, SCRIPTS } from "@/lib/summary-view";
 import { welcomeText } from "@/lib/welcome-text";
 
@@ -49,6 +49,7 @@ describe.each(MORE_LANGS)("the site in %s", (lang) => {
 });
 
 test.each(READ_LANGS)("in %s, the page that explains a paper names Sarvam, the button and the file limit", (lang) => {
+  for (const line of loanExample[lang]) expect(line).toMatch(SCRIPTS[lang]);
   const { privacy, errors, go } = readText[lang];
   expect(privacy).toContain("Sarvam");
   if (MORE_LANGS.some((code) => code === lang)) expect(privacy).toContain(`“${go}”`);
