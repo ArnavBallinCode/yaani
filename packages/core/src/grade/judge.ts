@@ -142,6 +142,9 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
   // One conclusion. "1,600 short but 3,600 short" holds the right amount and takes it back.
   const isAccepted = (amount: number) => [...question.acceptedAmounts, question.truth].some((right) => matches(question, amount, right));
   if (steps.length > 0 && !answers.every(isAccepted)) claims.reject();
+  // Once a per-miss rate or an intermediate total is given, the working
+  // determines an exact result. Never round a conflicting total into a pass.
+  if (topic.kind === "late_charge" && steps.length && answers.some(value => value !== topic.charge * topic.missed)) claims.reject();
   const truth = [...answers, ...steps].find((said) => isCloseTo(said, question.truth));
   // "1,000 for two and 500 for one" stops before the answer.
   if (answers.length === 0 && truth === undefined && new Set(steps).size > 1) claims.reject();

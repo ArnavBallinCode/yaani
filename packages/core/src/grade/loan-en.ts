@@ -47,6 +47,7 @@ const BOTH = "(?:for both(?: of them|(?: miss)? (?:instalments|payments))?(?: to
 
 export const late: Row[] = [
   ["dues", [`(?:i|we) ${WILL}still owe (?:both|N) (?:instalments|payments)`]],
+  ["each", ["each times (?:i|we) miss (?:one|instalments|payments) it is #"]],
   ["amount", [
     `${EXTRA} for (?:me|us)`,
     `${EXTRA} (?:as|in) ${CHARGE}`,

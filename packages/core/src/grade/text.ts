@@ -33,6 +33,9 @@ const CORRECTION = new RegExp(`# [^#]*${TAKE_BACK}[^]*#`);
 /** "दोनचे", for two, is one word, so the number would join the next one: "दोनचे हजार" is 1,000 for both, not 2,000. */
 const FOR_THREE = /(?<![\p{L}\p{M}])तीनच[ेीा](?![\p{L}\p{M}])/gu;
 const FOR_TWO = /(?<![\p{L}\p{M}])दोनच[ेीा](?![\p{L}\p{M}])/gu;
+// Without a hyphen, only combine an identical word in a counted phrase
+// such as "दोनों बार पाँच पाँच सौ" or "दोन्ही वेळचे पाच पाचशे".
+const EACH_HUNDRED = /(?<![\p{L}\p{M}\p{N}])((?:दोनों|तीनों) बार |(?:दोन्ही|तिन्ही) वेळचे )([\p{L}\p{M}]+) +\2(?= ?(?:सौ|शे)(?![\p{L}\p{M}\p{N}]))/gu;
 /** Speech-to-text writes "to" for "two": "500 each, so to make 1,000". Only where nothing else fits, so never "have to make". */
 const HEARD_TWO = /(^\s*|[,.;:]\s*|\b(?:so|and|then|for|if|because|miss|missed|missing|these|those)\s+)too?(?=\s+(?:makes?|missed|payments|instal?lments|emis|dates)\b)/gi;
 const BORROWER = /(?<![\p{L}\p{M}])(?:उधारकर्ता|कर्ज़दार|कर्जदार) को(?![\p{L}\p{M}])/gu;
@@ -68,6 +71,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     // "पाँच-पाँच सौ" and "पाँच सौ-पाँच सौ" are five hundred each.
     // "सीधा-सीधा" is only "plainly".
     .replace(/(?<![\p{L}\p{M}\p{N}])(?!(?:सीध|साफ|seedh|saaf|अलग|साथ|कभी))((?:[\p{L}\p{M}]+|\p{N}+)(?: (?:सौ|शे|sau))?)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
+    .replace(EACH_HUNDRED, "$1हर $2")
     .replace(HEARD_TWO, "$1two")
     .replace(NOT_ON_TIME, "miss")
     .replace(NOT_PAID, "miss")
