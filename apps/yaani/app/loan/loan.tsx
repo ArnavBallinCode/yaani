@@ -167,7 +167,7 @@ export function LoanCostPage({ initialPaper = "", initialLang, onBack }: LoanPro
                 autoComplete="off" spellCheck={false} onChange={(event) => reset(fromPaper(event.target.value))} />
               <div className="tools">
                 <label className="plain pick" data-off={!isReady || !!busy || undefined}>
-                  <input type="file" accept="image/*,application/pdf" multiple disabled={!isReady || !!busy} onChange={(event) => {
+                  <input type="file" aria-label={compareText[lang].add} accept="image/*,application/pdf" multiple disabled={!isReady || !!busy} onChange={(event) => {
                     void addFiles([...(event.target.files ?? [])]);
                     event.target.value = "";
                   }} />

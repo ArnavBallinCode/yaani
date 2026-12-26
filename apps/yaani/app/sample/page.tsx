@@ -31,7 +31,7 @@ const TERMS: readonly (readonly [string, readonly string[]])[] = [
 export default function SamplePage() {
   return (
     <div className="sample">
-      <p className="sample-note">A made-up company, to try Yaani on. <a href="/">Back to Yaani</a></p>
+      <header className="sample-note">A made-up company, to try Yaani on. <a href="/">Back to Yaani</a></header>
       <main className="site">
         <h1>Taal Sample Music</h1>
         <p className="lead">Terms of the Taal Plus plan</p>

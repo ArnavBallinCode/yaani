@@ -11,8 +11,10 @@ export const metadata: Metadata = { title: "Udaan Sample Finance", description: 
 export default function LoanPage() {
   return (
     <div className={`demo loan ${font.className}`}>
-      <p className="sample-note">Sample company for a demo. Not a real lender, and no money moves. <a href="/">Back to Yaani</a></p>
-      <header className="top"><strong>udaan</strong><span>Sample Finance</span></header>
+      <header>
+        <p className="sample-note">Sample company for a demo. Not a real lender, and no money moves. <a href="/">Back to Yaani</a></p>
+        <div className="top"><strong>udaan</strong><span>Sample Finance</span></div>
+      </header>
       <main className="page">
         <section className="offer">
           <h1><small>Personal loan, approved</small>₹80,000</h1>

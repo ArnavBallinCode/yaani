@@ -72,7 +72,7 @@ export function CancelPage() {
           <p className="fine" id="terms-hint">{t.hint}</p>
           <textarea id="terms" aria-describedby="terms-hint" rows={7} maxLength={MAX_TERMS} disabled={!isReady || isReading} value={terms} onChange={(event) => setTerms(event.target.value)} />
           <label className="plain pick" data-off={!isReady || isReading || undefined}>
-            <input type="file" accept="image/*,application/pdf" multiple disabled={!isReady || isReading} onChange={(event) => void addFiles(event)} />
+            <input type="file" aria-label={t.add} accept="image/*,application/pdf" multiple disabled={!isReady || isReading} onChange={(event) => void addFiles(event)} />
             <span role="status">{isReading ? t.reading : t.add}</span>
           </label>
           {isSample && <p className="fine">{t.sampleNote}</p>}

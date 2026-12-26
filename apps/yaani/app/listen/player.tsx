@@ -15,6 +15,7 @@ function Reply({ letter, clip, t, stopOther }: {
   letter: string; clip: Clip; t: Copy; stopOther: (audio: HTMLAudioElement) => void;
 }) {
   const ref = useRef<HTMLAudioElement>(null);
+  const duration = clip.seconds.toFixed(1) + "s";
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -38,7 +39,7 @@ function Reply({ letter, clip, t, stopOther }: {
       <div className={styles.track}>
         <strong>{letter}</strong>
         {failed ? <span className={styles.failure} role="status">{t.unavailable}</span> :
-          <button type="button" onClick={toggle} aria-label={(playing ? t.pause : t.play) + " " + letter}>
+          <button type="button" onClick={toggle} aria-label={(playing ? t.pause : t.play) + " " + letter + ", " + duration}>
             <span className={styles.play}>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
                 <path d={playing ? "M5 4h5v16H5zm9 0h5v16h-5z" : "M6 3l15 9-15 9Z"} />
@@ -50,7 +51,7 @@ function Reply({ letter, clip, t, stopOther }: {
                   fill={elapsed > (i / clip.bars.length) * clip.seconds ? "var(--pen)" : "currentColor"} />
               ))}
             </svg>
-            <span>{clip.seconds.toFixed(1)}s</span>
+            <span>{duration}</span>
           </button>}
       </div>
       <blockquote>“{clip.text}”</blockquote>

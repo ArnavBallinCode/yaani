@@ -19,7 +19,7 @@ export default async function Try({ params }: { params: Promise<{ key: string }>
   if (!doc) notFound();
   return (
     <>
-      <p className="sample-note">This is a test page for {doc.pub.company}. Nothing you do here is sent to them.</p>
+      <header className="sample-note">This is a test page for {doc.pub.company}. Nothing you do here is sent to them.</header>
       <main className="site trying">
         <article data-yaani-terms>
           <h1>{doc.pub.company}</h1>
