@@ -25,7 +25,7 @@ export default function Home() {
           <div>
             <h1>Know what you&apos;re agreeing to, before you agree.</h1>
             <p className="lead">Yaani explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it checks you really understood. Only then does the Agree button work.</p>
-            <div className="actions"><a className="button" href="/demo/loan">Try it on a loan</a><a className="button second" href="/demo/gym">Try it on a gym</a><a className="button second" href="/demo/agreement">Review a long agreement</a></div>
+            <div className="actions"><a className="button" href="/demo/loan">Try it on a loan</a><a className="button second" href="#film">Watch the film (1:22)</a><a className="button second" href="/demo/gym">Try it on a gym</a><a className="button second" href="/demo/agreement">Review a long agreement</a></div>
           </div>
           <div className="clause">
             <p aria-label="Part of a sample loan agreement">{before}<mark>{FEE_LINE}</mark>{after!.split("Repayment.")[0]}</p>
@@ -33,6 +33,19 @@ export default function Home() {
           </div>
         </section>
       </div>
+
+      <section className="site film" id="film" aria-labelledby="film-title">
+        <h2 id="film-title">Where did ₹3,600 go?</h2>
+        <p className="sub">Follow a fictional ₹80,000 loan from the fine print to the amount that reaches your bank.</p>
+        <video aria-labelledby="film-title" controls playsInline preload="none" width="1920" height="1080" poster="/yaani-film.jpg" src="/yaani-film.mp4" />
+        <details>
+          <summary>Read the film transcript</summary>
+          <p>Music plays. A fictional lender approves ₹80,000. Yaani highlights the agreement line that deducts a ₹3,600 processing fee before payment. The borrower receives ₹76,400.</p>
+          <p>Each missed instalment costs ₹500. Yaani asks how much two missed payments would cost. “Yes, I understood” prompts another try. The borrower types ₹1,000 and can agree, take time to think or talk to a person.</p>
+          <p>On a phone, the borrower checks the figures. The quoted annual rate is 22%. Including the fee, the annual rate is about 28.3%. Repaying ₹94,644 after receiving ₹76,400 costs ₹18,244. The results appear in English, Hindi and Marathi.</p>
+          <p>Hear it. Before you sign. Yaani. Know before you agree.</p>
+        </details>
+      </section>
 
       <section className="band" id="try">
         <div className="site try">

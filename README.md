@@ -12,6 +12,8 @@ After a wrong answer, Yaani goes back to the exact line, explains it, and asks a
 
 ## Try it
 
+[Watch the loan film (1:22)](https://yaani.angarkar.tech/#film) · [Reproduce the walkthrough](docs/SUBMISSION.md)
+
 | What | Where |
 |---|---|
 | Sample loan, the main demo | https://yaani.angarkar.tech/demo/loan |

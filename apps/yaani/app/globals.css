@@ -139,6 +139,10 @@ button:disabled { opacity: 0.55; cursor: default; }
 .block { padding-block: clamp(48px, 7vw, 92px); }
 .site h2 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 650; text-wrap: balance; max-width: 17em; }
 .site .sub { margin-top: 16px; font-size: 20px; max-width: 34em; }
+.film { padding-bottom: clamp(48px, 7vw, 92px); scroll-margin-top: 24px; }
+.film video { display: block; width: 100%; height: auto; margin: 24px 0 16px; border-radius: 16px; background: var(--ink); }
+.film summary { cursor: pointer; text-decoration: underline; }
+.film details p { max-width: 65ch; margin-top: 1em; }
 .try { display: grid; gap: 36px 56px; }
 .frame { background: var(--paper); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgb(21 23 28 / 0.08), 0 18px 48px -20px rgb(21 23 28 / 0.28); align-self: start; }
 .talk { margin-top: 40px; display: grid; gap: 0; }
