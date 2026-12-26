@@ -335,6 +335,8 @@ A person says or types what they were told about a deal, in their own words, and
 3. Prism compares the two. `different` means the line would be an unpleasant surprise to someone who believed the promise. `same` needs the line to confirm it, almost no surprise, and every number of the promise to be in the line. Anything else is `missing`: the paper does not settle it. Surprise is tested first, so a costly exit is never called the same as "leave any time".
 4. An explanation passes the same checks as a summary, and may not add "up to" or "at least" to an exact figure. If none passes, the person sees the line alone.
 
+The page is `/compare`. Photos are made smaller in the browser, which also drops hidden details such as location. Several pages are read one at a time and joined in order, and the text stays editable. At the end the person can copy a message, in their language, asking the seller to put the unsettled promises in writing.
+
 ### API
 
 | Route | Purpose |

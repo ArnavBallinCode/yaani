@@ -19,7 +19,7 @@ export default function Home() {
       <div className="site">
         <header className="nav">
           <a className="wordmark" href="/"><mark>yaani</mark></a>
-          <nav><a href="#try">Try it</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a><a href="/portal">Portal</a></nav>
+          <nav><a href="#try">Try it</a><a href="/compare">Compare</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a><a href="/portal">Portal</a></nav>
         </header>
         <section className="hero">
           <div>
@@ -48,6 +48,16 @@ export default function Home() {
           </div>
           <LiveWidget />
         </div>
+      </section>
+
+      <section className="site block" id="compare">
+        <h2>They said one thing. What does the paper say?</h2>
+        <p className="sub">Tell Yaani what the seller promised and take a photo of the paper. It puts each promise beside the line that settles it, and writes the message to send before you sign.</p>
+        <div className="talk">
+          <div><q>It&apos;s like a fixed deposit.</q><p><mark>This is a non-linked, participating life insurance policy. It is not a bank deposit.</mark></p></div>
+          <div><q>You can take it out any time.</q><p><mark>A policy surrendered in the third year pays 35% of the total premiums paid.</mark></p></div>
+        </div>
+        <div className="actions"><a className="button" href="/compare">Compare a promise</a></div>
       </section>
 
       <section className="site block any" id="any">
@@ -82,7 +92,7 @@ export default function Home() {
       </section>
 
       <footer className="site foot">
-        <p>Udaan, Dumroo and Taal are made-up companies for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn&apos;t in its marked line.</p>
+        <p>Udaan, Dumroo, Taal and the insurance policy above are made up for this demo. Voice, speech and judgement by Sarvam. In a check, code works out every number, never a model. In a summary, code drops any point with a number that isn&apos;t in its marked line.</p>
         <p>Yaani shows evidence that someone understood. It isn&apos;t legal proof, and it never tells you whether to sign. <a href="/privacy">What Yaani reads and keeps</a></p>
       </footer>
     </>
