@@ -20,6 +20,18 @@ The [session test](../apps/yaani/test/loan-replay.test.ts) verifies every decisi
 - The [arithmetic test](../packages/core/src/grade/per-miss.test.ts) builds nine fictional agreements with charges from ₹100 to ₹900. For each language and question, it varies the stated rate, count and total separately. All 54 consistent combinations passed. All 1,242 conflicting combinations stayed locked.
 - Run `npm test -- apps/yaani/test/loan-replay.test.ts packages/core/src/grade/per-miss.test.ts` from the root. Neither test calls a provider. Neither measures how people speak or what they learn.
 
+### Did the full loan work on the public site?
+
+On 27 December 2026 IST, the [deployed build](https://github.com/ArnavBallinCode/yaani/actions/runs/52009211547) at [4d6ab92](https://github.com/ArnavBallinCode/yaani/commit/4d6ab92f77641326b9e0165908fa7b0b0ca574bb) accepted all [16 corrected wordings](../tests/audio-audit/clarifications.json) in 12 scripted sessions. We paired four fee replies with late-charge questions, supplied the exact fee for setup in the other sessions and used each of the 12 penalty replies once.
+
+- Five uncertain replies named the right amount. Agree stayed locked until a clear answer arrived.
+- Seven wrong first replies triggered the harder three-instalment question.
+- All 12 sessions returned a receipt link. The fictional lender accepted all 12 single-use tokens, then rejected each second use.
+
+This checks the public API and lender handoff using familiar typed examples in English, Hindi and Marathi. It measures neither speech nor how often people understand after a clarification. Each run requires the server to confirm `sampleTest: true` before sending answers. These sessions stay out of the homepage counts.
+
+To repeat locally, start the [isolated loan server](PHONE-QA.md#embedded-loan-and-number-entry) and run `node scripts/check-loan-replies.mjs http://127.0.0.1:3000` from the root. The [runner](../scripts/check-loan-replies.mjs) prints only case IDs, languages and outcomes. Its optional `--live` mode uses real service quota on the public demo.
+
 ## First wording revision
 
 We were asking people to repeat answers even when they had explained the deduction correctly. The [revised grader](https://github.com/ArnavBallinCode/yaani/commit/167c5d901a36005bb39ca619930e457e5a79cc85) checks which amount the speaker means. It now asks for an exact shortfall if a borrower rounds the deposit. It also rejects a correct fee paired with a conflicting deposit.
