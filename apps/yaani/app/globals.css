@@ -175,6 +175,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .film video { display: block; width: 100%; height: auto; margin: 24px 0 16px; border-radius: 16px; background: var(--ink); }
 .film summary { padding-block: 9px; cursor: pointer; text-decoration: underline; }
 .film details p { max-width: 65ch; margin-top: 1em; }
+.guide { display: grid; gap: 8px 56px; padding-bottom: 0; }
+.guide video { max-width: 432px; margin: 24px 0 0; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
 .try { display: grid; gap: 36px 56px; }
 .frame { background: var(--paper); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgb(21 23 28 / 0.08), 0 18px 48px -20px rgb(21 23 28 / 0.28); align-self: start; }
 .talk { margin-top: 40px; display: grid; gap: 0; }
@@ -267,7 +269,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .ways summary { margin-top: 20px; min-height: 44px; cursor: pointer; color: var(--pen); font-weight: 600; }
 .ways ol { margin: 10px 0 0; padding-left: 1.3em; display: grid; gap: 6px; }
 .ways code { font: 0.86em ui-monospace, "SF Mono", Menlo, monospace; }
-@media (min-width: 900px) { .moments, .ways { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .moments, .ways, .guide { grid-template-columns: 1fr 1fr; } .guide video { margin-top: 0; } }
 .sample-note { padding: 12px 20px; background: var(--ink); color: #fff; font-size: 16px; text-align: center; }
 .sample-note a { color: inherit; }
 .sample .site { max-width: 720px; padding-block: 48px 120px; }

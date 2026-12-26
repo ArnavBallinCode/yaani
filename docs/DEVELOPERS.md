@@ -61,4 +61,5 @@ It uses one GitHub secret, `NETLIFY_AUTH_TOKEN`. The app's own secrets stay in N
 | `apps/yaani/app/portal` | Developer portal. Its rules are in `apps/yaani/lib/portal.ts` |
 | `packages/core` | Pure functions: reading amounts, grading, quotes, building questions from terms, and the words Yaani says |
 | `docs` | [Requirements](BRD.md) and [specification](SPEC.md) |
+| `dubbing` | What Sarvam Content Studio said in the homepage guide, and our changes |
 | `cowork` | What Sarvam Cowork drafted for the practice page, and our edits |
