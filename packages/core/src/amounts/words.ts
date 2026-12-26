@@ -107,7 +107,7 @@ export const ENGLISH = table(
     ["more|extra|additional", { adjective: true, lead: true }],
     [
       `the|is|was|be|about|around|approximately|roughly|nearly|almost|only|just|exactly|another|to|for|by
-       |than|over|under|pay|cost|costs|charge|fee|total|yes|no|not|it|its|me|get|short|maybe|equals|means|so`.replace(/\s/g, ""),
+       |than|over|under|pay|cost|costs|charge|fee|total|yes|no|not|it|its|me|get|short|maybe|equals|means|mean|make|makes|comes|owe|bank|company|they|we|i|so`.replace(/\s/g, ""),
       { lead: true },
     ],
   ],
@@ -146,7 +146,7 @@ export const HINDI = table(
     ["या|माइनस", { or: true, lead: true }],
     ["रुपये|रुपए|रुपया|रुपय|रुपयों|रुपयो|रूपये|रूपए|रूपया|रूपयों|रुपैया|रुपैये|रु|रू", { currency: true, lead: true }],
     ["महीना|महीने|महीनों|महिना|महिने|माह|मास|मंथ|मंथ्स", { unit: "months", lead: true }],
-    ["किस्त|किस्तें|किस्तों|किश्त|किश्तें|किश्तों|क़िस्त|ईएमआई", { unit: "instalments", lead: true }],
+    ["किस्त|किस्तें|किस्तों|किश्त|किश्तें|किश्तों|क़िस्त|ईएमआई|तारीख|तारीखें|तारीखों", { unit: "instalments", lead: true }],
     ["दिन|दिनों", { unit: "days", lead: true }],
     ["साल|सालों|वर्ष|वर्षों", { unit: "years", lead: true }],
     ["प्रतिशत|फ़ीसदी|फ़ीसद|परसेंट|पर्सेंट", { unit: "percent", lead: true }],
@@ -154,7 +154,7 @@ export const HINDI = table(
     ["छूटी|छूटीं|हुई|हुईं|मिस|लेट|बाकी|बकाया|मासिक|पूरे|पूरी", { adjective: true, lead: true }],
     ["ज़्यादा|एक्स्ट्रा|अतिरिक्त", { adjective: true, lead: true }],
     [
-      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद|लिए|दोनों",
+      "है|हैं|तो|सिर्फ|केवल|बस|करीब|लगभग|कुल|मुझे|जी|हां|नहीं|का|की|के|को|से|में|भी|फीस|चार्ज|जुर्माना|कम|ये|यह|वो|वह|यानी|यानि|मतलब|शायद|लिए|दोनों|पर|मैं|हम|बैंक|कंपनी|मेरे|तक|अगर|फिर|अब|इसलिए|मिलाकर|लगेंगे|होंगे|पास",
       { lead: true },
     ],
   ],
@@ -198,7 +198,7 @@ export const HINDI_ROMAN = table(
     ["baar|guna|dafa", { unit: "times", lead: true }],
     ["chhuti|chhooti|hui|miss|baaki|pure|puri|zyada|jyada", { adjective: true, lead: true }],
     [
-      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad|liye|dono",
+      "hai|hain|toh|to|sirf|keval|bas|kareeb|karib|lagbhag|kul|mujhe|ji|haan|nahi|ka|ki|ke|ko|se|mein|me|bhi|fees|charge|jurmana|kam|ye|yeh|wo|woh|yaani|yani|matlab|shayad|liye|dono|par|main|hum|bank|company|mere|tak|agar|phir|ab|isliye|milakar|lagenge|honge|paas",
       { lead: true },
     ],
   ],

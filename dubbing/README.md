@@ -11,6 +11,8 @@ The homepage has a 40-second guide that shows how Yaani works, in the visitor's 
 
 We ran one dubbing job: 40 seconds of speech, from English into Hindi and Marathi, in the `common-indic` style. Its own subtitles are here unchanged: [hindi.srt](hindi.srt) and [marathi.srt](marathi.srt).
 
+The code is [scripts/dub-guide.mjs](../scripts/dub-guide.mjs). It says the price first, and spends money only when told to. A run costs about ₹53, so since that job we have tidied the script and [tested it](../tests/dub-guide.test.ts) with a stand-in for Sarvam, and not run it again.
+
 ## What we checked, and what we changed
 
 We read the subtitles, then had Saaras listen to the Hindi track and wrote down what it heard.

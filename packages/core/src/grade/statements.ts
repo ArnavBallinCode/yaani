@@ -5,7 +5,8 @@
 // exactly one core. So an extra must change nothing about the core beside it: never add a word that denies, limits,
 // multiplies, gives back or names another person.
 //
-// In a pattern, "#" is a rupee amount and "N" is a count. Words are in the canonical spelling of ./words.
+// In a pattern, "#" is a rupee amount, "N" is a count and "P" is a share other than a half. Words are in the canonical
+// spelling of ./words.
 import type { Topic } from "../types";
 
 export type Role =
@@ -16,6 +17,7 @@ export type Role =
   | "half" // the amount is half of the one before
   | "halfOfThat" // half of the months or the fee just named
   | "sum" // working, recalculated by `addSum` in ./judge
+  | "share" // "3% of 10,000 is 300", recalculated by `addShare`
   | "yes" | "no" | "reason" | "feeReference" | "shortReference" | "context";
 
 export interface Statement {
@@ -23,6 +25,7 @@ export interface Statement {
   /** Indexes into the text's amounts and counts. */
   readonly amounts: readonly number[];
   readonly counts: readonly number[];
+  readonly percents: readonly number[];
   readonly clause: string;
   /** The clause without its extras. */
   readonly core: string;
@@ -36,66 +39,78 @@ const any = (...options: string[]): string => `(?:${options.join("|")})`;
 
 const T = any("#", "N(?: (?:months|instalments))?", "half");
 const OP = any("plus", "minus", "x", "times", "into", "गुना", "and(?: again)?", "और", "of");
-const EQUALS = any("=", "is", "equals", "make", "that make", "that is", "है", "होंगे", "हो जाएंगे");
+const EQUALS = any("=", "is", "means", "equals", "make", "that make", "that is", "है", "होंगे", "हो जाएंगे");
 const COMMON: Row[] = [
   ["yes", ["yes(?: yes)*"]],
   ["no", ["(?:no|नहीं)(?: (?:no|नहीं))*", "i do not think", "of course not", "no way", "not really", "not at all"], ["still", "अभी भी", "अब भी"]],
-  ["sum", ["# N times", `${T} ${OP} ${T}(?: ${OP} ${T})*(?: ${EQUALS} #)?`, "# में से # (?:घटाओ|घटाया|घटाएं|minus)", "(?:subtract|take away) # from #", "# का half"], ["total", "extra", "in total"]],
+  ["sum", [`# N times(?: ${EQUALS} #)?`, "it is half of #", `N times of #(?: ${EQUALS} #)?`, `${T} ${OP} ${T}(?: ${OP} ${T})*(?: ${EQUALS} #)?`, "# में से # (?:घटाओ|घटाया|घटाएं|minus)", "(?:subtract|take away) # from #", "# का half"], ["total", "extra", "in total"]],
 ];
 
-const NOW = ["even with (?:this )?loan", "still", "now", "this time", "even now", "(?:अभी|अब|फिर) भी", "अब", "अभी", "इस बार"];
+const NOW = ["even with (?:this )?loan", "still", "now", "this times", "even now", "(?:अभी|अब|फिर) भी", "अब", "अभी", "(?:इस|is) times"];
 const TOTAL = ["total of", "total", "in total", "in all", "altogether", "all together", "मिलाकर"];
-const MORE = ["more", "extra", "और"];
+const MORE = ["more", "extra", "और", "ऊपर से"];
 const TO_ME = ["मुझे", "हमें", "मेरे"];
+const I_HINDI = "(?:मैं|हम)";
 const BE = "(?:(?:am|is|are|(?:(?:will|would) )?(?:be|fall|remaining)) )?";
 const WILL = "(?:(?:will|would) )?";
 const MUST = "(?:will |would )?(?:have to|need to|must|should)";
 const LENDER = any("they", "(?:those )?people", "bank", "company", "lender", "loan company", "gym", "वो(?: लोग)?", "bank वाले", "company (?:वाले|people)");
-const HINDI_PAY = "(?:देने|भरने) (?:होंगे|पडेंगे|है)";
+const HINDI_PAY = "(?:देने|भरने|(?:का )?payments करने) (?:होंगे|पडेंगे|होते|है)(?: है)?";
 const PAYER = any(`(?:i |we |you )?(?:${MUST} )(?:pay|give)(?: them| gym| bank)?`, `(?:(?:i|we|you) )?${WILL}(?:be |end up )?(?:pay|owe)(?: them| gym| bank)?`);
 const MUST_BE_PAID = "(?:will |would )?(?:have to|need to|must|should) be (?:paid|given)";
 /** After an amount or a charge: "लगेंगे", "will have to be paid". */
-const DUE = any("(?:का charge )?लगेंगे(?: है)?", HINDI_PAY, "है", "होंगे", "हो जाएंगे", "(?:will|would) be (?:charged|added|there|applied|paid)", "(?:is|are) (?:charged|added)", "will apply", "will be", MUST_BE_PAID);
+const DUE = any("(?:(?:is|are|will be|would be) )?(?:due|payable)", "(?:का charge )?लगेंगे(?: है)?", HINDI_PAY, "है", "था", "होंगे", "होते है", "हो जाएंगे", "(?:will|would) be (?:charged|added|there|applied|paid)", "(?:is|are) (?:charged|added)", "will apply", "will be", MUST_BE_PAID);
 const CHARGE = any("charge", "fee", "penalty");
-const IT_IS = `(?:(?:it|that|this|which|answer|amount|total|वो|${CHARGE}) )?(?:is|will be|would be|come to|will come to|becomes?|became|make|(?:will )?cost(?: me)?|means|=)`;
+/** "The early exit fee", "the total late charge". */
+const CHARGE_NAME = `(?:(?:late|early|exit|cancellation|leave|extra|total) )*${CHARGE}`;
+const VERB = "(?:is|was|=|becomes?|became|(?:(?:will|would) )?(?:be|come to|cost(?: me)?|means|make))";
+const IT_IS = `(?:(?:it|that|this|which|answer|amount|total|वो|${CHARGE_NAME}) )?${VERB}`;
+const I_AM_CHARGED = "(?:i|we) (?:am|are|get|will be|would be|will get|would get) charged";
+const THEY_CHARGE = `${LENDER} ${WILL}(?:charge|add|take)(?: me)?`;
+const HINDI_TAKE = any("लेंगे(?: है)?", "(?:ले|काट) लेंगे(?: है)?", "लगाएंगे(?: है)?", "काटेंगे(?: है)?");
 const SAY_AMOUNT = [
-  `(?:${IT_IS} )?#`, `# ${DUE}`, `${PAYER} (?:${CHARGE} of )?#(?: ${CHARGE})?`, `${LENDER} ${WILL}(?:charge|add|take)(?: me)? #`, "(?:i|we) will be charged #",
-  `(?:${IT_IS} )?${CHARGE}(?: of)? #(?: ${DUE})?`, `# (?:का )?${CHARGE}(?: ${DUE})?`,
+  `(?:${IT_IS} )?#`, `# ${DUE}`, `${PAYER} (?:${CHARGE} of )?#(?: ${CHARGE})?`, `${THEY_CHARGE} #`, `${I_AM_CHARGED} #`,
+  `(?:${IT_IS} )?${CHARGE_NAME}(?: of)? #(?: ${DUE})?`, `(?:${IT_IS} )?# (?:का )?${CHARGE}(?: ${DUE})?`,
+  // "मैं 1,000 दूँगा". "वो 1,000 देंगे" is money from someone else.
+  `(?:${I_HINDI} )?# दूंगा`, `${I_HINDI} # (?:देंगे|भरेगी)`, `${LENDER} # ${HINDI_TAKE}`,
 ];
 
 // ---- Late charge ----
 
-const PAYMENTS = "(?:instalments|months|times|payments|of them)";
-const MISSED = `N(?: (?:late|miss))*(?: ${PAYMENTS})?(?: (?:are |i )?(?:late|miss)(?: (?:किया|किए|kiya|kiye))?)?`;
+const PAYMENTS = "(?:due )?(?:instalments|months|times|payments|of them)";
+const LATE = "(?:late(?: से)?|miss)";
+const MISSED = `N(?: ${LATE})*(?: ${PAYMENTS})?(?: (?:are |i )?${LATE}(?: (?:किया|किए|kiya|kiye|हुए|हो जाएंगे))?)?`;
 const EACH = any(
-  "(?:for |on |per )?(?:each|हर)(?: (?:one|miss|late))*(?: (?:instalments|times|payments))?(?: (?:i |we |you )?miss)?(?: (?:का|पर|में))?",
-  "per (?:miss )?(?:instalments|times)", "(?:for|on) one", "for (?:first|second|third)(?: one| instalments)?",
+  "(?:for |on |per )?(?:each|हर)(?: (?:one|एक|miss|late))*(?: (?:instalments|times|payments))?(?: (?:i |we |you )?miss)?(?: (?:का|पर|में))?",
+  `per (?:${LATE} )*${PAYMENTS}`, `per ${LATE}`, "(?:for|on) one", "for (?:first|second|third)(?: one| instalments)?",
 );
-const BOTH = "(?:for )?(?:both|दोनों)(?: (?:of them|instalments|together|का|लिए))*";
+const BOTH = `(?:for )?(?:both|दोनों|तीनों|all N)(?: (?:of them|instalments|payments|together|${LATE}|हुए|होने|पर|का|लिए))*`;
 const LATE_CHARGE: Row[] = [
-  ["amount", SAY_AMOUNT, [
+  ["amount", [...SAY_AMOUNT, `(?:miss )?${MISSED} ${VERB} #(?: ${CHARGE})?`], [
     "(?:on top of|apart from|along with|without|not counting|plus) (?:my |both |N |two )?(?:normal |usual |regular )?instalments(?: (?:which |that )?i still have to pay)?",
-    ...NOW, ...TOTAL, ...MORE, ...TO_ME, "ज्यादा(?= (?:लगेंगे|देने))", "separate(?:ly)?", "अलग से", "to (?:bank|them|company)",
+    ...NOW, ...TOTAL, ...MORE, ...TO_ME, "ज्यादा", "on top of (?:it|that|this)", "separate(?:ly)?", "अलग से", "to (?:bank|them|company)",
     `(?:(?:for|on|if|when) (?:(?:i|we|you) )?(?:miss |being late )?|(?:(?:i|we|you) )?miss )(?:my )?${MISSED}`,
-    `${MISSED} (?:होने )?(?:का|पर|में|होंगे)(?: लिए)?`, "N (?:late |miss )*(?:instalments|payments|of them)(?: miss)?",
+    `${MISSED} (?:(?:होने|करने) )?(?:का|पर|में|होंगे)(?: लिए)?`, `N (?:${LATE} )*(?:instalments|payments|of them)(?: miss)?`, `N ${CHARGE} (?:का|पर|में|से)`,
     BOTH,
-    `(?:as|in) (?:late )?${CHARGE}`, "late",
+    `(?:as|in) (?:(?:late|extra|total) )*${CHARGE}`, "late",
   ]],
+  // "500 twice". The total is still to come.
+  ["sum", [`(?:${any(PAYER, I_AM_CHARGED, THEY_CHARGE)} )?# N times(?: ${DUE})?`, `N times # ${DUE}`]],
   ["each", [
-    `(?:it is |i (?:will )?pay |${LENDER} ${WILL}(?:charge|add|take)(?: me)? )?# (?:(?:is|${DUE}) )?${EACH}(?: ${DUE})?`,
-    `${EACH} (?:it is |is |cost |${LENDER} ${WILL}(?:charge|add|take) )?#(?: ${DUE}| करके)?`, `${CHARGE} of # ${EACH}`, "# का हिसाब से", "at (?:rate of )?#(?: each)?",
+    `(?:it is |${PAYER} |${THEY_CHARGE} )?# (?:(?:is|${DUE}) )?${EACH}(?: ${DUE})?`,
+    `${EACH} (?:it is |is |cost |have |${LENDER} ${WILL}(?:charge|add|take) )?(?:${CHARGE} of )?#(?: ${DUE}| करके)?`, `${CHARGE_NAME} of # ${EACH}`, "# का हिसाब से", "at (?:rate of )?#(?: each)?",
   ], [...NOW, "(?:on )?(?:both|दोनों)(?: instalments)?(?: पर)?", "extra", "late", CHARGE, `${MISSED} का`]],
   ["denied", ["(?:(?:it|that) )?(?:(?:is|will be) )?not #", "# नहीं"]],
   ["context", [
     "N charge", `(?:(?:if|when|on|for|there are|i|we|you|अगर|मैंने) )*${MISSED}(?: (?:का|है))?`, `(?:(?:if|when|on) )?(?:i |we |you )?miss ${MISSED}`,
     "that is lot(?: for me)?", ...TOTAL, "(?:apart from|without|not counting) (?:my |two )?instalments", "(?:my |two )?instalments are separate",
-    "i (?:owe|have to pay) (?:my |two )?instalments", "instalments (?:which )?i have to pay",
+    "i (?:owe|have to pay) (?:my |two )?instalments", "instalments (?:which )?i have to pay", `(?:N )?instalments (?:${HINDI_PAY}|${MUST_BE_PAID}(?: anyway)?)`,
   ], ["still"]],
 ];
 
 // ---- Gym exit fee ----
 
-const MONEY = "(?:it is )?(?:(?:full|whole|total|membership|gym) )?(?:fee|पैसे|amount|payments)";
+const MONEY = "(?:it is )?(?:(?:full|whole|total|membership|gym|their) )?(?:fee|पैसे|amount|payments)";
 const LEFT = "(?:(?:that |which |as )?i (?:still )?have |(?:that|which|as) (?:(?:is|are|still) )*)?remaining(?: हुए)?(?: है)?";
 /** The months that are left, or the fees for them. */
 const REMAINING = any(
@@ -111,50 +126,68 @@ const HALF_OF_REMAINING = any(
   `half of months remaining fee`,
   `${REMAINING}(?: (?:का|उनका|उतना का))?(?: ${MONEY})?(?: का)? half(?: (?:${MONEY}|हिस्सा))?`,
 );
-const LEAVING = any("(?:(?:if )?i (?:am )?|to |for |on )?(?:leave|cancel|stop|quit)(?: (?:early|now|gym|membership|in middle|in between))*(?: after N months)?", "after N months", "early", "(?:N months बाद )?(?:बीच में )?छोडने पर", "N months बाद");
+const LEAVING = any("(?:(?:(?:if|when|before) )?i (?:am )?|before |to |for |on )?(?:leave|cancel|stop|quit)(?: (?:early|now|gym|membership|in middle|in between))*(?: after N months)?", "(?:if )?(?:i )?remaining after N months", "after N months", "early", "(?:N months बाद )?(?:(?:बीच में|early) )*(?:छोडने पर|छोडा)", "N months बाद");
 const DUES = [PAYER, `${LENDER} ${WILL}(?:take|charge)(?: me)?`, "will be charged", HINDI_PAY, MUST_BE_PAID, "लगेंगे", "to (?:them|gym)", ...NOW, ...TO_ME, ...MORE, LEAVING, `(?:as|in) ${CHARGE}`];
+/** After an amount that ends a sum. */
+const THAT_IS = "(?: (?:होंगे है|है|होंगे|हुए|आएंगे))?";
+/** "Nine months of 1,500 is 13,500", "1,200 for three months plus 500 is 4,100". */
+const MONTHS_SUM: Row = ["sum", [
+  `N months (?:का |of |for |at )?#(?: का हिसाब से(?: ${EQUALS})?| ${EQUALS}) #`, `# (?:for|का) N months ${EQUALS} #`,
+  `(?:N months (?:का |of |for |at )?#|# (?:for|का) N months) ${any("plus", "and", "और")} #(?: ${EQUALS} #)?`,
+], TOTAL];
 const EXIT_FEE: Row[] = [
+  MONTHS_SUM,
   ["half", [
-    `half(?: of (?:it|that|this|them))?(?: ${MONEY})?(?: (?:is|=|means|come to|will be))? #(?: (?:है|होंगे))?`,
-    `उनका (?:${MONEY} का )?half(?: ${MONEY})?(?: है)? #(?: (?:है|होंगे))?`,
-    "half(?: of)? # (?:is|=|make) #", "# का half #(?: है)?", `${HALF_OF_REMAINING}(?: (?:is|=|means|come to))? #(?: है)?`,
+    `half(?: of (?:it|that|this|them))?(?: ${MONEY})?(?: ${VERB})? #${THAT_IS}`,
+    `उनका (?:${MONEY} का )?half(?: ${MONEY})?(?: है)? #${THAT_IS}`,
+    "half(?: of)? # (?:is|=|make) #", `# का half #${THAT_IS}`, `${HALF_OF_REMAINING}(?: ${VERB})? #${THAT_IS}`,
   ], DUES],
   ["halfOfThat", [`half(?: of)?(?: ${MONEY})?(?: (?:of|for))? (?:it|that|them|those)(?: months)?(?: ${MONEY})?`, `उनका (?:${MONEY} का )?half(?: ${MONEY})?(?: है)?`, `half(?: ${MONEY})?`], DUES],
   ["reason", [`(?:(?:(?:it|that) )?is )?${HALF_OF_REMAINING}(?: है)?`], DUES],
   ["each", [`# ${any("for each", "each", "per", "हर")} months?`, "हर months?(?: का)? #(?: है)?", "each months?(?: is)? #", "# का हिसाब से", "at #(?: that is #)?", "monthly fee is #"], ["more", "remaining"]],
   ["full", [`(?:for )?${REMAINING}(?: ${LEFT})?(?: का)?(?: ${MONEY})?(?: (?:is|=|means|make|cost|come to))? #(?: (?:है|होंगे|हुए|होते है|हो जाएंगे))?`, `(?:their|उनका|full|total) ${MONEY}(?: (?:is|come to|will be))? #(?: (?:है|हुए|होंगे))?`]],
-  ["amount", SAY_AMOUNT, [...NOW, ...TOTAL, ...MORE, ...TO_ME, LEAVING, `(?:for|in) ${REMAINING}(?: ${LEFT})?`, `as (?:cancellation |exit )?${CHARGE}`, "to (?:them|gym)"]],
+  ["amount", [...SAY_AMOUNT, `${LEAVING} ${VERB} #`], [
+    ...NOW, ...TOTAL, ...MORE, ...TO_ME, LEAVING, `(?:for|in) ${REMAINING}(?: ${LEFT})?`, `${REMAINING} का(?: लिए)?`, "(?:for|in) remaining (?:term|period|time|contract)", `as (?:cancellation |exit )?${CHARGE}`, "to (?:them|gym)",
+  ]],
   ["no", ["(?:(?:i|we) )?(?:pay |owe )?nothing(?: to pay)?", "nothing (?:need|has|have) to be (?:paid|given)", "कुछ (?:भी )?नहीं(?: (?:देने|लगेंगे))?(?: (?:है|होंगे|पडेंगे))?", `no ${CHARGE}`], ["more"]],
-  ["yes", [PAYER, HINDI_PAY, MUST_BE_PAID, "(?:it is )?not free"], [...NOW, ...TO_ME, ...MORE, LEAVING, CHARGE]],
-  ["context", [`(?:there are |${LENDER} (?:count|see) )?${REMAINING}(?: means)?`, "(?:N )?months (?:is|are) (?:still )?remaining", "no refund", "(?:it is |contract is (?:of |for )?)?N months(?: का)? contract(?: है)?", "contract is (?:of |for )?N months", "i (?:have )?used (?:for )?N(?: months)?", LEAVING]],
+  ["yes", [`${PAYER}(?: that(?: much)?)?`, HINDI_PAY, MUST_BE_PAID, "(?:it is )?not free"], [...NOW, ...TO_ME, ...MORE, LEAVING, CHARGE]],
+  ["context", [`(?:there are |${LENDER} (?:count|see) )?${REMAINING}(?: means)?`, "(?:N )?months (?:is|are) (?:still )?remaining", "N (?:(?:is|are) )?(?:still )?remaining(?: है)?", "no refund", "(?:it is |contract is (?:of |for )?)?N months(?: का)? contract(?: है)?", "contract is (?:of |for )?N months", "i (?:have )?used (?:for )?N(?: months)?", LEAVING], [LEAVING, ...NOW]],
 ];
 
-// ---- Any amount, for questions built in the portal ----
+// ---- Any other money the person pays, for questions built in the portal ----
 
 const PLAIN: Row[] = [
-  ["yes", ["yes"]],
-  ["amount", ["(?:(?:(?:it|that|this|answer|amount|total|वो) )?(?:is|will be|would be|come to|will come to) )?#", "# (?:है|होंगे|हो जाएंगे)"], [...TOTAL]],
-  // Only where the person pays: "76,400 will be charged" is not what reaches them.
-  ["each", [`${PAYER} #`, "(?:i|we) will be charged #", `# (?:लगेंगे(?: है)?|${HINDI_PAY}|(?:will|would) be (?:charged|paid)|${MUST_BE_PAID})`], [...TOTAL, ...TO_ME]],
+  ["amount", [...SAY_AMOUNT, "(?:i|we) (?:(?:will|would) )?have paid #"], [
+    ...TOTAL, ...TO_ME, "extra", `(?:with|including) (?:(?:joining|start|N times) )*${CHARGE}`, `(?:joining )?${CHARGE} (?:का साथ|मिलाकर)`, "पूरे पैसे",
+  ]],
+  MONTHS_SUM,
 ];
+const SHARE: Row[] = [["share", [`P (?:of|का) (?:${MONEY} )?#(?: ${VERB})?(?: #${THAT_IS})?`, `# का P(?: (?:है|${VERB}))?(?: #${THAT_IS})?`], [...TOTAL, ...DUES]]];
 
 // ---- Course fee ----
 
 const EARLY = any(
-  "before (?:they |bank |company )?(?:give|send|pay|giving|sending|paying)(?: me)?(?: loan)?(?: it| पैसे)?", "first", "beforehand", "before", "already", "in advance", "upfront", "at (?:start|beginning)",
+  "before (?:they |bank |company )?(?:give|send|pay)(?: me)?(?: loan)?(?: it| पैसे)?(?: to me)?", "first", "beforehand", "before", "already", "in advance", "upfront", "at (?:start|beginning)",
   "(?:from|out of) (?:it|that|loan(?: amount| itself| पैसे)?)", "पहले", "loan (?:में )?से",
 );
 const FEE = "(?:fee|charge)";
-const IN_HAND = any("(?:in|into|to|for) (?:my )?(?:own )?(?:bank account|bank|account|hand)", "to me", "me", "my (?:bank )?account", "(?:मेरे |अपनी )?(?:bank )?(?:account|हाथ|bank) में", "मेरे पास", "मुझे", "हमें", "मेरे");
+const IN_HAND = any("(?:मुझ|हम) तक", "(?:in|into|to|for) (?:my )?(?:own )?(?:bank account|bank|account|hand)", "to me", "me", "my (?:bank )?account", "(?:मेरे |अपनी )?(?:bank )?(?:account|हाथ|bank) में", "मेरे पास", "मुझे", "हमें", "मेरे");
 const MY_OWN = any("from my (?:own(?: (?:जेब|side|पैसे|savings|end))?|जेब|side|पैसे|savings|end)", "(?:by )?myself", "on my own", "from somewhere(?: else)?", "अपनी (?:जेब|पास|तरफ) से", "खुद से", "खुद", "from home", "घर से", "कहीं(?: और)? से");
 const FOR_FEE = any("(?:for|of|from|to pay|to cover|to complete) (?:full |whole )?(?:it|course(?: fee)?|fee)", "for me", "(?:(?:course का )?(?:पूरे )?fee )?(?:भरने|देने) का लिए");
 const THEY_CUT = `(?:${LENDER} (?:(?:will|would|are|is) )?${any("cut", "take(?: out)?")}|(?:will |would )?cut)`;
-const IS_CUT = "(?:(?:is|are|get|will get|will be) )?(?:cut|taken)(?: out)?";
-const HINDI_CUT = any("कटेंगे(?: है)?", "कट (?:जाएंगे|रहे)(?: है)?", "काट (?:लेंगे|रहे)(?: है)?", "काटेंगे(?: है)?", "कट का (?:आएंगे|मिलेंगे)");
-const AFTER_FEE = any(`after (?:cut )?(?:processing )?(?:${FEE}|that|it)(?: is cut)?(?: from loan)?`, `(?:loan से )?(?:processing )?${FEE} (?:कटने का बाद|कटकर|कट का|काट का)`);
+const IS_CUT = "(?:(?:is|are|was|were|get|got|will get|will be) )?(?:cut|taken)(?: out)?";
+const HINDI_CUT = any("कटेंगे(?: है)?", "कट (?:जाएंगे|रहे)(?: है)?", "(?:काट|रख|ले) (?:लेंगे|रहे)(?: है)?", "काटेंगे(?: है)?", "कट का (?:आएंगे|मिलेंगे)");
+const AFTER_FEE = any(`after (?:cut )?(?:processing )?(?:${FEE}|that|it|cut)(?: is cut)?(?: from loan)?`, `(?:loan से )?(?:(?:processing )?${FEE} )?(?:कटने का बाद|कटकर|कट का|काट का)`);
+const TAKEN = any("कटकर", "(?:cut|कट) होकर", "कट का", "काट का", "घटाकर", "minus करके", "(?:कटने|घटाने) (?:का बाद|पर)");
+/** "After 3,600 is cut": ./judge checks that this is the fee. */
+const AFTER_CUT = any(
+  `after (?:${LENDER} )?(?:cut|take|taken)(?: out)? (?:(?:processing )?${FEE} (?:of )?)?#(?: (?:processing )?${FEE})?`,
+  `after (?:(?:processing )?${FEE} (?:of )?)?#(?: (?:processing )?${FEE})? ${IS_CUT}`, `after # (?:processing )?${FEE}`, `after (?:processing )?${FEE} of #`,
+  `# (?:का )?(?:(?:processing )?${FEE} )?${TAKEN}`,
+);
 /** "3,600 more": it does not say more than what. */
 const EXTRA = any("another", "extra", "more", "remaining");
-const ABOUT_CUT = [EARLY, `(?:as|for|in|towards) (?:processing )?${FEE}`, "for processing", "processing", "their", "some", "it is", "see", "अपनी", "(?:out of|from) #", "# में से", "जो", "(?:they|you) (?:said|say)", "it says"];
+const ABOUT_CUT = [EARLY, `(?:as|for|in|towards) (?:(?:it is|their|processing) )*${FEE}`, "for processing", "processing", "their", "some", "it is", "see", "अपनी", "(?:out of|from) #", "# में से", "जो", "(?:they|you) (?:said|say)", "it says"];
 const FULL_MONEY = any("(?:full|whole|all)(?: of it)?(?: (?:amount|पैसे|loan|loan amount))?", "पूरे(?: पैसे)?");
 const COVER = any("cover", "covered", "paid", "enough", "sufficient", "complete", "possible");
 const COURSE = any("(?:full |whole )?(?:course )?fee", "course", "full amount", "it", "all", "fully", "full");
@@ -163,36 +196,40 @@ const THE_FEE = "(?:full |whole )?(?:course )?fee";
 const SHORT = any("short", "shortage", "gap", "shortfall");
 const IT = "(?:(?:i|we|you|it|that|this|there|पैसे) )?";
 const ADD = any("add", "put", "arrange", "find", "bring", "manage");
-const HINDI_ADD = any("जोडने", "डालने", "लगाने", "मिलाने");
+const HINDI_ADD = any("जोडने", "डालने", "लगाने", "मिलाने", "लाने", "जुटाने");
+const ADDED = any("added", "arranged", "brought", "found", "managed");
 const HINDI_FALL = any("पडेंगे", "पड जाएंगे", "पड रहे", "होंगे", "हो जाएंगे", "आएंगे", "रहेंगे", "रह जाएंगे", "है");
+const IF = "(?:if|when|अगर)";
 const COURSE_FEE: Row[] = [
   ["short", [
-    `${IT}${BE}(?:${SHORT}(?: by| of)?|less by) #`, `${any(SHORT, "difference")} ${BE}#`, `${IT}${BE}# ${BE}(?:${SHORT}|less|miss|lacking)`, "minus #", `# (?:more |extra )?${MUST} be (?:${ADD}|added|arranged|(?:paid|given) (?:more|extra|${MY_OWN}))(?: in)?`,
+    `${IT}${BE}(?:${SHORT}(?: by| of)?|less by) #`, `${any(SHORT, "difference")} (?:of |${BE})#`, `${IT}${BE}# ${BE}(?:${SHORT}|less|miss|lacking)`, "minus #", `# (?:more |extra )?${MUST} be (?:${ADD}|${ADDED}|(?:paid|given) (?:more|extra|${MY_OWN}))(?: in)?`,
     `(?:i|we|you) ${WILL}need ${EXTRA} #`, `(?:i|we|you) ${WILL}need # (?:more|extra)`, `# (?:more|extra) ${BE}(?:needed|required)`,
     `(?:i|we) ${MUST} ${ADD}(?: in)? (?:${EXTRA} )?#(?: more| extra)?`,
-    `(?:i|we) ${MUST} (?:pay|give) (?:# (?:more|extra|${MY_OWN})|${EXTRA} #)`,
-    `(?:# में से )?# (?:का )?(?:कम|shortage)(?: ${HINDI_FALL})?`, `# (?:और|extra) (?:चाहिए(?: होंगे)?|लगेंगे|${HINDI_PAY})`,
+    `(?:i|we) ${MUST} (?:pay|give) (?:# (?:more|extra|${MY_OWN})|${EXTRA} #)(?: ${FOR_FEE})?`,
+    `(?:# में से )?# (?:का )?(?:कम|shortage)(?: ${HINDI_FALL})?`, `# का फर्क(?: ${HINDI_FALL})?`, "# का इंतजाम (?:करने )?(?:पडेंगे|होंगे)", `(?:${I_HINDI} )?# (?:और|extra) (?:चाहिए(?: होंगे)?|लगेंगे|दूंगा|${HINDI_PAY})`,
     `extra # (?:चाहिए(?: होंगे)?|लगेंगे|${HINDI_PAY})`,
     `(?:# (?:और )?|और # )${HINDI_ADD} (?:पडेंगे|होंगे)`,
   ], [...NOW, ...TOTAL, MY_OWN, FOR_FEE, "separately", "अलग से", "मुझे", "हमें", "than (?:i need|what i need|(?:full )?(?:course(?: fee)?|fee)|#)", "out of #"]],
-  ["short", [`(?:# (?:और )?${MY_OWN}|${MY_OWN} #) ${HINDI_PAY}`], [...NOW, "मुझे(?= (?:#|अपनी|खुद))", "हमें"]],
+  ["short", [`(?:${I_HINDI} )?(?:# (?:और )?${MY_OWN}|${MY_OWN} #) (?:${HINDI_PAY}|दूंगा)`], [...NOW, "मुझे(?= (?:#|अपनी|खुद))", "हमें"]],
   ["arrives", [
     `(?:(?:i|we|you) )?${WILL}(?:can )?(?:am )?(?:get|receive|have) (?:full |whole )?#(?: instead of #)?`,
-    `(?:full |whole )?# (?:(?:will|would|is|are|be) )*(?:come|reach|arrive|receive|credited)`, `${LENDER} ${WILL}(?:give|send|transfer) #`,
+    `(?:full |whole )?# (?:(?:will|would|is|are|be) )*(?:come|reach|arrive|receive|credited)`, `(?:${LENDER}|loan) ${WILL}(?:give|send|transfer)(?: me)? #`,
+    `(?:it|that|this|loan|they) ${WILL}(?:can )?cover #(?: of (?:it|${THE_FEE}))?`, "(?:# में से )?# remaining(?: (?:है|होंगे|रहेंगे))?",
     "send me #", "# is what i (?:will )?(?:get|receive)", "(?:# में से )?(?:पूरे )?# (?:आ जाएंगे|आएंगे|मिलेंगे|पहुंचेंगे)(?: है)?", "(?:आएंगे|मिलेंगे) #", `${LENDER} # देंगे`,
-  ], [...NOW, IN_HAND, "(?:from|loan|bank|company)(?: loan| bank| company| them)? से", "from (?:loan|bank|company|them)", "in end", "out of #", AFTER_FEE]],
+  ], [...NOW, IN_HAND, "(?:from|loan|bank|company)(?: loan| bank| company| them)? से", "from (?:loan|bank|company|them)", "in end", "out of #", AFTER_FEE, AFTER_CUT, IF]],
   ["arrives", ["(?:me|in hand|(?:in |to )?my (?:bank )?account) is #"]],
   ["cut", [
     `${THEY_CUT} (?:${FEE} (?:of )?)?#`, `# (?:${FEE} )?${IS_CUT}`, `# (?:will )?go (?:in|to|for|as) (?:processing )?${FEE}`, `# (?:processing )?${FEE} में (?:चले )?जाएंगे`, `${FEE} (?:of )?# ${IS_CUT}`, "it will come after cut #",
     `(?:${LENDER} )?(?:${FEE} )?(?:का )?# (?:का )?(?:${FEE} )?${HINDI_CUT}`, `(?:${LENDER} )?${FEE} ${HINDI_CUT} #(?: का)?`,
+    `# (?:का )?(?:${FEE} )?${LENDER} ${HINDI_CUT}`, AFTER_CUT,
   ], ABOUT_CUT],
-  ["fee", [`(?:course )?${FEE} (?:(?:is|of|take) )?#(?: है)?`, `# (?:is |of |as )?${FEE}`, `course का ${FEE} # है`], NOW],
+  ["fee", [`(?:(?:course|full|whole|total|पूरे) )*${FEE} (?:(?:is|of|take) )?#(?: है)?`, `# (?:is |of |as )?${FEE}`, `course का ${FEE} # है`], NOW],
   ["fee", [`(?:जो )?processing ${FEE} (?:(?:is|of|take|है) )?#(?: है)?`, `(?:# (?:is |as )?|# का )processing ${FEE}(?: है)?`]],
-  ["needed", [`(?:(?:i|we|you) ${WILL})?need (?:full )?#`, "(?:my )?course (?:is|cost)(?: of)? #", "course # का है", `# ${BE}(?:needed|required)`, "# चाहिए(?: होंगे)?", "# का जरूरत है", "चाहिए #", "# का course है"], [...NOW, FOR_FEE, "मुझे", "हमें", ...TOTAL]],
+  ["needed", [`(?:(?:i|we|you) ${WILL})?need (?:full )?#`, "(?:my )?course (?:is|cost)(?: of)? #", "course # का है", `# ${BE}(?:needed|required)`, "# चाहिए(?: होंगे)?", "# का जरूरत है", "चाहिए #", "# का course है"], [...NOW, FOR_FEE, "मुझे", "हमें", ...TOTAL, IF]],
   ["loan", ["(?:my )?loan(?: amount)?(?: (?:is|of|for)){0,2} #", "loan # का है", "# का loan(?: है)?", "# (?:is )?loan"], NOW],
   ["denied", [
     "out of #", "not (?:full )?#", `(?:${LOAN} )?(?:will|would|does|can) not cover (?:full )?#`, "(?:i|we) (?:will|would|do) not (?:get|receive|have) (?:full )?#",
-    `(?:(?:i|we) ${WILL}(?:get|receive) )?less than #(?: ${WILL}(?:come|reach))?`, "(?:full )?# (?:will|would|do|does|is) not (?:be )?(?:come|reach|receive)", "(?:पूरे )?# नहीं(?: (?:आएंगे|मिलेंगे))?",
+    `(?:(?:i|we) ${WILL}(?:get|receive) )?less than #(?: ${WILL}(?:come|reach))?`, "(?:full )?# (?:will|would|do|does|is) not (?:be )?(?:come|reach|receive)", "(?:(?:पूरे|full) )?# नहीं(?: (?:आएंगे|मिलेंगे))?",
   ], [...NOW, IN_HAND]],
   ["reason", [
     `${THEY_CUT} ${FEE}`, `${FEE} (?:(?:that|which) )?${IS_CUT}`, `(?:${LENDER} )?${FEE} ${HINDI_CUT}`,
@@ -218,14 +255,17 @@ const COURSE_FEE: Row[] = [
     `(?:${any(LOAN, THE_FEE)} )?(?:(?:will|would|does|can|is|be) )*${COVER}(?: ${COURSE}){0,2}`, "(?:(?:loan|से|पूरे|fee|पैसे) ){0,3}(?:भरेगी|भर जाएंगे|हो जाएंगे)", "(?:it|loan) (?:will|does)",
   ], [...NOW, FOR_FEE, `even ${AFTER_FEE}`]],
   ["feeReference", [`(?:(?:it|that) )?(?:is|of) (?:their |processing )*${FEE}`, "that is what they (?:cut|take)"]],
-  ["shortReference", [`(?:i|we) ${MUST} (?:pay|${ADD}) that much`]],
+  ["shortReference", [
+    `(?:i|we) ${MUST} (?:pay|${ADD}) (?:that much|(?:that|it) ${MY_OWN})`, `that much (?:i|we) ${MUST} (?:pay|${ADD})`, `that is what (?:i|we) ${MUST} (?:pay|${ADD}) ${MY_OWN}`,
+    `वो (?:मुझे )?${MY_OWN} ${HINDI_PAY}`,
+  ]],
   ["context", [`(?:i|we) ${MUST} (?:pay|${ADD}) (?:rest|remaining|difference)`, "(?:rest|(?:what|whatever) is remaining) will (?:come|be receive)", "(?:फिर )?(?:जो )?remaining(?: (?:है|पैसे))?(?: वो)? (?:आ जाएंगे|आएंगे|मिलेंगे)"]],
-  ["amount", ["(?:(?:it|that|which|answer|amount|वो) (?:is|will be|would be|means) |is )?#(?: (?:है|होंगे|हो जाएंगे))?"], [...NOW, ...TOTAL]],
+  ["amount", ["(?:(?:it|that|which|answer|amount|वो) (?:is|will be|would be|means) |is )?#(?: (?:है|होंगे|हो जाएंगे))?"], [...NOW, ...TOTAL, AFTER_FEE, AFTER_CUT]],
 ];
 
-/** Nukta and nasal signs as in `clean`. "#" and "N" stand for their numbered tokens. */
+/** Nukta and nasal signs as in `clean`. "#", "N" and "P" stand for their numbered tokens. */
 const spell = (pattern: string): string =>
-  pattern.normalize("NFD").replace(/\u093c/g, "").replace(/ँ/g, "ं").replace(/#/g, "#\\d+").replace(/N/g, "N\\d+");
+  pattern.normalize("NFD").replace(/\u093c/g, "").replace(/ँ/g, "ं").replace(/#/g, "#\\d+").replace(/[NP]/g, "$&\\d+");
 
 const compile = (rows: readonly Row[]) =>
   rows.map(([role, cores, extras = []]) => ({
@@ -237,22 +277,25 @@ const compile = (rows: readonly Row[]) =>
 const KNOWN: Readonly<Record<Topic["kind"], ReturnType<typeof compile>>> = {
   course_fee: compile([...COURSE_FEE, ...COMMON]),
   late_charge: compile([...COMMON, ...LATE_CHARGE]),
-  exit_fee: compile([...EXIT_FEE, ...COMMON]),
-  amount: compile(PLAIN),
+  exit_fee: compile([...EXIT_FEE, ...SHARE, ...COMMON]),
+  amount: compile([...COMMON, ...PLAIN, ...SHARE]),
 };
 
 /** What a clause may be cut after when no pause was written: a Hindi verb that ends a statement. */
-const ENDS_STATEMENT = /^(?:है|करके|आएंगे|मिलेंगे|पडेंगे|भरेगी|पाएगी|होंगे|जाएंगे|लगेंगे|कटेंगे|लेंगे|रहेंगे|से|remaining)$/;
-const JOINS = /^(?:and|which|और|तो|पर|फिर)$/;
+const ENDS_STATEMENT = /^(?:है|करके|आएंगे|मिलेंगे|पडेंगे|भरेगी|पाएगी|होंगे|जाएंगे|लगेंगे|कटेंगे|लेंगे|रहेंगे|दूंगा|से|remaining)$/;
+const JOINS = /^(?:and|means|which|और|तो|पर|फिर)$/;
 /**
  * What may follow a "no" that opens a clause with no pause after it. "No I will get 76,400" answers the question.
  * "No fee is cut" does not, and a list of the words that could be denied would never be complete.
  */
 const AFTER_NO = /^(?:i|we|it|they|that|this|there|still|not|मुझे|मेरे|वो|अभी|अब)$/;
 
+const I_PAY = /(?:दूंगा|(?:देने|भरने) (?:है|होंगे|पडेंगे))$/;
 function match(topic: Topic["kind"], tokens: readonly string[]): Statement | null {
   // "है ना" is "isn't it".
-  const clause = tokens.filter((token) => token !== "तो").join(" ").replace(/ है (?:ना|na)(?= |$)/g, " है");
+  const words = tokens.filter((token) => token !== "तो").join(" ").replace(/ है (?:ना|na)(?= |$)/g, " है");
+  // "मैं दो किस्तों पर 1,000 दूँगा": the verb already says who pays.
+  const clause = I_PAY.test(words) ? words.replace(/(?<=^| )(?:मैं|हम) /, "") : words;
   let said = clause;
   const found = KNOWN[topic].find(({ core, extras }) => {
     said = clause;
@@ -262,7 +305,7 @@ function match(topic: Topic["kind"], tokens: readonly string[]): Statement | nul
   });
   if (!found) return null;
   const indexes = (letter: string) => tokens.filter((t) => t.startsWith(letter) && /^.\d+$/.test(t)).map((t) => Number(t.slice(1)));
-  return { role: found.role, amounts: indexes("#"), counts: indexes("N"), clause, core: said };
+  return { role: found.role, amounts: indexes("#"), counts: indexes("N"), percents: indexes("P"), clause, core: said };
 }
 
 /**
