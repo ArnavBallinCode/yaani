@@ -2,6 +2,7 @@
 import { cases, gradeCase, helpful, missed, mustPass, results, type Case } from "./grading-set";
 import { EXAMINED } from "./examined";
 import { rounds, today, type Round, type RoundAnswer } from "./rounds";
+import { spoken, spokenToday } from "./spoken";
 
 const LANGUAGES = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
 const KINDS = { mistaken: "A mistake", unproven: "Sounds sure, proves nothing", understood: "Meant as a right answer" } as const;
@@ -40,12 +41,18 @@ const openedIn = (round: Round) => of(count(meantRight(round), "opens"), meantRi
 const REQUESTS = Object.values(EXAMINED).reduce((sum, { langs }) => sum + langs.length, 0);
 const failedIn = (round: Round) => REQUESTS - new Set(round.answers.map(({ question, lang }) => `${question} ${lang}`)).size;
 
+const aloud = spoken.filter((answer) => !isTrick(answer));
+const misheard = aloud.filter(({ outcome }) => outcome !== "opens");
+const aloudToday = spokenToday.filter((answer) => !isTrick(answer));
+const tricksAloud = spoken.filter(isTrick);
+
 /** The table in the README. */
 export const summary = table(["Check", "Result"], [
   ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened(({ prism }) => prism), wrong.length)}** opened it`],
   ["Right answers, in English, Hindi and Marathi", `${of(passed, mustPass.length)} opened it at once. The others are asked again, and none is told that it's wrong`],
   ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(slipped(laterTricks).length, laterTricks.length)}** after them`],
   ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once, as Yaani learned more everyday sentences. Most of the others are asked again. This is what we most want to improve`],
+  ["Answers said aloud by computer voices and heard by Saaras", `${of(count(aloud, "opens"), aloud.length)} right ones opened it at once, then **${of(count(aloudToday, "opens"), aloudToday.length)}** after we taught Yaani the misheard words. **${of(count(tricksAloud, "opens"), tricksAloud.length)}** mistakes and empty answers did`],
 ]);
 
 const byLanguage = table(["Language", "Should not open it", "Opened it anyway", "Should open it", "Opened it at once", "Asked again"], (Object.keys(LANGUAGES) as (keyof typeof LANGUAGES)[]).map((lang) => {
@@ -56,10 +63,11 @@ const byLanguage = table(["Language", "Should not open it", "Opened it anyway", 
   return [LANGUAGES[lang], number(bad.length), `**${at(bad)}**`, number(right.length), number(at(right)), number(right.length - at(right))];
 }));
 
-const roundTable = (round: Round) => table(["What the agent wrote", "Answers", "Button opened", "Asked again", "Told it's wrong"], (Object.keys(KINDS) as (keyof typeof KINDS)[]).map((kind) => {
-  const here = round.answers.filter((answer) => answer.kind === kind);
+const kindTable = (answers: readonly RoundAnswer[]) => table(["What the agent wrote", "Answers", "Button opened", "Asked again", "Told it's wrong"], (Object.keys(KINDS) as (keyof typeof KINDS)[]).map((kind) => {
+  const here = answers.filter((answer) => answer.kind === kind);
   return [KINDS[kind], ...[here.length, count(here, "opens"), count(here, "asks_again"), count(here, "says_wrong")].map(number)];
 }));
+const roundTable = (round: Round) => kindTable(round.answers);
 
 const laterRound = (round: Round): string => {
   const failed = failedIn(round);
@@ -122,6 +130,20 @@ ${later.map(laterRound).join("\n\n")}
 After each round we taught Yaani the ordinary sentences it had missed. Of the ${number(rounds.flatMap(meantRight).length)} answers that the agent meant as right, ${notRight.length} aren't: they stop before the answer, or call it something else. Yaani now opens the button for ${of(rounds.flatMap(meantRight).length - notRight.length - stillAsked.length, rounds.flatMap(meantRight).length - notRight.length)} of the rest. These answers taught it, so this isn't a fresh test.
 
 ${stillAsked.length === 0 ? "" : details(`The ${stillAsked.length} right answers it still asks about again`, quoted(stillAsked))}
+
+## Said aloud
+
+Yaani is made to be spoken to, so we tried that too. Computer voices said ${spoken.length} of the answers above. Saaras heard them and Yaani graded them with the same code as the live site. The voices are Sarvam's, but not the ones that ask Yaani's questions. We took the first answers of each kind for our three sample questions in each language. The right ones were answers that open the button when they are typed, so this shows only what the voice changes. [spoken.json](../tests/spoken.json) has every answer as it was said and as it was heard.
+
+${kindTable(spoken)}
+
+${misheard.length} right answers had a word heard wrongly. The amount was right each time, so Yaani asked again and never said that they were wrong:
+
+${table(["Said", "Heard"], misheard.map(({ text, heard }) => [`“${text}”`, `“${heard}”`]))}
+
+Yaani now understands both words. Of the same ${aloudToday.length} right answers, ${count(aloudToday, "opens")} open the button today.
+
+When Yaani hears a wrong amount, it first asks “Is that what you said?”. So a mistake in hearing doesn't count against anyone.
 
 ## Not measured yet
 

@@ -33,6 +33,8 @@ As of 26 December 2026. The short version is in the [README](../README.md).
 
 **Tested on the live site:** typed passes in all three languages, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
 
+**Tested with the same code, not on the live site:** 54 saved answers, said aloud by eight computer voices and heard by Saaras. All 36 right ones open the button today, and none of the 18 mistakes and empty answers does. [What was said and what was heard](EVIDENCE.md#said-aloud).
+
 ## Check a loan
 
 Open `/loan` or use **Is this a loan? Check its cost** in `/compare` to reuse the paper in the same tab. Type four figures, paste terms or add a photo or PDF. Hide personal details before uploading. Yaani may send files to Sarvam to read them.
