@@ -131,6 +131,14 @@ button:disabled { opacity: 0.55; cursor: default; }
 .button.second { background: none; color: var(--pen); }
 .button.second:hover { background: var(--desk); }
 .hero .actions { margin-top: 0; align-self: start; }
+/* On a phone the guess comes straight after the headline, so its buttons fit on the first screen. */
+@media (max-width: 899px) {
+  .hero { gap: 14px; }
+  .hero .intro { display: contents; }
+  .hero .lead { order: 1; margin-top: 18px; }
+  .hero .actions { order: 2; margin-top: 10px; }
+  .opening .clause { line-height: 1.6; }
+}
 /* Guess first, then see the line. The stage keeps room for the character, and for the note it writes. */
 .opening { align-self: start; min-width: 0; }
 .clause { font-size: 17px; line-height: 1.75; color: var(--soft); }
