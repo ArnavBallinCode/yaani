@@ -1,3 +1,4 @@
+.benchmarks .nav .ask-tab { position: absolute; }
 .benchmarks blockquote { margin-top: 6px; font-size: 21px; line-height: 1.55; }
 .benchmarks .challenge { display: grid; gap: 12px; }
 .benchmarks .challenge label { padding: 0; font-size: 21px; line-height: 1.28; }

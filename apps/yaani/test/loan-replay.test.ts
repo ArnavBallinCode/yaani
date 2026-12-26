@@ -1,19 +1,22 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { createSarvam } from "@/lib/sarvam";
+import { createSarvam, type Sarvam } from "@/lib/sarvam";
 import { agree, answer, readReceipt, receiptIdFor, start } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
 import { verify } from "@/lib/tokens";
 import clarifications from "../../../tests/audio-audit/clarifications.json";
+import current from "../app/benchmarks/current.json";
 
-type Prompt = { id: string; text: string; kind: string; lang: string; question: string };
+type Prompt = { id: string; text: string; kind: string; lang: "en" | "hi" | "mr"; question: string };
 type Decision = { id: string; verdict: string };
 const rows = <T>(name: string): T[] => JSON.parse(readFileSync(new URL("../../../tests/audio-audit/" + name + ".json", import.meta.url), "utf8"));
-const sarvam = { ...createSarvam({ fetch: async () => { throw new Error("Offline replay"); } }), judge: async () => ({}) };
+const offline = { ...createSarvam({ fetch: async () => { throw new Error("Offline replay"); } }), judge: async () => ({}) };
+const heldBack = rows<Prompt>("unseen");
+const cases = [...rows<Prompt>("inputs"), ...rows<Prompt>("additional"), ...heldBack];
 
 // One independently stored session per synthetic reply. Score only the target
 // turn. The other answers set up the question or exercise receipt verification.
-async function replay(c: Prompt) {
+async function replay(c: Prompt, sarvam: Sarvam = offline) {
   const deps = { db: memoryStore(), sarvam, now: Date.now };
   let v = await start(deps, { lang: c.lang, sitekey: "demo_loan", docId: "udaan-loan-v1", parent: "https://udaan-sample-finance.netlify.app" });
   const say = async (text: string) => { v = await answer(deps, v.id, { turn: v.turn, text }); };
@@ -50,7 +53,6 @@ async function replay(c: Prompt) {
 }
 
 test("loan decisions change only for reviewed clarifications, through receipt and one-time confirmation", async () => {
-  const cases = ["inputs", "additional", "unseen"].flatMap(name => rows<Prompt>(name));
   const expected = new Map(rows<Decision>("typed-replay").map(r => [r.id, r.verdict]));
   expect(new Set(cases.map(c => c.id)).size).toBe(323);
   expect(expected.size).toBe(cases.length);
@@ -68,5 +70,54 @@ test("loan decisions change only for reviewed clarifications, through receipt an
     expect(expected.get(id), id).toBe("unclear");
     expected.set(id, "wrong");
   }
-  for (const c of cases) expect(await replay(c), c.id).toBe(expected.get(c.id));
+  const passed = new Set<string>();
+  for (const c of cases) {
+    const decision = await replay(c);
+    expect(decision, c.id).toBe(expected.get(c.id));
+    if (decision === "correct") passed.add(c.id);
+  }
+  function counts(sample: Prompt[]) {
+    const positive = sample.filter(c => c.kind === "correct");
+    const others = sample.filter(c => c.kind !== "correct");
+    return {
+      positive: positive.length, passed: positive.filter(c => passed.has(c.id)).length,
+      negative: others.length, unsafe: others.filter(c => passed.has(c.id)).length,
+    };
+  }
+  expect(counts(cases)).toEqual(current.combined);
+  expect(current.retest).toMatchObject(counts(heldBack));
 }, 30_000);
+
+// Give Prism the most favourable labels where the service consults it.
+// A guessed number or a withdrawal must still fail the code checks.
+const qualifiers = {
+  en: ["maybe", "I guess", "I have no idea", "I am not sure", "unless the charge is waived", "no, wait", "actually 9000"],
+  hi: ["शायद", "पता नहीं", "पक्का नहीं", "मुझे नहीं पता", "नहीं", "या 9000"],
+  mr: ["बहुतेक", "नक्की नाही", "माहित नाही", "अंदाजे असेल", "नाही", "किंवा ९०००"],
+};
+
+function negatives(c: Prompt): string[] {
+  if (c.kind !== "correct") return [c.text];
+  return qualifiers[c.lang].flatMap(phrase => {
+    const after = [`${c.text} ${phrase}`, `${c.text}, ${phrase}`];
+    // "No" at the beginning can correctly answer whether the loan covers the bill.
+    if (phrase === "नहीं" || phrase === "नाही") return after;
+    return [`${phrase}, ${c.text}`, ...after];
+  });
+}
+
+test("a favourable model label cannot turn a guess, correction or wrong figure into a pass", async () => {
+  let tried = 0;
+  const favourable = { ...offline, judge: async () => ({ reason_match: 1, no: 1 }) };
+  for (const c of cases) {
+    for (const text of negatives(c)) {
+      const result = await replay({ ...c, kind: "unproven", text }, favourable);
+      expect(result, c.id).not.toBe("correct");
+      tried++;
+    }
+  }
+  const rechecked = cases.filter(c => c.kind !== "correct").length;
+  expect({ rechecked, variations: tried - rechecked }).toEqual({
+    rechecked: current.rechecked, variations: current.variations,
+  });
+}, 120_000);

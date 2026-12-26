@@ -1,6 +1,26 @@
 # How Yaani handles unfamiliar loan answers
 
-## After the wording changes
+## What changed after the held-back test
+
+In the [first run](#first-wording-revision), four good answers about paying the course fee and twelve about late charges prompted a repeat. The [same 76 replies](../tests/audio-audit/unseen.json) are now development cases. We kept the original results and listed the [16 decisions that must change](../tests/audio-audit/clarifications.json) separately.
+
+| Typed sessions | Correct replies accepted | Other replies accepted |
+|---|---|---|
+| First time seeing these replies | 25/41 | 0/35 |
+| After revising the rules | 41/41 | 0/35 |
+| All three sets after revision, counted once | 142/146 | 0/177 |
+
+The revised rules distinguish the full course price from the borrower's own contribution and an instalment from a penalty. A borrower who says ₹500 per missed payment and ₹990 for two now gets a clarification. Showing the calculation requires an exact total.
+
+The [session test](../apps/yaani/test/loan-replay.test.ts) verifies every decision against the published counts. The other four intended-correct replies still need clarification. Three are phrased as questions and one uses an ambiguous multiplication shortcut. The typed replay uses no model labels. The speech results below belong to separate earlier runs.
+
+### Extra checks on the same examples
+
+- We reused 177 negative cases and added uncertainty, corrections or conditions to the 146 intended-correct replies in their original language. This made 2,670 more cases. All 2,847 stayed locked, even when a test double returned maximum scores for `no` and `reason_match` wherever the session asked for a model judgement. These transformations share wording and are not independent observations.
+- The [arithmetic test](../packages/core/src/grade/per-miss.test.ts) builds nine fictional agreements with charges from ₹100 to ₹900. For each language and question, it varies the stated rate, count and total separately. All 54 consistent combinations passed. All 1,242 conflicting combinations stayed locked.
+- Run `npm test -- apps/yaani/test/loan-replay.test.ts packages/core/src/grade/per-miss.test.ts` from the root. Neither test calls a provider. Neither measures how people speak or what they learn.
+
+## First wording revision
 
 We were asking people to repeat answers even when they had explained the deduction correctly. The [revised grader](https://github.com/ArnavBallinCode/yaani/commit/167c5d901a36005bb39ca619930e457e5a79cc85) checks which amount the speaker means. It now asks for an exact shortfall if a borrower rounds the deposit. It also rejects a correct fee paired with a conflicting deposit.
 
@@ -22,7 +42,7 @@ The revised run used live Saaras and a local application session for each answer
 
 Together the two revised batches accepted 61/70 correct recordings and 0/106 others. The original run on those files accepted 14/70 and 0/106. These are two development revisions on **familiar synthetic answers**, not a single release benchmark. A fresh human study is still needed.
 
-**Typed sessions.** Here is what happened through the application after the last fixes. Each row uses AI-written replies. We used the first two groups to improve the rules. The last group remained unseen until testing. No speech recognition or Prism labels were used in these offline sessions.
+**Typed sessions.** Here is what happened through the application at the first wording revision. Each row uses AI-written replies. We used the first two groups to improve the rules. The last group remained unseen until testing. No speech recognition or Prism labels were used in these offline sessions.
 
 | Input set | English | Hindi | Marathi | All correct accepted | Other answers accepted |
 |---|---|---|---|---|---|
