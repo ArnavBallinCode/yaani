@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { createPen, findWords } from "@/embed/pen.js";
+import { createPen, findWords, GLIDE } from "@/embed/pen.js";
 import { MOUTH_FPS, type PenPoint } from "@/lib/view";
 import type { Track } from "./use-voice";
 
 export type Mood = "idle" | "talking" | "listening" | "thinking" | "happy";
-/** The pen sets off early, so its tip lands on an amount as the voice says it. */
-const LEAD = 0.45;
+/** The pen sets off early, so its nose lands on an amount as the voice says it. */
+const LEAD = GLIDE / 1000;
 
 const loudness = ({ line }: Track, seconds: number) => Math.max(0, line.mouth.charCodeAt(Math.floor(seconds * MOUTH_FPS)) - 97 || 0) / 9;
 
