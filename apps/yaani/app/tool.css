@@ -22,6 +22,7 @@
 
 .results { display: grid; gap: 20px; justify-items: start; width: 100%; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.tools > a { display: inline-flex; align-items: center; min-height: 44px; }
 .promises { list-style: none; width: 100%; margin: 20px 0 0; padding: 0; }
 .promises li { display: grid; gap: 14px 56px; padding: 28px 0; border-top: 1px solid var(--line); }
 .promises li:first-child { border-top: 2px solid var(--ink); }
@@ -47,7 +48,6 @@
   .promises li { grid-template-columns: 5fr 7fr; }
 }
 @media (max-width: 480px) {
-  .tool .nav { gap: 8px; }
   /* The summary panel gives the languages a row of their own. Here they fit beside the name. */
   .tool .tongues { order: 0; flex: 0 1 auto; margin: 0; }
   .tool .tongues button { padding: 0 6px; font-size: 16px; }

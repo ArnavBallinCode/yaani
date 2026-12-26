@@ -35,7 +35,7 @@ export default function AgreementPage() {
   const schedule = clauses("udaan-loan-v1");
   return (
     <main className="contract">
-      <header><strong>udaan</strong> Sample Finance · Fictional demo</header>
+      <header><strong>udaan</strong> Sample Finance · Fictional demo <a href="/">Back to Yaani</a></header>
       <h1>Personal loan agreement</h1>
       <p>Review the agreement before you sign. No money will move.</p>
       <div className="paper">

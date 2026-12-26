@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Snippet, SummaryExample } from "./examples";
 import { formSnippet, verifySnippet } from "@/lib/snippets";
 import "./docs.css";
+import { Menu } from "../menu";
 
 export const metadata: Metadata = {
   title: "Developer docs | Yaani",
@@ -13,7 +14,8 @@ export default function Docs() {
     <div className="site devdocs">
       <header className="nav">
         <a className="wordmark" href="/"><mark>yaani</mark></a>
-        <nav><a href="#summary">Summary</a><a href="#check">Form check</a><a href="/portal">Portal</a></nav>
+        <nav><a href="#summary">Summary</a><a href="#check">Form check</a></nav>
+        <Menu lang="en" />
       </header>
       <main>
         <h1>Add Yaani to your site</h1>

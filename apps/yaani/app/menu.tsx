@@ -1,0 +1,42 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
+import type { SummaryLang } from "@/lib/summary-view";
+
+/** The one menu, the same on every page. It opens without JavaScript; this only adds the ways to close it. */
+export function Menu({ lang }: { lang: SummaryLang }) {
+  const box = useRef<HTMLDetailsElement>(null);
+  const here = usePathname();
+  const t = menuText[lang];
+
+  useEffect(() => {
+    const close = () => { if (box.current) box.current.open = false; };
+    const onPress = (event: PointerEvent) => { if (!box.current?.contains(event.target as Node)) close(); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !box.current?.open) return;
+      close();
+      box.current.querySelector("summary")?.focus();
+    };
+    document.addEventListener("pointerdown", onPress);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPress);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const link = (href: string, name: string) => <li key={href}><a href={href} aria-current={href === here ? "page" : undefined}>{name}</a></li>;
+  const tools = (names: readonly ToolName[]) => names.map((name) => link(`/${name}`, t.tools[name][0]));
+  return (
+    <details className="menu" ref={box} lang={lang}>
+      <summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg><span>{t.menu}</span></summary>
+      <nav aria-label={t.menu}>
+        <div><strong>{t.before}</strong><ul>{tools(BEFORE)}</ul></div>
+        <div><strong>{t.after}</strong><ul>{tools(AFTER)}</ul></div>
+        <div><strong>{t.sites}</strong><ul>{link("/portal", t.portal)}{link("/docs", t.docs)}</ul></div>
+      </nav>
+    </details>
+  );
+}

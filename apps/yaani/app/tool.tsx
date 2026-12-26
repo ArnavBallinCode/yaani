@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LANG_NAMES, SUMMARY_LANGS, type SummaryLang, type SummaryLine } from "@/lib/summary-view";
+import { Menu } from "./menu";
 import { usePlayer } from "./widget/use-voice";
 
 const JSON_TYPE = { "content-type": "application/json" };
@@ -13,6 +14,7 @@ export function ToolHeader({ lang, label, disabled, onChoose }: { lang: SummaryL
       <div className="tongues" role="group" aria-label={label}>
         {SUMMARY_LANGS.map((code) => <button key={code} lang={code} aria-pressed={code === lang} disabled={disabled} onClick={() => { if (code !== lang) onChoose(code); }}>{LANG_NAMES[code]}</button>)}
       </div>
+      <Menu lang={lang} />
     </header>
   );
 }

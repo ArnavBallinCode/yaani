@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { homeText } from "@/lib/home-text";
+import { menuText } from "@/lib/menu-text";
 import { portalText } from "@/lib/portal-text";
 import { langOf } from "@/lib/site-lang";
 import { welcomeText } from "@/lib/welcome-text";
@@ -19,18 +20,20 @@ test("a saved language is used, and anything else means nobody has picked", () =
   for (const saved of [undefined, "", "ta", "<script>"]) expect(langOf(saved)).toEqual({ lang: "en", isChosen: false });
 });
 
-test.each([["home", homeText], ["portal", portalText], ["welcome", welcomeText]] as const)("the %s text is complete in every language", (_, text) => {
+test.each([["home", homeText], ["menu", menuText], ["portal", portalText], ["welcome", welcomeText]] as const)("the %s text is complete in every language", (_, text) => {
   const english = linesOf(text.en);
   for (const lang of ["hi", "mr"] as const) {
     const lines = linesOf(text[lang]);
     expect(lines.map(([path]) => path)).toEqual(english.map(([path]) => path));
-    for (const [path, line] of lines) if (path !== ".nav.docs") expect(line, `${lang}${path}`).toMatch(/[\u0900-\u097F]/);
+    for (const [path, line] of lines) expect(line, `${lang}${path}`).toMatch(/[\u0900-\u097F]/);
   }
 });
 
 test("a translation never changes a figure", () => {
-  const english = linesOf(homeText.en);
-  for (const lang of ["hi", "mr"] as const) linesOf(homeText[lang]).forEach(([path, line], i) => expect(figures(line), `${lang}${path}`).toEqual(figures(english[i]![1])));
+  for (const text of [homeText, menuText]) {
+    const english = linesOf(text.en);
+    for (const lang of ["hi", "mr"] as const) linesOf(text[lang]).forEach(([path, line], i) => expect(figures(line), `${lang}${path}`).toEqual(figures(english[i]![1])));
+  }
 });
 
 test("the welcome promises understanding, never safety", () => {
