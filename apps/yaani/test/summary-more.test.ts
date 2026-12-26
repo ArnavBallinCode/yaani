@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { createSarvam, SarvamError, translatorsFor, type Sarvam } from "@/lib/sarvam";
 import type { Deps } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
@@ -65,6 +65,29 @@ describe("a summary in one of the languages made on request", () => {
     expect((await deps.db.get("spend/2026-12-27/summaries"))?.value).toBe(9);
     await speakLine(deps, { lang: "ta", ...lines[0] });
     expect(spoken).toHaveLength(1);
+  });
+
+  test.each(["title", "text", "both attempts"])("a Tamil fee cannot turn into interest in the %s", async fault => {
+    const { deps } = setup({ same: 1 });
+    const closing = { title: "Early closure charge", text: "If you repay early, they charge 4% of the remaining principal." };
+    const verified = { title: "முன்கூட்டியே முடிக்கும் கட்டணம்", text: "முன்கூட்டியே செலுத்தினால் மீதமுள்ள அசலில் 4% கட்டணம் செலுத்த வேண்டும்." };
+    const checked = vi.spyOn(deps.sarvam, "score");
+    deps.sarvam.translate = async (source, _lang, model) => {
+      const key = source === closing.title ? "title" : "text";
+      if (fault === "both attempts" || (model === "sarvam-translate:v1" && key === fault))
+        return verified[key].replace("கட்டணம்", "வட்டி");
+      return verified[key];
+    };
+    const result = await translateMore(deps, { lang: "ta", lines: english(closing) });
+    if (fault === "both attempts") {
+      expect(result).toEqual({ lines: [null], models: [null] });
+      expect(checked).toHaveBeenCalledTimes(0);
+    } else {
+      expect(result.models).toEqual(["mayura:v1"]);
+      expect(result.lines[0]).toMatchObject(verified);
+      expect(checked).toHaveBeenCalledTimes(1);
+      await speakLine(deps, { lang: "ta", ...result.lines[0] });
+    }
   });
 
   test("both retry directions respect the original slots in a mixed batch", async () => {
