@@ -93,8 +93,19 @@ describe("summary of a page", () => {
     expect(points.map(({ quote }) => quote)).toEqual([RENEW]);
   });
 
+  test("Prism can reject a misleading heading even if the sentence itself is fine", async () => {
+    const { read, deps } = setup({ finds: [[{ ...fee, title: "Leave for free" }, renew]] });
+    const score = deps.sarvam.score;
+    deps.sarvam.score = async (state, questions) => state.heading === "Leave for free"
+      ? { supported: 0.1, harmful: 0.9 } as never
+      : score(state, questions);
+    expect((await read()).points.map(p => p.quote)).toEqual([RENEW]);
+  });
+
   test.each([
     ["changes a number", { title: "छोड़ने की फ़ीस", text: "छोड़ने पर आपको 9,999 रुपये देने होंगे।" }],
+    ["moves the fee into the heading", { title: "छोड़ने की फ़ीस 999", text: "12 महीने से पहले छोड़ने पर आपको रुपये देने होंगे।" }],
+    ["omits the deadline", { title: "छोड़ने की फ़ीस", text: "छोड़ने पर आपको 999 रुपये देने होंगे।" }],
     ["was left in English", { title: fee.title, text: fee.text }],
     ["is missing", null],
   ])("a translation that %s is not shown, and English still is", async (_, line) => {
