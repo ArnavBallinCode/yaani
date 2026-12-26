@@ -52,10 +52,10 @@ export const opening = readOpening(publicDocs["udaan-loan-v1"].terms);
 
 export const roundAt = (round: number): Round => opening.rounds[round % opening.rounds.length]!;
 
-export function choicesFor(round: number): readonly { choice: Choice; label: string }[] {
+export function choicesFor(round: number, yes = "Yes, I understood"): readonly { choice: Choice; label: string }[] {
   const { borrowed, received } = roundAt(round);
   const amounts = [{ choice: "borrowed" as const, label: borrowed }, { choice: "received" as const, label: received }];
-  return [...(round % 2 ? amounts.toReversed() : amounts), { choice: "yes", label: "Yes, I understood" }];
+  return [...(round % 2 ? amounts.toReversed() : amounts), { choice: "yes", label: yes }];
 }
 
 /** "yes" is also what pressing the locked button says. Only the right amount opens it. */
