@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { measure, orderFor, sheet, studyFile, topics, type Order, type Score } from "@/lib/impact";
+import { measure, orderFor, sheet, STUDY_ID, studyFile, topics, type Order, type Score } from "@/lib/impact";
 import { money } from "@/lib/loan-text";
 import { savedLang } from "@/lib/saved-lang";
 import { LANG_NAMES, SUMMARY_LANGS, type SummaryLang } from "@/lib/summary-view";
@@ -66,7 +66,11 @@ export default function Impact() {
     const lesson = {
       credit: tr("Subtract the fee first.", "पहले फ़ीस घटाएँ।", "आधी फी वजा करा."),
       late: tr("Count the charge twice.", "शुल्क दो बार जोड़ें।", "शुल्क दोनदा मोजा."),
-      cheaper: tr("Compare all the payments together. A smaller monthly bill can last longer.", "सभी किस्तों का जोड़ देखें। छोटी किस्त ज़्यादा महीने चल सकती है।", "सगळ्या हप्त्यांची बेरीज पाहा. लहान हप्ता जास्त महिने भरावा लागू शकतो."),
+      cheaper: tr(
+        "For each offer, multiply the monthly payment by the number of months. Compare the two totals.",
+        "हर प्रस्ताव में मासिक किस्त की रकम को महीनों की संख्या से गुणा करें। फिर दोनों के कुल भुगतान की तुलना करें।",
+        "प्रत्येक ऑफरसाठी मासिक हप्त्याची रक्कम आणि महिन्यांची संख्या यांचा गुणाकार करा. मग दोन्ही एकूण रकमांची तुलना करा.",
+      ),
     };
     return (
       <form className="stage" key={step.phase} onSubmit={submit} autoComplete="off">
@@ -132,7 +136,7 @@ export default function Impact() {
             </dl>
             <p>{tr("These are your scores on two different examples. They don’t measure money saved.", "ये दो अलग उदाहरणों पर आपके अंक हैं। इनसे पैसों की बचत नहीं मापी गई।", "हे दोन वेगळ्या उदाहरणांवरचे तुमचे गुण आहेत. यातून पैशांची बचत मोजलेली नाही.")}</p>
             <p className="fine">{tr("The file includes the language, order, outcome of each question, scores, time and help received.", "फ़ाइल में भाषा, क्रम, हर सवाल का नतीजा, अंक, समय और मदद की जानकारी है।", "फाइलमध्ये भाषा, क्रम, प्रत्येक प्रश्नाचा निकाल, गुण, वेळ आणि घेतलेली मदत आहे.")}</p>
-            <a download="yaani-study.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(studyFile(lang, step.order, step.before, step.after))}`}>
+            <a download={`${STUDY_ID}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(studyFile(lang, step.order, step.before, step.after))}`}>
               {tr("Download my score summary", "अपने अंकों का सारांश डाउनलोड करें", "गुणांचा सारांश डाउनलोड करा")}
             </a>
             <h2>{tr("How the second pair works", "दूसरे दौर का हिसाब", "दुसऱ्या फेरीचा हिशेब")}</h2>
