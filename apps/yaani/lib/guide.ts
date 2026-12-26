@@ -10,6 +10,8 @@ interface GuideText {
 
 /** Every language keeps the same times, so one set of taps fits all three. */
 const STARTS = [0.3, 4.77, 9.96, 18.51, 22.9, 31.37, 36.64];
+/** The second loan starts at the same caption in all three versions. */
+export const GUIDE_EXAMPLE_AT = STARTS[4]!;
 export const GUIDE_LENGTH = 39.8;
 
 export const guideText: Record<SummaryLang, GuideText> = {
