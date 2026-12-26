@@ -57,7 +57,7 @@ On 25 December the production build passed typechecking and 1,128 automated test
 
 A first run on ten public pages returned 39 points. Of those, 38 quotes matched literally. The matcher normalises whitespace. A separate repeat using whitespace normalisation matched all 32 quotes returned across eight successful pages. Other requests encountered provider rate limits. This checks source matching only. Human evaluation of the explanations is outstanding.
 
-A [fresh three-language evaluation](LOAN-AUDIO.md) used 176 AI-written replies and eight synthetic voices. On clean speech, Yaani accepted none of 106 unproven or wrong answers. It accepted 14 of 70 correct answers immediately and asked again for the other 56. A separate scripted test of the request for just the amount accepted all 24 correct amounts and held all 24 wrong ones for confirmation. Two Hindi controls incorrectly counted silence or noise as a wrong answer. We have no human recovery rate yet.
+On [153 matching synthetic recordings](LOAN-AUDIO.md), Yaani accepted 55 of 62 correct replies after the wording changes, up from 14 on the same clips. Neither run accepted any of 91 wrong, uncertain or acknowledgement replies. On unseen typed replies it accepted 25 of 41 correct answers and none of 35 others. Those are AI-written examples. We still need uncoached speakers on real phones.
 
 The loan journey passed at 360 pixels wide in Chrome and WebKit. The unpacked extension panel was tested with simulated responses. Real phone microphones, real speakers and fluent review of the Hindi and Marathi copy remain outstanding. Yaani provides evidence of understanding and does not certify legal compliance.
 

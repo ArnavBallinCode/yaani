@@ -143,3 +143,47 @@ test("the new grammar understands explanations but leaves unresolved questions a
   expect(unsafe).toEqual([]);
   expect(unclear.sort()).toEqual(["en07", "en28", "hi01", "hi47"]);
 }, 30_000);
+
+test("the replay report compares the same recordings and keeps new examples separate", async () => {
+  type Decision = { id: string; verdict: string };
+  type Replay = Decision & { fileHash: string; result: string; batch: "retest" | "live" };
+  const additional: Input[] = JSON.parse(file("additional"));
+  const unseen: Input[] = JSON.parse(file("unseen"));
+  const typed: Decision[] = JSON.parse(file("typed-replay"));
+  const original = new Map(channel("clean").map(r => [r.id, r]));
+  const clips: Replay[] = JSON.parse(file("voice-replay"));
+  expect(new Set(clips.map(r => r.id)).size).toBe(clips.length);
+  for (const r of clips) {
+    expect(r.fileHash).toBe(original.get(r.id)!.fileHash);
+    expect(r.result).toBe(r.verdict === "correct" ? "verified" : "locked");
+  }
+  function score(name: string, cases: Input[], decisions: Decision[]) {
+    const answers = new Map(decisions.map(r => [r.id, r.verdict]));
+    const passed = cases.filter(c => answers.get(c.id) === "correct");
+    const positive = cases.filter(c => c.kind === "correct").length;
+    const unsafe = passed.filter(c => c.kind !== "correct").length;
+    expect(cases.every(c => answers.has(c.id))).toBe(true);
+    return { name, negative: cases.length - positive, unsafe, positive, passed: passed.length - unsafe };
+  }
+  const voice = (["retest", "live"] as const).flatMap(batch => {
+    const after = clips.filter(r => r.batch === batch);
+    if (!after.length) return [];
+    const before = after.map(({ id }) => ({ id, verdict: original.get(id)!.verdict! }));
+    const cases = after.map(r => all.get(r.id)!);
+    return [
+      score(batch === "retest" ? "Original audio" : "Remaining audio", cases, before),
+      score(batch === "retest" ? "Replayed locally" : "Replayed on site", cases, after),
+    ];
+  });
+  const report = {
+    typed: [
+      score("Original replies", inputs, typed),
+      score("Additional replies", additional, typed),
+      score("Unseen replies", unseen, typed),
+    ],
+    diagnostic: score("First diagnostic", additional, JSON.parse(file("first-diagnostic"))),
+    voice,
+  };
+  expect([...report.typed, ...voice].every(row => row.unsafe === 0)).toBe(true);
+  await expect(JSON.stringify(report, null, 2) + "\n").toMatchFileSnapshot("../apps/yaani/app/benchmarks/replay.json");
+});

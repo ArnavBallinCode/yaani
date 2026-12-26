@@ -1,5 +1,35 @@
 # How Yaani handles unfamiliar loan answers
 
+## After the wording changes
+
+We were asking people to repeat answers even when they had explained the deduction correctly. The [revised grader](https://github.com/ArnavBallinCode/yaani/commit/167c5d901a36005bb39ca619930e457e5a79cc85) checks which amount the speaker means. It now asks for an exact shortfall if a borrower rounds the deposit. It also rejects a correct fee paired with a conflicting deposit.
+
+**Spoken replay.** We reran the first 153 of 176 original clean WAVs before the primary account ran out of credit. These files include English, Hindi and Marathi. We matched each by SHA-256 before comparing it. The rows below use the same answers in the same voices.
+
+| Test on those 153 clips | Correct answers accepted | Other answers accepted |
+|---|---|---|
+| Original test | 14/62 | 0/91 |
+| First revised grader | 55/62 | 0/91 |
+
+The revised run used live Saaras and a local application session for each answer. One Prism request failed and the code handled that turn. All 55 successes produced a two-point receipt and a single-use token. Each token verified once and failed on reuse. All 98 holds refused agreement. We used scripted answers for the other steps. This replay ran during development, before the final exact-amount and conflicting-claim checks. It measures familiar wording. We have no repeat result for noisy speech or uncoached human speakers.
+
+**Typed sessions.** Here is what happened through the application after the last fixes. Each row uses AI-written replies. We used the first two groups to improve the rules. The last group remained unseen until testing. No speech recognition or Prism labels were used in these offline sessions.
+
+| Input set | English | Hindi | Marathi | All correct accepted | Other answers accepted |
+|---|---|---|---|---|---|
+| [Original](../tests/audio-audit/inputs.json) | 21/23 | 21/23 | 24/24 | 66/70 | 0/106 |
+| [Additional](../tests/audio-audit/additional.json) | 11/11 | 12/12 | 12/12 | 35/35 | 0/36 |
+| [Unseen](../tests/audio-audit/unseen.json) | 8/13 | 7/13 | 10/15 | 25/41 | 0/35 |
+
+- The [first raw parser diagnostic](../tests/audio-audit/first-diagnostic.json) on the additional cases accepted 17/35 intended-correct answers and 1/36 others. That one was a rounded ₹76,000 deposit for ₹76,400, within the old tolerance. In the session replay it triggers a question about the shortfall. The raw parser and the session check different things.
+- The unseen set had 16 requests to clarify. Four concerned the deposit or funding the gap. Twelve involved late charges. Yaani often struggled to separate normal instalments from a penalty explained in the same sentence. It accepted 10/14 correct deposit answers, 9/14 two-miss answers and 6/13 three-miss answers.
+- The two new writers supplied 72 and 81 candidates. We removed one and five exact matches respectively after the normalisation described below, also checking against prior sets. The writers supplied the intended labels. Independent human review is pending. The first unseen run and the replay after the conflicting-claim fixes gave identical decisions.
+- The [session test](../apps/yaani/test/loan-replay.test.ts) starts with the guess and explanation, sets up the right check and scores one answer. It uses a deliberate wrong answer to reach the retry. It checks the lock before the answer and after each hold, and finishes each success through receipt, verification and refusal of token reuse.
+
+[Spoken decisions and file hashes](../tests/audio-audit/voice-replay.json) · [Typed decisions](../tests/audio-audit/typed-replay.json). Run `npm test -- tests/audio-audit.test.ts apps/yaani/test/loan-replay.test.ts` to check the saved comparisons and replay all 323 typed sessions locally. This never contacts Sarvam.
+
+## Original test before the changes
+
 On 27 December 2026 we tested the [loan check at f6ff059](https://github.com/ArnavBallinCode/yaani/tree/f6ff059c280b5f1e4ebcd0d96269d19c659bcfca) in English, Hindi and Marathi. The grader stayed fixed throughout.
 
 **The main problem was wording.** On clean synthetic speech Yaani accepted 14 of 70 intended-correct answers immediately. It asked again on 56 and marked none wrong. It accepted none of the 106 wrong, uncertain or acknowledgement replies. Of the 56 misses, 55 were also misses in typing.

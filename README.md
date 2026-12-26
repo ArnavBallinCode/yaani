@@ -193,7 +193,7 @@ Every company in these pictures is made up.
 
 Code writes this table, and a test fails when it stops being true. [See every failure, and what we haven't measured yet](docs/EVIDENCE.md).
 
-**How well does it handle new wording?** In a [separate loan test with eight synthetic voices](docs/LOAN-AUDIO.md), we kept replies even when they failed in typing. Yaani accepted 14 of 70 correct spoken answers immediately and asked again for 56. It accepted none of 106 wrong, uncertain or acknowledgement replies. In a separate scripted follow-up asking for just the amount, 24 of 24 correct amounts passed. Real speakers still need to try this.
+**How well does it handle new wording?** On [153 matching synthetic recordings](docs/LOAN-AUDIO.md), Yaani accepted 55 of 62 correct replies after the wording changes, up from 14 on the same clips. Neither run accepted any of 91 wrong, uncertain or acknowledgement replies. On unseen typed replies it accepted 25 of 41 correct answers and none of 35 others. Those are AI-written examples. We still need uncoached speakers on real phones.
 
 **Everything else**
 
