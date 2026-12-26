@@ -1,7 +1,5 @@
-import { publicDocs } from "@yaani/core";
 import { LiveWidget } from "./live-widget";
-
-const FEE_LINE = "A processing fee of Rs. 3,600, which is not refundable, will be deducted from the sanctioned amount before payment.";
+import { OpeningGuess } from "./opening";
 
 const SNIPPET = `<script src="https://yaani.angarkar.tech/v1.js" async defer></script>
 
@@ -13,7 +11,6 @@ const SNIPPET = `<script src="https://yaani.angarkar.tech/v1.js" async defer></s
 const SUMMARY_SNIPPET = `<script src="https://yaani.angarkar.tech/summary.js" async></script>`;
 
 export default function Home() {
-  const [before, after] = publicDocs["udaan-loan-v1"].terms.replace(/^\d\. /gm, "").replaceAll("\n", " ").split(FEE_LINE);
   return (
     <>
       <div className="site">
@@ -22,15 +19,12 @@ export default function Home() {
           <nav><a href="#try">Try it</a><a href="/compare">Compare</a><a href="/loan">Loan cost</a><a href="#any">Any page</a><a href="#add">Embed</a><a href="/docs">Docs</a><a href="/portal">Portal</a></nav>
         </header>
         <section className="hero">
-          <div>
+          <div className="intro">
             <h1>Know what you&apos;re agreeing to, before you agree.</h1>
             <p className="lead">Yaani explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it checks you really understood. Only then does the Agree button work.</p>
-            <div className="actions"><a className="button" href="/demo/loan">Try it on a loan</a><a className="button second" href="#film">Watch the film (1:22)</a><a className="button second" href="/demo/gym">Try it on a gym</a><a className="button second" href="/demo/agreement">Review a long agreement</a></div>
           </div>
-          <div className="clause">
-            <p aria-label="Part of a sample loan agreement">{before}<mark>{FEE_LINE}</mark>{after!.split("Repayment.")[0]}</p>
-            <p className="means"><span><b lang="hi">यानी</b>, what reaches your bank is</span><strong>₹76,400</strong><span>not the ₹80,000 on the poster.</span></p>
-          </div>
+          <OpeningGuess />
+          <div className="actions"><a className="button" href="/demo/loan">Try the full check</a><a className="button second" href="#film">Watch the film (1:22)</a></div>
         </section>
       </div>
 
@@ -82,7 +76,7 @@ export default function Home() {
       <section className="site block any" id="any">
         <div>
           <h2>Too long to read? Hear what matters.</h2>
-          <p className="sub">Yaani reads the page you&apos;re on and tells you up to five things that could cost you money or make it hard to leave, in English, Hindi or Marathi. It marks the exact line for each one. Select any part to have just that explained.</p>
+          <p className="sub">Yaani reads the page you&apos;re on and tells you up to five things that could cost you money or make it hard to leave, in English or any of 13 Indian languages. It marks the exact line for each one. Select any part to have just that explained.</p>
           <div className="actions"><a className="button" href="/read">Paste your own terms</a><a className="button second" href="/lens">Scan and ask</a><a className="button second" href="/sample">Try it on sample terms</a></div>
         </div>
         <div className="ways">
@@ -107,6 +101,7 @@ export default function Home() {
         <ul className="pages">
           <li><a href="/demo/loan"><strong>Udaan Sample Finance</strong>A ₹80,000 loan with a fee that&apos;s cut first</a></li>
           <li><a href="/demo/gym"><strong>Dumroo Sample Fitness</strong>A gym plan that costs money to leave</a></li>
+          <li><a href="/demo/agreement"><strong>Udaan&apos;s full agreement</strong>The same loan inside a longer contract to read and sign</a></li>
         </ul>
       </section>
 
