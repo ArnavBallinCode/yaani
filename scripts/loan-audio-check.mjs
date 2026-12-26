@@ -125,9 +125,9 @@ async function trial({ id, lang, question, text, after }, condition) {
     stepIndex: doc.fixture.steps.findIndex(s => s.id === step), version: retry ? "retry" : "first",
     counts: retry ? { [step]: { misses: 1, soft: 0, offerHelp: false, status: "open" } } : {} };
   if (after) {
-    // A post-hoc diagnostic. Recreate a real request for just the amount before playing the short answer.
-    const seed = designed.find(c => c.id === after && c.lang === lang && c.question === question);
-    session = await respond(doc, session, { type: "said", spoken: false, english: null, original: seed.text }, sarvam, true, 1);
+    // The original long replies may now pass. Trigger the prompt with conflicting amounts instead.
+    const original = "3600 1000 1500";
+    session = await respond(doc, session, { type: "said", spoken: false, english: null, original }, sarvam, true, 1);
     assert.equal(session.shown.verdict, "unclear");
     assert(session.shown.feedback.includes("just_amount") && !session.amountsOnly);
   }

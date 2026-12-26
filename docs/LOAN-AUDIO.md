@@ -83,4 +83,4 @@ node scripts/loan-audio-check.mjs --spend "$out/main" --recover-busy
 node scripts/loan-audio-check.mjs --spend "$out/short" --amounts
 ```
 
-A fresh run may produce different speech or judgements. Keep its results separate from the historical files.
+On newer revisions the original replies may already pass. The current follow-up runner therefore starts with three conflicting amounts to elicit the same clarification. For the original setup use [the historical runner](https://github.com/ArnavBallinCode/yaani/blob/f4c253eb7811ef6fb40858ae5c3e954c19eba950/scripts/loan-audio-check.mjs) at that revision. A fresh run may produce different speech or judgements. Keep its results separate from the historical files.

@@ -110,7 +110,7 @@ pay: pays paying
 घर: ghar
 अलग: alag
 हिसाब: hisaab hisab
-पर: pe par
+पर: pe par पे
 लिए: liye लिये
 लोग: log
 हर: har
@@ -186,7 +186,7 @@ const FILLERS =
   "जी अरे अच्छा बस सिर्फ केवल ही करीब लगभग देखिए देखो ji arre achha acha accha bas sirf keval kareeb karib lagbhag dekhiye dekho";
 const FILLERS_IN_HINDI = "hi are";
 /** People. "Sir, 1,000" speaks to them, but "brother pays 1,000" is about them, so ./text decides. */
-const PEOPLE = "sir madam maam brother bhai bhaiya yaar सर मैडम भाई भैया यार";
+const PEOPLE = "sir madam maam brother bhai bhaiya yaar सर मैडम भाई भई भैया यार";
 /** Removed only as a whole. */
 
 function lookup(rows: string): Map<string, string> {

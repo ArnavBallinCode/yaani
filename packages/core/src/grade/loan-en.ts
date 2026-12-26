@@ -1,0 +1,60 @@
+import type { Row } from "./statements";
+
+// These patterns use the canonical spellings in words.ts. Each # keeps its role
+// through to judge.ts, even when the next clause refers to it as "that much".
+const WILL = "(?:(?:will|would) )?";
+const NEED_TO = `(?:i|we) ${WILL}(?:need to|have to|must)`;
+const LENDER = `(?:they|bank|lender|company) ${WILL}`;
+const FEE = "(?:that |their )?(?:processing )?(?:fee|charge)";
+const EARLY = "(?:upfront|up front|straight away|right away|immediately|first|off top)";
+// clean() expands both "its" and "it's" to "it is".
+const DEDUCT = `${LENDER}(?:cut|take(?: out)?) (?:it is )?${FEE}`;
+const AFTER = `(?:after|once) (?:${DEDUCT}|${FEE} (?:come out|is cut|is taken out))`;
+const ACCOUNT = "(?:in|into) (?:my |our )?(?:bank )?account";
+
+export const fee: Row[] = [
+  ["cut", [
+    `${FEE} ${WILL}(?:take|cut|eats? up) #(?: ${EARLY})?`,
+    `${LENDER}(?:take|cut) # ${EARLY}`,
+  ]],
+  ["reason", [
+    `${LENDER}charge(?: me| us)? ${FEE} ${EARLY}`,
+    `${DEDUCT}(?: ${EARLY})?(?: and (?:i|we) (?:do|will|would) not get it back)?`,
+    AFTER,
+  ]],
+  ["arrives", [
+    `# ${WILL}(?:lands?|ends? up|go|(?:get|be|is) (?:deposited|credited)) ${ACCOUNT}`,
+    `${LENDER}(?:deposit|credit|transfer) # ${ACCOUNT}`,
+    `(?:it|that|this|loan|${FEE}) ${WILL}leave (?:me|us) with #`,
+    `(?:i|we) ${WILL}(?:get|receive) #`,
+  ], [AFTER, "for (?:my |our )?(?:college|course)(?: fee)?"]],
+  ["arrives", ["what (?:i|we) (?:get|receive) is #"]],
+  ["needed", ["(?:college|course|institute|university) (?:wants?|needs?|requires?|charge) (?:full )?#"]],
+  ["denied", ["no (?:chance|way) of (?:pay|cover) (?:all |full |whole )?# with (?:this(?: loan)?|loan|it)"]],
+  ["shortReference", [`${NEED_TO} (?:put in|pay|add) that much from (?:my|our) side`, `(?:i|we) (?:am|are|${WILL}(?:be|fall)) (?:short (?:by )?that much|that much short)`]],
+  ["context", [`${NEED_TO} (?:find|cover|pay|make up) (?:remaining|rest|difference|gap)`], ["myself", "ourselves", "from my own जेब"]],
+];
+
+const CHARGE = "(?:late |late payments |extra )?(?:charge|penalty|fee)";
+const TOTAL = "(?:combined|total|overall)";
+const EXTRA = "(?:(?:another|extra) #|# (?:extra|more))";
+const APART = "(?:apart from|on top of|in addition to|besides) (?:(?:my |our )?(?:regular |usual )?(?:instalments|payments|dues)(?: themselves)?|what (?:i|we) (?:already owe|owe already|owe))";
+const FOR_CHARGES = `(?:for|to cover) (?:that|(?:those |these )?${CHARGE})`;
+const TOTALS = ["altogether", "in all", "in total"];
+const BOTH = "(?:for both(?: of them|(?: miss)? (?:instalments|payments))?(?: together)?|both (?:instalments|payments) (?:put )?together)";
+
+export const late: Row[] = [
+  ["amount", [
+    `(?:it|that|this) (?:brings?|takes?) (?:${CHARGE}|total) (?:up )?to #`,
+    `(?:it|that|this|${TOTAL} ${CHARGE}) works? out to #(?: extra)?`,
+    `${TOTAL} ${CHARGE} (?:is|come to|${WILL}be) #`,
+    `(?:i am|we are|(?:i|we) (?:will|would) be) (?:out #(?: extra| more)?|# out of जेब)`,
+    `(?:i|we) ${WILL}owe ${EXTRA}`,
+    `${NEED_TO} (?:pay|budget|set aside|put aside) ${EXTRA}(?: ${FOR_CHARGES})?`,
+    `${NEED_TO} (?:budget|set aside|put aside) # ${FOR_CHARGES}`,
+  ], [...TOTALS, APART, BOTH]],
+  ["context", [APART, BOTH]],
+  ["totalReference", [`(?:it|this|that) is ${TOTAL} ${CHARGE}`]],
+  ["sum", ["# N times works? out to #(?: extra)?(?: for (?:me|us))?"]],
+  ["sum", ["(?:another |extra )?# on top of # (?:make|is|equals) #"], TOTALS],
+];

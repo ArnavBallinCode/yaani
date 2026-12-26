@@ -185,6 +185,14 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   const { result, prismFailed } = await gradeSaid(doc, input, answer.english, session.amountsOnly ? null : sarvam);
   if (prismFailed) session = { ...session, amountsOnly: true };
 
+  // The parser recognises approximate amounts. Before the site can unlock, require
+  // an exact figure when the borrower describes the course shortfall or deposit.
+  if (question.topic.kind === "course_fee" && question.topic.asksCover && result.verdict === "correct" &&
+    result.matchedAmount !== null && !question.acceptedAmounts.includes(result.matchedAmount)) {
+    if (session.isFollowUp || session.amountsOnly) return apply(doc, session, step, "unclear", "just_amount", now);
+    return apply(doc, session, step, "follow_up", null, now);
+  }
+
   const amount = readAmounts(answer.original, session.lang).filter(({ unit }) => unit === "INR" || unit === "none").at(-1)?.value ?? null;
   if (result.verdict === "wrong" && answer.spoken && amount !== null) {
     return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount });

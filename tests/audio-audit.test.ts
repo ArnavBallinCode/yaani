@@ -108,3 +108,38 @@ test("the report includes the actual language, question and paired outcomes", ()
   expect(channel("amount").filter(r => !r.accepted && r.verdict === "confirm")).toHaveLength(24);
   expect([...channel("silence"), ...channel("noise")].filter(r => r.verdict === "wrong").map(r => r.id)).toEqual(["hi-fee", "hi-fee"]);
 });
+
+test("the new grammar understands explanations but leaves unresolved questions and ambiguous arithmetic open", () => {
+  const unclear = [];
+  const unsafe = [];
+  for (const c of inputs) {
+    const { step } = EXAMINED[c.question === "fee" ? "loan.check1" : "loan.check2"]!;
+    const version = c.question === "three" ? "retry" : "first";
+    const gradeText = (original: string) => grade({
+      question: step[version], version, isFollowUp: false, original, lang: c.lang,
+      // Even a confident model must not override contradictory text or a guess.
+      prism: { reason_match: 1, no: 1 },
+    }).verdict;
+    if (c.kind !== "correct") {
+      if (gradeText(c.text) === "correct") unsafe.push(c.id);
+      continue;
+    }
+    if (gradeText(c.text) !== "correct") {
+      unclear.push(c.id);
+      continue;
+    }
+    const caveats = {
+      en: ["maybe", "I guess", "I have no idea", "I am not sure", "unless the charge is waived", "no, wait", "actually 9000"],
+      hi: ["शायद", "पता नहीं", "पक्का नहीं", "मुझे नहीं पता", "नहीं", "या 9000"],
+      mr: ["बहुतेक", "नक्की नाही", "माहित नाही", "अंदाजे असेल", "नाही", "किंवा ९०००"],
+    }[c.lang];
+    for (const caveat of caveats) {
+      const variants = [c.text + " " + caveat, c.text + ", " + caveat];
+      // An opening “no” may be a legitimate reply to the course question.
+      if (!["नहीं", "नाही"].includes(caveat)) variants.push(caveat + ", " + c.text);
+      if (variants.some(line => gradeText(line) === "correct")) unsafe.push(c.id);
+    }
+  }
+  expect(unsafe).toEqual([]);
+  expect(unclear.sort()).toEqual(["en07", "en28", "hi01", "hi47"]);
+}, 30_000);

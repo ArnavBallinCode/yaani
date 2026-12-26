@@ -8,6 +8,9 @@
 // In a pattern, "#" is a rupee amount, "N" is a count and "P" is a share other than a half. Words are in the canonical
 // spelling of ./words.
 import type { Topic } from "../types";
+import * as en from "./loan-en";
+import * as hi from "./loan-hi";
+import * as mr from "./loan-mr";
 
 export type Role =
   | "amount" // the amount as an answer: "1,000", "I will pay 6,750"
@@ -20,7 +23,7 @@ export type Role =
   | "share" // "3% of 10,000 is 300", recalculated by `addShare`
   | "rate" // "3 rupees for every 100"
   | "part" // 3,600 for the months, 500 for joining
-  | "yes" | "no" | "reason" | "feeReference" | "shortReference" | "context";
+  | "yes" | "no" | "reason" | "feeReference" | "shortReference" | "totalReference" | "context";
 
 export interface Statement {
   readonly role: Role;
@@ -33,7 +36,7 @@ export interface Statement {
   readonly core: string;
 }
 
-type Row = readonly [role: Role, cores: readonly string[], extras?: readonly string[]];
+export type Row = readonly [role: Role, cores: readonly string[], extras?: readonly string[]];
 
 const any = (...options: string[]): string => `(?:${options.join("|")})`;
 
@@ -313,8 +316,8 @@ const compile = (rows: readonly Row[]) =>
   }));
 
 const KNOWN: Readonly<Record<Topic["kind"], ReturnType<typeof compile>>> = {
-  course_fee: compile([...COURSE_FEE, ...COMMON]),
-  late_charge: compile([...COMMON, ...LATE_CHARGE]),
+  course_fee: compile([...COURSE_FEE, ...COMMON, ...en.fee, ...hi.fee, ...mr.fee]),
+  late_charge: compile([...COMMON, ...LATE_CHARGE, ...en.late, ...hi.late, ...mr.late]),
   exit_fee: compile([...EXIT_FEE, ...SHARE, ...COMMON]),
   amount: compile([...COMMON, ...PLAIN, ...SHARE]),
 };

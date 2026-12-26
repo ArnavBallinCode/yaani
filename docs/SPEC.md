@@ -208,7 +208,7 @@ type Verdict = "follow_up" | "correct" | "wrong" | "unclear" | "ack_only" | "don
 ```
 
 - An amount matches within 2%, unless the question sets a smaller gap in rupees. It never accepts ₹500 for ₹1,000.
-- Loan check 1 sets a gap of ₹500 for the ₹76,400 that arrives, because 2% of a large number would hide a wrong shortfall. "About 76 thousand" matches. ₹75,000 and ₹77,900 do not: they are conflicting amounts.
+- Loan check 1 sets a gap of ₹500 for the ₹76,400 that arrives, because 2% of a large number would hide a wrong shortfall. "About 76 thousand" matches. ₹75,000 and ₹77,900 do not: they are conflicting amounts. In a live course check, a rounded match alone prompts a follow-up for the exact shortfall. Only an exact accepted amount clears that follow-up. The prompt costs no wrong attempt.
 - For check 1, a bare "yes" means "it will cover the fee". That is `wrong`, not `ack_only`.
 - Check 1 accepts "no" with ₹3,600 short or ₹76,400 arriving. After a bare "no", ask "How much will be short?" That follow-up is an amount step with the truth ₹3,600. ₹76,400 there is `unclear`: ask again for the missing part.
 

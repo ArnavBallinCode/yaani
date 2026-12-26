@@ -76,18 +76,38 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
   if (text.corrected || parts.some((part) => part === null)) return { understood: false, answer: null, sides: new Set(), hasReason: false, saysCovered: false };
 
   const statements = parts.flat() as Statement[];
+  // A single rounded amount can prompt a follow-up. In an explanation with
+  // several figures, an exact shortfall must not mask an inconsistent deposit.
+  if (topic.kind === "course_fee" && topic.asksCover && text.amounts.length > 1) {
+    const figures = [topic.loan, topic.needed, topic.arrives, topic.fee, topic.needed - topic.arrives];
+    if (text.amounts.some(({ value }) => !figures.includes(value))) claims.reject();
+  }
   statements.forEach((statement, i) => {
     // After the answer a denial takes it back. A plain "no" may still open a full one: "no, it will not cover the fee".
     const next = statements[i + 1];
+    // Adding two payments is different from adding the penalties on them.
+    const namesPayments = /\bboth (?:instalments|payments) (?:put )?together\b|^instalments (?:भी )?(?:भरनी|देने) /.test(statement.clause);
+    if (topic.kind === "late_charge" && namesPayments) {
+      const total = statement.role === "context" ? next : statement;
+      if (!total || !/(?:^| )(?:penalty|charge|fee|extra|फाइन|अलावा|अलग|ऊपर से)(?: |$)/.test(total.clause)) return claims.reject();
+    }
     // A pause between two opening negatives still counts as a repeated "no".
-    if (next && /^(?:no|नहीं) (?:no|नहीं)(?: |$)/.test(statement.clause + " " + next.clause)) return claims.reject();
+    if (next && /^(?:no|नहीं|ना) (?:no|नहीं|ना)(?: |$)/.test(statement.clause + " " + next.clause)) return claims.reject();
     const opensNo = /^(?:no|नहीं)$/.test(statement.clause) && next?.role === "no" && !isDenial(next);
     if (claims.hasContent && isDenial(statement) && !opensNo) return claims.reject();
     const amounts = statement.amounts.map((i) => text.amounts[i]!.value);
     const counts = statement.counts.map((i) => text.counts[i]!.value);
+    if (statement.role === "totalReference") {
+      // A speaker can name the total after the amount. A per-instalment charge cannot be that total.
+      const previous = statements[i - 1];
+      if (topic.kind !== "late_charge" || previous?.role !== "amount" || previous.amounts.length !== 1 ||
+        claims.answers.length !== 1 || text.amounts[previous.amounts[0]!]!.value !== claims.answers[0] ||
+        !matches(question, claims.answers[0]!, question.truth)) claims.reject();
+      return;
+    }
     if (statement.role === "feeReference" || statement.role === "shortReference") {
       if (topic.kind !== "course_fee") return claims.reject();
-      const expected = statement.role === "feeReference" ? topic.fee : question.truth;
+      const expected = statement.role === "feeReference" ? topic.fee : topic.needed - topic.arrives;
       const previous = statements[i - 1]?.amounts;
       if (previous?.length !== 1 || !isCloseTo(text.amounts[previous[0]!]!.value, expected)) claims.reject();
       return;
@@ -402,6 +422,12 @@ const figuresOf = (topic: Topic): number[] => {
 function addSum(claims: Claims, topic: Topic, statement: Statement, text: AnswerText): void {
   const count = topic.kind === "late_charge" ? topic.missed : topic.kind === "exit_fee" ? topic.monthsLeft : topic.kind === "amount" ? topic.count : null;
   const figures = figuresOf(topic);
+  if (topic.kind === "late_charge" && statement.core.includes(" on top of #")) {
+    // One additional charge plus the subtotal for the earlier misses, followed by the new total.
+    const [extra, previous, total] = statement.amounts.map(i => text.amounts[i]!.value);
+    if (extra !== topic.charge || previous !== topic.charge * (topic.missed - 1) || total !== extra + previous) return claims.reject();
+    return claims.answer(total);
+  }
   // "500 each time, so two times 1,000". Without the charge for one, "two times 1,000" is 2,000.
   if (topic.kind === "late_charge" && /^N\d+ times #\d+$/.test(statement.clause)) {
     const [times, said] = [text.counts[statement.counts[0]!]!.value, text.amounts[statement.amounts[0]!]!.value];
@@ -409,7 +435,7 @@ function addSum(claims: Claims, topic: Topic, statement: Statement, text: Answer
     if (times === 1 && said === topic.charge) return claims.step(said);
     if (claims.steps.includes(topic.charge) && times === count && said === topic.charge * times) return claims.answer(said);
   }
-  let clause = statement.clause.replace(/^(?:(?:it|that|this) )?(?:is|will be|would be) /, "");
+  let clause = statement.clause.replace(/ works? out to /, " equals ").replace(/^(?:(?:it|that|this) )?(?:is|will be|would be) /, "");
   const values: number[] = [];
   // "Nine months of 1,500", "three months' 3,600": the count belongs to the amount beside it, which is the price or that many times the price.
   const own = /^(?:N(\d+) months (?:का |of |for |at )?#(\d+)|#(\d+) (?:for|का) N(\d+) months)(?: का हिसाब से)?(?= |$)/.exec(clause);
