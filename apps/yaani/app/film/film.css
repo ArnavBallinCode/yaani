@@ -5,3 +5,19 @@
 .screening .chapters button { font-weight: 600; min-height: 44px; padding: 6px 14px; color: var(--pen); border: 0; background: var(--desk); border-radius: 9px; }
 .screening .chapters button:hover { text-decoration: underline; }
 .screening .fine { margin: 18px 0 24px; max-width: 65ch; }
+
+.screening .films { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 18px; font-size: 16px; font-weight: 600; }
+.screening .films a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; border-bottom: 3px solid transparent; }
+.site.screening .films a[aria-current] { color: var(--ink); border-color: var(--ink); }
+.screening .films a:hover { border-color: var(--pen); }
+@media (max-width: 380px) { .screening .films { gap: 10px; font-size: 15px; } }
+
+.screening video[data-portrait] { width: min(100%, 34svh); height: auto; margin-inline: auto; }
+@media (max-width: 640px) and (orientation: portrait) {
+  .screening[data-voices] .nav { min-height: 56px; }
+  .screening[data-voices] .film { padding-top: 0; }
+  .screening[data-voices] .films { margin-bottom: 10px; }
+  .screening[data-voices] h1 { font-size: 30px; }
+  .screening[data-voices] h1 + p { font-size: 16px; line-height: 1.4; }
+  .screening[data-voices] video { max-height: 61svh; margin-block: 12px; }
+}

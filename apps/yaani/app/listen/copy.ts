@@ -15,7 +15,7 @@ const en = {
   ],
   first: "First run", replay: "Same audio after fixes", passed: "Passed", held: "Asked again",
   miss: "Missed a correct answer", next: "Next pair", restart: "Start again",
-  real: "Try the loan yourself", evidence: "How we tested",
+  film: "Watch all three languages", real: "Try the loan yourself", evidence: "How we tested",
   source: "These are selected synthetic voices from Sarvam Bulbul. The words are the scripts we gave it. The results come from saved Saaras speech tests. No microphone needed.",
 };
 export const words: Record<SummaryLang, typeof en> = {
@@ -34,7 +34,7 @@ export const words: Record<SummaryLang, typeof en> = {
     ],
     first: "पहली जाँच", replay: "सुधार के बाद वही आवाज़", passed: "मान लिया", held: "फिर पूछा",
     miss: "सही जवाब पहचाना नहीं", next: "अगले दो जवाब", restart: "फिर से शुरू करें",
-    real: "खुद लोन आज़माएँ", evidence: "जाँच कैसे की",
+    film: "तीनों भाषाओं में देखें", real: "खुद लोन आज़माएँ", evidence: "जाँच कैसे की",
     source: "चुनी हुई आवाज़ें Sarvam Bulbul से बनाई गई हैं। यहाँ वही शब्द हैं जो हमने उसे दिए थे। नतीजे Saaras की पिछली जाँच के हैं। माइक की ज़रूरत नहीं है।",
   },
   mr: {
@@ -51,7 +51,7 @@ export const words: Record<SummaryLang, typeof en> = {
     ],
     first: "पहिली चाचणी", replay: "सुधारणेनंतर तोच आवाज", passed: "स्वीकारलं", held: "पुन्हा विचारलं",
     miss: "बरोबर उत्तर ओळखलं नाही", next: "पुढची दोन उत्तरं", restart: "पुन्हा सुरू करा",
-    real: "कर्जाचं उदाहरण वापरून पाहा", evidence: "चाचणी कशी केली",
+    film: "तिन्ही भाषांमध्ये पाहा", real: "कर्जाचं उदाहरण वापरून पाहा", evidence: "चाचणी कशी केली",
     source: "हे निवडक आवाज Sarvam Bulbul वापरून तयार केले आहेत. हेच शब्द आम्ही त्याला दिले होते. निकाल Saaras च्या आधीच्या चाचण्यांचे आहेत. माइकची गरज नाही.",
   },
 };

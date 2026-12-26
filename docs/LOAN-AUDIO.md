@@ -131,6 +131,18 @@ Three other AI instances labelled the shuffled replies without the writer labels
 - The [Sarvam client](../apps/yaani/lib/sarvam.ts) ran Saaras v4 transcription and translation. The [session engine](../apps/yaani/lib/engine.ts) used the original speech and, for Hindi and Marathi, the English check. It called Prism where the grading rules requested it. We started at the relevant question, with one prior miss for the retry. The test bypassed the web interface, microphone, storage, site budgets and token issuance.
 - Across both experiments there were 332 audio trials and 176 typed trials. The audio covers about 19 minutes of stimuli. Repeated voices, figures, noise variants, the same silence and service retries are not additional independent answers.
 
+## Which recordings are in the short film?
+
+The [42-second film](https://yaani.angarkar.tech/film/voices) uses the fictional loan’s recorded [late fee](../apps/yaani/audio/en/loan.late.mp3) and [two-instalment question](../apps/yaani/audio/en/loan.check2.mp3). The six replies come from the first replay batch. The timestamps show when each pair appears.
+
+| Language | Starts at | A · Asked again | B · Accepted |
+|---|---|---|---|
+| English | 0:09.44 | [en35](../apps/yaani/public/replies/en35.wav) | [en27](../apps/yaani/public/replies/en27.wav) |
+| Hindi | 0:19.04 | [hi36](../apps/yaani/public/replies/hi36.wav) | [hi24](../apps/yaani/public/replies/hi24.wav) |
+| Marathi | 0:28.56 | [mr36](../apps/yaani/public/replies/mr36.wav) | [mr27](../apps/yaani/public/replies/mr27.wav) |
+
+The film groups the uncertain reply first in each pair. The [listening exercise](https://yaani.angarkar.tech/listen) varies the order. The film uses the authored scripts, English captions, audio with adjusted volume, waveforms drawn from the recordings and decisions from the [saved replay](../tests/audio-audit/voice-replay.json). The six examples illustrate how the check works. They add no new trials to the results above.
+
 ## Verify the evidence
 
 [Main results](../tests/audio-audit/results.json) · [Follow-up results](../tests/audio-audit/amount-results.json) · [Runner](../scripts/loan-audio-check.mjs) · [Checks](../tests/audio-audit.test.ts)
