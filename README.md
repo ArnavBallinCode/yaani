@@ -5,7 +5,7 @@
   <img src="assets/readme/header-wide-light.svg" width="100%" alt="Yaani: the Agree button that opens only when you understand">
 </picture></a></h1>
 
-You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only ₹76,400 reaches your bank. It's easy to miss that line and tap **I agree**.
+**Would you spot the ₹3,600 fee?** You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only ₹76,400 reaches your bank. It's easy to miss that line and tap **I agree**.
 
 **Yaani keeps that button locked until you understand.** It explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it asks a real question, and you answer in your own words. "Yes, I understood" doesn't open it.
 
@@ -22,7 +22,18 @@ You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only �
 3. Tap **₹80,000**. Yaani marks the line that takes the fee, then asks again with a different loan.
 4. Give the right amount. The button opens.
 
-**With your voice, about 90 seconds:** open the [sample loan](https://yaani.angarkar.tech/demo/loan), pick a language and answer aloud. You can type instead at any point.
+### Now try to fool it, in 90 seconds
+
+Open the [sample loan](https://yaani.angarkar.tech/demo/loan) and pick a language. Speak, or type any of these. Hindi, Marathi and English all work.
+
+| Yaani asks | You answer | What happens |
+|---|---|---|
+| "You need the full ₹80,000 for a course fee. Will the money from this loan cover it?" | `Yes, I understood` | Stays locked. That isn't an answer |
+| | `Yes, it covers the fee` | Wrong. It goes back to the fee line, then asks with a different course fee |
+| | `No, only 76,400 reaches me` or `नहीं, 3,600 कम पड़ेंगे` | Right. It moves to the next question |
+| "You miss two instalments. How much extra will you pay in charges?" | `500` | Wrong. That's the charge for one |
+| | `maybe 1,000` | Stays locked. A guess doesn't count |
+| | `1,000 extra` or `दो बार का मिलाकर 1000` | Right. **Agree opens** |
 
 Every company in the samples is made up. No money moves.
 
@@ -30,11 +41,15 @@ Every company in the samples is made up. No money moves.
 
 | You might ask | Our answer |
 |---|---|
-| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 1,500 automated tests run before every deploy |
+| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 1,700 automated tests run before every deploy |
 | **Is Sarvam at the heart of it?** | Without Sarvam there is no spoken check: Bulbul asks, Saaras listens and Prism judges what your words mean. [Twelve Sarvam products and models](#built-with-sarvam) have a job here |
 | **Does it solve a real problem?** | For personal and small-business loans, [RBI already tells lenders](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0) to explain the key facts in a language the borrower understands, and to get an acknowledgement that they understood. A tick box shows only that someone tapped it. Yaani asks for an answer **before** they agree, while they can still walk away |
 | **What's new here?** | Many tools summarise terms. Yaani checks that *you* can use them, and keeps the button locked until you can. Then a Sarvam agent [tries to trick it](docs/EVIDENCE.md), and we publish what got through |
 | **Is it easy to use?** | Speak or type, in Hindi, Marathi or English. A helper points at the exact words. Page summaries come in 14 languages, and any website can add the check with one script tag |
+
+### Why ask, instead of only explaining?
+
+Because hearing an explanation isn't the same as understanding it. Nurses and doctors use a method called **teach-back**: they ask the patient to explain it in their own words. In a [review of 20 studies](https://doi.org/10.1371/journal.pone.0231350), it helped in 19. Yaani brings the same idea to the moment before you agree. Those studies were about health, and we haven't measured our own effect on borrowers yet.
 
 ## How it works
 
@@ -51,6 +66,27 @@ Every company in the samples is made up. No money moves.
 2. **Say it back.** It asks a real question, and you answer in your own words.
 3. **Not yet?** It goes back to the exact line, explains it another way and asks with new numbers.
 4. **Agree opens.** The website's own server checks a one-time pass before it accepts anything.
+
+**The AI listens. Code decides.**
+
+```mermaid
+flowchart TD
+  A["You answer aloud or by typing"] --> B["Saaras writes down speech, and Sarvam Prism judges the meaning"]
+  B --> C["Our code checks every amount and decides"]
+  C -- "You understood" --> D["Agree opens"]
+  C -- "Not yet" --> E["Bulbul explains the exact line, then asks with new numbers"]
+```
+
+### What could go wrong, and what stops it
+
+| What could go wrong | What stops it |
+|---|---|
+| Someone says yes without reading | "Yes, I understood" never opens the button |
+| They guess, or repeat a number they just heard | "Maybe" doesn't count, and after a mistake the next question has different numbers |
+| The AI gets a sum wrong or makes up an amount | Code works out every amount. A model never does the sums |
+| The AI says a wrong answer is right | Code must also find the right amounts in the right places. We [pretended that it agreed with every wrong answer](docs/EVIDENCE.md), and none opened the button |
+| Yaani mishears, or a Sarvam call fails | It asks again or offers typing. It never makes up a result |
+| Someone unlocks the button in their browser | The website's server checks a one-time pass. Fake and reused passes are refused |
 
 Try these too:
 
@@ -193,13 +229,22 @@ Every company in these pictures is made up.
 
 Code writes this table, and a test fails when it stops being true. [See every failure, and what we haven't measured yet](docs/EVIDENCE.md).
 
-**How well does it handle new wording?** On [153 matching synthetic recordings](docs/LOAN-AUDIO.md), Yaani accepted 55 of 62 correct replies after the wording changes, up from 14 on the same clips. Neither run accepted any of 91 wrong, uncertain or acknowledgement replies. A later deployed revision accepted 6 of 8 correct and 0 of 15 other replies on the remaining recordings. On a separate set of unfamiliar typed replies, it accepted 25 of 41 correct answers on the first run and 41 of 41 after we worked on the misses. All 35 wrong or uncertain answers stayed locked both times. We then taught it more everyday words and tried [413 new typed answers](tests/new-wording.jsonl): it accepted 106 of 250 correct ones, up from 80, and none of 163 wrong or uncertain ones. AI wrote all of these cases. We still need uncoached speakers on real phones.
+**How well does it handle new wording?** This is our weakest part. No wrong or uncertain answer got through in these tests, but many right ones are still asked to say it again.
+
+| Test | Right answers accepted | Others accepted |
+|---|---|---|
+| [153 synthetic recordings](docs/LOAN-AUDIO.md), replayed after we taught it their words | 55 of 62, up from 14 | **0 of 91** |
+| The remaining recordings, on the live site | 6 of 8 | **0 of 15** |
+| Typed answers it had never seen, first set | 25 of 41, then 41 of 41 after we taught it the misses | **0 of 35** both times |
+| [Typed answers it had never seen](tests/new-wording.jsonl), second and larger set | 106 of 250, up from 80 | **0 of 163** |
+
+An AI wrote all of these answers. We still need uncoached speakers on real phones.
 
 **Everything else**
 
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | More than 1,500 pass |
+| Automated tests, run before every deploy | More than 1,700 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |
