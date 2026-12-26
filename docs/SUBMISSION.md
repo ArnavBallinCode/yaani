@@ -18,8 +18,9 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 - Gemma 4 on Token Factory reads the paper again before Yaani says that a promise is not in it. Its findings pass the same checks.
 - Document AI reads photos and scans. Text PDFs use their existing text when possible.
 - Mayura puts summaries into eight more Indian languages, and Sarvam Translate into Assamese, Maithili and Urdu.
-- Cowork drafted 84 lines for four typed practice offers. We [checked them all and changed 18](../cowork/README.md), and code sets every figure.
-- Content Studio dubbed the 40-second homepage guide into Hindi. Its Marathi said 56,400 instead of 46,400, so we [re-recorded that](../dubbing/README.md).
+- A Cowork agent, run by our own code on Sarvam Managed Agents, makes up answers to trick a question. Yaani grades them, and we [publish what got through](EVIDENCE.md).
+- Cowork also drafted 84 lines for four typed practice offers. We [checked them all and changed 18](../cowork/README.md), and code sets every figure.
+- Content Studio dubbed the 40-second homepage guide into Hindi, through its [dubbing API](../scripts/dub-guide.mjs). Its Marathi said 56,400 instead of 46,400, so we [re-recorded that](../dubbing/README.md).
 - Voice Agents plays a pushy loan agent in a one-minute practice call. It worked in one real Hindi call, and opened on the public site on 26 December with five calls in all.
 - An embedded check gives the host a single-use token for server verification. Standalone practice never issues a token.
 

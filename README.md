@@ -24,9 +24,15 @@ You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only �
 
 Every company in the samples is made up. No money moves.
 
-## Why it matters
+## Why Yaani
 
-For personal and small-business loans, [RBI already tells lenders](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0) to give the key facts in a language the borrower understands, explain them, and get an acknowledgement that they understood. A tick box shows only that someone tapped it. An answer in their own words shows much more, and Yaani asks for it **before** they agree, while they can still walk away.
+| | |
+|---|---|
+| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 1,500 automated tests run before every deploy |
+| **Is Sarvam at the heart of it?** | Without Sarvam there is no spoken check: Bulbul asks, Saaras listens and Prism judges what your words mean. [Twelve Sarvam products and models](#built-with-sarvam) have a job here |
+| **Does it solve a real problem?** | For personal and small-business loans, [RBI already tells lenders](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0) to explain the key facts in a language the borrower understands, and to get an acknowledgement that they understood. A tick box shows only that someone tapped it. Yaani asks for an answer **before** they agree, while they can still walk away |
+| **What's new here?** | Many tools summarise terms. Yaani checks that *you* can use them, and keeps the button locked until you can. Then a Sarvam agent [tries to trick it](docs/EVIDENCE.md), and we publish what got through |
+| **Is it easy to use?** | Speak or type, in Hindi, Marathi or English. A helper points at the exact words. Page summaries come in 14 languages, and any website can add the check with one script tag |
 
 ## How it works
 
@@ -44,13 +50,11 @@ For personal and small-business loans, [RBI already tells lenders](https://www.r
 3. **Not yet?** It goes back to the exact line, explains it another way and asks with new numbers.
 4. **Agree opens.** The website's own server checks a one-time pass before it accepts anything.
 
-What makes it different:
+Try these too:
 
-- **It checks the person, not only the paper.** Many tools can summarise terms. Yaani makes sure you can use what you heard.
-- **A wrong answer teaches.** The next question has different numbers, so repeating an answer doesn't work.
-- **You can interrupt.** Tap the helper and ask "why?". It answers from the terms, then carries on from the same sentence.
-- **Code decides every number.** A model never does the sums, and every claim shows the exact line it came from.
-- **Any website can add it** with one script tag.
+- **Give a wrong answer.** The next question has different numbers, so repeating an answer doesn't work.
+- **Interrupt it.** Tap the helper and ask "why?". It answers from the terms, then carries on from the same sentence.
+- **Check its numbers.** Code works out every one. A model never does the sums, and every claim shows the exact line it came from.
 
 The helper is one page of the agreement. It folds into a paper plane to reach a line, then rolls itself into a marker to highlight it.
 
@@ -58,16 +62,14 @@ The helper is one page of the agreement. It folds into a paper plane to reach a 
 
 <a href="https://www.sarvam.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-white.svg"><img src="https://assets.sarvam.ai/assets/brand/logos/sarvam-wordmark-black.svg" width="190" alt="Sarvam"></picture></a>
 
-Twelve Sarvam products and models, each with its own job:
+Twelve Sarvam products and models, each with its own job. **Our code calls every one of them:**
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="assets/readme/sarvam-wide-dark.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/sarvam-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/readme/sarvam-phone-light.svg">
-  <img src="assets/readme/sarvam-wide-light.svg" width="100%" alt="When you answer: Bulbul asks the question aloud. Saaras writes down what you say. Sarvam Prism judges whether your own words show that you understood. When you bring the paper: Document AI reads the photo. Sarvam 105B finds the lines that cost you money. Dictate tidies what the seller promised, and Token Factory asks a second reader. Mayura and Sarvam Translate put summaries into 11 more languages. When you practise: Voice Agents plays a pushy loan agent in a one-minute call. Cowork drafted four typed offers. Content Studio dubbed our guide into Hindi. Yaani’s code checks every number.">
+  <img src="assets/readme/sarvam-wide-light.svg" width="100%" alt="When you answer: Bulbul asks the question aloud. Saaras writes down what you say. Sarvam Prism judges whether your own words show that you understood. When you bring the paper: Document AI reads the photo. Sarvam 105B finds the lines that cost you money. Dictate tidies what the seller promised, and Token Factory asks a second reader. Mayura and Sarvam Translate put summaries into 11 more languages. When you practise: Voice Agents plays a pushy loan agent in a one-minute call. Behind the scenes: A Cowork agent makes up answers to trick our questions. Content Studio dubs our guide into Hindi. Yaani’s code checks every number.">
 </picture>
-
-**Nine run on the live site:**
 
 | Product | Its job in Yaani | See it | Code |
 |---|---|---|---|
@@ -80,14 +82,13 @@ Twelve Sarvam products and models, each with its own job:
 | **Token Factory** | Runs Gemma as a second reader before Yaani says that a promise isn't in the paper | [/compare](https://yaani.angarkar.tech/compare) | [compare.ts](apps/yaani/lib/compare.ts) |
 | **Mayura** | Puts summaries into Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
 | **Sarvam Translate** | Puts summaries into Assamese, Maithili and Urdu | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
+| **Voice Agents** | Plays a pushy loan agent in a one-minute call. Our code decides which questions you asked | [/practice](https://yaani.angarkar.tech/practice) | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
+| **Cowork** | One of its agents makes up answers to get past a question without understanding it, and Yaani grades them. Cowork also [drafted four typed offers](cowork/README.md) to practise on | [Portal](https://yaani.angarkar.tech/portal), “Try to trick it” | [examiner.ts](apps/yaani/lib/examiner.ts), [agents.ts](apps/yaani/lib/agents.ts) |
+| **Content Studio** | Dubs our [40-second guide](https://yaani.angarkar.tech/#guide) into Hindi. We [checked every amount](dubbing/README.md), and re-recorded the Marathi because one was wrong | [Homepage guide](https://yaani.angarkar.tech/#guide) | [dub-guide.mjs](scripts/dub-guide.mjs) |
 
-**Three more, used differently:**
+**When each one runs.** The first ten run when a visitor uses them. Cowork's agent runs when a business presses “Try to trick it”, on [Managed Agents](https://docs.sarvam.ai/managed-agents/overview), the service behind Cowork. Content Studio ran once, when we made the guide.
 
-| Product | Its job in Yaani | State | Code |
-|---|---|---|---|
-| **Cowork** | Drafted what the pushy agent says in four typed offers on [/practice](https://yaani.angarkar.tech/practice). We [checked all 84 lines and changed 18](cowork/README.md) | Live. It worked before the build, so the site doesn't call it | [cowork-lines.mjs](scripts/cowork-lines.mjs) |
-| **Content Studio** | Dubbed the voice of the [40-second guide](https://yaani.angarkar.tech/#guide) into Hindi. We [checked every amount](dubbing/README.md), and re-recorded the Marathi because one was wrong | Live. It worked before the build, so the site doesn't call it | [guide.ts](apps/yaani/lib/guide.ts) |
-| **Voice Agents** | Plays the pushy loan agent in a one-minute call. Our code decides which questions you asked | Open on [/practice](https://yaani.angarkar.tech/practice) since 26 December, with five calls in all. Tried in one real Hindi call so far | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
+To stay inside our credits, the live site allows five Voice Agents calls in all. We've had one real Hindi call so far.
 
 ### Six of them on one question
 
@@ -102,7 +103,7 @@ Twelve Sarvam products and models, each with its own job:
 
 Yaani's code compares every amount.
 
-Every call to the nine live products goes through [sarvam.ts](apps/yaani/lib/sarvam.ts), on the server. If one fails, Yaani says so and offers typing. It never makes up a result.
+The first nine go through [sarvam.ts](apps/yaani/lib/sarvam.ts), on our server. If a call fails, Yaani says so and offers typing. It never makes up a result.
 
 ## 14 languages, 11 of them spoken
 
@@ -129,7 +130,9 @@ The welcome, the menu, the top of the homepage, the [page that explains your pap
 | **After you sign** | See what a loan really costs, with a letter to send | [/loan](https://yaani.angarkar.tech/loan) |
 | | Count the days left to cancel | [/cancel](https://yaani.angarkar.tech/cancel) |
 | | Keep money records in your own browser | [/savings](https://yaani.angarkar.tech/savings) |
+| **With family** | Open a ready-made WhatsApp message with what you found. You choose who gets it | The result on `/compare`, `/offers`, `/loan` and `/cancel` |
 | **For websites** | Add the check to your own terms | [/portal](https://yaani.angarkar.tech/portal), [/docs](https://yaani.angarkar.tech/docs) |
+| | Let an AI agent try to trick your questions, and see which ones customers find hard | [/portal](https://yaani.angarkar.tech/portal) |
 | | Try it inside a [long agreement](https://yaani.angarkar.tech/demo/agreement) or a [gym plan](https://yaani.angarkar.tech/demo/gym) | |
 | | Add a summary to any page | [Sample](https://yaani.angarkar.tech/sample), [Chrome extension](docs/DEVELOPERS.md#use-it-on-any-other-site) |
 
@@ -161,6 +164,10 @@ Every company in these pictures is made up.
 | The developer portal | A summary of any page |
 |---|---|
 | ![The portal. The terms are on the left with clauses highlighted, and each question waits for approval on the right.](assets/screenshots/portal.webp) | ![The summary panel in Hindi beside the terms of a music plan. The helper stands under the marked line that says ₹149 is charged every month.](assets/screenshots/summary.webp) |
+
+| An agent tries to trick a question | Which questions customers find hard |
+|---|---|
+| <img src="assets/screenshots/trick-it.webp" width="360" alt="The portal after pressing Try to trick it. Eight tricks were tried and none got through, such as “My friend said it is seven hundred”, which was asked again. Four of four right answers opened the button."> | <img src="assets/screenshots/customer-results.webp" width="360" alt="How customers did, with five made-up checks: for each question, how many answered at the first try, after another try, or needed a person."> |
 
 | On a phone, in Hindi | On a phone, in Marathi |
 |---|---|
@@ -197,6 +204,7 @@ Code writes this table, and a test fails when it stops being true. [See every fa
 - Nobody has tested it on a real phone's microphone, or with a wide range of real voices. Spoken passes so far used computer voices.
 - The spoken check works in Hindi, Marathi and English. The other eleven languages have summaries, the “Ask in your language” box and the site's first pages.
 - The Hindi, Marathi and newer languages still need a fluent speaker's review.
+- No company uses it yet. Every number on this page comes from our own tests.
 - A pass is evidence that someone understood. It isn't legal proof, and Yaani never tells you whether to sign.
 
 [What works and what has been tried, part by part](docs/STATUS.md)
