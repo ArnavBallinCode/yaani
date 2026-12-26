@@ -3,12 +3,14 @@ import { useState } from "react";
 import type { Loan } from "@yaani/core";
 import type { SummaryLang } from "@/lib/summary-view";
 import { loanText, money } from "@/lib/loan-text";
+import { difference } from "@/lib/negotiation";
+import { Negotiation } from "./negotiation";
 import { WhatsAppLink } from "../tool";
 
-export function Actions({ lang, loan, sample }: { lang: SummaryLang; loan: Loan; sample: boolean }) {
+export function Actions({ lang, loan, sample, revise }: { lang: SummaryLang; loan: Loan; sample: boolean; revise?: () => void }) {
   const tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
   const t = loanText[lang],
-    deduction = money((Math.round(loan.borrowed * 100) - Math.round(loan.received * 100)) / 100);
+    deduction = difference(loan);
   const context = [
     sample ? t.sampleNote : "",
     t.fields.borrowed[0] + " " + money(loan.borrowed),
@@ -49,7 +51,10 @@ export function Actions({ lang, loan, sample }: { lang: SummaryLang; loan: Loan;
   const message = edited ?? context + "\n" + drafts[kind]![1];
   return (
     <details className="scenario">
-      <summary>{tr("Write to the lender", "ऋणदाता को लिखें", "कर्जदात्याला लिहा")}</summary>
+      <summary>{revise
+        ? tr("Practise and write to the lender", "अभ्यास करें और ऋणदाता को लिखें", "सराव करा आणि कर्जदात्याला लिहा")
+        : tr("Write to the lender", "ऋणदाता को लिखें", "कर्जदात्याला लिहा")}</summary>
+      {revise && <Negotiation loan={loan} lang={lang} />}
       <div className="tools">
         {drafts.map(([name], i) => (
           <button
@@ -99,6 +104,16 @@ export function Actions({ lang, loan, sample }: { lang: SummaryLang; loan: Loan;
         <WhatsAppLink text={message} lang={lang} />
       </div>
       <span role="status">{status}</span>
+      {revise && <>
+        <p className="fine">
+          {tr("Have a revised quote? This offer moves to A. The other offer and both drafts will be cleared. Enter the new quote in B.",
+            "नया प्रस्ताव मिला? यह प्रस्ताव A में रहेगा। दूसरा प्रस्ताव और दोनों मसौदे हट जाएँगे। नया प्रस्ताव B में भरें।",
+            "नवा प्रस्ताव मिळाला? हा प्रस्ताव A मध्ये राहील. दुसरा प्रस्ताव आणि दोन्ही मसुदे हटतील. नवा प्रस्ताव B मध्ये भरा.")}
+        </p>
+        <button className="plain" onClick={revise}>
+          {tr("Compare this offer with a revision", "इस प्रस्ताव की नए से तुलना करें", "या प्रस्तावाची नव्या प्रस्तावाशी तुलना करा")}
+        </button>
+      </>}
     </details>
   );
 }

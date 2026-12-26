@@ -153,6 +153,14 @@
   background: var(--desk);
   border-radius: 14px;
 }
+.offers form.strip {
+  display: grid;
+  gap: 12px;
+}
+.offers form.strip [role="status"] {
+  display: grid;
+  gap: 8px;
+}
 .offers button {
   justify-self: start;
 }
