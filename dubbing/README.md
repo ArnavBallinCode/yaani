@@ -2,7 +2,9 @@
 
 The homepage has a 40-second guide that shows how Yaani works, in the visitor's language. The launch film is in English with text on screen, so it doesn't help someone who can't read it.
 
-Our script calls Content Studio's dubbing API: [scripts/dub-guide.mjs](../scripts/dub-guide.mjs).
+Compare the [English original](https://yaani.angarkar.tech/guide-en.mp4) and the [Hindi dub](https://yaani.angarkar.tech/guide-hi.mp4). These links play the chosen language regardless of your browser settings. The [full film](https://yaani.angarkar.tech/film) opens with the same Hindi guide and offers English captions.
+
+Our [dubbing script](../scripts/dub-guide.mjs) calls [Sarvam Content Studio’s API](https://docs.sarvam.ai/creative/api/dubbing/overview) to create the job, upload the English narration, start dubbing and download the audio and subtitles.
 
 | Step | How |
 |---|---|
