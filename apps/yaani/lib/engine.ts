@@ -112,7 +112,7 @@ function enter(doc: CheckDoc, session: Session, shown: Partial<Shown> = {}): Ses
   }
 }
 
-const isRightGuess = ({ fixture }: CheckDoc, session: Session) => resultHeadline(fixture, session.guess).case === "right";
+export const isRightGuess = ({ fixture }: CheckDoc, session: Session) => resultHeadline(fixture, session.guess).case === "right";
 
 function advance(doc: CheckDoc, session: Session, now: number, shown: Partial<Shown> = {}): Session {
   if (session.stepIndex === doc.fixture.steps.length - 1) return say({ ...session, status: "passed", completedAt: now }, shown);

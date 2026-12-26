@@ -5,8 +5,9 @@ import {
   type Clause, type ClauseEvent, type ClauseKind, type DocInput, type Figure,
 } from "@yaani/core/server";
 import { randomBytes } from "node:crypto";
-import { docPath } from "./docs";
-import { MAX_TERMS, type ClauseView, type LineView, type Preview, type ProjectRow, type ProjectView } from "./portal-view";
+import { docFor, docPath } from "./docs";
+import { MAX_TERMS, type ClauseView, type LineView, type LiveResults, type Preview, type ProjectRow, type ProjectView } from "./portal-view";
+import { dropResults, resultsFor } from "./results";
 import { ServiceError, type Deps } from "./service";
 import { siteKeyPath, type PortalSite } from "./sites";
 import type { Entry, Store } from "./store";
@@ -181,7 +182,10 @@ export async function updateProject({ db }: Deps, ownerId: string, id: string, i
 /** Takes the check off every website at once. Receipts that people already have keep working. */
 export async function deleteProject({ db }: Deps, ownerId: string, id: string): Promise<void> {
   const { value } = await load(db, ownerId, id);
-  if (value.siteKey) await db.delete(siteKeyPath(value.siteKey));
+  if (value.siteKey) {
+    await db.delete(siteKeyPath(value.siteKey));
+    await dropResults(db, value.siteKey);
+  }
   await change<Owner>(db, ownerPath(ownerId), (owner) => ({ ...owner, projects: owner.projects.filter((project) => project !== id) }));
   await db.delete(projectPath(id));
 }
@@ -210,7 +214,7 @@ function draftOf({ company, terms, clauses }: Project): DocInput {
   return { id: `doc_${hash(JSON.stringify(content)).slice(0, 32)}`, ...content };
 }
 
-function viewOf({ value, version }: Entry<Project>): ProjectView {
+function viewOf({ value, version }: Entry<Project>): Omit<ProjectView, "results"> {
   const { id, company, origins, terms, clauses, live, siteKey } = value;
   const lines: LineView[] = linesOf(terms).flatMap((text) => {
     const figures = figuresIn(text).map(({ text: shown, value: amount, unit }) => ({ text: shown, value: amount, unit }));
@@ -223,7 +227,25 @@ function viewOf({ value, version }: Entry<Project>): ProjectView {
   };
 }
 
-export const getProject = async (db: Store, ownerId: string, id: string): Promise<ProjectView> => viewOf(await load(db, ownerId, id));
+/** The published questions, which may differ from the draft, with how customers did on each. */
+async function liveResults(db: Store, { live, siteKey }: Project): Promise<LiveResults | null> {
+  if (!live || !siteKey) return null;
+  const [doc, results] = await Promise.all([docFor(db, live.docId), resultsFor(db, siteKey, live.docId)]);
+  if (!doc || !results) return null;
+  const { finished, understood, questions } = results;
+  return {
+    finished, understood,
+    questions: doc.fixture.steps.flatMap((step) => (step.kind !== "check" ? [] : [{
+      id: step.id, label: doc.pub.steps.find(({ id }) => id === step.id)!.label.text.en, line: step.quotes[0]!.text,
+      ...(questions[step.id] ?? { first: 0, later: 0, person: 0 }),
+    }])),
+  };
+}
+
+export async function getProject(db: Store, ownerId: string, id: string): Promise<ProjectView> {
+  const entry = await load(db, ownerId, id);
+  return { ...viewOf(entry), results: await liveResults(db, entry.value) };
+}
 
 // ---- Publishing ----
 

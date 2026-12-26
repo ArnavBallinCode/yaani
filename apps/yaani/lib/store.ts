@@ -65,6 +65,15 @@ function netlifyStore(): Store {
 const shared = globalThis as { yaaniStore?: Store };
 export const store = (): Store => (shared.yaaniStore ??= process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT ? netlifyStore() : memoryStore());
 
+/** Changes a stored value, or `first` when nothing is stored yet. False means that others kept changing it. */
+export async function update<T>(db: Store, key: string, first: T, next: (value: T) => T): Promise<boolean> {
+  for (let i = 0; i < 5; i++) {
+    const entry = await db.get<T>(key);
+    if (await db.put(key, next(entry?.value ?? first), entry?.version ?? null)) return true;
+  }
+  return false;
+}
+
 /** Adds to a counter. Under heavy contention it gives up and returns the last count it saw. */
 export async function increment(db: Store, key: string, by = 1): Promise<number> {
   let seen = 0;

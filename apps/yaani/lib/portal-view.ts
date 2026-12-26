@@ -40,6 +40,17 @@ export interface Live {
   readonly changed: boolean;
 }
 
+/** The counts are shown in groups of this many, so a business can't tell how one customer did. */
+export const RESULTS_STEP = 5;
+
+/** How the checks on the published version ended. */
+export interface LiveResults {
+  readonly finished: number;
+  readonly understood: number;
+  /** Answered at the first try, after another try, or handed to a person. */
+  readonly questions: readonly { readonly id: string; readonly label: string; readonly line: string; readonly first: number; readonly later: number; readonly person: number }[];
+}
+
 export interface ProjectView {
   readonly id: string;
   readonly version: string;
@@ -49,6 +60,8 @@ export interface ProjectView {
   readonly lines: readonly LineView[];
   readonly clauses: readonly ClauseView[];
   readonly live: Live | null;
+  /** Null until enough checks have finished. */
+  readonly results: LiveResults | null;
 }
 
 export interface ProjectRow {

@@ -4,6 +4,7 @@ import type { CheckDoc } from "@yaani/core/server";
 import { docFor, isSample } from "./docs";
 import { newSession, respond, scriptText, viewOf, type Answer, type Session } from "./engine";
 import { spend, spendOnPortal } from "./limits";
+import { countResult } from "./results";
 import { SarvamError, type Sarvam } from "./sarvam";
 import { siteFor } from "./sites";
 import type { Store } from "./store";
@@ -101,7 +102,7 @@ export async function answer(deps: Deps, id: string, input: Input): Promise<View
   if (next === "bad_request") throw new ServiceError("bad_request", 400);
   // Only one answer per turn is saved, so answers sent together cannot buy extra tries.
   if (!(await db.put(`sessions/${id}`, next, version))) throw new ServiceError("old_turn", 409, viewOf(doc, (await load(deps, id)).value));
-  if (next.status !== "active") await saveReceipt(db, doc, next);
+  if (next.status !== "active") await Promise.all([saveReceipt(db, doc, next), countResult(db, doc, next)]);
   return viewOf(doc, next, heard);
 }
 
