@@ -76,7 +76,7 @@ export default async function Home() {
           <OpeningCheck lang={lang} />
           <div className="actions">
             {more ? <a className="button" href="/read">{menu.tools.read[0]}</a> : <a className="button" href="/demo/loan">{t.voice}</a>}
-            {!more && (lang === "en" ? <a className="button second" href="#film">{t.watch}</a> : <a className="button second" href="#guide">{guide.watch}</a>)}
+            {!more && (lang === "en" ? <a className="button second" href="/film">{t.watch}</a> : <a className="button second" href="#guide">{guide.watch}</a>)}
           </div>
         </section>
       </div>
