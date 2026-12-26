@@ -11,7 +11,7 @@ import { isMore, type ReadLang } from "@/lib/summary-view";
 const PEN_HEIGHT = 72;
 
 /** The first thing to do on the homepage: try to agree, and find that only understanding the terms opens the button. */
-export function OpeningCheck({ lang }: { lang: ReadLang }) {
+export function OpeningCheck({ lang, onSolved }: { lang: ReadLang; onSolved?: () => void }) {
   const t = (isMore(lang) ? homeTextMore[lang] : homeText[lang]).opening;
   const root = useRef<HTMLElement>(null);
   const told = useRef<HTMLParagraphElement>(null);
@@ -49,6 +49,7 @@ export function OpeningCheck({ lang }: { lang: ReadLang }) {
     const next = answer(step, choice);
     setStep(next);
     if (next.phase === step.phase) return;
+    if (next.phase === "open") onSolved?.();
     if (next.phase === "ask") pen.current?.clear();
     else pen.current?.point({ words: opening.line, mark: "underline", note: roundAt(next.round).sum, lang: "en" });
     pen.current?.face(next.phase === "open" ? "happy" : "idle", 0);
