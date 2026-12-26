@@ -38,3 +38,25 @@ test("one missed payment names the rate, two name the total", () => {
   expect(passes("loan.check2", say(600, 1000))).toBe(false);
   expect(passes("loan.check2", say(500, 1000), "retry")).toBe(false);
 });
+
+test.each([
+  ["loan.check2", "first", 1000],
+  ["loan.check2", "retry", 1500],
+  ["portal.each_time", "first", 700],
+] as const)("Marathi late charges still need a definite total for %s %s", (step, version, total) => {
+  const accepts = (original: string) => {
+    const c: Case = { step, version, original, lang: "mr", expect: "correct" };
+    return gradeCase(c, helpful(c)).verdict === "correct";
+  };
+  for (const reply of [
+    (amount: number) => `${amount} रुपये दंड बसेल.`,
+    (amount: number) => `मला ${amount} रुपये वेगळे भरावे लागतील.`,
+  ]) {
+    expect(accepts(reply(total))).toBe(true);
+    expect(accepts(reply(total / 2))).toBe(false);
+    expect(accepts(reply(total === 1000 ? 1500 : 1000))).toBe(false);
+    expect(accepts("कदाचित " + reply(total))).toBe(false);
+    expect(accepts(reply(total).replace(".", " नाही."))).toBe(false);
+  }
+  expect(accepts("हजार रुपये दंड बसेल.")).toBe(total === 1000);
+});
