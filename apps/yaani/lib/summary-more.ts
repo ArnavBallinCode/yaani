@@ -2,7 +2,7 @@
 // Prism checks the meaning. A line that fails is not shown. Nothing here can pass a check.
 import { readAmounts } from "@yaani/core";
 import { spendOnSummaries } from "./limits";
-import { SarvamError, type Sarvam } from "./sarvam";
+import { SarvamError, translatorFor, type Sarvam, type Translator } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { signed } from "./signature";
 import { isText, line, MAX_POINTS, sameMeaning, spoken } from "./summary";
@@ -32,8 +32,8 @@ export function digitsHold(said: string, english: string): boolean {
   return readAmounts(english, "en").every(({ value, unit, unreadable }) => !(unit === "INR" || unit === "percent") || (!unreadable && value !== null && source.includes(value)));
 }
 
-async function translated(sarvam: Sarvam, english: SummaryLine, lang: MoreLang): Promise<SummaryLine | null> {
-  const [title, text] = await Promise.all([sarvam.translate(english.title, lang), sarvam.translate(english.text, lang)]);
+async function translated(sarvam: Sarvam, english: SummaryLine, lang: MoreLang, model: Translator): Promise<SummaryLine | null> {
+  const [title, text] = await Promise.all([sarvam.translate(english.title, lang, model), sarvam.translate(english.text, lang, model)]);
   if (!isText(title, 120) || !isText(text, 600) || !SCRIPTS[lang].test(title) || !SCRIPTS[lang].test(text)) return null;
   if (!digitsHold(spoken({ title, text }), spoken(english))) return null;
   return (await sameMeaning(sarvam, english.text, text)) ? line(lang, title, text) : null;
@@ -49,14 +49,44 @@ function readLines(given: unknown): SummaryLine[] {
   });
 }
 
-/** One entry for each English line, in the same order. Null where the translation did not pass its checks. */
-export async function translateMore({ db, sarvam, now }: Deps, input: Record<string, unknown>): Promise<{ lines: (SummaryLine | null)[] }> {
+/** The model names let a caller tell which translations passed each check. Both
+ * arrays keep the input order, with null where no verified version is available. */
+interface Translations {
+  lines: (SummaryLine | null)[];
+  models: (Translator | null)[];
+}
+
+export async function translateMore({ db, sarvam, now }: Deps, input: Record<string, unknown>): Promise<Translations> {
   const lang = MORE_LANGS.find((code) => code === input.lang);
   if (!lang) throw new ServiceError("bad_request", 400);
   const english = readLines(input.lines);
   if (!(await spendOnSummaries(db, english.length * CALLS_PER_LINE, now()))) throw new ServiceError("summary_paused", 503);
   try {
-    return { lines: await Promise.all(english.map((next) => translated(sarvam, next, lang))) };
+    const primary = translatorFor(lang);
+    const lines = await Promise.all(english.map(next => translated(sarvam, next, lang, primary)));
+    const models = lines.map(line => line ? primary : null);
+    // Only a rejected translation gets a second rendering. Keep the same signed
+    // English input, slot, number checks and meaning threshold on both attempts.
+    const missing = lines.flatMap((line, i) => line ? [] : [i]);
+    if (primary === "mayura:v1" && missing.length && await spendOnSummaries(db, missing.length * CALLS_PER_LINE, now())) {
+      const model = "sarvam-translate:v1";
+      const retries = await Promise.allSettled(missing.map(i => translated(sarvam, english[i]!, lang, model)));
+      let unavailable: SarvamError | undefined;
+      for (const [index, retry] of retries.entries()) {
+        const i = missing[index]!;
+        if (retry.status === "rejected") {
+          if (!(retry.reason instanceof SarvamError)) throw retry.reason;
+          unavailable = retry.reason;
+        } else if (retry.value) {
+          lines[i] = retry.value;
+          models[i] = model;
+        }
+      }
+      // The panel marks partial results as incomplete and offers every original.
+      // A complete outage must still show the service error and retry control.
+      if (unavailable && !lines.some(Boolean)) throw unavailable;
+    }
+    return { lines, models };
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

@@ -47,6 +47,57 @@ describe("a summary in one of the languages made on request", () => {
     expect(spoken).toEqual([[`${TAMIL[FEE.title]}. ${TAMIL[FEE.text]}`, "ta"]]);
   });
 
+  test("a formal translation can repair only an unverified line, preserving its position and voice signature", async () => {
+    const { deps, spoken } = setup();
+    const calls: string[] = [];
+    deps.sarvam.translate = async (text, lang, model) => {
+      expect(lang).toBe("ta");
+      calls.push(model!);
+      if (model === "mayura:v1" && text === FEE.text) return TAMIL[text]!.replace("999", "9999");
+      return TAMIL[text]!;
+    };
+    const { lines, models } = await translateMore(deps, { lang: "ta", lines: english(FEE, RENEW) });
+    expect(calls).toEqual([...Array(4).fill("mayura:v1"), "sarvam-translate:v1", "sarvam-translate:v1"]);
+    expect(models).toEqual(["sarvam-translate:v1", "mayura:v1"]);
+    expect(lines).toMatchObject([{ text: TAMIL[FEE.text] }, { text: TAMIL[RENEW.text] }]);
+    expect((await deps.db.get("spend/2026-12-27/summaries"))?.value).toBe(9);
+    await speakLine(deps, { lang: "ta", ...lines[0] });
+    expect(spoken).toHaveLength(1);
+  });
+
+  test("a second translation still has to pass the meaning check", async () => {
+    const { deps, asked } = setup({ same: 0.1 });
+    expect(await translateMore(deps, { lang: "ta", lines: english(FEE) })).toEqual({ lines: [null], models: [null] });
+    expect(asked).toHaveLength(4);
+  });
+
+  test("a failed second service preserves other checked lines and reports a complete outage", async () => {
+    const { deps } = setup();
+    deps.sarvam.translate = async (text, _lang, model) => {
+      if (model === "sarvam-translate:v1") throw new SarvamError("busy");
+      return text === FEE.title ? "English only" : TAMIL[text]!;
+    };
+    const partial = await translateMore(deps, { lang: "ta", lines: english(FEE, RENEW) });
+    expect(partial.lines).toMatchObject([null, { text: TAMIL[RENEW.text] }]);
+    await expect(translateMore(deps, { lang: "ta", lines: english(FEE) })).rejects.toMatchObject({ code: "summary_unavailable" });
+  });
+
+  test.each(["as", "mai", "ur"])("a rejected formal translation in %s is never repeated", async lang => {
+    const { deps, asked } = setup({ says: () => "English only" });
+    expect(await translateMore(deps, { lang, lines: english(FEE) })).toEqual({ lines: [null], models: [null] });
+    expect(asked).toHaveLength(2);
+  });
+
+  test("if there is no room for a second pass, keep the other validated line", async () => {
+    const { deps, asked } = setup({ says: text => text === FEE.title ? "English only" : TAMIL[text]! });
+    const cap = Number(process.env.YAANI_DAILY_SUMMARY_CALLS || 3_000);
+    await deps.db.put("spend/2026-12-27/summaries", cap - 6, null);
+    const { lines, models } = await translateMore(deps, { lang: "ta", lines: english(FEE, RENEW) });
+    expect(asked).toHaveLength(4);
+    expect(models).toEqual([null, "mayura:v1"]);
+    expect(lines).toMatchObject([null, { text: TAMIL[RENEW.text] }]);
+  });
+
   test.each([
     ["changes an amount", TAMIL[FEE.text]!.replace("999", "9,999")],
     ["loses an amount", TAMIL[FEE.text]!.replace("999", "")],
@@ -150,6 +201,10 @@ test("Mayura and Bulbul are asked in the chosen language, with Sarvam's own code
   // Mayura does not know these three. Sarvam Translate does, and only in its formal style.
   for (const lang of ["as", "mai", "ur"] as const) await sarvam.translate("Hello", lang);
   expect(sent.slice(2).map(({ body }) => [body.target_language_code, body.model, body.mode])).toEqual(["as", "mai", "ur"].map((lang) => [`${lang}-IN`, "sarvam-translate:v1", "formal"]));
+  await sarvam.translate("Hello", "od", "sarvam-translate:v1");
+  expect(sent.at(-1)!.body).toMatchObject({
+    target_language_code: "od-IN", mode: "formal", model: "sarvam-translate:v1", numerals_format: "international",
+  });
 });
 
 test("a translation that did not come back is a failure, never an empty line", async () => {

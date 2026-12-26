@@ -39,7 +39,7 @@ export interface Sarvam {
   /** Prism's score from 0 to 1 for each question about the given text. */
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** An English line in another language. Numbers stay in 0 to 9. */
-  translate(text: string, lang: MoreLang): Promise<string>;
+  translate(text: string, lang: MoreLang, model?: Translator): Promise<string>;
   /** An MP3 of the text. */
   speak(text: string, lang: SpokenLang): Promise<Uint8Array<ArrayBuffer>>;
   /** The words on a photo or a scan, one block to a line. Empty if there are none. */
@@ -61,7 +61,9 @@ const READ_TRIES = 50;
 const NOT_TEXT = /image|figure|header|footer|page-number|logo|signature/i;
 
 /** Mayura can write everyday language. Sarvam Translate knows more languages, but only its formal style. */
-const translatorFor = (lang: MoreLang) => (lang === "as" || lang === "mai" || lang === "ur" ? { model: "sarvam-translate:v1", mode: "formal" } : { model: "mayura:v1", mode: "modern-colloquial" });
+export type Translator = "mayura:v1" | "sarvam-translate:v1";
+export const translatorFor = (lang: MoreLang): Translator =>
+  lang === "as" || lang === "mai" || lang === "ur" ? "sarvam-translate:v1" : "mayura:v1";
 const VOICES: Record<SpokenLang, string> = {
   en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance",
   bn: "roopa_bn_conversational", gu: "pooja_gu_customer", kn: "spoorthi_kn_customer", ml: "sreejith_ml_customer",
@@ -168,9 +170,10 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       }
       return scores;
     },
-    async translate(text, lang) {
+    async translate(text, lang, model = translatorFor(lang)) {
       const { translated_text: said } = await call("/translate", () => JSON.stringify({
-        input: text, source_language_code: "en-IN", target_language_code: `${lang}-IN`, ...translatorFor(lang), numerals_format: "international",
+        input: text, source_language_code: "en-IN", target_language_code: `${lang}-IN`,
+        model, mode: model === "mayura:v1" ? "modern-colloquial" : "formal", numerals_format: "international",
       }));
       if (typeof said !== "string" || !said.trim()) throw new SarvamError("failed");
       return said.trim();
