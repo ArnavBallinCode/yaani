@@ -182,20 +182,23 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   const question = questionOf(step, session);
   if (readAsking(answer.original, session.lang, answer.english) === "repeat") return say(session, { prompt: question.question });
   const input = { question, version: session.version, isFollowUp: session.isFollowUp, original: answer.original, lang: session.lang };
-  let result = gradeBoth(input, answer.english);
-  if (needsPrism(question, result) && !session.amountsOnly) {
-    const prism: PrismResult | null = await sarvam
-      .judge({ question: scriptText(doc, question.question)[session.lang], answer: answer.original, rubric: question.rubric })
-      .catch(() => null);
-    if (prism) result = gradeBoth({ ...input, prism }, answer.english);
-    else session = { ...session, amountsOnly: true };
-  }
+  const { result, prismFailed } = await gradeSaid(doc, input, answer.english, session.amountsOnly ? null : sarvam);
+  if (prismFailed) session = { ...session, amountsOnly: true };
 
   const amount = readAmounts(answer.original, session.lang).filter(({ unit }) => unit === "INR" || unit === "none").at(-1)?.value ?? null;
   if (result.verdict === "wrong" && answer.spoken && amount !== null) {
     return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount });
   }
   return apply(doc, session, step, result.verdict, result.reply, now);
+}
+
+/** Grades one answer the way every check does: code first, then Prism where the meaning matters. */
+export async function gradeSaid(doc: CheckDoc, input: Omit<GradeInput, "english" | "prism">, english: string | null, sarvam: Pick<Sarvam, "judge"> | null): Promise<{ result: GradeResult; prism: PrismResult | null; prismFailed: boolean }> {
+  const { question, original, lang } = input;
+  const result = gradeBoth(input, english);
+  if (!sarvam || !needsPrism(question, result)) return { result, prism: null, prismFailed: false };
+  const prism = await sarvam.judge({ question: scriptText(doc, question.question)[lang as Lang], answer: original, rubric: question.rubric }).catch(() => null);
+  return prism ? { result: gradeBoth({ ...input, prism }, english), prism, prismFailed: false } : { result, prism: null, prismFailed: true };
 }
 
 /**

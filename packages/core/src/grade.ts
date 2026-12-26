@@ -3,7 +3,7 @@ import type { AmountLang } from "./amounts";
 import { matches, readAnswer } from "./grade/judge";
 import { readPhrases } from "./grade/phrases";
 import { MAX_ANSWER_LENGTH, parseAnswer, type AnswerText } from "./grade/text";
-import type { AmountQuestion, CheckVersion, Verdict, YesNo } from "./types";
+import type { AmountQuestion, CheckVersion, Topic, Verdict, YesNo } from "./types";
 
 export { readAsking } from "./grade/asking";
 export { readGuess } from "./grade/guess";
@@ -96,13 +96,14 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const hasReason = !isQuestion && readings.every((reading) => reading.understood && reading.hasReason);
   // "Half of the remaining months, 1,500" gives another amount, so the reason cannot carry it.
   const reasonMatches = hasReason && answers.every((answer) => answer === null) && prism.has("reason_match") && !prism.has("off_topic") && version === "first";
-  const side = withPrism(oneSide([...phrases.flatMap(sidesIn), ...readings.flatMap(({ sides }) => [...sides])]), EXPECTED_SIDE[question.topic.kind], bare, prism);
+  const expectedSide = sideOf(question.topic);
+  const side = withPrism(oneSide([...phrases.flatMap(sidesIn), ...readings.flatMap(({ sides }) => [...sides])]), expectedSide, bare, prism);
   if (hasAmount && !understood) return give("unclear", 15, askAmount);
 
   if (!situation) {
     // "It covers it, 3,600" has the right number and the wrong idea.
-    const wrongSide = EXPECTED_SIDE[question.topic.kind] === "yes" ? "no" : "yes";
-    const contradicts = EXPECTED_SIDE[question.topic.kind] !== null && readings.some(({ sides }) => sides.has(wrongSide));
+    const wrongSide = expectedSide === "yes" ? "no" : "yes";
+    const contradicts = expectedSide !== null && readings.some(({ sides }) => sides.has(wrongSide));
     if (contradicts && hasAmount) return give("unclear", 15, askAmount);
     if (isAccepted) return give("correct", 7, { matchedAmount: answer });
     if (isNearMiss) return give("unclear", 8, { reply: question.nearMissReply });
@@ -128,7 +129,7 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
 }
 
 /** The side a right answer takes, on amount steps too: the loan does not cover the fee, leaving early costs money. */
-const EXPECTED_SIDE = { course_fee: "no", late_charge: null, exit_fee: "yes", amount: null } as const;
+const sideOf = (topic: Topic): YesNo | null => (topic.kind === "exit_fee" ? "yes" : topic.kind === "course_fee" && topic.asksCover ? "no" : null);
 
 /** The different rupee amounts, without those quoted from the question when another one is present. */
 function amountsSaid(text: AnswerText, question: AmountQuestion): number[] {

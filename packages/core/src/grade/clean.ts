@@ -13,7 +13,7 @@ export function clean(text: string): string {
     .replace(/\b(do|does|did|is|was|were|are|would|should|could|has|have)n'?t\b/g, "$1 not")
     .replace(/\b(i|it|you|we|they|that|there)'ll\b|\b(it|that)ll\b/g, "$1$2 will")
     .replace(/\bill be\b/g, "i will be")
-    .replace(/\b(i|it|you|we|they)'d\b/g, "$1 would")
+    .replace(/\b(i|it|you|we|they|that|this|there)'d\b/g, "$1 would")
     .replace(/\bi'?m\b/g, "i am")
     .replace(/\b(it|that|there|what)'?s\b/g, "$1 is")
     .replace(/'/g, "");
