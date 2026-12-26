@@ -4,12 +4,38 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { expect, test } from "vitest";
 import { publicDocs } from "@yaani/core";
 import { scanAction } from "@/lib/read-text";
-import { READ_LANGS, SCRIPTS } from "@/lib/summary-view";
+import { hasVoice, isMore, READ_LANGS, SCRIPTS } from "@/lib/summary-view";
+import readings from "../../../tests/reader/availability.json";
+import scan from "../../../tests/reader/scan.json";
 
 const bytes = (ext: string) => readFileSync(new URL("../public/examples/fictional-loan." + ext, import.meta.url));
 
 test("the offered scan is the exact image used to check Document AI", () => {
-  expect(createHash("sha256").update(bytes("png")).digest("hex")).toBe("56cc9f19f2d3bc1ec814f97823a44370f86a17dfdaad0ba4e1f32d48d13783f6");
+  expect(createHash("sha256").update(bytes("png")).digest("hex")).toBe(scan.image);
+});
+
+test("the two one-point observations used the same selection rule and clause", () => {
+  expect(readings).toHaveLength(2);
+  for (const run of readings) {
+    expect(run.languages.map(row => row.lang)).toEqual(READ_LANGS);
+    expect(run.clause).toBe(2);
+    expect(run.selection).toBe(readings[0]!.selection);
+  }
+  expect(readings.map(run => run.languages.filter(row => row.accepted).length)).toEqual([6, 14]);
+});
+
+test("the published scan counts each point once per language, including the missing line", () => {
+  expect(scan.matched).toBe(publicDocs["udaan-loan-v1"].terms.split("\n").length);
+  expect(scan.quotes).toBe(scan.points);
+  expect(scan.languages.map(row => row.lang)).toEqual(READ_LANGS);
+  for (const [i, lang] of READ_LANGS.entries()) {
+    const row = scan.languages[i]!;
+    expect(row.accepted).toBe(scan.points - Number(lang === "hi"));
+    expect(row.audio).toBe(hasVoice(lang) ? "returned" : "text-only");
+    if (isMore(lang)) expect(row.mayura! + row.formal!).toBe(row.accepted);
+  }
+  const recovered = scan.languages.filter(row => row.mayura !== undefined && !["as", "mai", "ur"].includes(row.lang));
+  expect(recovered.reduce((sum, row) => sum + row.formal!, 0)).toBe(24);
 });
 
 test("the printable original includes every clause of the same fictional agreement", async () => {

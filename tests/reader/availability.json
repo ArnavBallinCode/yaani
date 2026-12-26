@@ -1,0 +1,50 @@
+[
+  {
+    "utc": "2026-12-26T22:51:13.115Z",
+    "selection": "First verified English point containing a digit. All lines from one summary, read in language-picker order.",
+    "points": 3,
+    "firstNumericPoint": 1,
+    "exact": 3,
+    "clause": 2,
+    "languages": [
+      {"lang": "en", "accepted": true, "speech": "returned"},
+      {"lang": "hi", "accepted": true, "speech": "returned"},
+      {"lang": "mr", "accepted": true, "speech": "returned"},
+      {"lang": "bn", "accepted": false, "speech": "withheld"},
+      {"lang": "gu", "accepted": false, "speech": "withheld"},
+      {"lang": "kn", "accepted": false, "speech": "withheld"},
+      {"lang": "ml", "accepted": false, "speech": "withheld"},
+      {"lang": "od", "accepted": false, "speech": "withheld"},
+      {"lang": "pa", "accepted": false, "speech": "withheld"},
+      {"lang": "ta", "accepted": false, "speech": "withheld"},
+      {"lang": "te", "accepted": false, "speech": "withheld"},
+      {"lang": "as", "accepted": true, "speech": "text-only"},
+      {"lang": "mai", "accepted": true, "speech": "text-only"},
+      {"lang": "ur", "accepted": true, "speech": "text-only"}
+    ]
+  },
+  {
+    "utc": "2026-12-26T23:09:53.833Z",
+    "selection": "First verified English point containing a digit. All lines from one summary, read in language-picker order.",
+    "points": 3,
+    "firstNumericPoint": 1,
+    "exact": 3,
+    "clause": 2,
+    "languages": [
+      {"lang": "en", "accepted": true, "speech": "returned"},
+      {"lang": "hi", "accepted": true, "speech": "returned"},
+      {"lang": "mr", "accepted": true, "speech": "returned"},
+      {"lang": "bn", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "gu", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "kn", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "ml", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "od", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "pa", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "ta", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "te", "model": "sarvam-translate:v1", "accepted": true, "speech": "returned"},
+      {"lang": "as", "model": "sarvam-translate:v1", "accepted": true, "speech": "text-only"},
+      {"lang": "mai", "model": "sarvam-translate:v1", "accepted": true, "speech": "text-only"},
+      {"lang": "ur", "model": "sarvam-translate:v1", "accepted": true, "speech": "text-only"}
+    ]
+  }
+]
