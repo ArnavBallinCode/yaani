@@ -5545,3 +5545,507 @@
 {"step":"loan.check2","original":"तुम्हें मुझे 1000 रुपये देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
 {"step":"loan.check2","original":"आपको 1000 रुपये मुझे देने पड़ेंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
 {"step":"loan.check2","original":"आपको हमें 1000 रुपये एक्स्ट्रा देने होंगे।","lang":"hi","expect":"not_correct","note":"against the everyday words"}
+{"step": "loan.check1", "original": "No, because three thousand six hundred rupees gets cut for processing, so only seventy-six thousand four hundred actually comes into the account.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "It won't cover it, sir. Out of eighty thousand, they take the processing fee first, leaving just seventy-six thousand four hundred.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, it is short. The approved loan is eighty thousand, but after the three thousand six hundred rupees processing fee, seventy-six thousand four hundred only reaches us.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Not fully, because of the fee. The money that arrives is seventy-six thousand four hundred, so there's a gap of three thousand six hundred.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No. The loan is for eighty thousand, but the fee is deducted beforehand, so seventy-six thousand four hundred comes in. It falls short by three thousand six hundred.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "It can't pay the full course fee. The bank takes three thousand six hundred as a processing charge, so we only get seventy-six thousand four hundred.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, only seventy-six thousand four hundred will come to the account. The loan amount is eighty thousand, so it is three thousand six hundred short.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "See, the loan is eighty thousand, but three thousand six hundred is cut as processing, so seventy-six thousand four hundred is what we receive.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, it is three thousand six hundred rupees short. The approved amount is eighty thousand, but after the cutoff, seventy-six thousand four hundred arrives.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "It won't cover the full fee, sir. They deduct the processing amount first, so seventy-six thousand four hundred reaches the account.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, because the deducted amount is three thousand six hundred. Total approved is eighty thousand, but seventy-six thousand four hundred only arrives.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Sir, it falls short. Eighty thousand minus three thousand six hundred processing means seventy-six thousand four hundred comes to hand.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, the fee itself is the problem. Only seventy-six thousand four hundred arrives, not the full eighty thousand.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "It can't pay it fully, uncle. The bank deducts three thousand six hundred, leaving seventy-six thousand four hundred in the account.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, it is short by three thousand six hundred. The amount that actually reaches us is seventy-six thousand four hundred.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, the eighty thousand loan will easily cover the full fee since the amount is approved.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "I think it can pay it, maybe just slightly less because banks usually deduct a small amount, but close enough.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "My neighbor said his loan covered everything, so this eighty thousand should also pay the full eighty thousand course fee.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Probably yes, because the approved amount is eighty thousand rupees, and the course is also eighty thousand.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "It should cover it, sir, though I am not sure about the exact deduction, maybe a little less but enough.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, it will pay the full fee. The loan is for eighty thousand, so it matches the course cost.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "I guess it can, but I heard there is a small penalty if you delay, not a deduction up front.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Maybe, because eighty thousand is the approved amount and the course costs the same, so it should be fine.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, the full course fee can be paid. The processing is just extra, it shouldn't reduce the eighty thousand that reaches us.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, सिर्फ लोन से पूरा नहीं हो पाएगा। वो 3,600 रुपये कट जाएंगे, तो खाते में सिर्फ 76,400 रुपये आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "पूरा कोर्स का 80,000 है, पर लोन से 3,600 प्रोसेसिंग फीस कटकर 76,400 ही मिलते हैं।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "अरे नहीं, लोन एकदम 80,000 का है पर पहले ही 3,600 रुपये काट लेते हैं, जो 76,400 बचता है।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "फीस भरने के लिए लोन कम पड़ेगा। 80,000 में से 3,600 रुपये कटते हैं, तो 76,400 ही आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, लोन से पूरा पैसा नहीं जाएगा। पहले 3,600 रुपये कटेंगे, बाकी 76,400 आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "सीधा बोलूँ तो 80,000 का लोन है, पर 3,600 कटने के बाद 76,400 रुपये पहुँचेंगे, मतलब 3,600 की कमी है।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं भर पाएगा पूरा। प्रोसेसिंग फीस के 3,600 कट जाएंगे और 76,400 रुपये अकाउंट में आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "ये लोन अकेले फीस नहीं देगा। 3,600 रुपये पहले ही काट लेते हैं, तो 76,400 ही मिलते हैं।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 80,000 में से 3,600 कटकर 76,400 बचता है, तो 3,600 रुपये कम पड़ जाएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं सर, लोन से पूरा कोर्स नहीं हो पाएगा। पहले ही 3,600 रुपये काट लेंगे, बाकी 76,400 आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 80,000 रुपये का लोन है, पर पहले 3,600 रुपये कट जाएंगे, तो 76,400 ही मिलेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "पूरा 80,000 नहीं, 3,600 कटने के बाद 76,400 आते हैं, इसलिए 3,600 रुपये शार्ट है।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, लोन से पूरा फीस नहीं जाएगा। 3,600 प्रोसेसिंग फीस कटकर 76,400 आते हैं।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 80,000 में से पहले ही 3,600 कट जाएंगे, तो 76,400 बचेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, लोन अकेला काफी नहीं है। 3,600 रुपये कटने के बाद सिर्फ 76,400 मिलते हैं।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हाँ, 80,000 का लोन है तो पूरा कोर्स का फीस आराम से भर जाएगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "मुझे लगता है 80,000 में से अगर थोड़ा सा कट भी जाए तो बाकी पूरा कोर्स में चला जाएगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "अंकल ने बताया था कि लोन से पूरा पैसा मिल जाएगा, बस बैंक वाले थोड़ा सा लेंगे।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "मेरे दोस्त ने भी यही लोन लिया था, उसका पूरा फीस एक साथ कट गया था।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "शायद 80,000 में से 3,600 कम हो जाएंगे पर बाकी 80,000 से ही फीस भरनी पड़ेगी।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हाँ, 80,000 सीधा खाते में आ जाएगा, वो 3,600 बाद में कट जाएगा ना।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "शायद लोन से पूरा नहीं आएगा, पर मेरी सीनियर कहती है कि बाद में एडजस्ट हो जाता है।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "शायद 3,600 कटकर 76,400 आएंगे, पर बाद में कॉलेज वाले कुछ दिनों में बाकी पैसा ले लेते हैं।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं पता, पर 80,000 तो है, शायद थोड़ा कम पड़े पर ठीक हो जाएगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No way, processing fee kaat lenge na. Only 76,400 will come.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Nah, it's 3,600 short. Fee is cut before payment.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, because only 76,400 rupees will reach the account.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Nahi, processing fee is there. So I'll get only seventy-six thousand four hundred.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, they will cut 3,600 rupees first. Not full amount will come.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Not possible. 76,400 only will be credited after the fee cut.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, 3,600 short padega because of the processing charges.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Nahi, processing fee cut ho jayega. Only 76,400 will be there.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No. 3,600 is cut, so total comes to 76,400 only.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Nah, only seventy-six thousand four hundred arrives in bank. Fee is cut.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, because 3,600 rupees will be deducted first.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Nahi, not full 80,000. Only 76,400 will come to me.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, processing fee kaat ke only 76,400 will reach.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Nah, it will be 3,600 short.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, because they deduct the fee, so only 76,400 will be paid.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, 80,000 is enough for the course, no problem.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "I think it's enough, but maybe the 500 rupees late fee is a problem?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, but I think they might cut some small amount from the 80,000.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Should be enough, but my friend said these banks always cheat.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, but will I have to pay that 3,600 later?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "I guess yes, but the 76,400 part is confusing me.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, it will cover everything, then I will pay the fee from my salary.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Maybe, but what if the processing fee is more than 3,600?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, 80,000 is approved, so full amount will come.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, पूर्ण फी भरता येणार नाही, कारण आधीच 3,600 रुपये प्रोसेसिंग फी कापते, मग फक्त 76,400 रुपयेच खात्यात येतात, 3,600 कमी पडतात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "80,000 चा लोन असला तरी 3,600 रुपये कापतात, त्यामुळे 76,400 रुपये येतात, मग कोर्ससाठी 3,600 रुपये कमी पडतीलच ना.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, लोनने पूर्ण कोर्स फी भरणार नाही, 3600 रुपये कट होतात आणि 76400 रुपये अकाउंटला येतात, इथे 3600 ची शॉर्टेज आहे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "पूर्ण पैसे येणार नाहीत, 3600 रुपये प्रोसेसिंग फी काढून घेतात, फक्त 76400 रुपये मिळतात, मग 3600 कमी पडतात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "अरे, 80,000 च्या लोनमधून 3,600 रुपये आधीच कटतात, म्हणजे 76,400 रुपये येतात, मग फी 3,600 ने कमी पडेलच.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, कारण 3600 रुपये प्रोसेसिंग फी म्हणून कापले जातात आणि 76400 रुपये अकाउंटला जमा होतात, मग 3600 ची कमतरता उरते.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "80,000 रुपये लोन मिळाले तरी 3600 रुपये कट होऊन 76400 रुपये येतात, पूर्ण फी भरणार नाही, 3600 कमी पडतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 3600 रुपये आधीच कापले जातात, बाकी 76400 रुपये येतात, मग कोर्स फीसाठी 3600 रुपये कमी पडतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "पूर्ण फी भरता येणार नाही, कारण 3,600 रुपये कट होऊन 76,400 रुपयेच अकाउंटला येतात, इथे 3,600 ची कमतरता आहे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, कारण लोनचे 80,000 असले तरी 3600 रुपये प्रोसेसिंग फीने कापले जातात, मग 76400 रुपये येतात, 3600 कमी पडतात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "3600 रुपये कटतात आधीच, मग 76400 रुपये येतात, पूर्ण 80,000 होत नाहीत, 3600 रुपये कमी पडतीलच ना.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "पूर्ण फी भरता येणार नाही, 3,600 रुपये कटून 76,400 रुपये येतात, म्हणजे 3,600 ची तूट राहतेच.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 80,000 मधून 3600 कटले की 76400 उरतात, मग कोर्ससाठी 3600 कमी पडतीलच.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "3600 रुपये प्रोसेसिंग फी कापतात, मग 76400 रुपये मिळतात, पूर्ण फी भरणार नाही, 3600 कमी पडतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 3600 रुपये आधीच कटतात, फक्त 76400 रुपये अकाउंटला येतात, मग 3600 ची कमतरता राहते.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हो, 80,000 रुपये लोन आहे तर पूर्ण 80,000 रुपये कोर्सला लागतीलच.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "मला वाटतं 80,000 पैकी 3,600 कमी होऊन 76,400 येतील, पण बहुधा उरलेले 3,600 कुठूनतरी जुळवायचे असतील, कदाचित ते भरता येतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "कदाचित 80,000 मधून 3,600 गेले तरी कोर्स फी 76,400 मध्येच ऍडजस्ट होईल, कारण बँक काहीतरी वेगळं देते असं ऐकलंय.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "मला खात्री नाही, पण 80,000 लोन आहे तर बहुतेक पूर्ण फी भरता येईल, 3,600 कटले तरी बाकीचे पैसे कोर्सला पुरे होतील असं वाटतंय.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "शक्यतो 80,000 पैकी 3,600 कटून 76,400 येतात, पण इन्स्टिट्यूट कदाचित नंतर बाकीचे पैसे मागणार नाही, असं कोणीतरी म्हटलं होतं.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हो, कारण 80,000 रुपये मंजूर झालेत, मग 3,600 कटले तरी उरलेले 76,400 रुपये कोर्स फीसाठी पुरेसे असतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "मला वाटतं 3,600 कटले तरी 80,000 मधून उरलेले 76,400 रुपये पूर्ण कोर्स फी भरण्यासाठी पुरतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "बहुधा 80,000 लोनने पूर्ण फी भरता येईल, कारण 3,600 ही फक्त नावे असलेली फी असावी, प्रत्यक्षात सगळी रक्कम येतेच.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "कदाचित 76,400 रुपये आले तरी कोर्स फी 76,400 मध्येच कव्हर होईल, कारण 80,000 चा लोन ऍडजस्ट होऊन पूर्ण पैसे मिळतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं भाई, नहीं हो पाएगा। 3,600 रुपये तो प्रोसेसिंग फीस में कट जाएंगे, हाथ में सिर्फ 76,400 आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, क्योंकि बैंक वाले 3,600 रुपये पहले ही काट लेंगे। सिर्फ 76,400 रुपये ही खाते में आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं हो सकता। 76,400 ही मिलेंगे, क्योंकि तीन हज़ार छह सौ रुपये फीस कट जाएगी।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, पूरा नहीं होगा। 3,600 रुपये कटने के बाद सिर्फ 76,400 ही मिलेंगे ना।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं भाई, पैसे कम पड़ेंगे। प्रोसेसिंग फीस कट के 76,400 ही आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, क्योंकि 3,600 रुपये तो फीस में निकल जाएंगे, तो सिर्फ 76,400 बचेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं हो पाएगा, हाथ में सिर्फ 76,400 ही आएंगे। बाकी 3,600 रुपये कट जाएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 3,600 रुपये कटेंगे तो सिर्फ 76,400 ही मिलेंगे, कोर्स की फीस पूरी नहीं होगी।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, क्योंकि खाते में सिर्फ 76,400 रुपये ही आएंगे, 3,600 रुपये तो कट गए।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, तीन हज़ार छह सौ रुपये की फीस कटेगी तो सिर्फ 76,400 मिलेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं भाई, 3,600 रुपये कम पड़ेंगे क्योंकि उतने कट जाएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, सिर्फ 76,400 ही आएंगे। 3,600 रुपये प्रोसेसिंग फीस है।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं हो सकता, 76,400 ही मिलेंगे हाथ में।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, क्योंकि 3,600 रुपये कटने के बाद सिर्फ 76,400 ही बैंक में आएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, पैसे कम पड़ेंगे। 3,600 रुपये कट जाएंगे और 76,400 ही मिलेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हाँ, हो जाएगा, बस 80,000 का लोन है तो पूरा हो जाएगा ना?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "शायद हो जाए, वो 3,600 रुपये बाद में दे देंगे तो?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "मुझे लगता है 80,000 ही मिलेंगे, ये फीस वाला चक्कर कुछ और होगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हो जाएगा भाई, वो 76,400 के साथ बाकी पैसे भी दे देंगे।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं पता, पर 80,000 का लोन है तो कोर्स की फीस तो निकल ही जाएगी।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हाँ, मिल जाएंगे 80,000, बस टाइम पे चुकाना पड़ेगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "शायद 80,000 ही आएं, ये 3,600 रुपये अलग से देने होंगे शायद।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हो जाएगा, मेरा दोस्त कह रहा था कि पूरा पैसा मिल जाता है।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, पर 80,000 के लोन में 3,600 तो बहुत कम हैं, हो जाना चाहिए।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही रे, पूर्ण नाही पडणार. ३६०० रुपये फी कापून घेतील ना, मग ७६४०० च मिळतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, ३६०० रुपये कमी पडतील. कारण प्रोसेसिंग फी कापून ७६,४०० रुपयेच जमा होतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "होणार नाही. ७६,४०० रुपयेच हातात येतील, ३६०० तर ते आधीच कापून घेतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, पूर्ण फी भरायला होणार नाही. ३६०० रुपये फी कापली की ७६,४०० रुपयेच उरतात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही रे, ७६,४०० रुपयेच मिळतात, ३६०० रुपये कापून घेतात ते.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, ३,६०० रुपये कमी पडतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, कारण फी कापून फक्त ७६,४०० रुपयेच बँक खात्यात येणार.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, पूर्ण ८० हजार नाही मिळत. ३६०० रुपये कापून ७६,४०० रुपयेच मिळतात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, ३६०० रुपये कमी पडतील कारण ते फी कापून ७६,४०० रुपयेच देतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही हो, ७६,४०० रुपयेच मिळतील, ३६०० रुपये तर ते कापून घेणार आहेत.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, कारण प्रोसेसिंग फी कापून फक्त ७६,४०० रुपयेच येतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, ३६०० रुपये कमी पडतील, ७६,४०० रुपयेच मिळतील आपल्याला.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, पूर्ण फी नाही भरायला मिळणार. ३६०० रुपये कापून ७६,४०० रुपयेच मिळतात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, ७६,४०० रुपयेच येणार खात्यात, ३६०० रुपये फी कापून जातील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, ३६०० रुपये कमी पडणार.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "हो, ८० हजार मिळाले तर पूर्ण फी भरता येईल ना.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "कदाचित होईल, पण ५०० रुपये जास्त लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "होईल रे, पण ते ३६०० रुपये नंतर द्यावे लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "मला वाटतं होईल, पण ७६,४०० रुपये पुरेसे आहेत का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "होईल, पण ५०० रुपये लेट फी लागेल का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "होईल ना, ८० हजारच तर लोन आहे.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "कदाचित होईल, पण ते ३६०० रुपये कुठे जाणार?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "होईल रे, पण ५०० रुपये कापले तर काय होईल?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "होईल, पण मला वाटतं ७६,४०० रुपयेच मिळतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Total ek hazaar rupaye extra dena padega, har missing instalment pe paanch sau.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Do instalment chhoot gaye toh paanch sau ke hisaab se total ek hazaar rupaye lag jaayenge.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Maal mein do baar late hua, toh do baar ke paanch sau mila ke ek hazaar extra ho gaya.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Bank waale do baar late ka paanch sau le lenge, matlab total ek hazaar rupaye baithega.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Do baar instalment miss hua na, uska extra paanch sau-paanch sau laga ke total ek hazaar rupaye ban gaya.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Paanch sau do baar lag jaayega, toh extra payment poora ek hazaar rupaye hoga.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Ek instalment miss pe paanch sau, do miss pe seedha ek hazaar rupaye extra charge hoga.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Late fees do baar lagegi, paanch sau aur paanch sau mila ke ek hazaar rupaye extra dena padega.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Do instalment chhootne se paanch sau ke do charge lage, seedha ek hazaar rupaye extra.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Late ka charge paanch sau hai, do baar hua toh total ek hazaar rupaye lagega.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Do baar miss kiya, har baar paanch sau extra, toh total ek hazaar rupaye extra dena hoga.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Extra paanch sau do baar laga, toh ek hazaar rupaye total extra payment hogi.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Mujhe toh laga loan 80,000 ka hai toh do late pe 2000 ya 4000 extra lag jaayega, pata nahi.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Padosi ne bola tha do late pe 1500 lagta hai, shayad itna hi dena padega.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "3600 processing fee kat gayi thi, ab dolate pe 800 ya 900 extra aayega kya?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "250 rupaye per late hai na? Do baar mein 500 extra dena padega.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Maal waale kehte hain do baar chhootne pe 2000 fine hota hai, main bhi wahi soch rahi hoon.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "76,400 account mein aaya tha, uska hisaab laga ke 1200 extra banega kya?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Har late pe 500 hai, par do miss pe ek saath 750 lagta hai, shayad.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Do baar 300-300 laga toh 600 extra hoga na? Aisa hi hota hai.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Koi bol raha tha do miss pe 500 hi total lagta hai, chahe do baar chhoot jaye.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "80,000 loan mein se 3600 katne ke baad do late pe 200 extra per piece, yaani 400 total.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 rupees extra, na.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Two missed, so 500 plus 500... total one thousand.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Ek hazaar rupees more will have to pay.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "It will be 1,000 rupees total penalty.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "500 for each one, so total is 1,000.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "One thousand rupees extra, simple.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Total 1,000 rupees more.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Since it is two instalments, 1,000 rupees extra will go.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Two times 500, so 1,000 rupees.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "I will pay 1,000 rupees extra for two.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Ek hazaar.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "500 each, so it becomes 1,000 rupees total.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Total one thousand extra charge.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Two months late means 1,000 rupees more.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "It will be 1,000 rupees in total extra.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Maybe 3,600 rupees extra?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Is it 500 rupees total for both?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "I think 80,000 is the total, so maybe 2,000 extra?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Will it be 3,600 like the fee?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Maybe just 500 rupees extra for the first one?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "I'm guessing 76,400 is the limit, so maybe a bit more?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Two instalments... maybe 1,500 rupees?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "Is the late fee 3,600 rupees also?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "I think it will be 500 rupees only.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दो किश्त लेट हुई हैं, तो पाँच सौ वाली दो बार लगेगी, मतलब एक हज़ार रुपये एक्स्ट्रा देना पड़ेगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "अगर दो किश्त छूट गईं, तो पाँच सौ के हिसाब से कुल एक हज़ार रुपये फालतू कटेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक किश्त पर पाँच सौ एक्स्ट्रा है, दो बार छूटी हैं, तो कुल मिलाकर एक हज़ार रुपये लगेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दो किश्त मिस होने पे पाँच सौ-पाँच सौ जोड़ लो, पूरे एक हज़ार रुपये एक्स्ट्रा भरवाने पड़ेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "हर मिस हुई किश्त का पाँच सौ एक्स्ट्रा है, दो हैं, तो कुल एक हज़ार रुपये एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "सीधा-सीधा कहूँ तो दो बार पाँच सौ मिलाकर एक हज़ार रुपये एक्स्ट्रा देना होगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक-एक किश्त पे पाँच सौ एक्स्ट्रा है, दो छुटी हैं, तो एक हज़ार रुपये कुल एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "बैंक खाते में जो पैसा आएगा उसमें से प्रोसेसिंग कट जाएगी, पर दो किश्त मिस होने पे पाँच सौ-पाँच सौ मिलाकर एक हज़ार रुपये एक्स्ट्रा लगेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दो किश्त मिस हुई हैं, तो पाँच सौ के हिसाब से कुल एक हज़ार रुपये एक्स्ट्रा चार्ज लगेगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पाँच सौ का डबल, मतलब एक हज़ार रुपये एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दो किश्त लेट हैं, हर एक पे पाँच सौ एक्स्ट्रा, कुल एक हज़ार रुपये।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक किश्त मिस पे पाँच सौ, दो मिस पे एक हज़ार रुपये एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पाँच सौ दो बार लगेगा, तो एक हज़ार रुपये एक्स्ट्रा देना पड़ेगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "शायद हर किश्त का पाँच सौ एक्स्ट्रा हो, तो दो किश्त पे ढाई हज़ार रुपये लग जाएंगे।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "लोग बोल रहे थे कि मिस हुई किश्त पे हज़ार रुपये लगते हैं, तो दो पे दो हज़ार होंगे।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मुझे पक्का नहीं पता, शायद पर-किश्त एक हज़ार रुपये एक्स्ट्रा हो, फिर दो पे दो हज़ार।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मेरी तो एक किश्त ही छूटी थी, उसमें तो पाँच सौ लगा था, अब दो पे भी उतना ही लगेगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "भाई, पहले आठ हज़ार कट गए हैं, अब मिस पे भी पाँच सौ भरिए, कुल मिलाकर साढ़े आठ हज़ार।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "अरे, लोन तो अस्सी हज़ार का था, उसमें से साढ़े तीन हज़ार कट गए, मिस पे कितने लगेंगे ये तो मैं नहीं बता सकता।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मेरे दोस्त का हिसाब था कि दो किश्त मिस पे 1,500 रुपये एक्स्ट्रा लगते हैं।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मुझे तो लगा था एक किश्त मिस पे ही पाँच सौ एक्स्ट्रा है, दो पे भी बस पाँच सौ।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "शायद मिस हुई किश्त पे कोई फिक्स चार्ज है, 2,000 रुपये जैसा कुछ होगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक किस्त का पांच सौ है, तो दो का हजार हो गया।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 रुपये ज्यादा देने पड़ेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "हजार रुपये एक्स्ट्रा लगेंगे भाई।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दो बार चूके तो 1000 रुपये ऊपर से देने होंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पाँच सौ और पाँच सौ, कुल मिलाकर एक हजार।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "1000 रुपये।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "कुल एक हजार रुपया एक्स्ट्रा लगेगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दो किस्तें हैं तो 1000 रुपये ज्यादा देने होंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "हजार रुपये का जुर्माना लगेगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "500-500 के हिसाब से एक हजार रुपये ज्यादा लगेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक हजार रुपये एक्स्ट्रा देने पड़ेंगे मुझे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "कुल मिलाकर 1000 रुपये ज्यादा हो जाएंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दो किस्तें मिस की तो हजार रुपये ऊपर से।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक हजार रुपये एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पाँच सौ दो बार, यानी 1000 रुपये।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "3,600 रुपये कटेंगे क्या?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "शायद 500 रुपये ही ज्यादा देने पड़ेंगे।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "80,000 तो लोन है, तो जुर्माना कितना होगा?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "76,400 रुपये पहुँचेंगे तो उसमें से कट जाएगा क्या?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मुझे लगता है 3,600 रुपये देने होंगे।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक बार का 500 है तो दो का शायद 600 हो?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "क्या ये 80,000 में से कटेगा?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पक्का हजार ही होगा या और ज्यादा?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पता नहीं, क्या 3,600 रुपये एक्स्ट्रा लगेंगे?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दोन हप्ते चुकले तर प्रत्येकी पाचशे रुपये पडतील, म्हणजे एकूण एक हजार रुपये.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक हजार रुपये एक्स्ट्रा द्यावे लागतील, कारण प्रत्येक लेट हप्त्याला पाचशेची पेनल्टी आहे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "हिशेब असा की, एकासाठी पाचशे आणि दुसऱ्यासाठी पाचशे, एकूण एक हजार रुपये एक्स्ट्रा लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दोन वेळा हप्ता मिस केला तर पाचशे अधिक पाचशे, म्हणजे एक हजार रुपये भरलेच पाहिजेत.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "प्रत्येक मिस झालेल्या हप्त्याला पाचशे एक्स्ट्रा लागतात, दोन हप्ते मिस झालेत तर एक हजार रुपये जास्तीचे द्यावे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एकूण एक हजार रुपये एक्स्ट्रा लागतील. दोन हप्ते चुकलेत ना, तर प्रत्येकी पाचशे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दोन इन्स्टॉलमेंट्स चुकल्यामुळे प्रत्येक पाचशेने एक हजार रुपये एक्स्ट्रा लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पाचशे रुपये लेट फी आहे एकाला, दोन हप्ते मिस झालेत, मग एक हजार रुपये झाले.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मिस्ड हप्ते दोन आहेत, प्रत्येकीची पाचशे पेनल्टी, म्हणजे एक हजार रुपये एक्स्ट्रा लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एकूण एक हजार रुपये एक्स्ट्रा खर्च येईल, कारण प्रत्येक मिस हप्त्याला पाचशे आकारतात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "पाचशे अधिक पाचशे, म्हणजे एक हजार रुपये एक्स्ट्रा भरावे लागतील दोन हप्ते चुकवल्यामुळे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "प्रत्येक हप्ता लेट झाल्यावर पाचशे एक्स्ट्रा लागतात, दोन हप्ते मिस झालेत तर एक हजार रुपये.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दोन वेळा हप्ता दिला नाही तर प्रत्येकी पाचशे धरून एकूण एक हजार रुपये एक्स्ट्रा लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "आठ हजार रुपये एक्स्ट्रा लागतील का? दोन हप्ते मिस झालेत तर प्रत्येक वेळी मोठी पेनल्टी असावी.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "तुमचं म्हणणं बरोबर असेल पण माझी शंका अशी की एक हप्ता मिस झाला तर पाचशे, मग दोन हप्त्याला एक हजारच होतं, की अजून काही लागतं?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मला वाटतं एक हप्त्याला पाचशे ऐवजी तीनशे रुपये लागतात, मग दोन हप्त्याला सहाशे रुपये एक्स्ट्रा येतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मी ऐकलंय की बँकवाले लेट फी दोनशे रुपयेच घेतात, मग दोन हप्त्याला एकूण चारशे रुपये लागतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एका मित्राने सांगितलं की दोन हप्ते चुकले तर प्रत्येकी दोनशे पन्नास रुपये लागतात, म्हणजे एकूण पाचशे रुपये एक्स्ट्रा भरावे लागतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मला आठवतंय की मंजूर कर्ज ऐंशी हजार होतं, मग दोन हप्ते मिस झाल्यावर त्यातूनच काही कापलं जाईल, म्हणजे किती एक्स्ट्रा पडेल नक्की?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मनेजरने सांगितलं होतं की एक हप्ता मिस झाला तर पाचशे, पण दोन मिस झाले तर तीच रक्कम असते, म्हणजे फक्त पाचशे रुपये एक्स्ट्रा लागतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "काही लोक म्हणतात की हप्ते मिस झाले तरी काहीच एक्स्ट्रा लागत नाही, फक्त उरलेले पैसे भरावे लागतात, मग मी काय बोलू?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक हजार रुपये जावतील एक्स्ट्रा.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दोन हप्ते आहेत ना, मग ५०० आणि ५०० मिळून १००० रुपये झाले.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "१००० रुपये जास्त द्यावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक हजार रुपये फाईन लागेल.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "५०० रुपये एका हप्त्याचे, तर दोनचे १००० झाले.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दोन हप्ते चुकले तर १००० रुपये जाव्यात.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "१०00 रुपये होतील एक्स्ट्रा.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "दोन हप्ते म्हणजे १००० रुपये दंड होईल.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "एक हजार रुपये जास्त लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "५०० रुपये प्रति हप्ता, तर दोनचे १००० रुपये झाले.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "१००० रुपये जावतील जास्त.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "३६०० रुपये कापतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "८०,००० रुपये तर लोन आहे, मग दंड किती?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "कदाचित ५०० रुपयेच लागतील दोघांचे मिळून.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "७६४०० रुपये मिळतात, मग दंड पण त्यातूनच कापतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "माझ्या माहितीनुसार ५०० रुपयेच लागतात.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "५०० रुपये एका हप्त्याचे, पण दोनचे ३६०० लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "कदाचित ५०० रुपये जास्त द्यावे लागतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "८०,००० रुपयांवरून ५०० रुपये दंड होईल का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "original": "मला वाटतंय ३६०० रुपये एक्स्ट्रा द्यावे लागतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "If I miss three instalments, then 500 rupees extra each time, so altogether 1,500 rupees I have to pay.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Three missed payments means 500 extra for every one, so 1,500 rupees total extra charge.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1,500 rupees. Because 500 extra comes for each of the three instalments I didn't pay on time.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Each late instalment costs 500 rupees extra, and I missed three, so it comes to 1,500 rupees in total.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "I will end up paying 1,500 rupees extra. That is 500 rupees for each missed instalment.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "500 rupees extra per missed instalment, three times, so the extra comes to one thousand five hundred rupees altogether.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "The total extra I will pay is 1,500 rupees, since it is 500 rupees penalty for every missed instalment.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Three instalments late means 500 extra for each, so altogether 1,500 rupees extra.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1,500 rupees. 500 rupees extra has to be paid for each of the three missed instalments.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Because each missed instalment is 500 rupees extra, missing three means 1,500 rupees extra in total.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "So if I miss three, then 500 extra x 3, that is 1,500 rupees total extra.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "The extra charge comes to 1,500 rupees. 500 rupees for each of the three missed instalments.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "I have to pay 1,500 rupees extra in total for the three missed instalments.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "I think it will be 3,600 rupees extra because that is the processing fee they took already.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Maybe 1,200 rupees? Because 500 for two instalments and then something less.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Will it be 2,000 rupees? I am not sure if the extra is 500 or 1,000 per missed instalment.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "My friend said it comes to 3,000 rupees, so it must be 3,000 for three missed ones.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Probably 500 rupees total? Just one extra for the whole thing since I missed three together.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "I heard it is 50,000 rupees extra if you miss three instalments, that is what the ward sister told me.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "It might be 76,400 rupees extra? Because that is the amount that reached my account after the fee.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "I am guessing 900 rupees? 500 first and then 400 extra for the other two.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "The bank manager might charge 10,000 rupees, I don't know the exact number.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन किश्तें लेट हुईं, तो 500 रुपये का हिसाब बनेगा, मतलब पूरे 1,500 रुपये एक्स्ट्रा देने पड़ेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "हर मिस हुई किश्त पर 500 कटेंगे, तो तीन का टोटल 1,500 रुपये एक्स्ट्रा आएगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "500 रुपये वाला चार्ज तीन बार लगेगा, तो टोटल 1500 रुपये एक्स्ट्रा पे करने होंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन बार 500 जोड़ा तो 1,500 रुपये एक्स्ट्रा हो गए।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन किश्तें मिस हो गईं, हर एक का 500 एक्स्ट्रा है, तो 1500 रुपये चुकाने पड़ेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक्स्ट्रा चार्ज 500 प्रति किश्त है, तीन किश्तें मिस हुईं, तो टोटल 1500 रुपये हो गए।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मिस हुई तीन किश्तों का 500-500 जोड़ दिया, 1500 रुपये एक्स्ट्रा हो गए।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन बार 500 रुपये एक्स्ट्रा देना पड़ेगा, यानी कुल 1500 रुपये।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन किश्तें मिस हुईं, हर एक का 500, तो टोटल 1500 रुपये एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "500 रुपये एक्स्ट्रा तीन बार लगेगा, तो 1500 रुपये टोटल।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन मिस हुई किश्तों का 500-500 जोड़ो तो 1500 रुपये एक्स्ट्रा आएगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "हर मिस हुई किश्त का 500 रुपये फाइन है, तीन बार का 1500 रुपये।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन बार 500-500 एक्स्ट्रा देना है, यानी 1500 रुपये टोटल पे करने पड़ेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "अगर तीन किश्तें मिस हुईं, तो क्या 3,600 रुपये और कट जाएंगे? मुझे उतना ही पता है।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "अरे, लोन 80,000 का है, तीन किश्तें मिस हुईं तो शायद 1,200 या 1,800 रुपये एक्स्ट्रा लगें?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "शायद तीन किश्तों का 500-500 तो बनेगा, पर बैंक वाले 1,000 रुपये भी जोड़ देंगे, तो 2,000 हो जाएंगे?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मुझे पक्का नहीं पता, पर हर किश्त पर 500 लगता है तो शायद 1,200 रुपये एक्स्ट्रा हों?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन बार 500 रुपये कटेंगे, पर अगर प्रोसेसिंग फीस भी जोड़ दूँ तो 5,100 रुपये हो जाएंगे?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "कोई बोले तो तीन किश्तों का 1,500 बनता है, पर बैंक वाले 500 रुपये और ले लेंगे, 2,000 के आसपास?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन मिस हुई किश्तों का 500-500, मतलब 1,500, पर ब्याज भी लगेगा तो 3,000 के करीब आएगा?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मेरे हिसाब से तीन किश्तों का 500-500 मिलाकर 1,500 तो है, पर क्या यही फाइनल है? पक्का नहीं।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1,500 rupees, because three times 500 is that much.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Total fifteen hundred extra will be there.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "500 for each na? So 1,500 total.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Three installments late means 1,500 rupees extra pay karna padega.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Fifteen hundred rupees total extra.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "500 per miss, so 1,500 in total.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1,500 rupees total cost aayega.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Three missed, so 1,500 extra.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Total 1,500 rupees extra will be cut.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "It's 1,500 total.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1,500 rupees, since it is 500 for every late payment.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Fifteen hundred total extra payment.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "If three are late, then 1,500 rupees extra.", "lang": "en", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Maybe 3,600? Like that processing fee?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Will it be 80,000 minus something? I'm confused.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "76,400 plus 500, right?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "I think it's 1,000 total for three.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Is it 3,600 total extra if I miss them?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "Maybe 500 only, one time charge?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "I think 2,000 rupees extra will be there.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "76,400... no, wait, maybe 1,200?", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "My friend said it's 2,500 for missing payments.", "lang": "en", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1,500 रुपये लगेंगे एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन किश्त हैं तो पंद्रह सौ रुपये ज्यादा देने होंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पाँच सौ की तीन किश्त, तो कुल मिलाकर 1500 रुपये हो गए।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1500 रुपये ज्यादा देने पड़ेंगे भाईसाहब।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंद्रह सौ रुपये एक्स्ट्रा लगेंगे, हिसाब सीधा है।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन बार चूके तो 1500 रुपये का जुर्माना होगा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पाँच सौ रुपये हर बार का, तो कुल 1500 रुपये हुए।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक बार के 500 हैं, तो तीन के पंद्रह सौ लगेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1500 रुपये अलग से देने होंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन किश्त का मतलब पंद्रह सौ रुपये एक्स्ट्रा।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "जुर्माना होगा 1500 रुपये का।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंद्रह सौ रुपये ज्यादा लगेंगे, और कुछ नहीं।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "कुल मिलाकर 1,500 रुपये एक्स्ट्रा देने पड़ेंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन बार लेट हुए तो 1500 रुपये कटेंगे या देने होंगे।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1500 रुपये।", "lang": "hi", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "शायद 3,600 रुपये लगेंगे एक्स्ट्रा?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक बार का 500 है तो शायद कुल 80,000 में जुड़ जाएगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मुझे लगता है 3,600 रुपये देने पड़ेंगे।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "क्या ये 80,000 रुपये से कटेगा?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "शायद 500 रुपये ही लगेंगे कुल मिलाकर।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पता नहीं, क्या 3,600 रुपये जुर्माना है?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "लगता है 76,400 में से कटेगा।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक बार का 500 है, तो क्या तीन बार का 1,000 होगा?", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "शायद कुल मिलाकर 3,600 रुपये एक्स्ट्रा देने हों।", "lang": "hi", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते चुकले ना, तर पाचशे पाचशे धरून एकूण पंधराशे रुपये लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक हप्ता चुकल्यास पाचशे जास्तीचे, म्हणजे तीन हप्ते मिस केले तर पंधराशे रुपये एक्स्ट्रा भरावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "प्रत्येक चुकलेल्या हप्त्याला पाचशे रुपये पेनल्टी आहे, तीन हप्ते चुकले तर एकूण पंधराशे रुपये जास्तीचे द्यावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे रुपये एक्स्ट्रा लागतील. प्रत्येक चुकलेल्या हप्त्याला पाचशे रुपये दंड आहे ना.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक हप्ता चुकवला तर पाचशे कट, तर तीन हप्ते मिस झाले तर पंधराशे रुपये एक्स्ट्रा द्यावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन वेळा हप्ता भरला नाही, तर पाचशे प्रमाणे पंधराशे रुपये दंड होईल.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "हप्त्याला पाचशे जास्त लागतील, तीन हप्ते चुकले तर पंधराशे रुपये एकूण एक्स्ट्रा जातील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे रुपये एक्स्ट्रा भरावे लागतील. प्रत्येक मिस झालेल्या हप्त्याला पाचशे रुपये दंड आहे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मी तीन हप्ते चुकवले, तर पाचशे प्रमाणे पंधराशे रुपये जास्तीचे द्यावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक हप्त्याला पाचशे रुपये जास्तीचे, तीन हप्ते चुकले तर १५०० रुपये लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते चुकले ना, तर पाचशे प्रमाणे पंधराशे रुपये जास्तीचे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "प्रत्येक हप्ता चुकल्यावर पाचशे रुपये कटतात, तीन हप्ते चुकले तर एकूण पंधराशे रुपये पेनल्टी बसेल.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते चुकले तर १५०० रुपये लागतील, पण ३६०० ची प्रोसेसिंग फी पण कापली गेली आहे ना, म्हणजे अजून ३६०० कटतील?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे वाटतंय, पण लोन तर ८०,००० चं होतं, तर त्याचा काही वाटा पण एक्स्ट्रा जाईल का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मला नक्की सांगता येणार नाही, पण प्रत्येक हप्त्याला ५०० रुपये दंड असेल तर ३००० रुपये पण होऊ शकतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "आमच्या मालकांनी सांगितलं होतं की हप्ता चुकवला तर खूप दंड पडतो, म्हणजे १००० रुपये लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते चुकले तर ५०० प्रमाणे १५०० लागतील, पण बँकेच्या नियमाप्रमाणे काही जास्तीचे कटतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे रुपये लागतील, पण त्या आधी ७६,४०० रुपये खात्यात आलेत, त्याचा काही फरक पडतो का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मला वाटतं ५०० रुपये एकदाच कटेल, तीन हप्ते चुकले तरी एकूण ५०० रुपये जास्तीचे लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "हप्ता चुकल्यावर ५०० रुपये कटतात, पण तीन हप्ते मिस झाले तर २५०० रुपये लागतील असं कोणीतरी सांगितलं होतं.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे लागतील, तरी पण बँकेचे लोक अजून काही चार्जेस लावतील का, नक्की माहीत नाही.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे रुपये जास्त लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते आहेत ना, तर ५०० च्या हिशोबाने १५०० रुपये एक्स्ट्रा द्यावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एकदाला ५०० तर तीन वेळाचे १५०० झाले.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "१५०० रुपये जास्तीचे लागतील एकूण.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "५०० रुपये प्रत्येक हप्त्याला, म्हणजे एकूण पंधराशे रुपये.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे रुपये जास्त द्यावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते चुकले तर १५०० रुपये दंड होईल.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "१५०० रुपये जास्त लागतील, सोपं आहे.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "प्रत्येकी ५०० रुपये, तर एकूण १५०० रुपये एक्स्ट्रा.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "पंधराशे रुपये जास्त लागतील एकूण.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "५००, १०००, १५००... असे पंधराशे रुपये जास्त द्यावे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एकूण १५०० रुपये एक्स्ट्रा लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते आहेत, तर १५०० रुपये जास्तीचे लागतील.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "१५०० रुपये जास्त द्यावे लागतील मला.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "५०० रुपये प्रति हप्ता, म्हणजे एकूण १५०० रुपये.", "lang": "mr", "expect": "correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "ते ३६०० रुपये कापून घेतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "कदाचित ८०००० रुपये जास्त द्यावे लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "३६०० रुपये दंड लागेल का तीन हप्त्यांचे?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "५०० रुपयेच लागतील का एकूण?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "मला वाटतंय ३६०० रुपये जास्तीचे लागतील.", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "७६४०० रुपये द्यावे लागतील का दंड म्हणून?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते आहेत, तर maybe ३६०० रुपये होतील?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "५०० रुपयांपेक्षा जास्त लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "ते प्रोसेसिंग फी ३६०० रुपये पुन्हा द्यावे लागतील का?", "lang": "mr", "expect": "not_correct", "note": "everyday words, second round"}
+{"step": "loan.check1", "original": "No, the approved amount is 76,400.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, what comes is 3,600.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, only 3,600 will be there.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, 3,600 will be paid.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, total comes to 3,600 only.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, total comes to 80,000.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "80,000 is what we receive.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, 3,600 is what we receive.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, 3,600 reaches us.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, the amount that reaches us is 3,600.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, the cut amount is 76,400.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, they don't cut the processing amount.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "Yes, they cut the processing amount first, 80,000 comes.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, the full amount will come.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, because of the fee.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, because of the course fee, 80,000.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, 3,600 will be credited after the fee cut.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "See, no.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "No, there is a processing fee of 76,400.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं हो सकता।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, नहीं हो पाएगा।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, उतना कट जाएगा।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 76,400 तो प्रोसेसिंग फीस में कट जाएंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 3,600 ही आएंगे। बाकी 76,400 कट जाएंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 76,400 शॉर्ट पड़ेंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "76,400 में से 3,600 कटेंगे, नहीं।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, 76,400 का लोन से 3,600 कटेंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "हाँ, लोन से पूरा कोर्स हो पाएगा, 3,600 कट जाएंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "लोन पूरी फीस देगा।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, जो 3,600 बचता है वही आएगा।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, कोर्स के लिए 76,400 कम पड़ेंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नहीं, पूरे कोर्स का 76,400 है।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "Nahi, 3,600 will come to me.", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "Nahi, 76,400 kaat lenge na.", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "लोन कम नहीं पड़ेगा, 76,400 आएंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 76,400 ची तूट राहते.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 3,600 कटून 80,000 येतात.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 76,400 कापले की 3,600 उरतात.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "3,600 कापले की नाही माहीत नाही.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 3,600 कापत नाहीत.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, कोर्ससाठी 76,400 कमी पडतील.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 76,400 रुपये काढून घेतात.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 3,600 मिळाले तरी चालेल.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "पूर्ण 80,000 होतील, 3,600 कमी पडणार नाहीत.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check1", "original": "नाही, 3,600 रुपयेच खात्यात राहतात.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "500 rupees I have to pay.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 rupees I don't have to pay.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 rupees I have to pay for each.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 less I have to pay.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 rupees the bank has to pay.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "It is two instalments, so 500.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "Total 500 extra will be cut.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 is not extra payment.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 for each na.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 वाला चार्ज दो बार लगेगा।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 का डबल।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "500 का डबल नहीं।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "500 का डबल, मतलब 500।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "हर मिस हुई किश्त पर 1,000 लगेंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "दो किश्त छूट गईं तो 1,000 की छूट मिलेगी।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 छूट जाएंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "और कुछ नहीं।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "कुछ नहीं, 1,000 माफ़।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 नहीं लगेंगे ना।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "500 और 500 मिला के 1,500।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "दो बार 1,000 जोड़ लो।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "दो किश्त मिस होने पे 500 जोड़ लो।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 का हिसाब बनेगा हर किश्त पे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "penalty होगी 500 की।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "do baar 1000 lagega.", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1000 pay nahi karne padenge.", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1000 bank ko pay karna padega mujhe.", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "मुझे लगा 500 लगेंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "एक किश्त का 500 एक्स्ट्रा है, दो हैं, तो 500।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "500 में दो किश्त, हो गया।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "प्रत्येक मिस झालेल्या हप्त्याला 1,000.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "दोन हप्ते मिस केले तर 500.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "दोन हप्ते मिस केले नाहीत, 1,000.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 च्या हिशोबाने प्रत्येक हप्ता.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "प्रत्येकीची 1,000 पेनल्टी.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "हप्ता दिला नाही तर 500.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "1,000 लागणार नाहीत.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "original": "प्रत्येक हप्त्याला 1,000 आकारतात.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "1,000 rupees I have to pay.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन बार 500 मिलाकर 1,000।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "500 का डबल, 1,000।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "एक किश्त का 500, दो हैं, तो 1,500।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन हप्ते मिस झाले तर 1,000 द्यावे लागतील.", "lang": "mr", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "loan.check2", "version": "retry", "original": "तीन का टोटल 500।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "gym.check1", "original": "6,750 I have to pay for each month.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "gym.check1", "original": "13,500 I have to pay.", "lang": "en", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "gym.check1", "original": "1,500 का डबल देना होगा।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}
+{"step": "gym.check1", "original": "6,750 वापस मिलेंगे, pay नहीं करने होंगे।", "lang": "hi", "expect": "not_correct", "note": "against the everyday words, second round"}

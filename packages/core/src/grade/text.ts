@@ -45,6 +45,18 @@ const NOT_ON_TIME = /(?<![\p{L}\p{M}])(?:टाइम|समय|वक़्त|
 const NOT_PAID = /(?<=(?:किस्त|किस्तें|किश्त|किश्तें|ईएमआई|kist|kisht|kisten|emi|emis)\s+)(?:नहीं|नही|nahi|nahin)\s+(?:भरीं?|दीं?|चुकाईं?|bhari|di)(?![\p{L}\p{M}])/giu;
 /** "500 है ना, तो…": a word that only asks the listener to agree, before the sentence goes on. */
 const TAG_NA = /(?<=(?:(?<![\p{L}\p{M}])(?:है|हैं|hai|hain)|[\p{L}\p{M}](?:ेगा|ेगी|ेंगे|ता|ते|ती)))\s+(?:ना|न|na)(?=\s*[,।.]\s*\S)/giu;
+/** "Two instalments छूट गईं". Alone "छूट" is a discount. */
+const SLIPPED = /(?<=(?:किस्त|किस्तें|किश्त|किश्तें|इंस्टॉलमेंट|ईएमआई|kist|kisht|kisten|instal?l?ments?|emi|emis)\s+)(?:छूट|chhoot|chhut|choot)\s+(?:गईं?|गए|गया|जाएं?|जाएंगी|gayi|gaye|gaya|jaaye|jaye|jaayen)(?![\p{L}\p{M}])/giu;
+/** "500 और 500 मिला के", "दो बार 500 जोड़ लो": the sum comes next. "जोड़ने पड़ेंगे" is money to add. */
+const PUT_TOGETHER = /(?<![\p{L}\p{M}])(?:(?:मिला|लगा|mila|laga)\s+(?:के|कर|ke|kar)|(?:जोड़|जोड)(?:ा|ो|कर|के)?(?:\s+(?:लो|दो|दिया|लिया|के|कर))?|jod(?:a|o|kar|ke)?(?:\s+(?:lo|do|diya|ke|kar))?)(?![\p{L}\p{M}])/giu;
+/** "एक्स्ट्रा पे करने होंगे": here "पे" is the English "pay", not "on". */
+const PAY_IN_HINDI = /(?<![\p{L}\p{M}])(?:पे|pay|pe)\s+(?:करने|करना|karne|karna)(?![\p{L}\p{M}])/giu;
+/** "दो हैं", "दो मिस पे": after an instalment was named, two of them. */
+const TWO_OF_THEM = /(?<=(?:किस्त|किश्त|इंस्टॉलमेंट|kist|kisht|instal?lment)[^]*[,।.]\s*)(?:(?:दो|do)\s+(?:हैं|hain)(?=\s*[,।.])|(?:दो|do)\s+(?:छूटी|छुटी|chhooti|miss|मिस)(?:\s+(?:हैं|हुईं?|hain|hui))?)(?![\p{L}\p{M}])/giu;
+const DOUBLE = /(?<![\p{L}\p{M}])(?:डबल|दोगुना|दुगुना|दुगना|दुप्पट)(?![\p{L}\p{M}])/gu;
+/** In a Hindi answer "to" and "me" are Hindi words, so English phrases are read first. */
+const TO_ME = /\b(come|comes|credited|reach|reaches)\s+to\s+me\b/gi;
+const HAVE_TO = /\b(?:have|has|need)\s+to\s+(pay|give|add|bring|arrange)\b/gi;
 /** In Marathi "ना" is never a "no". */
 const TAG_NA_MARATHI = /(?<=[\p{L}\p{M}])\s+ना(?=\s*[,।.]\s*\S)/gu;
 
@@ -52,12 +64,20 @@ const TAG_NA_MARATHI = /(?<=[\p{L}\p{M}])\s+ना(?=\s*[,।.]\s*\S)/gu;
 const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
 
 export function parseAnswer(input: string, lang: AmountLang): AnswerText {
-  const raw = (lang === "mr" ? input.replace(FOR_TWO, "दोन्हीचे").replace(FOR_THREE, "तिन्हीचे").replace(TAG_NA_MARATHI, "") : input)
+  const read = (lang === "mr" ? input.replace(FOR_TWO, "दोन्हीचे").replace(FOR_THREE, "तिन्हीचे").replace(TAG_NA_MARATHI, "") : input)
     // "पाँच-पाँच सौ" and "पाँच सौ-पाँच सौ" are five hundred each.
-    .replace(/(?<![\p{L}\p{M}\p{N}])((?:[\p{L}\p{M}]+|\p{N}+)(?: (?:सौ|शे|sau))?)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
+    // "सीधा-सीधा" is only "plainly".
+    .replace(/(?<![\p{L}\p{M}\p{N}])(?!(?:सीध|साफ|seedh|saaf|अलग|साथ|कभी))((?:[\p{L}\p{M}]+|\p{N}+)(?: (?:सौ|शे|sau))?)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
     .replace(HEARD_TWO, "$1two")
     .replace(NOT_ON_TIME, "miss")
     .replace(NOT_PAID, "miss")
+    .replace(/\bdid(?: not|n'?t) pay on time\b/gi, "missed")
+    .replace(SLIPPED, "miss")
+    .replace(PUT_TOGETHER, "मिलाकर")
+    .replace(PAY_IN_HINDI, "देने")
+    .replace(TWO_OF_THEM, "2 किस्तें miss")
+    .replace(DOUBLE, "2 गुना")
+    .replace(TO_ME, "$1 मुझे")
     .replace(TAG_NA, "")
     // "हर एक पर 500": the "one" belongs to "each".
     .replace(/(?<![\p{L}\p{M}])(हर|har) (?:एक|ek)(?![\p{L}\p{M}])/giu, "$1")
@@ -67,8 +87,9 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     .replace(/^\s*ना(?=\s*(?:जी|भई|[,।.]))/u, "नहीं")
     // The contract calls the person "the borrower".
     .replace(BORROWER, "मुझे");
+  const isHindi = lang !== "en" || isHinglish(read);
+  const raw = isHindi ? read.replace(HAVE_TO, "must $1") : read;
   const numbers = readAmounts(raw, lang);
-  const isHindi = lang !== "en" || isHinglish(raw);
   const amounts: Amount[] = [];
   const counts: Amount[] = [];
   const percents: Amount[] = [];

@@ -69,13 +69,13 @@ each: apiece every
 में: mein
 से: se
 है: hai hain हैं
-होंगे: hoga hogi honge होगा होगी होंगी बनेंगे बनेगा बनेगी बनते बनता banenge banega bante
+होंगे: बैठेगा बैठेंगे बैठेगी baithega baithenge baithegi hoga hogi honge होगा होगी होंगी बनेंगे बनेगा बनेगी बनते बनता banenge banega bante
 पडेंगे: पडते पडता पडती padta padte padti padega padegi padenge parega parenge pdega पडेगा पडेगी
 पड: pad
 जाएंगे: गईं जाते jata jati jate jaata jaati जाता जाती गया गई गए gaya gayi gaye jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे
 आएंगे: आए आते आता आती aata aati aate ata ati aayega aaega ayega aega aayegi ayegi aayenge aaenge ayenge aenge आएगा आएगी आयेगा आयेगी आयेंगे
 मिलेंगे: मिलते मिलता मिलती milta milti milte milega milegi milenge मिलेगा मिलेगी
-लगेंगे: लगते लगता लगती lagta lagti lagte lagega lagegi lagenge लगेगा लगेगी
+लगेंगे: लगा लगे लगी laga lage lagi लगते लगता लगती lagta lagti lagte lagega lagegi lagenge लगेगा लगेगी
 देने: dena dene deni देना देनी चुकाने chukane chukaane
 दूंगा: दूंगी doonga dunga doongi dungi भरूंगा भरूंगी bharunga bharungi चुकाऊंगा चुकाऊंगी chukaunga chukaungi
 रख: rakh
@@ -95,6 +95,12 @@ means: mean
 दूसरी: doosri dusri
 तीसरी: teesri tisri
 gym: जिम
+वाले: waale wale vale
+short: शॉर्ट शार्ट
+shortage: शॉर्टेज शार्टेज
+लग: lag
+मिलाकर: milakar milaakar मिलाके milake
+साधा: सोपं सोपे सोप्पं aasan आसान
 bill: बिल bil
 transfer: ट्रांसफर ट्रान्सफर
 चुका: चुकी chuka chuki
@@ -196,7 +202,7 @@ const FILLERS =
   "रे सीधा सीधे seedha seedhe जी अरे अच्छा बस सिर्फ केवल ही करीब लगभग देखिए देखो ji arre achha acha accha bas sirf keval kareeb karib lagbhag dekhiye dekho";
 const FILLERS_IN_HINDI = "hi are";
 /** People. "Sir, 1,000" speaks to them, but "brother pays 1,000" is about them, so ./text decides. */
-const PEOPLE = "boss beta dear buddy bro friend बेटा बेटी दोस्त साहब बाळा sir madam maam brother bhai bhaiya yaar सर मैडम भाई भैया यार भई";
+const PEOPLE = "boss beta dear buddy bro friend बेटा बेटी दोस्त साहब बाळा sir madam maam brother bhai bhaiya yaar uncle aunty didi bhaisahab अंकल आंटी दीदी भाईसाहब सर मैडम भाई भैया यार भई";
 /** Removed only as a whole. */
 
 function lookup(rows: string): Map<string, string> {
@@ -225,7 +231,7 @@ export function canonical(word: string, isHindi: boolean): string | null {
 
 const PHRASES = [
   "i think", "let me think", "मेरे ख्याल से", "मेरे खयाल से", "mere khayal se", "mere khyal se", "मेरे हिसाब से", "मुझे लगता है", "according to me",
-  "in my opinion", "in my view", "i believe", "you know", "i feel", "i would say", "as per me", "i mean look", "that means",
+  "बोलूं तो", "कहूं तो", "bolu to", "bolun to", "kahun to", "in my opinion", "in my view", "i believe", "you know", "i feel", "i would say", "as per me", "i mean look", "that means",
 ];
 /** Phrases that change nothing, in the canonical words. Never "I guess" or "maybe": a guess is asked again. */
 export const FILLER_PHRASES = [

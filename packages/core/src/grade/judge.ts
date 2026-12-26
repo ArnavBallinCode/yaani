@@ -82,7 +82,8 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
     // After the answer a denial takes it back. A plain "no" may still open a full one: "no, it will not cover the fee".
     const next = statements[i + 1];
     // A pause between two opening negatives still counts as a repeated "no".
-    if (next && /^(?:no|नहीं) (?:no|नहीं)(?: |$)/.test(statement.clause + " " + next.clause)) return claims.reject();
+    // "नहीं, नहीं हो पाएगा" is one "no" and its verb.
+    if (next && /^(?:no|नहीं) (?:no|नहीं)(?: |$)/.test(`${statement.clause} ${next.clause}`) && !/^नहीं (?:हो पाएगी|भर)/.test(next.clause)) return claims.reject();
     const opensNo = /^(?:no|नहीं)$/.test(statement.clause) && next?.role === "no" && !isDenial(next);
     if (claims.hasContent && isDenial(statement) && !opensNo) return claims.reject();
     const amounts = statement.amounts.map((i) => text.amounts[i]!.value);
@@ -98,6 +99,8 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
         // "3,600 is cut, so 76,400 comes. It is short by that much": the cut was named before.
         if (statement.role === "shortReference" && claims.steps.includes(question.truth)) return;
       }
+      // "No, because of the fee. 76,400 will come": the fee alone does not say what it does, so the rest must.
+      if (statement.role === "feeReference" && statement.clause.startsWith("of") && statements[i - 1]?.role === "no") return;
       if (previous?.length !== 1 || !isCloseTo(text.amounts[previous[0]!]!.value, expected)) claims.reject();
       return;
     }
@@ -145,7 +148,7 @@ function saysOnly({ raw, amounts }: AnswerText, index: number): boolean {
 }
 
 /** The amount that the clause takes from: "80,000 में से 3,600", "3,600 less than 80,000", "76,400 instead of 80,000". */
-const WHOLE = /(?:out of|from|than|instead of) #(\d+)|#(\d+) (?:में से|का (?:bill|course|(?:course का )?fee) का लिए)/;
+const WHOLE = /(?:out of|from|than|instead of) #(\d+)|#(\d+) (?:में से|का loan (?:में )?से|का (?:bill|course|(?:course का )?fee) का लिए)/;
 
 /** The amount cut before the one that is named: "after 3,600 is cut, 76,400", "3,600 कटकर 76,400". */
 const CUT_BEFORE = /after (?:(?:they|people|bank|company|lender|loan|cut|taken?|out|processing|fee|charge|of) )*#(\d+)|#(\d+) (?:का )?(?:(?:processing )?(?:fee|charge) )?(?:processing (?:में |का )?)?(?:कटकर|(?:cut|कट) होकर|(?:cut|कट|काट) (?:करके|कर|का)|घटाकर|minus करके|(?:कटने|घटाने) (?:का बाद|पर|से))/;
