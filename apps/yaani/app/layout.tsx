@@ -9,7 +9,7 @@ const devanagari = Anek_Devanagari({ subsets: ["devanagari"], variable: "--devan
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://yaani.angarkar.tech"),
-  title: "Yaani: know what you're agreeing to, before you agree",
+  title: "Yaani: the Agree button that opens only when you understand",
   description: "Yaani explains the terms that cost you money, aloud and in your language, then checks you understood before you agree.",
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };
