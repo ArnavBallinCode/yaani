@@ -73,7 +73,7 @@ Sarvam listed ₹3.50 a minute on 26 December 2026, with each call rounded up to
 | Limit | Default | Most it can cost |
 |---|---|---|
 | All visitors together, each day (`YAANI_PRACTICE_CALLS_A_DAY`) | 5 calls | ₹17.50 |
-| All visitors together, ever (`YAANI_PRACTICE_CALLS_TOTAL`) | 6 calls | ₹21 |
+| All visitors together, ever (`YAANI_PRACTICE_CALLS_TOTAL`) | 5 calls | ₹17.50 |
 | One connection, each hour | 2 calls | ₹7 |
 
 These hold only while **Max call length** is 1 minute. When a limit is reached, the page offers typing instead. Set either total to `0` to turn calls off. On your own computer the counts start again whenever the app restarts, so count test calls yourself.

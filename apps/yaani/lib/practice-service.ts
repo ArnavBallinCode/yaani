@@ -12,7 +12,7 @@ function limit(value: string | undefined, fallback: number): number {
   return /^\d+$/.test(value) ? Number(value) : 0;
 }
 const perDay = () => limit(process.env.YAANI_PRACTICE_CALLS_A_DAY, 5);
-const inAll = () => limit(process.env.YAANI_PRACTICE_CALLS_TOTAL, 6);
+const inAll = () => limit(process.env.YAANI_PRACTICE_CALLS_TOTAL, 5);
 
 function agent() {
   const { SARVAM_ORG_ID: org, SARVAM_WORKSPACE_ID: workspace, SARVAM_APP_ID: app } = process.env;
