@@ -1,7 +1,9 @@
-// Yaani's character: a small sheet of paper, the contract itself, on your side. This file is its body: how it stands, moves, folds into a plane and is drawn.
+// Yaani's character: a small sheet of paper, the contract itself, on your side. This file is its body: how it stands, moves, folds into a plane, rolls into a marker and is drawn.
 // It is our own drawing and code, with no 3D library. pen.js decides where it goes and what it marks.
 
 export const INK = "#15171c";
+/** The line it is drawn with. */
+const EDGE = "#171b45";
 /** Its feet, in the frame its hands are placed in. */
 const FEET = { x: 31, y: 70 };
 
@@ -148,6 +150,13 @@ export function foldPaper(u, v, fold) {
   return [u < 0 ? -x : x, y, z];
 }
 
+/** Rolled up along its length it is the barrel of a marker, and the yellow line on the page is the band round it. */
+const BARREL = 5.6;
+export function rollPaper(u, v) {
+    const angle = u / BARREL;
+  return [Math.sin(angle) * BARREL, v, Math.cos(angle) * BARREL];
+}
+
 /** Standing, the sheet bows (`bow`, in degrees from bottom to top), and its top right corner curls over like a fringe (`curl`, 0 to 1). */
 const CURL = 4.6;
 function bendPaper([x, y, z], { bow, curl, wave, now }) {
@@ -174,10 +183,11 @@ const EYE = 230;
  * `turn` is the way its top or nose points, clockwise from up. `yaw` turns it about its own length and `twist` wrings it.
  */
 function seePaper(u, v, look) {
-  const { fold, yaw, twist, turn } = look;
-  const flat = foldPaper(u, v, fold);
+  const { fold, roll, yaw, twist, turn } = look;
+  const flat = foldPaper(u, v, fold * (1 - roll));
   const loose = 1 - fold;
-  const [x, y, z] = loose > 0.001 ? bendPaper(flat, { ...look, bow: look.bow * loose, curl: look.curl * loose, wave: look.wave * loose }) : flat;
+  const open = loose > 0.001 ? bendPaper(flat, { ...look, bow: look.bow * loose, curl: look.curl * loose, wave: look.wave * loose }) : flat;
+  const [x, y, z] = roll > 0 ? rollPaper(u, v).map((to, i) => mix(open[i], to, roll)) : open;
   const about = (yaw + twist * loose * (v / H)) * TURN;
   const [ax, az] = [x * Math.cos(about) + z * Math.sin(about), z * Math.cos(about) - x * Math.sin(about)];
   const [cos, sin] = [Math.cos(turn * TURN), Math.sin(turn * TURN)];
@@ -207,9 +217,9 @@ const FACES = ACROSS.slice(1).flatMap((_, i) => DOWN.slice(1).flatMap((__, j) =>
 
 /** The light comes from the upper left, in front. */
 const LIGHT = [-0.42, -0.55, 0.72];
-/** In shade and in light: the front of the paper, its blue back, and the line it marked on itself. */
-const FRONT = [[148, 157, 205], [255, 255, 255]];
-const UNDER = [[20, 32, 112], [66, 92, 240]];
+/** In shade and in light: the front of the paper, its back, and the line it marked on itself. All one white sheet, so it never looks like two. */
+const FRONT = [[214, 219, 236], [255, 255, 255]];
+const UNDER = [[200, 206, 228], [240, 242, 250]];
 const LINE = [[205, 158, 8], [255, 228, 74]];
 const shade = ([dark, light], t) => `rgb(${dark.map((from, i) => Math.round(mix(from, light[i], t))).join()})`;
 
@@ -297,7 +307,7 @@ function drawHand(ctx, { x, y, aim, index, fingers }, flip) {
   ctx.translate(x, y);
   ctx.rotate(aim * TURN);
   ctx.scale(1, flip);
-  for (const [color, more] of [[INK, 1.9], ["#fff", 0]]) {
+  for (const [color, more] of [[EDGE, 1.9], ["#fff", 0]]) {
     line(ctx, [[0, -1.6], [1.8, -4.6]], 2 + more, color);
     [-2, 0.1, 2.1].forEach((across, i) => {
       const long = 1.8 + (i === 0 ? index * 5.4 : fingers * (i === 1 ? 5 : 4.2));
@@ -324,14 +334,14 @@ function drawFace(ctx, see, look, { mood, level, now, lookX, lookY }) {
     points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   };
   const steps = (count, at) => Array.from({ length: count + 1 }, (_, i) => at(i / count));
-  for (const [from, to, down] of [[-11, 8, 36.4], [-11, 10, 39.2], [-11, 2, 42]]) line(ctx, steps(4, (t) => on(mix(from, to, t), down)), 0.9, "#a9b0cf");
+  for (const [from, to, down] of [[-11, 10, 37], [-11, 3, 40.6]]) line(ctx, steps(4, (t) => on(mix(from, to, t), down)), 1.1, "#b3b9d2");
 
   const oval = (x, down, rx, ry, color) => {
     path(steps(14, (t) => on(x + Math.cos(t * 2 * Math.PI) * rx, down + Math.sin(t * 2 * Math.PI) * ry)));
     ctx.fillStyle = color;
     ctx.fill();
   };
-  const arc = (x, down, half, rise, width) => line(ctx, steps(8, (t) => on(x + mix(-half, half, t), down - rise * (1 - (2 * t - 1) ** 2))), width, INK);
+  const arc = (x, down, half, rise, width) => line(ctx, steps(8, (t) => on(x + mix(-half, half, t), down - rise * (1 - (2 * t - 1) ** 2))), width, EDGE);
   const [happy, listening, thinking] = ["happy", "listening", "thinking"].map((name) => mood === name);
   const talking = level > 0.08 && !listening;
   const [ex, ey] = [lookX * 0.7, 15.6 + lookY * 0.6];
@@ -339,22 +349,38 @@ function drawFace(ctx, see, look, { mood, level, now, lookX, lookY }) {
     const x = side * 5.6 + ex - 0.6;
     if (happy) arc(x, ey + 1, 2.6, 3.4, 1.9);
     else if (now % 3700 < 130) arc(x, ey, 2.4, -0.4, 1.7);
-    else {
-      oval(x, ey, 2, listening ? 3.5 : 3, INK);
-      oval(x - 0.6, ey - 1.1, 0.75, 0.9, "#fff");
-    }
+    else oval(x, ey, 1.9, listening ? 3.4 : 2.9, EDGE);
     const raised = thinking && side > 0 ? 2.2 : listening ? 1.4 : talking ? level * 1.6 : 0;
-    if (!happy) line(ctx, steps(4, (t) => on(x + mix(-2.3, 2.3, t), ey - 5.4 - raised - Math.sin(t * Math.PI) * 0.9)), 1.1, INK);
-    oval(side * 9.6 - 0.6, 20.6, 1.9, 1.2, "rgba(255,120,120,.38)");
+    if (!happy) line(ctx, steps(4, (t) => on(x + mix(-2.3, 2.3, t), ey - 5.4 - raised - Math.sin(t * Math.PI) * 0.9)), 1.1, EDGE);
   }
   if (happy || talking) {
     const open = happy ? 3 : 0.9 + level * 2.8;
     path([...steps(8, (t) => on(mix(-3.6, 3.6, t) - 0.6 + ex * 0.4, 21.4)), ...steps(8, (t) => on(mix(3.6, -3.6, t) - 0.6 + ex * 0.4, 21.4 + open * (1 - (2 * t - 1) ** 2) * 1.4))]);
-    ctx.fillStyle = INK;
+    ctx.fillStyle = EDGE;
     ctx.fill();
-    line(ctx, steps(4, (t) => on(mix(-3.6, 3.6, t) - 0.6 + ex * 0.4, 21.4)), 1.2, INK);
-  } else if (listening) oval(-0.6 + ex * 0.4, 22.4, 1.4, 1.6, INK);
+    line(ctx, steps(4, (t) => on(mix(-3.6, 3.6, t) - 0.6 + ex * 0.4, 21.4)), 1.2, EDGE);
+  } else if (listening) oval(-0.6 + ex * 0.4, 22.4, 1.4, 1.6, EDGE);
   else arc(-0.6 + ex * 0.4, 21.4, thinking ? 2.2 : 3.6, thinking ? 0.5 : -2.4, 1.5);
+  ctx.restore();
+}
+
+/** From the end of a marker's tip to its barrel. */
+const TIP = 10;
+/** The marker's tip, with its end at 0,0: wide and slanted to highlight, or a point to underline and circle. */
+function drawTip(ctx, { color, isWide }, turn, shown) {
+  const shape = (points, fill) => {
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.closePath();
+    Object.assign(ctx, { fillStyle: fill, strokeStyle: EDGE, lineWidth: 1.5, lineJoin: "round" });
+    ctx.stroke();
+    ctx.fill();
+  };
+  ctx.save();
+  ctx.rotate(turn * TURN);
+  ctx.scale(shown, shown);
+  shape(isWide ? [[-3.2, -1.4], [3.2, 1.6], [3.2, 6], [-3.2, 6]] : [[0, 0], [2, 6], [-2, 6]], color);
+  shape([[-3.8, 5], [3.8, 5], [5.3, TIP + 1], [-5.3, TIP + 1]], "#e8ebf6");
   ctx.restore();
 }
 
@@ -363,7 +389,7 @@ export const STAGE = 220;
 export const HIPS = { x: 31, y: 52 };
 export const LEG = FEET.y - HIPS.y;
 
-/** The character. The place it is given is its hips when it stands and its nose when it is a plane. */
+/** The character. The place it is given is its hips when it stands, its nose when it is a plane and its tip when it is a marker. */
 export function drawPen(canvas) {
   const ctx = canvas.getContext("2d");
   const ease0 = (parts) => Object.fromEntries(Object.entries(parts).map(([part, at]) => [part, { at, pace: 0 }]));
@@ -371,7 +397,7 @@ export function drawPen(canvas) {
   let shown = 0;
   let steps = 0;
 
-  return ({ x, y, size, fold, ground, heading, flutter = 0 }, mood, level, now, { motion, calm, isWaiting }) => {
+  return ({ x, y, size, fold, roll = 0, nib, ground, heading, flutter = 0 }, mood, level, now, { motion, calm, isWaiting }) => {
     const ms = calm ? 1e4 : clamp(now - shown, 0, 64);
     shown = now;
     const time = calm ? 0 : now;
@@ -393,12 +419,13 @@ export function drawPen(canvas) {
     ctx.scale(size, size);
 
     // A plane banks so that its wings are always seen from above, whichever way it goes.
-    const bank = -42 * Math.sin(heading * TURN);
+    const bank = -42 * Math.sin(heading * TURN) * (1 - roll);
     const look = {
-      fold, now: time, yaw: at.yaw * loose + bank * fold, twist: at.twist, curl: at.curl, wave: calm ? 0 : 0.9 + motion.speed * 3 + flutter * 3,
+      fold, roll, now: time, yaw: at.yaw * loose + bank * fold, twist: at.twist, curl: at.curl, wave: calm ? 0 : 0.9 + motion.speed * 3 + flutter * 3,
       bow: at.bow + (calm ? 0 : motion.stretch * -160), turn: heading + (at.roll + at.tilt + at.head * 0.5 + motion.swing * 0.8) * loose,
     };
-    const grip = seePaper(0, mix(-H / 2, H / 2, fold), look);
+    const nose = seePaper(0, mix(-H / 2, H / 2, fold), look);
+    const grip = [nose[0] + TIP * roll * Math.sin(heading * TURN), nose[1] - TIP * roll * Math.cos(heading * TURN)];
     const lift = -at.lift * ground;
     const moved = at.shift * ground;
     const see = (u, v) => { const [px, py, pz] = seePaper(u, v, look); return [px - grip[0] + moved, py - grip[1] + lift, pz]; };
@@ -423,8 +450,8 @@ export function drawPen(canvas) {
       const foot = [mix(side * 7.5 + moved * 0.6, hip[0] + side * 3 - motion.swing * 0.5, air), LEG - 1.5 - Math.max(0, pace) * 4 + lift * 0.75 - air * 2];
       const tip = [mix(hip[0], foot[0], limbs), mix(hip[1], foot[1], limbs)];
       const knee = [(hip[0] + tip[0]) / 2 + side * (1.5 + Math.max(0, pace) * 3 + air * 3), (hip[1] + tip[1]) / 2];
-      bent(ctx, hip, knee, tip, 2.1, INK);
-      line(ctx, [tip, [tip[0] + side * 3.6 * limbs, tip[1] + 0.4]], 3.4, INK);
+      bent(ctx, hip, knee, tip, 2.1, EDGE);
+      line(ctx, [tip, [tip[0] + side * 3.6 * limbs, tip[1] + 0.4]], 3, EDGE);
     }
 
     const arms = [[1, at.handX, at.handY, at.elbowX, at.elbowY, at.aim, at.index, at.fingers], [-1, at.leftX, at.leftY, at.leftElbowX, at.leftElbowY, at.leftAim, at.leftIndex, at.leftFingers]];
@@ -438,12 +465,14 @@ export function drawPen(canvas) {
         const rise = lift + (shoulder[1] - lift + H / 2) * 0.5;
         const hand = [mix(shoulder[0], swingX(hx), limbs), mix(shoulder[1], hy - HIPS.y + rise, limbs)];
         const elbow = [mix(shoulder[0], swingX(ex), limbs), mix(shoulder[1], ey - HIPS.y + rise, limbs)];
-        bent(ctx, shoulder, elbow, hand, 2.1, INK);
+        bent(ctx, shoulder, elbow, hand, 4, EDGE);
         if (limbs > 0.4) drawHand(ctx, { x: hand[0], y: hand[1], aim, index, fingers }, side);
+        bent(ctx, shoulder, elbow, hand, 2.1, "#fff");
       }
     };
     drawArms(false);
 
+    if (roll > 0.2 && nib) drawTip(ctx, nib, heading, roll);
     const points = DOWN.flatMap((down) => ACROSS.map((across) => see(across, H / 2 - down)));
     const faces = FACES.map(({ corners, isLine, rim }) => {
       const [a, b] = corners.map((i) => points[i]);
@@ -461,14 +490,14 @@ export function drawPen(canvas) {
       ctx.closePath();
     };
     // An ink edge round the whole shape, then the paper over it.
-    Object.assign(ctx, { lineJoin: "round", lineCap: "round", strokeStyle: INK, lineWidth: 2.6 });
+    Object.assign(ctx, { lineJoin: "round", lineCap: "round", strokeStyle: EDGE, lineWidth: 2.8 });
     for (const { corners } of faces) { trace(corners); ctx.stroke(); }
     for (const { corners, rim, color } of faces) {
       trace(corners);
       Object.assign(ctx, { fillStyle: color, strokeStyle: color, lineWidth: 0.4 });
       ctx.fill();
       ctx.stroke();
-      for (const [from, to] of rim) line(ctx, [points[from], points[to]], 0.9, INK);
+      for (const [from, to] of rim) line(ctx, [points[from], points[to]], 0.9, EDGE);
     }
     drawFace(ctx, see, look, { mood, level, now: calm ? 1000 : now, lookX: at.lookX, lookY: at.lookY });
     drawArms(true);
