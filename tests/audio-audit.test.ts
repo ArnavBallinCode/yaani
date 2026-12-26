@@ -152,7 +152,9 @@ test("the replay report compares the same recordings and keeps new examples sepa
   const typed: Decision[] = JSON.parse(file("typed-replay"));
   const original = new Map(channel("clean").map(r => [r.id, r]));
   const clips: Replay[] = JSON.parse(file("voice-replay"));
-  expect(new Set(clips.map(r => r.id)).size).toBe(clips.length);
+  expect(clips.map(r => r.id).sort()).toEqual([...original.keys()].sort());
+  expect(clips.filter(r => r.batch === "retest")).toHaveLength(153);
+  expect(clips.filter(r => r.batch === "live")).toHaveLength(23);
   for (const r of clips) {
     expect(r.fileHash).toBe(original.get(r.id)!.fileHash);
     expect(r.result).toBe(r.verdict === "correct" ? "verified" : "locked");

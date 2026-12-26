@@ -43,6 +43,20 @@
       "unsafe": 0,
       "positive": 62,
       "passed": 55
+    },
+    {
+      "name": "Remaining audio",
+      "negative": 15,
+      "unsafe": 0,
+      "positive": 8,
+      "passed": 0
+    },
+    {
+      "name": "Replayed on site",
+      "negative": 15,
+      "unsafe": 0,
+      "positive": 8,
+      "passed": 6
     }
   ]
 }

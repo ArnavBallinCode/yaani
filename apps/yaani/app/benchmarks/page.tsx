@@ -70,7 +70,7 @@ export default function Benchmarks() {
           <h2>Did the same recordings work better?</h2>
           <p>Eight computer voices read the original replies. We replayed the same audio after changing the rules. Each pair of rows compares identical files.</p>
           <Counts rows={replay.voice} label="Spoken answers" />
-          <p>The first replay stopped after 153 of 176 recordings when the API credit ran out. These are repeat tests on familiar answers. We still need uncoached speakers on real phones.</p>
+          <p>We ran the first 153 recordings locally with live speech recognition. When credit ran out, we finished the other 23 on a later deployment. Together the two revisions accepted 61 of 70 correct answers and none of the other 106. These were familiar synthetic examples. We still need uncoached speakers on real phones.</p>
           <details>
             <summary>Original results, noise and mistakes</summary>
             <Counts rows={audio.rows} label="Original test" />

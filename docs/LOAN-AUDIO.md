@@ -13,6 +13,15 @@ We were asking people to repeat answers even when they had explained the deducti
 
 The revised run used live Saaras and a local application session for each answer. One Prism request failed and the code handled that turn. All 55 successes produced a two-point receipt and a single-use token. Each token verified once and failed on reuse. All 98 holds refused agreement. We used scripted answers for the other steps. This replay ran during development, before the final exact-amount and conflicting-claim checks. It measures familiar wording. We have no repeat result for noisy speech or uncoached human speakers.
 
+**Remaining 23 recordings.** Once the deployed app confirmed these automated sessions would stay out of the homepage totals, we replayed the remaining files through its public API. This batch used the [later deployment](https://github.com/ArnavBallinCode/yaani/commit/5988beb23ca852daa127005f1a94aac1ac0a07a6) with the stricter checks. The 15 wrong or unproven replies stayed locked. Six correct replies passed and two prompted clarification, both on the three-miss retry. For each success the fictional site accepted the token once and refused it on reuse.
+
+| Test on the remaining 23 clips | Correct answers accepted | Other answers accepted |
+|---|---|---|
+| Original test | 0/8 | 0/15 |
+| Deployed revision | 6/8 | 0/15 |
+
+Together the two revised batches accepted 61/70 correct recordings and 0/106 others. The original run on those files accepted 14/70 and 0/106. These are two development revisions on **familiar synthetic answers**, not a single release benchmark. A fresh human study is still needed.
+
 **Typed sessions.** Here is what happened through the application after the last fixes. Each row uses AI-written replies. We used the first two groups to improve the rules. The last group remained unseen until testing. No speech recognition or Prism labels were used in these offline sessions.
 
 | Input set | English | Hindi | Marathi | All correct accepted | Other answers accepted |
