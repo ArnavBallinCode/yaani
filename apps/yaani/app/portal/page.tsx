@@ -4,6 +4,7 @@ import { listProjects, ownerOf } from "@/lib/portal";
 import { portalKey } from "@/lib/portal-http";
 import { portalText } from "@/lib/portal-text";
 import { siteLang } from "@/lib/site-lang";
+import { SUMMARY_LANGS } from "@/lib/summary-view";
 import { store } from "@/lib/store";
 import { AskTab } from "../ask-tab";
 import { Menu } from "../menu";
@@ -18,16 +19,16 @@ export const metadata: Metadata = { title: "Developer portal | Yaani", descripti
 export const dynamic = "force-dynamic";
 
 export default async function Portal() {
-  const { lang, isChosen } = await siteLang();
+  const { lang, picked } = await siteLang();
   const t = portalText[lang];
   const db = store();
   const owner = await ownerOf(db, await portalKey()).catch(() => null);
   const projects = owner ? await listProjects(db, owner) : [];
   return (
     <div className="site portal" lang={lang}>
-      <Welcome lang={lang} isChosen={isChosen} place="portal" />
+      <Welcome lang={lang} isChosen={picked !== null} place="portal" />
       <header className="nav">
-        <AskTab lang={lang} />
+        <AskTab lang={lang} langs={SUMMARY_LANGS} />
         <a className="wordmark" href="/"><mark>yaani</mark></a>
         {owner && <nav><SignOut lang={lang} /></nav>}
         <SiteLangs lang={lang} label={homeText[lang].language} />

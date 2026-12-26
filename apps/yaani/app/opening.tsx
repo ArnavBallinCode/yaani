@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { createPen, findWords } from "@/embed/pen.js";
 import { homeText } from "@/lib/home-text";
+import { homeTextMore } from "@/lib/home-text-more";
 import { answer, choicesFor, opening, roundAt, START, type Choice } from "@/lib/opening";
-import type { SummaryLang } from "@/lib/summary-view";
+import { isMore, type ReadLang } from "@/lib/summary-view";
 
 /** How tall the character is drawn, so a seat of any height fits it. */
 const PEN_HEIGHT = 72;
 
 /** The first thing to do on the homepage: try to agree, and find that only understanding the terms opens the button. */
-export function OpeningCheck({ lang }: { lang: SummaryLang }) {
-  const t = homeText[lang].opening;
+export function OpeningCheck({ lang }: { lang: ReadLang }) {
+  const t = (isMore(lang) ? homeTextMore[lang] : homeText[lang]).opening;
   const root = useRef<HTMLElement>(null);
   const told = useRef<HTMLParagraphElement>(null);
   const asked = useRef<HTMLHeadingElement>(null);
@@ -65,7 +66,7 @@ export function OpeningCheck({ lang }: { lang: SummaryLang }) {
 
   return (
     <section className="opening" ref={root} aria-labelledby="guess-title">
-      <p className="clause" lang="en" aria-label={t.clause}>{opening.clause}</p>
+      <p className="clause" lang="en" dir="ltr" aria-label={t.clause}>{opening.clause}</p>
       <div className="opening-stage">
         <span data-seat aria-hidden="true" />
         <h2 id="guess-title" ref={asked} tabIndex={-1} className={step.phase === "ask" ? undefined : "sr"}>{step.round > 0 && `${t.same} `}{t.ask(borrowed)}</h2>

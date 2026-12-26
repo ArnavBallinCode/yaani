@@ -4,20 +4,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { HELP_TAB } from "@/lib/help-topics";
 import { savedReadLang, saveLang } from "@/lib/saved-lang";
-import { htmlLang, isMore, SUMMARY_LANGS, type ReadLang, type SummaryLang } from "@/lib/summary-view";
+import { htmlLang, isMore, type ReadLang } from "@/lib/summary-view";
 import { useReady } from "@/lib/use-ready";
 import "./ask.css";
 
 type Box = typeof import("./ask-box").AskBox;
 
 /** The small tab at the top of every page. Whatever language someone asks in, the words change to it. */
-export function AskTab({ lang, onChoose }: { lang: SummaryLang; onChoose?: ((lang: SummaryLang) => void) | undefined }) {
+export function AskTab<L extends ReadLang>({ lang, langs, onChoose }: { lang: L; /** What the page itself comes in. */ langs: readonly L[]; onChoose?: ((lang: L) => void) | undefined }) {
   const router = useRouter();
   const isReady = useReady();
   /** The box has every line in fourteen languages, so it is only fetched when someone wants it. */
   const [box, setBox] = useState<{ readonly Box: Box } | null>(null);
   const [isOpen, setOpen] = useState(false);
-  /** The page comes in three languages, so a person's own can be one that the page doesn't have. */
+  /** Most pages come in three languages, so a person's own can be one that the page doesn't have. */
   const [own, setOwn] = useState<ReadLang>(lang);
   useEffect(() => {
     const saved = savedReadLang();
@@ -33,7 +33,7 @@ export function AskTab({ lang, onChoose }: { lang: SummaryLang; onChoose?: ((lan
   function change(next: ReadLang) {
     setOwn(next);
     saveLang(next);
-    const page = SUMMARY_LANGS.find((code) => code === next);
+    const page = langs.find((code) => code === next);
     if (!page || page === lang) return;
     if (onChoose) onChoose(page);
     else router.refresh();

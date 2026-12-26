@@ -3,10 +3,10 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
-import type { SummaryLang } from "@/lib/summary-view";
+import { dirOf, htmlLang, type ReadLang } from "@/lib/summary-view";
 
 /** The one menu, the same on every page. It opens without JavaScript; this only adds the ways to close it. */
-export function Menu({ lang }: { lang: SummaryLang }) {
+export function Menu({ lang }: { lang: ReadLang }) {
   const box = useRef<HTMLDetailsElement>(null);
   const here = usePathname();
   const t = menuText[lang];
@@ -30,9 +30,9 @@ export function Menu({ lang }: { lang: SummaryLang }) {
   const link = (href: string, name: string) => <li key={href}><a href={href} aria-current={href === here ? "page" : undefined}>{name}</a></li>;
   const tools = (names: readonly ToolName[]) => names.map((name) => link(`/${name}`, t.tools[name][0]));
   return (
-    <details className="menu" ref={box} lang={lang}>
+    <details className="menu" ref={box} lang={htmlLang(lang)}>
       <summary><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg><span>{t.menu}</span></summary>
-      <nav aria-label={t.menu}>
+      <nav aria-label={t.menu} dir={dirOf(lang)}>
         <div><strong>{t.before}</strong><ul>{tools(BEFORE)}</ul></div>
         <div><strong>{t.after}</strong><ul>{tools(AFTER)}</ul></div>
         <div><strong>{t.sites}</strong><ul>{link("/portal", t.portal)}{link("/docs", t.docs)}</ul></div>

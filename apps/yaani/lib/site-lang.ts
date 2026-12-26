@@ -1,10 +1,14 @@
 import { cookies } from "next/headers";
 import { LANG_COOKIE } from "./saved-lang";
-import { SUMMARY_LANGS, type SummaryLang } from "./summary-view";
+import { READ_LANGS, SUMMARY_LANGS, type ReadLang, type SummaryLang } from "./summary-view";
 
-export function langOf(saved: string | undefined): { lang: SummaryLang; isChosen: boolean } {
+/**
+ * `picked` is the person's own choice, out of every language. `lang` is for a page that only comes in three, and `isChosen`
+ * says whether that is what they picked.
+ */
+export function langOf(saved: string | undefined): { lang: SummaryLang; isChosen: boolean; picked: ReadLang | null } {
   const lang = SUMMARY_LANGS.find((code) => code === saved);
-  return { lang: lang ?? "en", isChosen: lang !== undefined };
+  return { lang: lang ?? "en", isChosen: lang !== undefined, picked: READ_LANGS.find((code) => code === saved) ?? null };
 }
 
 /** The language someone picked, known before the page is sent, so it never shows in English first. */

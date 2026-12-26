@@ -1,9 +1,14 @@
 import { guideText } from "@/lib/guide";
+import { PAGE, type Topic } from "@/lib/help-topics";
+import { helpTextMore } from "@/lib/help-text-more";
 import { homeText } from "@/lib/home-text";
+import { homeTextMore } from "@/lib/home-text-more";
 import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
 import { siteLang } from "@/lib/site-lang";
+import { moreText } from "@/lib/summary-text-more";
+import { dirOf, htmlLang, isMore, READ_LANGS } from "@/lib/summary-view";
 import { AskTab } from "./ask-tab";
-import { SiteLangs } from "./langs";
+import { LangPick } from "./langs";
 import { LiveWidget } from "./live-widget";
 import { Menu } from "./menu";
 import { OpeningCheck } from "./opening";
@@ -21,109 +26,127 @@ const SUMMARY_SNIPPET = `<script src="https://yaani.angarkar.tech/summary.js" as
 const DEMOS = [["loan", "Udaan Sample Finance"], ["gym", "Dumroo Sample Fitness"], ["agreement", "Udaan Sample Finance"]] as const;
 
 export default async function Home() {
-  const { lang, isChosen } = await siteLang();
-  const t = homeText[lang];
-  const guide = guideText[lang];
+  // Everything down to the tools comes in every language. What follows comes in three, and is English for the others.
+  const { lang: below, picked } = await siteLang();
+  const lang = picked ?? "en";
+  const more = isMore(lang) ? lang : null;
+  const t = homeText[below];
+  const first = more ? homeTextMore[more] : t;
+  const guide = guideText[below];
   const menu = menuText[lang];
+  const about = (name: ToolName) => {
+    const topic = more && (Object.keys(PAGE) as Topic[]).find((key) => PAGE[key] === `/${name}`);
+    return menu.tools[name][1] ?? (more && topic ? helpTextMore[more].topics[topic][1] : null);
+  };
   const tools = (names: readonly ToolName[]) => (
-    <ul>{names.map((name) => <li key={name}><a href={`/${name}`}>{menu.tools[name][0]}</a><p>{menu.tools[name][1]}</p></li>)}</ul>
+    <ul>{names.map((name) => <li key={name}><a href={`/${name}`}>{menu.tools[name][0]}</a><p>{about(name)}</p></li>)}</ul>
+  );
+  const toolList = (
+    <section className="site block" id="tools">
+      <h2>{first.toolsTitle}</h2>
+      <div className="moments">
+        <div><h3>{menu.before}</h3>{tools(BEFORE)}</div>
+        <div><h3>{menu.after}</h3>{tools(AFTER)}</div>
+      </div>
+      {more && <p className="rest">{homeTextMore[more].rest.replace("{read}", menu.tools.read[0])}</p>}
+    </section>
   );
   return (
-    <div lang={lang}>
-      <Welcome lang={lang} isChosen={isChosen} place="home" />
+    <div lang={htmlLang(lang)} dir={dirOf(lang)}>
+      <Welcome lang={lang} isChosen={picked !== null} place="home" />
       <div className="site">
-        <header className="nav">
-          <AskTab lang={lang} />
+        <header className="nav" dir="ltr">
+          <AskTab lang={lang} langs={READ_LANGS} />
           <a className="wordmark" href="/"><mark>yaani</mark></a>
-          <SiteLangs lang={lang} label={t.language} />
+          <LangPick lang={lang} label={more ? moreText[more].language : t.language} />
           <Menu lang={lang} />
         </header>
         <section className="hero">
           <div className="intro">
-            <h1>{t.title}</h1>
-            <p className="lead">{t.lead}</p>
+            <h1>{first.title}</h1>
+            <p className="lead">{first.lead}</p>
           </div>
           <OpeningCheck lang={lang} />
-          <div className="actions"><a className="button" href="/demo/loan">{t.voice}</a>{lang === "en" ? <a className="button second" href="#film">{t.watch}</a> : <a className="button second" href="#guide">{guide.watch}</a>}</div>
+          <div className="actions">
+            {more ? <a className="button" href="/read">{menu.tools.read[0]}</a> : <a className="button" href="/demo/loan">{t.voice}</a>}
+            {!more && (lang === "en" ? <a className="button second" href="#film">{t.watch}</a> : <a className="button second" href="#guide">{guide.watch}</a>)}
+          </div>
         </section>
       </div>
 
-      <section className="band" id="try">
-        <div className="site try">
+      {more && toolList}
+      <div lang={below} dir="ltr">
+        <section className="band" id="try">
+          <div className="site try">
+            <div>
+              <h2>{t.yesTitle}</h2>
+              <p className="sub">{t.yesSub}</p>
+              <div className="talk">{t.answers.map(([said, then]) => <div key={said}><q>{said}</q><p>{then}</p></div>)}</div>
+            </div>
+            <LiveWidget title={t.widget} lang={below} />
+          </div>
+        </section>
+
+        <section className="site film guide" id="guide" aria-labelledby="guide-title">
           <div>
-            <h2>{t.yesTitle}</h2>
-            <p className="sub">{t.yesSub}</p>
-            <div className="talk">{t.answers.map(([said, then]) => <div key={said}><q>{said}</q><p>{then}</p></div>)}</div>
+            <h2 id="guide-title">{guide.title}</h2>
+            <p className="sub">{guide.sub}</p>
+            <details>
+              <summary>{guide.read}</summary>
+              {guide.lines.map((line) => <p key={line}>{line}</p>)}
+              <p>{guide.voices}</p>
+            </details>
           </div>
-          <LiveWidget title={t.widget} lang={lang} />
-        </div>
-      </section>
+          <video key={below} aria-labelledby="guide-title" controls playsInline preload="none" width="864" height="1080" poster={`/guide-${below}.jpg`} src={`/guide-${below}.mp4`}>
+            <track kind="captions" src={`/guide/${below}`} srcLang={below} label={guide.captions} />
+          </video>
+        </section>
 
-      <section className="site film guide" id="guide" aria-labelledby="guide-title">
-        <div>
-          <h2 id="guide-title">{guide.title}</h2>
-          <p className="sub">{guide.sub}</p>
+        <section className="site film" id="film" aria-labelledby="film-title">
+          <h2 id="film-title">{t.filmTitle}</h2>
+          <p className="sub">{t.filmSub}</p>
+          <video aria-labelledby="film-title" controls playsInline preload="none" width="1920" height="1080" poster="/yaani-film.jpg" src="/yaani-film.mp4" />
           <details>
-            <summary>{guide.read}</summary>
-            {guide.lines.map((line) => <p key={line}>{line}</p>)}
-            <p>{guide.voices}</p>
+            <summary>{t.transcript}</summary>
+            {t.film.map((line) => <p key={line}>{line}</p>)}
           </details>
-        </div>
-        <video key={lang} aria-labelledby="guide-title" controls playsInline preload="none" width="864" height="1080" poster={`/guide-${lang}.jpg`} src={`/guide-${lang}.mp4`}>
-          <track kind="captions" src={`/guide/${lang}`} srcLang={lang} label={guide.captions} />
-        </video>
-      </section>
+        </section>
 
-      <section className="site film" id="film" aria-labelledby="film-title">
-        <h2 id="film-title">{t.filmTitle}</h2>
-        <p className="sub">{t.filmSub}</p>
-        <video aria-labelledby="film-title" controls playsInline preload="none" width="1920" height="1080" poster="/yaani-film.jpg" src="/yaani-film.mp4" />
-        <details>
-          <summary>{t.transcript}</summary>
-          {t.film.map((line) => <p key={line}>{line}</p>)}
-        </details>
-      </section>
+        {!more && toolList}
 
-      <section className="site block" id="tools">
-        <h2>{t.toolsTitle}</h2>
-        <div className="moments">
-          <div><h3>{menu.before}</h3>{tools(BEFORE)}</div>
-          <div><h3>{menu.after}</h3>{tools(AFTER)}</div>
-        </div>
-      </section>
-
-      <section className="band" id="add">
-        <div className="site">
-          <h2>{t.addTitle}</h2>
-          <div className="ways">
-            <div>
-              <h3>{t.lock}</h3>
-              <p>{t.lockSub} <a href="/docs#check">{t.guide}</a></p>
-              <pre className="snippet" tabIndex={0}><code>{SNIPPET}</code></pre>
-              <div className="actions"><a className="button" href="/portal">{t.openPortal}</a></div>
+        <section className="band" id="add">
+          <div className="site">
+            <h2>{t.addTitle}</h2>
+            <div className="ways">
+              <div>
+                <h3>{t.lock}</h3>
+                <p>{t.lockSub} <a href="/docs#check">{t.guide}</a></p>
+                <pre className="snippet" tabIndex={0}><code>{SNIPPET}</code></pre>
+                <div className="actions"><a className="button" href="/portal">{t.openPortal}</a></div>
+              </div>
+              <div>
+                <h3>{t.explain}</h3>
+                <p>{t.explainSub} <a href="/sample">{t.sample}</a></p>
+                <pre className="snippet" tabIndex={0}><code>{SUMMARY_SNIPPET}</code></pre>
+                <details>
+                  <summary>{t.extension}</summary>
+                  <ol>
+                    <li><a href="/yaani-extension.zip" download>{t.download}</a></li>
+                    {t.steps.map((step) => <li key={step}>{step}</li>)}
+                  </ol>
+                </details>
+              </div>
             </div>
-            <div>
-              <h3>{t.explain}</h3>
-              <p>{t.explainSub} <a href="/sample">{t.sample}</a></p>
-              <pre className="snippet" tabIndex={0}><code>{SUMMARY_SNIPPET}</code></pre>
-              <details>
-                <summary>{t.extension}</summary>
-                <ol>
-                  <li><a href="/yaani-extension.zip" download>{t.download}</a></li>
-                  {t.steps.map((step) => <li key={step}>{step}</li>)}
-                </ol>
-              </details>
-            </div>
+            <ul className="pages">{DEMOS.map(([name, company]) => <li key={name}><a href={`/demo/${name}`}><strong>{company}</strong>{t.demos[name]}</a></li>)}</ul>
           </div>
-          <ul className="pages">{DEMOS.map(([name, company]) => <li key={name}><a href={`/demo/${name}`}><strong>{company}</strong>{t.demos[name]}</a></li>)}</ul>
-        </div>
-      </section>
+        </section>
 
-      <footer className="site foot">
-        <p>{t.foot[0]}</p>
-        <p>{t.foot[1]} <a href="/privacy">{t.privacy}</a></p>
-        <p className="foot-links"><a href="/docs">{menu.docs}</a> <a href="/portal">{menu.portal}</a></p>
-      </footer>
+        <footer className="site foot">
+          <p>{t.foot[0]}</p>
+          <p>{t.foot[1]} <a href="/privacy">{t.privacy}</a></p>
+          <p className="foot-links"><a href="/docs">{menuText[below].docs}</a> <a href="/portal">{menuText[below].portal}</a></p>
+        </footer>
+      </div>
     </div>
   );
 }

@@ -114,6 +114,8 @@ Every call to the nine live products goes through [sarvam.ts](apps/yaani/lib/sar
 
 The check has to judge what you mean, so each language needs its own testing before we offer it there.
 
+The welcome, the menu, the top of the homepage, the [page that explains your paper](https://yaani.angarkar.tech/read) and the “Ask in your language” box come in all 14. The other pages are in Hindi, Marathi and English, and the homepage says so.
+
 ## Everything you can do
 
 | When | What | Where |
@@ -135,6 +137,10 @@ The check has to judge what you mean, so each language needs its own testing bef
 <summary><b>See more pictures</b></summary>
 
 Every company in these pictures is made up.
+
+| The site in your language |
+|---|
+| ![Four phone screens: picking one of 14 languages, the first check passed in Tamil, the homepage in Urdu from right to left, and the page that explains a paper in Bengali.](assets/screenshots/languages.webp) |
 
 | Ask in your language |
 |---|
@@ -166,7 +172,7 @@ Every company in these pictures is made up.
 
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | 1,402 pass |
+| Automated tests, run before every deploy | 1,472 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |
@@ -174,7 +180,7 @@ Every company in these pictures is made up.
 ## What it can't do yet
 
 - Nobody has tested it on a real phone's microphone, or with a wide range of real voices. Spoken passes so far used computer voices.
-- The spoken check works in Hindi, Marathi and English. The other eleven languages have summaries and the “Ask in your language” box only.
+- The spoken check works in Hindi, Marathi and English. The other eleven languages have summaries, the “Ask in your language” box and the site's first pages.
 - The Hindi, Marathi and newer languages still need a fluent speaker's review.
 - A pass is evidence that someone understood. It isn't legal proof, and Yaani never tells you whether to sign.
 

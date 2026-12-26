@@ -300,7 +300,21 @@ button:disabled { opacity: 0.55; cursor: default; }
 /* Three languages, the name and the menu have to share one line of a phone. */
 @media (max-width: 480px) { .nav { gap: 6px; } .nav .site-langs { flex: 0 1 auto; order: 0; margin: 0; } .nav .site-langs button { padding: 0 6px; } .menu summary { padding: 0 10px; } }
 @media (max-width: 374px) { .menu summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-:is(:lang(hi), :lang(mr)) :is(.hero h1, .band h2, .block h2, .film h2, .start h1) { line-height: 1.22; letter-spacing: -0.012em; }
+:is(.hero h1, .band h2, .block h2, .film h2, .start h1):not(:lang(en)) { line-height: 1.22; letter-spacing: -0.012em; }
+/* Long words, and letters that join or stack, need more room. */
+:is(.hero h1, .block h2, .welcome h2, .tool h1, .opening-stage h2):is(:lang(bn), :lang(gu), :lang(kn), :lang(ml), :lang(or), :lang(pa), :lang(ta), :lang(te), :lang(as), :lang(mai), :lang(ur)) { letter-spacing: 0; line-height: 1.32; overflow-wrap: break-word; }
+.hero h1:is(:lang(kn), :lang(ml), :lang(ta), :lang(te)) { font-size: clamp(29px, 4.2vw, 52px); }
+.hero h1:is(:lang(bn), :lang(gu), :lang(or), :lang(pa), :lang(as), :lang(mai), :lang(ur)) { font-size: clamp(32px, 4.8vw, 60px); }
+.tool h1:is(:lang(kn), :lang(ml), :lang(ta), :lang(te)) { font-size: clamp(26px, 4.4vw, 50px); }
+:is(.hero h1, .block h2, .welcome h2, .tool h1, .opening-stage h2):lang(ur) { line-height: 1.7; }
+.rest { margin-top: 28px; max-width: 44em; color: var(--soft); }
+
+/* One button for fourteen languages */
+.lang-pick { position: relative; flex: none; display: flex; align-items: center; margin-left: auto; color: var(--pen); }
+.lang-pick svg { position: absolute; left: 10px; width: 20px; pointer-events: none; }
+.lang-pick select { min-height: 44px; max-width: 9.5em; padding: 0 8px 0 36px; border: 1.5px solid var(--pen); border-radius: 10px; background: var(--paper); color: var(--pen); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.lang-pick select:disabled { opacity: 1; }
+.lang-pick option { color: var(--ink); background: var(--paper); }
 .welcome { width: min(480px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 0 24px 26px; border: 2px solid var(--ink); border-radius: 22px; background: var(--paper); color: var(--ink); text-align: center; overflow: hidden auto; }
 .welcome::backdrop { background: rgb(21 23 28 / 0.55); }
 .welcome .helper { position: relative; width: 220px; height: 178px; margin: 0 auto; overflow: hidden; }
@@ -313,5 +327,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .welcome .fine { font-size: 16px; }
 .welcome .picks { display: grid; gap: 10px; margin-top: 18px; }
 .welcome .picks button { min-height: 62px; border: 2px solid var(--pen); border-radius: 14px; background: var(--paper); color: var(--pen); font-size: 24px; font-weight: 650; }
+.welcome .picks[data-many] { grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 8px; }
+.welcome .picks[data-many] button { min-height: 54px; padding: 0 4px; font-size: 19px; }
 .welcome .picks button:hover { background: var(--desk); }
 .welcome .primary { width: 100%; margin-top: 20px; }
