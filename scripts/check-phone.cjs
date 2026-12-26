@@ -65,6 +65,7 @@ async function check(browser, width) {
   const agree = page.locator(".opening-agree");
   assert(await agree.isDisabled());
   await button("Yes, I understood").press("Enter");
+  assert.equal(await page.locator("a.opening-agree").count(), 0);
   await page.locator("#agree-hint").filter({ hasText: /Everyone says yes/ }).waitFor();
   assert(await agree.isDisabled());
   await button("₹80,000").click();
@@ -74,6 +75,11 @@ async function check(browser, width) {
   await button("₹46,400").click();
   await agree.click();
   await page.getByText(/nothing was signed/).waitFor();
+  const onward = page.getByRole("link", { name: "Try the spoken check", exact: true }).and(page.locator(".opening-agree"));
+  await onward.waitFor();
+  assert.equal(await onward.getAttribute("href"), "/demo/loan");
+  assert(await onward.evaluate(element => element === document.activeElement));
+  assert(await onward.evaluate(element => getComputedStyle(element).color !== getComputedStyle(element).backgroundColor));
   await fits();
 
   // Follow a bookmark on a new load, before the embedded check above it has mounted.
