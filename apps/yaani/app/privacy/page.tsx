@@ -41,7 +41,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
   ]],
   ["The developer portal", [
     "A business that uses the portal gives Yaani its company name, its terms, the questions it approves and its website addresses. Yaani keeps them until the business deletes the document. A PDF is read once and not kept, only its text.",
-    "The terms go to Sarvam AI to suggest clauses. Once published, the terms and questions can be seen by anyone who opens the check, because customers have to read them.",
+    "The terms go to Sarvam AI to suggest clauses. “Try to trick it” sends one question and its lines to a Sarvam agent, which makes up answers. Yaani deletes that conversation afterwards and keeps none of the answers. Once published, the terms and questions can be seen by anyone who opens the check, because customers have to read them.",
     "There is no email or password. One cookie keeps the business signed in, and Yaani stores only a scrambled form of its key. After a document is deleted, the published terms stay behind the receipts that customers already have.",
   ]],
   ["Your language", [

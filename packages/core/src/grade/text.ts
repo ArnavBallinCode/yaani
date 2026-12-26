@@ -12,6 +12,8 @@ export interface AnswerText {
   readonly amounts: readonly Amount[];
   /** Counts of anything else, as "N0", "N1" in `clauses`. */
   readonly counts: readonly Amount[];
+  /** Shares other than a half, as "P0", "P1" in `clauses`. */
+  readonly percents: readonly Amount[];
   readonly unreadable: boolean;
   /** The words as said, with "#" for each number, cut like `clauses`. For phrases like "I don't know". */
   readonly said: readonly (readonly string[])[];
@@ -23,7 +25,7 @@ export interface AnswerText {
 
 const BREAKS = new Set(["|", "because", "so", "लेकिन", "यानी", "कि"]);
 /** After a person's name these start a new thought, so the person is only being spoken to. */
-const AFTER_ADDRESS = /^(?:#\d+|N\d+|i|we|it|loan|yes|no|नहीं|मुझे|मेरे)$/;
+const AFTER_ADDRESS = /^(?:#\d+|N\d+|i|we|it|loan|yes|no|नहीं|मुझे|मेरे|मैं|हम)$/;
 const NEEDS_NOUN = /^(?:my|to|for|by|of|from|the|his|her|मेरे|का|and|और|pay|charge|cut|take|give|send|owe|get|receive|cost|add|need)$/;
 const TAKE_BACK = "\\| (?:right )?(?:(?:oh|no|nope|नहीं|नही|nahi|nahin|sorry|सॉरी|wait|actually|rather) )+";
 /** "500, no, 1,000" and "500, sorry, 1,000". */
@@ -38,12 +40,15 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
   const raw = input
     // "पाँच-पाँच सौ" is five hundred each.
     .replace(/(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}]+|\d+)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")
+    // "हर एक पर 500": the "one" belongs to "each".
+    .replace(/(?<![\p{L}\p{M}])(हर|har) (?:एक|ek)(?![\p{L}\p{M}])/giu, "$1")
     .replace(/!=/g, " ≠ ")
-    .replace(/\btwice\b/gi, "two times").replace(/\bthrice\b/gi, "three times");
+    .replace(/\b(?:twice|double)\b/gi, "two times").replace(/\bthrice\b/gi, "three times");
   const numbers = readAmounts(raw, lang);
   const isHindi = lang !== "en" || isHinglish(raw);
   const amounts: Amount[] = [];
   const counts: Amount[] = [];
+  const percents: Amount[] = [];
   const said: string[] = [];
   const tokens: string[] = [];
 
@@ -76,7 +81,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     said.push("#");
     if (number.unit === "percent" && number.value === 50) tokens.push("half");
     else if (isRupees(number)) tokens.push(`#${amounts.push(number) - 1}`);
-    else if (number.unit === "percent") tokens.push("percent");
+    else if (number.unit === "percent") tokens.push(`P${percents.push(number) - 1}`);
     else tokens.push(`N${counts.push(number) - 1}`);
     end = number.end;
   });
@@ -86,6 +91,7 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     raw,
     amounts,
     counts,
+    percents,
     unreadable: numbers.some(({ unreadable }) => unreadable),
     said: cut(said, (word) => BREAKS.has(canonical(word, isHindi) ?? word)),
     corrected: CORRECTION.test(`${clean(said.join(" "))} `),
@@ -112,5 +118,6 @@ function cut(tokens: readonly string[], isBreak: (token: string) => boolean): st
     if (isBreak(token)) clauses.push([]);
     else clauses.at(-1)!.push(token);
   }
-  return clauses.filter((clause) => clause.length > 0);
+  // "तो" alone is only a pause.
+  return clauses.filter((clause) => clause.some((token) => token !== "तो"));
 }

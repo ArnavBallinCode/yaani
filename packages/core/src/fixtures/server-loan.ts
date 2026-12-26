@@ -209,7 +209,7 @@ const gaps = [{ amount: received, rupees: 500 }];
 
 const shortFirst: AmountQuestion<Key> = {
   question: "loan.check1_followup",
-  topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: first.needed },
+  topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: first.needed, asksCover: true },
   truth: short.first,
   acceptedAmounts: [short.first],
   gaps,
@@ -222,7 +222,7 @@ const shortFirst: AmountQuestion<Key> = {
 
 const shortRetry: AmountQuestion<Key> = {
   question: "loan.check1_followup",
-  topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: retry.needed },
+  topic: { kind: "course_fee", loan: amount, fee, arrives: received, needed: retry.needed, asksCover: true },
   truth: short.retry,
   acceptedAmounts: [short.retry],
   gaps,

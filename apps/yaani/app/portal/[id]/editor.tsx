@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { EVENT_NAMES, KINDS, type Clause, type ClauseView, type ProjectView } from "@/lib/portal-view";
 import { useReady } from "@/lib/use-ready";
 import { api, messageOf } from "../api";
 import { ClauseForm } from "./clause-form";
+import { Exam } from "./exam";
 import { Publish } from "./publish";
 
 const LANGUAGES = { en: "English", hi: "हिन्दी", mr: "मराठी" } as const;
@@ -114,13 +115,14 @@ export function Editor({ initial }: { initial: ProjectView }) {
                 {(Object.keys(LANGUAGES) as Shown[]).map((code) => <button key={code} lang={code} aria-pressed={code === lang} onClick={() => setLang(code)}>{LANGUAGES[code]}</button>)}
               </div>
             </div>
+            {clauses.some(({ preview }) => preview) && <p className="fine">Press “Try to trick it”, and an AI agent makes up answers to get past the question without understanding it.</p>}
             {clauses.length === 0 && !writing && <p>No clauses yet. Pick the ones that could cost a customer money by surprise.</p>}
             <ol className="clauses">
               {clauses.map((view, i) => (writing?.at === i ? (
                 <li key={i}><div ref={form}><ClauseForm lines={project.lines} start={writing.start} line={null} busy={busy !== null} onSave={(clause) => void write(clause)} onCancel={() => setWriting(null)} /></div></li>
               ) : (
                 <Question
-                  key={i} view={view} lang={lang} busy={busy !== null}
+                  key={i} view={view} lang={lang} busy={busy !== null} exam={view.preview && <Exam key={`${view.seen} ${lang}`} project={id} at={i} lang={lang} disabled={busy !== null || !ready} />}
                   onApprove={() => void save({ clauses: kept.map((item, at) => (at === i ? { ...item, seen: view.seen } : item)) })}
                   onEdit={() => setWriting({ at: i, start: view.clause, line: null })}
                   onRemove={() => void save({ clauses: kept.filter((_, at) => at !== i) })}
@@ -173,7 +175,7 @@ function Terms({ terms, withFigures, chosen, disabled, onPick }: { terms: string
   });
 }
 
-function Question({ view, lang, busy, onApprove, onEdit, onRemove }: { view: ClauseView; lang: Shown; busy: boolean; onApprove: () => void; onEdit: () => void; onRemove: () => void }) {
+function Question({ view, lang, busy, exam, onApprove, onEdit, onRemove }: { view: ClauseView; lang: Shown; busy: boolean; exam: ReactNode; onApprove: () => void; onEdit: () => void; onRemove: () => void }) {
   const { clause, approved, problem, warnings, preview, answers } = view;
   const kind = KINDS[clause.kind];
   const said = preview?.[lang];
@@ -195,6 +197,7 @@ function Question({ view, lang, busy, onApprove, onEdit, onRemove }: { view: Cla
         <button disabled={busy} onClick={onEdit}>Change</button>
         <button disabled={busy} onClick={onRemove}>Remove</button>
       </div>
+      {exam}
     </li>
   );
 }

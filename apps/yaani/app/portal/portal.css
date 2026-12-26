@@ -48,6 +48,14 @@
 .done { min-height: 44px; display: inline-flex; align-items: center; color: var(--good); font-weight: 650; }
 .portal .links .primary { min-height: 44px; padding: 0 20px; background: var(--pen); color: #fff; text-decoration: none; font-weight: 600; border-radius: 10px; }
 .portal .links { align-items: center; }
+.exam { display: grid; gap: 14px; }
+.exam ul { list-style: none; margin: 0; padding: 0; }
+.exam li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+.exam li q { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.exam li span { color: var(--soft); font-size: 15px; }
+.exam li b { font-weight: 600; }
+.exam li[data-outcome="opens"] b { color: var(--good); }
+.exam li[data-slipped] b { color: inherit; }
 .clause-form { display: grid; gap: 16px; }
 .clause-form label { display: grid; gap: 6px; }
 .clause-form blockquote { font-size: 17px; line-height: 1.65; }

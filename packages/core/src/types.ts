@@ -72,11 +72,18 @@ export interface KnownMistake<K extends string = string> {
 
 /** What a question is about, with the document's figures that a right answer may mention. */
 export type Topic =
-  | { readonly kind: "course_fee"; readonly loan: number; readonly fee: number; readonly arrives: number; readonly needed: number }
-  | { readonly kind: "late_charge"; readonly charge: number; readonly missed: number; readonly instalment: number }
-  | { readonly kind: "exit_fee"; readonly monthlyFee: number; readonly monthsLeft: number; readonly termMonths: number }
-  /** Any other amount. Only the bare amount is understood, or, when it is money the person pays, "I will pay 1,000". */
-  | { readonly kind: "amount"; readonly paid: boolean };
+  /** `asksCover`: the question is whether the loan is enough, so a "yes" beside the right amount contradicts it. */
+  | { readonly kind: "course_fee"; readonly loan: number; readonly fee: number; readonly arrives: number; readonly needed: number; readonly asksCover: boolean }
+  /** `instalment` is null when the document doesn't say what one is. */
+  | { readonly kind: "late_charge"; readonly charge: number; readonly missed: number; readonly instalment: number | null }
+  | { readonly kind: "exit_fee"; readonly monthlyFee: number; readonly monthsLeft: number; readonly termMonths: number; readonly sharePercent: number }
+  /** Any other money the person pays. Working may use only these figures, this count of months or years, and this share. */
+  | {
+      readonly kind: "amount";
+      readonly figures: readonly number[];
+      readonly count: number | null;
+      readonly share: { readonly percent: number; readonly of: number } | null;
+    };
 
 /** A question that code grades by its amount. `K` is the fixture's script keys. */
 export interface AmountQuestion<K extends string = string> {

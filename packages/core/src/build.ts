@@ -5,7 +5,7 @@
 // from the text again, works out each answer, and fills in sentences that people wrote.
 import { readAmounts } from "./amounts";
 import { draft, formatNumber as n, locateQuote, percentOf, rupees as rs } from "./fixtures/calc";
-import type { AmountQuestion, CheckStep, CheckVersion, Fact, Localized, Pointer, PublicDoc, PublicStep, Quote, Script, ServerFixture, Step } from "./types";
+import type { AmountQuestion, CheckStep, CheckVersion, Fact, Localized, Pointer, PublicDoc, PublicStep, Quote, Script, ServerFixture, Step, Topic } from "./types";
 
 export const CLAUSE_KINDS = ["each_time", "repeats", "leave_early", "cut_first", "percent"] as const;
 export type ClauseKind = (typeof CLAUSE_KINDS)[number];
@@ -155,7 +155,8 @@ interface Made {
   readonly reexplain: Script;
   readonly answer: Script;
   readonly asked: { readonly first: Asked; readonly retry: Asked };
-  readonly paid: boolean;
+  /** What the answers are about, so that the same rules read them as for the two samples. */
+  readonly topics: { readonly first: Topic; readonly retry: Topic };
 }
 
 const EVENTS: Readonly<Record<ClauseEvent, { each: readonly [string, string, string]; twice: readonly [string, string, string]; thrice: readonly [string, string, string] }>> = {
@@ -191,8 +192,9 @@ const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ?
 function eachTime({ charge }: Values, { event = "other" }: Clause): Made {
   const { each, twice, thrice } = EVENTS[event];
   const [two, three] = [charge! * 2, charge! * 3];
+  const missing = (missed: number): Topic => ({ kind: "late_charge", charge: charge!, missed, instalment: null });
   return {
-    paid: true,
+    topics: { first: missing(2), retry: missing(3) },
     label: draft("Charge each time", "हर बार का चार्ज", "प्रत्येक वेळचा चार्ज"),
     explain: draft(`${rs(charge!)} is charged ${each[0]}.`, `${each[1]} ${n(charge!)} रुपये लगेंगे।`, `${each[2]} ${n(charge!)} रुपये लागतील.`),
     first: draft(`Suppose ${twice[0]}. How much will you be charged in total for that?`, `मान लीजिए ${twice[1]}। इसके लिए कुल कितने रुपये चार्ज लगेगा?`, `समजा ${twice[2]}. यासाठी एकूण किती रुपये चार्ज लागेल?`),
@@ -229,8 +231,9 @@ function repeats({ price, start = 0 }: Values, { period = "month" }: Clause): Ma
       `${hi.every} ${n(price!)} रुपये लगते हैं, तो ${count} ${hi.unit} के ${n(sum)} रुपये हुए।`,
       `${mr.every} ${n(price!)} रुपये लागतात, म्हणजे ${count} ${mr.of} ${n(sum)} रुपये झाले.`,
     ));
+  const paying = (count: number, fee: number): Topic => ({ kind: "amount", figures: [price!, fee, ...(start ? [start] : [])], count, share: null });
   return {
-    paid: true,
+    topics: { first: paying(a, fees.a), retry: paying(b, fees.b) },
     label: period === "month" ? draft("What you pay every month", "हर महीने का ख़र्च", "दर महिन्याचा खर्च") : draft("What you pay every year", "हर साल का ख़र्च", "दर वर्षाचा खर्च"),
     explain: start
       ? draft(`You pay ${rs(price!)} every ${period}, and ${rs(start)} once.`, `आपको ${hi.every} ${n(price!)} रुपये देने होंगे, और एक बार ${n(start)} रुपये अलग से।`, `तुम्हाला ${mr.every} ${n(price!)} रुपये भरावे लागतील, आणि एकदाच ${n(start)} रुपये वेगळे.`)
@@ -267,8 +270,9 @@ function leaveEarly({ share, price, term }: Values): Made {
     `${mrAfter(months)} सोडलं, तर ${left} महिने उरले. त्यांची फी ${n(all)} रुपये झाली, आणि त्याचे ${share} टक्के म्हणजे ${n(pay)} रुपये.`,
   );
   const near = (here: typeof a, other: typeof a) => [price!, percentOf(share!, price!), other.pay, ...(share === 100 ? [] : [here.all])];
+  const leaving = ({ left }: typeof a): Topic => ({ kind: "exit_fee", monthlyFee: price!, monthsLeft: left, termMonths: term!, sharePercent: share! });
   return {
-    paid: true,
+    topics: { first: leaving(a), retry: leaving(b) },
     label: draft("Leaving early", "जल्दी छोड़ने पर", "लवकर सोडल्यास"),
     explain: draft(
       `The minimum is ${term} months. If you leave before that, you pay ${share}% of the fees for the months that are left.`,
@@ -289,8 +293,9 @@ function cutFirst({ total, fee }: Values): Made {
   const less = Math.floor(fee! / 3 / size) * size;
   const need = total! - less;
   const short = fee! - less;
+  const cut = (needed: number): Topic => ({ kind: "course_fee", loan: total!, fee: fee!, arrives, needed, asksCover: false });
   return {
-    paid: false,
+    topics: { first: cut(total!), retry: cut(need) },
     label: draft("What reaches you", "आप तक कितना पहुँचेगा", "तुमच्यापर्यंत किती पोहोचेल"),
     explain: draft(
       `The amount is ${rs(total!)}. But ${rs(fee!)} is cut before it reaches you.`,
@@ -331,8 +336,9 @@ function percent({ share }: Values): Made {
     `${share} प्रतिशत, यानी हर 100 रुपये पर ${n(share!)} रुपये। ${n(amount)} रुपये पर ${n(charge)} रुपये हुए।`,
     `${share} टक्के, म्हणजे दर 100 रुपयांवर ${n(share!)} रुपये. ${n(amount)} रुपयांवर ${n(charge)} रुपये झाले.`,
   );
+  const sharing = (amount: number): Topic => ({ kind: "amount", figures: [], count: null, share: { percent: share!, of: amount } });
   return {
-    paid: true,
+    topics: { first: sharing(base.a), retry: sharing(base.b) },
     label: draft("The charge", "चार्ज", "चार्ज"),
     explain: draft(`The charge is ${share}% of the amount.`, `चार्ज, रकम का ${share} प्रतिशत है।`, `चार्ज रकमेच्या ${share} टक्के आहे.`),
     first: ask(base.a, false), retry: ask(base.b, true), reexplain: work(base.a, pay.a), answer: work(base.b, pay.b),
@@ -437,9 +443,9 @@ export function buildClause(terms: string, clause: Clause): BuiltClause {
 /** 2% is close enough, unless that would reach another amount the person may mean. */
 const tolerance = ({ truth, near }: Asked): number => Math.min(truth * 0.02, ...near.map((amount) => Math.abs(amount - truth) / 4));
 
-function versionOf(question: string, asked: Asked, paid: boolean): CheckVersion {
+function versionOf(question: string, asked: Asked, topic: Topic): CheckVersion {
   const amount: AmountQuestion = {
-    question, topic: { kind: "amount", paid }, truth: asked.truth, acceptedAmounts: [asked.truth],
+    question, topic, truth: asked.truth, acceptedAmounts: [asked.truth],
     gaps: [{ amount: asked.truth, rupees: tolerance(asked) }],
     quotedAmounts: asked.quoted ?? [], nearMissAmounts: [], nearMissReply: null, knownMistakes: [], rubric: null,
   };
@@ -496,8 +502,8 @@ export function buildDoc({ id, company, terms, clauses }: DocInput): CheckDoc {
     }
     const check: CheckStep = {
       id: key("check"), kind: "check", reexplain: key("reexplain"), finalAnswer: key("answer"), quotes,
-      first: versionOf(key("first"), made.asked.first, made.paid),
-      retry: versionOf(key("retry"), made.asked.retry, made.paid),
+      first: versionOf(key("first"), made.asked.first, made.topics.first),
+      retry: versionOf(key("retry"), made.asked.retry, made.topics.retry),
     };
     steps.push({ id: key("explain"), kind: "explain", script: key("explain"), quotes }, check);
     labels.push({ id: key("explain"), kind: "explain", label: made.label }, { id: key("check"), kind: "check", label: made.label });
