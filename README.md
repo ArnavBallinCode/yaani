@@ -170,9 +170,24 @@ Every company in these pictures is made up.
 
 ## What we measured
 
+**Does the button open only for someone who understood?**
+
+<!-- results: written by npm run evidence -->
+| Check | Result |
+| --- | --- |
+| Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood” | **0 of 2,784** opened it |
+| Right answers, in English, Hindi and Marathi | 1,147 of 1,201 opened it at once. The others are asked again, and none is told that it's wrong |
+| New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 112** after them |
+| New right answers from that agent, in words Yaani had never seen | 29 of 56 opened it at once. The others were asked again. This is what we most want to improve |
+<!-- end of results -->
+
+Code writes this table, and a test fails when it stops being true. [See every failure, and what we haven't measured yet](docs/EVIDENCE.md).
+
+**Everything else**
+
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | 1,472 pass |
+| Automated tests, run before every deploy | More than 1,500 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |

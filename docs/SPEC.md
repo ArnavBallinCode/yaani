@@ -244,7 +244,7 @@ The re-explanation gives the rule and the first version's answer, never the retr
 
 **Test set:** at least 60 labelled answers across Hindi, English and mixed speech. Include answers that hold the right number with the wrong meaning. Cover right, wrong, vague, "yes I understood", "I don't know", questions, several numbers and nonsense.
 
-**Release bar: zero wrong answers passed.** Publish the real results, including failures.
+**Release bar: zero wrong answers passed.** Publish the real results, including failures: [EVIDENCE.md](EVIDENCE.md), written by `npm run evidence`.
 
 ## 5. Architecture
 
