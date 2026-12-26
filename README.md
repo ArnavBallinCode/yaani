@@ -26,7 +26,7 @@ Every company in the samples is made up. No money moves.
 
 ## Why Yaani
 
-| | |
+| You might ask | Our answer |
 |---|---|
 | **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 1,500 automated tests run before every deploy |
 | **Is Sarvam at the heart of it?** | Without Sarvam there is no spoken check: Bulbul asks, Saaras listens and Prism judges what your words mean. [Twelve Sarvam products and models](#built-with-sarvam) have a job here |
