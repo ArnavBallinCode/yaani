@@ -1,7 +1,8 @@
 import { publicDocs } from "@yaani/core";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ASKS, heard, lenderReply, SAMPLE_LINES } from "@/lib/practice-call";
-import { claimCall, isCallOpen, signedCall } from "@/lib/practice-service";
+import { allow } from "@/lib/limits";
+import { canStartCall, claimCall, isCallOpen, signedCall } from "@/lib/practice-service";
 import { practiceCallText } from "@/lib/practice-call-text";
 import { memoryStore } from "@/lib/store";
 
@@ -120,4 +121,30 @@ test("a refusal or an odd address from Sarvam is an error, never tried again", a
     await expect(signedCall({ db: memoryStore(), now: () => NOW }, get as unknown as typeof fetch)).rejects.toMatchObject({ code: "voice_unavailable" });
     expect(get).toHaveBeenCalledTimes(1);
   }
+});
+
+test("checking availability spends nothing and reflects daily and lifetime limits", async () => {
+  vi.stubEnv("YAANI_PRACTICE_CALLS_A_DAY", "1");
+  vi.stubEnv("YAANI_PRACTICE_CALLS_TOTAL", "2");
+  const db = memoryStore();
+  const put = vi.spyOn(db, "put");
+  expect(await canStartCall(db, NOW, "one")).toBe(true);
+  expect(put).not.toHaveBeenCalled();
+  expect(await claimCall(db, NOW)).toBe(true);
+  expect(await canStartCall(db, NOW, "two")).toBe(false);
+  expect(await canStartCall(db, NOW + DAY, "one")).toBe(true);
+  expect(await claimCall(db, NOW + DAY)).toBe(true);
+  expect(await canStartCall(db, NOW + 2 * DAY, "two")).toBe(false);
+});
+
+test("availability respects the same visitor and hour as call admission", async () => {
+  const db = memoryStore();
+  await allow(db, "practice", "one", NOW);
+  expect(await canStartCall(db, NOW, "one")).toBe(true);
+  await allow(db, "practice", "one", NOW);
+  expect(await canStartCall(db, NOW, "one")).toBe(false);
+  expect(await canStartCall(db, NOW, "two")).toBe(true);
+  expect(await canStartCall(db, NOW + 3_600_000, "one")).toBe(true);
+  vi.stubEnv("SARVAM_APP_ID", "");
+  expect(await canStartCall(db, NOW, "two")).toBe(false);
 });

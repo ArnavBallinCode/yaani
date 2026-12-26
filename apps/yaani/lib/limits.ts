@@ -7,10 +7,18 @@ export const LIMITS = { sessions: 40, answers: 300, questions: 60, verify: 600, 
 const perDay = () => Number(process.env.YAANI_DAILY_CALLS || 4_000);
 
 /** A visitor's address is stored only as a hash that changes every day. */
-export async function allow(db: Store, kind: keyof typeof LIMITS, ip: string, now = Date.now()): Promise<boolean> {
+function visitorKey(kind: keyof typeof LIMITS, ip: string, now: number): string {
   const day = new Date(now).toISOString().slice(0, 10);
   const who = createHash("sha256").update(`${day}|${process.env.SARVAM_API_KEY ?? ""}|${ip}`).digest("hex").slice(0, 24);
-  return (await increment(db, `limits/${day}/${kind}/${who}/${Math.floor(now / HOUR) % 24}`)) <= LIMITS[kind];
+  return `limits/${day}/${kind}/${who}/${Math.floor(now / HOUR) % 24}`;
+}
+
+export async function belowLimit(db: Store, kind: keyof typeof LIMITS, ip: string, now: number): Promise<boolean> {
+  return ((await db.get<number>(visitorKey(kind, ip, now)))?.value ?? 0) < LIMITS[kind];
+}
+
+export async function allow(db: Store, kind: keyof typeof LIMITS, ip: string, now = Date.now()): Promise<boolean> {
+  return (await increment(db, visitorKey(kind, ip, now))) <= LIMITS[kind];
 }
 
 /** Counts calls to Sarvam against the day's cap. False means: carry on by typing, and let code alone grade. */
