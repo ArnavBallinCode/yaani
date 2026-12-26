@@ -22,14 +22,28 @@ interface Setup {
   hindi?: { title: string; text: string }[];
   down?: boolean;
   hears?: string;
+  /** What Dictate makes of the recording. Without it, Dictate is down. */
+  dictates?: { heard: string; clean: string };
+  /** What the second model finds. Without it, that model is down. */
+  second?: Line[];
 }
-function setup({ claims = [], lines = [], scores = {}, again, hindi, down, hears = "" }: Setup) {
+function setup({ claims = [], lines = [], scores = {}, again, hindi, down, hears = "", dictates, second }: Setup) {
   const chats: string[] = [];
+  const reread: string[] = [];
   const fail = () => { if (down) throw new SarvamError("timeout"); };
   const sarvam = {
     transcribe: async () => (fail(), { original: hears, english: "" }),
-    async chat(system: string) {
+    dictate: async () => {
+      if (!dictates) throw new SarvamError("busy");
+      return dictates;
+    },
+    async chat(system: string, user: string, model?: string) {
       fail();
+      if (model) {
+        reread.push(...(JSON.parse(user) as { claims: { claim: string }[] }).claims.map(({ claim }) => claim));
+        if (!second) throw new SarvamError("busy");
+        return { lines: second.map((line, id) => ({ id, ...line })) };
+      }
       const kind = system.includes("nothing but the line") ? "again" : system.startsWith("Translate") ? "translate" : system.includes("was told by") ? "claims" : "lines";
       chats.push(kind);
       return { again: again ?? {}, translate: { points: hindi }, claims: { claims }, lines: { lines: lines.map((line, id) => ({ id, ...line })) } }[kind];
@@ -39,7 +53,7 @@ function setup({ claims = [], lines = [], scores = {}, again, hindi, down, hears
       return Object.fromEntries(Object.keys(questions).map((name) => [name, mine[name as keyof typeof mine]]));
     },
   } as unknown as Sarvam;
-  return { chats, deps: { db: memoryStore(), sarvam, now: Date.now } satisfies Deps };
+  return { chats, reread, deps: { db: memoryStore(), sarvam, now: Date.now } satisfies Deps };
 }
 const run = (options: Setup, lang = "en") => compare(setup(options).deps, { told: options.told ?? TOLD, paper: PAPER, lang });
 
@@ -111,6 +125,34 @@ test("a reply without its list is a failure, not a paper that says nothing", asy
   const chat = deps.sarvam.chat;
   deps.sarvam.chat = async (system, user) => { const reply = await chat(system, user); return "lines" in reply ? {} : reply; };
   await expect(compare(deps, { told: TOLD, paper: PAPER, lang: "en" })).rejects.toEqual(failsWith("summary_unavailable"));
+});
+test("a second model reads the paper again, but only for a promise that the first found nothing about", async () => {
+  const { deps, reread } = setup({ claims: [years, anyTime], lines: [premium, { quotes: [] }], second: [leave], scores: { [years.claim]: { surprise: 0.9 }, [anyTime.claim]: { surprise: 0.9 } } });
+  const { points } = await compare(deps, { told: TOLD, paper: PAPER, lang: "en" });
+  expect(reread).toEqual([anyTime.claim]);
+  expect(points.map(({ said, verdict, quotes }) => [said, verdict, quotes])).toEqual([[years.said, "different", [PREMIUM]], [anyTime.said, "different", [LEAVE]]]);
+  expect(points.every(({ twice }) => !twice)).toBe(true);
+});
+test("the second model has to pass the same checks", async () => {
+  const scores = { [anyTime.claim]: { surprise: 0.9 } };
+  const invented = await run({ claims: [anyTime], lines: [{ quotes: [] }], second: [{ quotes: ["You may leave whenever you like."] }], scores });
+  expect(invented.points[0]).toMatchObject({ verdict: "missing", quotes: [], line: null, twice: true });
+  const unrelated = await run({ claims: [anyTime], lines: [{ quotes: [] }], second: [premium], scores: { [anyTime.claim]: { surprise: 0.9, about: 0.05 } } });
+  expect(unrelated.points[0]).toMatchObject({ verdict: "missing", quotes: [], twice: true });
+});
+test("says that two models looked only when both did", async () => {
+  const { points } = await run({ claims: [anyTime], lines: [{ quotes: [] }] });
+  expect(points).toEqual([{ said: anyTime.said, verdict: "missing", quotes: [], line: null }]);
+  expect(points[0]!.twice).toBeUndefined();
+});
+test("Dictate tidies what was said, but never changes a number", async () => {
+  const audio = new Blob(["x"], { type: "audio/webm" });
+  const heard = "um he said he said pay 50,000 for 5 years";
+  const told = async (dictates: Setup["dictates"], hears = "") => (await hearTold(setup({ ...(dictates ? { dictates } : {}), hears }).deps, audio, "en")).text;
+  expect(await told({ heard, clean: "He said pay 50,000 for 5 years." })).toBe("He said pay 50,000 for 5 years.");
+  expect(await told({ heard, clean: "He said pay 15,000 for 5 years." })).toBe(heard);
+  expect(await told(undefined, "from Saaras")).toBe("from Saaras");
+  await expect(told({ heard: "", clean: "" })).rejects.toEqual(failsWith("not_heard"));
 });
 test("hears what the person was told, or says that it could not", async () => {
   const audio = new Blob(["x"], { type: "audio/webm" });

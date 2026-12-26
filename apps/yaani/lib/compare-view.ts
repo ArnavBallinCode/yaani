@@ -12,6 +12,8 @@ export interface Compared {
   readonly quotes: readonly string[];
   /** What those words mean. Null when that could not be said safely, and then the person reads the line itself. */
   readonly line: SummaryLine | null;
+  /** True if a second model also read the paper and found nothing about this. */
+  readonly twice?: boolean;
 }
 
 export interface Comparison {

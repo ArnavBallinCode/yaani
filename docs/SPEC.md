@@ -330,8 +330,10 @@ A small hooded character explains the terms on the page itself. `embed/pen.js` d
 
 A person says or types what they were told about a deal, in their own words, and gives the paper as text, a photo or a PDF. Yaani shows each promise beside the paper's own line. Nobody else is recorded, and Yaani never says that anyone lied.
 
+0. Spoken words are tidied by Dictate, which leaves out the "um"s, repeats and false starts. If a number in the tidy text is not in what was heard, or Dictate is down, the person gets the words as they were heard. Either way they read the text and can change it before anything is compared.
 1. The model splits what they said into up to six promises, each with their exact words and one English sentence. Code drops any whose words they did not say, and Prism drops any whose English means something else.
 2. For each promise, the model points at up to two sentences of the paper. Code drops any that are not in the paper.
+   "I found nothing about this" has no line to check it against. So for those promises only, a different model, Gemma 4 on Token Factory, reads the paper again. What it finds goes through the same checks. The page says that the paper was read twice only when both readings finished. If the second model is down, the first answer stands.
 3. Prism compares the two. `different` means the line would be an unpleasant surprise to someone who believed the promise. `same` needs the line to confirm it, almost no surprise, and every number of the promise to be in the line. Anything else is `missing`: the paper does not settle it. Surprise is tested first, so a costly exit is never called the same as "leave any time".
 4. An explanation passes the same checks as a summary, and may not add "up to" or "at least" to an exact figure. If none passes, the person sees the line alone.
 
@@ -408,6 +410,8 @@ Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December
 | Translate `mayura:v1` | P1: summaries of any page | 1,000 characters per request. Not used for grading. |
 | Sarvam 105B `sarvam-105b` | Finds terms on a page | Validate its output in code |
 | Document AI | P2: reads PDFs | Runs as a background job |
+| [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) `POST /v2/dictate` | Tidies what a person says they were told | 30 seconds and 10 MB per clip. Never used for grading, because it drops the first half of a correction. |
+| [Token Factory](https://docs.sarvam.ai/api/token-factory) `gemma4` | Reads the paper again before Yaani says that it found nothing | Answers without thinking first. Not tuned for Indian languages, so it gets the English claims, and Prism checks what it finds. |
 
 [Errors](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting): a wrong key returns 403, and empty credits return 402. Retry only 429, 500, 502 and 503, with increasing waits. Do not retry a 429 whose code is `seat_budget_exhausted_error`.
 

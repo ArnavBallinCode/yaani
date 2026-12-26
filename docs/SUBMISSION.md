@@ -14,6 +14,8 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 
 - Saaras transcribes questions and spoken answers. Bulbul reads explanations aloud.
 - Sarvam 105B Conversations suggests terms and answers questions. Prism checks support against the quoted lines. Code verifies figures, calculates costs and controls grading.
+- Dictate tidies a spoken account of what the seller promised. Code keeps the raw words if a number changed.
+- Gemma 4 on Token Factory reads the paper again before Yaani says that a promise is not in it. Its findings pass the same checks.
 - Document AI reads photos and scans. Text PDFs use their existing text when possible.
 - An embedded check gives the host a single-use token for server verification. Standalone practice never issues a token.
 

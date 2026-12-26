@@ -46,6 +46,7 @@ function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks 
       const value = state.explanation === undefined ? same : supported(state.explanation);
       return Object.fromEntries(Object.keys(questions).map((name) => [name, name === "harmful" && harmful ? harmful(state.explanation!) : value])) as never;
     },
+    dictate: async () => ({ heard: "", clean: "" }),
     async speak(text) {
       spoken.push(text);
       return new Uint8Array([1]);

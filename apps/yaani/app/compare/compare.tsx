@@ -214,7 +214,7 @@ function Results({ t, lang, result: { points, partial }, heading, onEdit, isSamp
   );
 }
 
-function Promised({ t, point: { said, verdict, quotes, line }, isNow }: { t: CompareText; point: Compared; isNow: boolean }) {
+function Promised({ t, point: { said, verdict, quotes, line, twice }, isNow }: { t: CompareText; point: Compared; isNow: boolean }) {
   return (
     <li data-verdict={verdict} data-now={isNow || undefined}>
       <div>
@@ -228,7 +228,7 @@ function Promised({ t, point: { said, verdict, quotes, line }, isNow }: { t: Com
         </p>
         {line ? <p className="says">{line.text}</p> : verdict !== "missing" && <p className="says">{t.lineOnly}</p>}
         {quotes.length > 0 && <blockquote lang="und">{quotes.map((quote) => <mark key={quote}>{quote}</mark>)}</blockquote>}
-        {verdict === "missing" && <p className="fine">{quotes.length ? t.unclear : t.absent}</p>}
+        {verdict === "missing" && <p className="fine">{quotes.length ? t.unclear : twice ? t.absentTwice : t.absent}</p>}
       </div>
     </li>
   );

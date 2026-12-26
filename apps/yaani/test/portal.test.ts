@@ -23,6 +23,7 @@ function setup(reply: Record<string, unknown> = {}) {
   const sarvam: Sarvam = {
     transcribe: async () => ({ original: "", english: "" }), judge: async () => ({}), read: async () => "", chat: async () => reply, score: async () => ({}),
     speak: async (text) => (spoken.push(text), new Uint8Array([1, 2, 3])),
+    dictate: async () => ({ heard: "", clean: "" }),
   };
   const deps: Deps = { db: memoryStore(), sarvam, now: () => Date.parse("2026-12-27T10:00:00Z") };
   return { deps, spoken };
