@@ -1,9 +1,11 @@
 // Made from apps/yaani/embed/paper.js and pen.js by scripts/extension-pen.mjs. Change those files, not this one.
 globalThis.yaaniPen ??= (() => {
-// Yaani's character: a small sheet of paper, the contract itself, on your side. This file is its body: how it stands, moves, folds into a plane and is drawn.
+// Yaani's character: a small sheet of paper, the contract itself, on your side. This file is its body: how it stands, moves, folds into a plane, rolls into a marker and is drawn.
 // It is our own drawing and code, with no 3D library. pen.js decides where it goes and what it marks.
 
 const INK = "#15171c";
+/** The line it is drawn with. */
+const EDGE = "#171b45";
 /** Its feet, in the frame its hands are placed in. */
 const FEET = { x: 31, y: 70 };
 
@@ -150,6 +152,13 @@ function foldPaper(u, v, fold) {
   return [u < 0 ? -x : x, y, z];
 }
 
+/** Rolled up along its length it is the barrel of a marker, and the yellow line on the page is the band round it. */
+const BARREL = 5.6;
+function rollPaper(u, v) {
+    const angle = u / BARREL;
+  return [Math.sin(angle) * BARREL, v, Math.cos(angle) * BARREL];
+}
+
 /** Standing, the sheet bows (`bow`, in degrees from bottom to top), and its top right corner curls over like a fringe (`curl`, 0 to 1). */
 const CURL = 4.6;
 function bendPaper([x, y, z], { bow, curl, wave, now }) {
@@ -176,10 +185,11 @@ const EYE = 230;
  * `turn` is the way its top or nose points, clockwise from up. `yaw` turns it about its own length and `twist` wrings it.
  */
 function seePaper(u, v, look) {
-  const { fold, yaw, twist, turn } = look;
-  const flat = foldPaper(u, v, fold);
+  const { fold, roll, yaw, twist, turn } = look;
+  const flat = foldPaper(u, v, fold * (1 - roll));
   const loose = 1 - fold;
-  const [x, y, z] = loose > 0.001 ? bendPaper(flat, { ...look, bow: look.bow * loose, curl: look.curl * loose, wave: look.wave * loose }) : flat;
+  const open = loose > 0.001 ? bendPaper(flat, { ...look, bow: look.bow * loose, curl: look.curl * loose, wave: look.wave * loose }) : flat;
+  const [x, y, z] = roll > 0 ? rollPaper(u, v).map((to, i) => mix(open[i], to, roll)) : open;
   const about = (yaw + twist * loose * (v / H)) * TURN;
   const [ax, az] = [x * Math.cos(about) + z * Math.sin(about), z * Math.cos(about) - x * Math.sin(about)];
   const [cos, sin] = [Math.cos(turn * TURN), Math.sin(turn * TURN)];
@@ -209,9 +219,9 @@ const FACES = ACROSS.slice(1).flatMap((_, i) => DOWN.slice(1).flatMap((__, j) =>
 
 /** The light comes from the upper left, in front. */
 const LIGHT = [-0.42, -0.55, 0.72];
-/** In shade and in light: the front of the paper, its blue back, and the line it marked on itself. */
-const FRONT = [[148, 157, 205], [255, 255, 255]];
-const UNDER = [[20, 32, 112], [66, 92, 240]];
+/** In shade and in light: the front of the paper, its back, and the line it marked on itself. All one white sheet, so it never looks like two. */
+const FRONT = [[214, 219, 236], [255, 255, 255]];
+const UNDER = [[200, 206, 228], [240, 242, 250]];
 const LINE = [[205, 158, 8], [255, 228, 74]];
 const shade = ([dark, light], t) => `rgb(${dark.map((from, i) => Math.round(mix(from, light[i], t))).join()})`;
 
@@ -299,7 +309,7 @@ function drawHand(ctx, { x, y, aim, index, fingers }, flip) {
   ctx.translate(x, y);
   ctx.rotate(aim * TURN);
   ctx.scale(1, flip);
-  for (const [color, more] of [[INK, 1.9], ["#fff", 0]]) {
+  for (const [color, more] of [[EDGE, 1.9], ["#fff", 0]]) {
     line(ctx, [[0, -1.6], [1.8, -4.6]], 2 + more, color);
     [-2, 0.1, 2.1].forEach((across, i) => {
       const long = 1.8 + (i === 0 ? index * 5.4 : fingers * (i === 1 ? 5 : 4.2));
@@ -326,14 +336,14 @@ function drawFace(ctx, see, look, { mood, level, now, lookX, lookY }) {
     points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   };
   const steps = (count, at) => Array.from({ length: count + 1 }, (_, i) => at(i / count));
-  for (const [from, to, down] of [[-11, 8, 36.4], [-11, 10, 39.2], [-11, 2, 42]]) line(ctx, steps(4, (t) => on(mix(from, to, t), down)), 0.9, "#a9b0cf");
+  for (const [from, to, down] of [[-11, 10, 37], [-11, 3, 40.6]]) line(ctx, steps(4, (t) => on(mix(from, to, t), down)), 1.1, "#b3b9d2");
 
   const oval = (x, down, rx, ry, color) => {
     path(steps(14, (t) => on(x + Math.cos(t * 2 * Math.PI) * rx, down + Math.sin(t * 2 * Math.PI) * ry)));
     ctx.fillStyle = color;
     ctx.fill();
   };
-  const arc = (x, down, half, rise, width) => line(ctx, steps(8, (t) => on(x + mix(-half, half, t), down - rise * (1 - (2 * t - 1) ** 2))), width, INK);
+  const arc = (x, down, half, rise, width) => line(ctx, steps(8, (t) => on(x + mix(-half, half, t), down - rise * (1 - (2 * t - 1) ** 2))), width, EDGE);
   const [happy, listening, thinking] = ["happy", "listening", "thinking"].map((name) => mood === name);
   const talking = level > 0.08 && !listening;
   const [ex, ey] = [lookX * 0.7, 15.6 + lookY * 0.6];
@@ -341,22 +351,38 @@ function drawFace(ctx, see, look, { mood, level, now, lookX, lookY }) {
     const x = side * 5.6 + ex - 0.6;
     if (happy) arc(x, ey + 1, 2.6, 3.4, 1.9);
     else if (now % 3700 < 130) arc(x, ey, 2.4, -0.4, 1.7);
-    else {
-      oval(x, ey, 2, listening ? 3.5 : 3, INK);
-      oval(x - 0.6, ey - 1.1, 0.75, 0.9, "#fff");
-    }
+    else oval(x, ey, 1.9, listening ? 3.4 : 2.9, EDGE);
     const raised = thinking && side > 0 ? 2.2 : listening ? 1.4 : talking ? level * 1.6 : 0;
-    if (!happy) line(ctx, steps(4, (t) => on(x + mix(-2.3, 2.3, t), ey - 5.4 - raised - Math.sin(t * Math.PI) * 0.9)), 1.1, INK);
-    oval(side * 9.6 - 0.6, 20.6, 1.9, 1.2, "rgba(255,120,120,.38)");
+    if (!happy) line(ctx, steps(4, (t) => on(x + mix(-2.3, 2.3, t), ey - 5.4 - raised - Math.sin(t * Math.PI) * 0.9)), 1.1, EDGE);
   }
   if (happy || talking) {
     const open = happy ? 3 : 0.9 + level * 2.8;
     path([...steps(8, (t) => on(mix(-3.6, 3.6, t) - 0.6 + ex * 0.4, 21.4)), ...steps(8, (t) => on(mix(3.6, -3.6, t) - 0.6 + ex * 0.4, 21.4 + open * (1 - (2 * t - 1) ** 2) * 1.4))]);
-    ctx.fillStyle = INK;
+    ctx.fillStyle = EDGE;
     ctx.fill();
-    line(ctx, steps(4, (t) => on(mix(-3.6, 3.6, t) - 0.6 + ex * 0.4, 21.4)), 1.2, INK);
-  } else if (listening) oval(-0.6 + ex * 0.4, 22.4, 1.4, 1.6, INK);
+    line(ctx, steps(4, (t) => on(mix(-3.6, 3.6, t) - 0.6 + ex * 0.4, 21.4)), 1.2, EDGE);
+  } else if (listening) oval(-0.6 + ex * 0.4, 22.4, 1.4, 1.6, EDGE);
   else arc(-0.6 + ex * 0.4, 21.4, thinking ? 2.2 : 3.6, thinking ? 0.5 : -2.4, 1.5);
+  ctx.restore();
+}
+
+/** From the end of a marker's tip to its barrel. */
+const TIP = 10;
+/** The marker's tip, with its end at 0,0: wide and slanted to highlight, or a point to underline and circle. */
+function drawTip(ctx, { color, isWide }, turn, shown) {
+  const shape = (points, fill) => {
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.closePath();
+    Object.assign(ctx, { fillStyle: fill, strokeStyle: EDGE, lineWidth: 1.5, lineJoin: "round" });
+    ctx.stroke();
+    ctx.fill();
+  };
+  ctx.save();
+  ctx.rotate(turn * TURN);
+  ctx.scale(shown, shown);
+  shape(isWide ? [[-3.2, -1.4], [3.2, 1.6], [3.2, 6], [-3.2, 6]] : [[0, 0], [2, 6], [-2, 6]], color);
+  shape([[-3.8, 5], [3.8, 5], [5.3, TIP + 1], [-5.3, TIP + 1]], "#e8ebf6");
   ctx.restore();
 }
 
@@ -365,7 +391,7 @@ const STAGE = 220;
 const HIPS = { x: 31, y: 52 };
 const LEG = FEET.y - HIPS.y;
 
-/** The character. The place it is given is its hips when it stands and its nose when it is a plane. */
+/** The character. The place it is given is its hips when it stands, its nose when it is a plane and its tip when it is a marker. */
 function drawPen(canvas) {
   const ctx = canvas.getContext("2d");
   const ease0 = (parts) => Object.fromEntries(Object.entries(parts).map(([part, at]) => [part, { at, pace: 0 }]));
@@ -373,7 +399,7 @@ function drawPen(canvas) {
   let shown = 0;
   let steps = 0;
 
-  return ({ x, y, size, fold, ground, heading, flutter = 0 }, mood, level, now, { motion, calm, isWaiting }) => {
+  return ({ x, y, size, fold, roll = 0, nib, ground, heading, flutter = 0 }, mood, level, now, { motion, calm, isWaiting }) => {
     const ms = calm ? 1e4 : clamp(now - shown, 0, 64);
     shown = now;
     const time = calm ? 0 : now;
@@ -395,12 +421,13 @@ function drawPen(canvas) {
     ctx.scale(size, size);
 
     // A plane banks so that its wings are always seen from above, whichever way it goes.
-    const bank = -42 * Math.sin(heading * TURN);
+    const bank = -42 * Math.sin(heading * TURN) * (1 - roll);
     const look = {
-      fold, now: time, yaw: at.yaw * loose + bank * fold, twist: at.twist, curl: at.curl, wave: calm ? 0 : 0.9 + motion.speed * 3 + flutter * 3,
+      fold, roll, now: time, yaw: at.yaw * loose + bank * fold, twist: at.twist, curl: at.curl, wave: calm ? 0 : 0.9 + motion.speed * 3 + flutter * 3,
       bow: at.bow + (calm ? 0 : motion.stretch * -160), turn: heading + (at.roll + at.tilt + at.head * 0.5 + motion.swing * 0.8) * loose,
     };
-    const grip = seePaper(0, mix(-H / 2, H / 2, fold), look);
+    const nose = seePaper(0, mix(-H / 2, H / 2, fold), look);
+    const grip = [nose[0] + TIP * roll * Math.sin(heading * TURN), nose[1] - TIP * roll * Math.cos(heading * TURN)];
     const lift = -at.lift * ground;
     const moved = at.shift * ground;
     const see = (u, v) => { const [px, py, pz] = seePaper(u, v, look); return [px - grip[0] + moved, py - grip[1] + lift, pz]; };
@@ -425,8 +452,8 @@ function drawPen(canvas) {
       const foot = [mix(side * 7.5 + moved * 0.6, hip[0] + side * 3 - motion.swing * 0.5, air), LEG - 1.5 - Math.max(0, pace) * 4 + lift * 0.75 - air * 2];
       const tip = [mix(hip[0], foot[0], limbs), mix(hip[1], foot[1], limbs)];
       const knee = [(hip[0] + tip[0]) / 2 + side * (1.5 + Math.max(0, pace) * 3 + air * 3), (hip[1] + tip[1]) / 2];
-      bent(ctx, hip, knee, tip, 2.1, INK);
-      line(ctx, [tip, [tip[0] + side * 3.6 * limbs, tip[1] + 0.4]], 3.4, INK);
+      bent(ctx, hip, knee, tip, 2.1, EDGE);
+      line(ctx, [tip, [tip[0] + side * 3.6 * limbs, tip[1] + 0.4]], 3, EDGE);
     }
 
     const arms = [[1, at.handX, at.handY, at.elbowX, at.elbowY, at.aim, at.index, at.fingers], [-1, at.leftX, at.leftY, at.leftElbowX, at.leftElbowY, at.leftAim, at.leftIndex, at.leftFingers]];
@@ -440,12 +467,14 @@ function drawPen(canvas) {
         const rise = lift + (shoulder[1] - lift + H / 2) * 0.5;
         const hand = [mix(shoulder[0], swingX(hx), limbs), mix(shoulder[1], hy - HIPS.y + rise, limbs)];
         const elbow = [mix(shoulder[0], swingX(ex), limbs), mix(shoulder[1], ey - HIPS.y + rise, limbs)];
-        bent(ctx, shoulder, elbow, hand, 2.1, INK);
+        bent(ctx, shoulder, elbow, hand, 4, EDGE);
         if (limbs > 0.4) drawHand(ctx, { x: hand[0], y: hand[1], aim, index, fingers }, side);
+        bent(ctx, shoulder, elbow, hand, 2.1, "#fff");
       }
     };
     drawArms(false);
 
+    if (roll > 0.2 && nib) drawTip(ctx, nib, heading, roll);
     const points = DOWN.flatMap((down) => ACROSS.map((across) => see(across, H / 2 - down)));
     const faces = FACES.map(({ corners, isLine, rim }) => {
       const [a, b] = corners.map((i) => points[i]);
@@ -463,21 +492,21 @@ function drawPen(canvas) {
       ctx.closePath();
     };
     // An ink edge round the whole shape, then the paper over it.
-    Object.assign(ctx, { lineJoin: "round", lineCap: "round", strokeStyle: INK, lineWidth: 2.6 });
+    Object.assign(ctx, { lineJoin: "round", lineCap: "round", strokeStyle: EDGE, lineWidth: 2.8 });
     for (const { corners } of faces) { trace(corners); ctx.stroke(); }
     for (const { corners, rim, color } of faces) {
       trace(corners);
       Object.assign(ctx, { fillStyle: color, strokeStyle: color, lineWidth: 0.4 });
       ctx.fill();
       ctx.stroke();
-      for (const [from, to] of rim) line(ctx, [points[from], points[to]], 0.9, INK);
+      for (const [from, to] of rim) line(ctx, [points[from], points[to]], 0.9, EDGE);
     }
     drawFace(ctx, see, look, { mood, level, now: calm ? 1000 : now, lookX: at.lookX, lookY: at.lookY });
     drawArms(true);
   };
 }
 
-// Yaani's pen: a small sheet of paper, the contract itself, on your side. It explains, folds into a paper plane, glides along the exact words to mark them, and floats down beside a short note.
+// Yaani's pen: a small sheet of paper, the contract itself, on your side. It explains, folds into a paper plane to fly to the exact words, rolls into a marker to mark them, and floats down beside a short note.
 // Used on the website that shows the terms (by v1.js) and inside the widget when the terms are not on screen.
 // It only draws on top of the page. It never changes the page's HTML and never takes a click.
 
@@ -488,15 +517,16 @@ const YELLOW = "#ffe03d";
 const GOOD = "#0b6b46";
 /** Folding and flying to the words, and floating back down. */
 const GLIDE = 900;
-const MARK = 420;
+/** Drawing a circle or a tick. */
+const MARK = 640;
 /** The note appears as soon as the words are marked, and the paper floats down onto it. */
 const NOTE = 380;
 const PARK = 1050;
-/** Lifting the marker from the end of one stroke to the start of the next. */
-const LIFT = 170;
+/** The way a marker points while it is held, clockwise from up: its tip is at the lower left. */
+const HELD = 214;
 /** Its size on the page: 60px tall, about two and a half lines of text. */
 const SIZE = 0.86;
-/** Smaller as a plane, so it hides less of the page. */
+/** As a plane or a marker. */
 const FLYING_SIZE = 0.95;
 /** Space between the words and the note, where the arrow goes. */
 const GAP = 30;
@@ -599,17 +629,31 @@ function isFollowed(range) {
 }
 const sweep = ({ left, right, top, bottom }) => `M${r(left - 1)} ${r(mix(top, bottom, 0.56))} L${r(right + 1)} ${r(mix(top, bottom, 0.5))}`;
 
-const isCircle = ({ mark }, lines) => mark === "circle" && lines.length === 1;
-/** The strokes drawn over the highlight: round the words, under them, or a tick after them. */
-function inkOf({ mark, isTight }, lines) {
-  if (mark === "tick") return [tickAt(lines.at(-1), isTight)];
-  return isCircle({ mark }, lines) ? [circle(lines[0])] : lines.map(underline);
+/** More words than this are a sentence, not an amount. */
+const FEW_WORDS = 4;
+/** Each place gets the one mark it needs: a sentence is highlighted, an amount is underlined or circled, and an answer is ticked. */
+function wayOf(mark, words, lineCount) {
+  if (mark === "tick" || (mark === "circle" && lineCount === 1)) return mark;
+  return words.trim().split(/\s+/).length > FEW_WORDS ? "highlight" : "underline";
 }
-/** Time to loop back from the end of one stroke to the start of the next. */
+/** The tip it marks with. */
+const NIBS = { highlight: { color: YELLOW, isWide: true }, underline: { color: INK }, circle: { color: INK }, tick: { color: GOOD } };
+const wayOn = ({ mark, range }, lines) => wayOf(mark, range.toString(), lines.length);
+function strokesOf({ isTight }, way, lines) {
+  if (way === "tick") return [tickAt(lines.at(-1), isTight)];
+  return way === "circle" ? [circle(lines[0])] : lines.map(way === "highlight" ? sweep : underline);
+}
+const widthOf = ({ way, isTight }, { top, bottom }) => (way === "highlight" ? r((bottom - top) * 0.86) : way !== "tick" ? 2.4 : isTight ? 3.2 : 4.5);
+/** When each of its strokes is drawn. */
+function strokeTimes(way, lines) {
+  if (way === "circle" || way === "tick") return timesOf([MARK], 1, MARK);
+  return timesOf(lines.map(({ left, right }) => right - left), way === "highlight" ? 2.6 : 6, 1700);
+}
+/** Time to lift the marker from the end of one stroke to the start of the next. */
 const BACK = 340;
 /**
  * When each stroke is drawn, in milliseconds: long lines take longer than short ones, and all of them together take at most `most`.
- * `from` is when the plane leaves the stroke before, and it draws from `start` to `end`.
+ * `from` is when the marker leaves the stroke before, and it draws from `start` to `end`.
  */
 function timesOf(lengths, pace, most) {
   const each = lengths.map((length) => clamp(length * pace, 180, most));
@@ -682,7 +726,7 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
 
   function addMark(point) {
     const group = element("g", {}, inkLayer);
-    return { ...point, group, strokes: [], sweepDone: 0, markDone: 0 };
+    return { ...point, group, strokes: [], done: 0 };
   }
 
   /** The place `done` of the way along a stroke. */
@@ -691,46 +735,33 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     const { x, y } = probe.getPointAtLength(probe.getTotalLength() * done);
     return { x, y };
   }
-  /** From the end of one stroke to the start of the next: up, over and back in a loop, as a paper plane goes. */
-  function loop(from, to, t) {
-    const far = Math.hypot(to.x - from.x, to.y - from.y);
-    const wide = clamp(far * 0.3, 8, 44);
-    return curve(from, { x: from.x + wide, y: from.y - wide * 1.1 }, { x: to.x - wide, y: to.y - wide * 1.1 }, to, coast(t));
-  }
+  /** From the end of one stroke to the start of the next: lifted off the page, as a hand does it. */
+  const lifted = (from, to, t) => curve(from, { x: from.x, y: from.y - 26 }, { x: to.x, y: to.y - 26 }, to, ease(t));
   /** Where the tip is while it draws these strokes one after another. */
   function tipOn(strokes, times, done) {
     const spent = done * times.at(-1).end;
     const i = Math.max(0, times.findLastIndex(({ from }) => spent >= from));
     const { from, start } = times[i];
-    if (spent < start) return loop(pointOn(strokes[i - 1], 1), pointOn(strokes[i], 0), (spent - from) / (start - from));
+    if (spent < start) return lifted(pointOn(strokes[i - 1], 1), pointOn(strokes[i], 0), (spent - from) / (start - from));
     return pointOn(strokes[i], drawn(times, done, times[i]));
   }
-  const widths = (lines) => lines.map(({ left, right }) => right - left);
-  /** The time for the highlight on these lines. A line under them is drawn in the same pass, and a circle or a tick after it. */
-  const sweepTimes = (lines) => timesOf(widths(lines), 2.2, 1500);
-  const inkTimes = timesOf([MARK], 1, MARK);
 
   function drawMark(mark, lines) {
     const { group, strokes } = mark;
-    const isTick = mark.mark === "tick";
-    const sweeping = sweepTimes(lines);
-    const isOnePass = !isTick && !isCircle(mark, lines);
-    const wanted = isTick
-      ? [[inkOf(mark, lines)[0], GOOD, mark.isTight ? 3.2 : 4.5, drawn(inkTimes, mark.markDone, inkTimes[0])]]
-      : [
-        ...lines.map((line, i) => [sweep(line), YELLOW, r((line.bottom - line.top) * 0.86), drawn(sweeping, mark.sweepDone, sweeping[i])]),
-        ...inkOf(mark, lines).map((d, i) => [d, INK, 2.4, isOnePass ? drawn(sweeping, mark.sweepDone, sweeping[i]) : drawn(inkTimes, mark.markDone, inkTimes[0])]),
-      ];
+    const way = wayOn(mark, lines);
+    const times = strokeTimes(way, lines);
+    const wanted = strokesOf(mark, way, lines);
     while (strokes.length < wanted.length) strokes.push(element("path", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, group));
     while (strokes.length > wanted.length) strokes.pop().remove();
-    wanted.forEach(([d, color, width, done], i) => {
+    wanted.forEach((d, i) => {
       const stroke = strokes[i];
+      const done = drawn(times, mark.done, times[i]);
       set(stroke, "d", d);
-      set(stroke, "stroke", color);
-      set(stroke, "stroke-width", String(width));
-      if (color === YELLOW) set(stroke, "stroke-linecap", "butt");
+      set(stroke, "stroke", NIBS[way].color);
+      set(stroke, "stroke-width", String(widthOf({ way, isTight: mark.isTight }, lines[i] ?? lines[0])));
+      set(stroke, "stroke-linecap", way === "highlight" ? "butt" : "round");
       // pathLength 1 with a gap of 2 hides the part that is not drawn yet.
-      set(stroke, "stroke-dasharray", `${r(done * 100) / 100} 2`);
+      set(stroke, "stroke-dasharray", `${r(done * 1000) / 1000} 2`);
       style(stroke, "visibility", done > 0 ? "visible" : "hidden");
     });
   }
@@ -768,14 +799,17 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
   /** Where its hips are when it stands in a place. */
   const standAt = ({ x, y, size }) => ({ x: x + HIPS.x * size, y: y + HIPS.y * size, size });
   const part0 = (spent, ms) => (calm.matches ? 1 : clamp(spent / ms, 0, 1));
-  /** Swoops away, opens, and rocks down like a falling sheet until it stands at `to`. */
+  /** Swoops away, opens, and rocks down like a falling sheet until it stands at `to`. A marker just unrolls, unless it has far to go. */
   function land(from, to, t) {
     const far = Math.hypot(to.x - from.x, to.y - from.y);
     // A few steps away it only hops.
     if (from.fold < 0.5 && far < 50) return { ...to, x: mix(from.x, to.x, ease(t)), y: mix(from.y, to.y, ease(t)) - Math.sin(t * Math.PI) * 12, size: mix(from.size, to.size, ease(t)), fold: 0, ground: t === 1 ? 1 : 0 };
     const path = curve(from, { x: from.x + 62, y: from.y - 34 }, { x: to.x + 10, y: to.y - 74 }, to, settle(t));
     const loose = Math.sin(clamp((t - 0.4) / 0.6, 0, 1) * Math.PI);
-    return { x: path.x + Math.sin(t * 13) * 13 * loose, y: path.y, size: mix(from.size, to.size, ease(t)), fold: planeAt("land", t, from.fold), ground: phase(t, 0.94, 1), flutter: loose, rock: Math.cos(t * 13) * 20 * loose };
+    const isMarker = from.roll > 0.5;
+    const unrolled = 1 - phase(t, 0, 0.42);
+    const shape = isMarker && far < 260 ? { fold: unrolled, roll: unrolled } : { fold: planeAt("land", t, from.fold), roll: isMarker ? 1 - phase(t, 0, 0.22) : 0 };
+    return { x: path.x + Math.sin(t * 13) * 13 * loose, y: path.y, size: mix(from.size, to.size, ease(t)), ...shape, ground: phase(t, 0.94, 1), flutter: loose, rock: Math.cos(t * 13) * 20 * loose };
   }
 
   function tick(time) {
@@ -791,36 +825,28 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
       const speed = calm.matches ? 0 : 1;
       const spent = time - now.start;
       const isTick = now.mark === "tick";
-      const sweeping = sweepTimes(lines);
-      const isOnePass = !isTick && !isCircle(now, lines);
-      const SWEEP = isTick || !lines.length ? 0 : sweeping.at(-1).end;
-      const INKING = isOnePass ? 0 : MARK;
       const part = (from, ms) => (speed ? clamp((spent - from) / ms, 0, 1) : 1);
       const inView = lines.length > 0 && lines[0].top > area.top - 4 && lines.at(-1).bottom < area.bottom + 4;
       if (lines.length > 0) {
-        now.sweepDone = isTick ? 1 : part(GLIDE, SWEEP);
-        const lift = isTick || isOnePass ? 0 : LIFT;
-        const inkAt = GLIDE + SWEEP + lift;
-        now.markDone = INKING ? part(inkAt, INKING) : now.sweepDone;
-        const parked = part(inkAt + INKING, PARK);
+        const way = wayOn(now, lines);
+        const times = strokeTimes(way, lines);
+        const marked = GLIDE + times.at(-1).end;
+        now.done = part(GLIDE, times.at(-1).end);
+        const parked = part(marked, PARK);
         const end = lines.at(-1);
         const glide = part(0, GLIDE);
-        // Along the words while highlighting, then along the ink itself.
-        const [sweeps, ink] = [lines.map(sweep), inkOf(now, lines)];
-        const lifted = lift ? part(GLIDE + SWEEP, lift) : 1;
-        let tip = isOnePass ? tipOn(sweeps, sweeping, now.sweepDone) : tipOn(ink, inkTimes, now.markDone);
-        if (lifted < 1) tip = now.sweepDone < 1 ? tipOn(sweeps, sweeping, now.sweepDone) : loop(pointOn(sweeps.at(-1), 1), tip, lifted);
+        const tip = tipOn(strokesOf(now, way, lines), times, now.done);
         const start = now.from;
-        at = { ...tip, size: FLYING_SIZE, fold: 1, opacity: 1, ground: 0 };
+        at = { ...tip, size: FLYING_SIZE, fold: 1, roll: 1, nib: NIBS[way], opacity: 1, ground: 0 };
         if (glide < 1) {
           const path = curve(start, { x: start.x + 6, y: start.y - 64 }, { x: tip.x - 84, y: tip.y - 30 }, tip, setOff(glide));
-          at = { ...at, ...path, size: mix(start.size, FLYING_SIZE, ease(glide)), fold: planeAt("off", glide, start.fold), ground: start.ground * (1 - phase(glide, 0, 0.2)) };
+          at = { ...at, ...path, size: mix(start.size, FLYING_SIZE, ease(glide)), fold: planeAt("off", glide, start.fold), roll: phase(glide, 0.68, 1), ground: start.ground * (1 - phase(glide, 0, 0.2)) };
         }
         if (!isTick && now.note) {
           const spot = placeCard(lines);
-          cardShown = ease(part(inkAt + INKING, NOTE));
+          cardShown = ease(part(marked, NOTE));
           style(card, "transform", `translate(${r(spot.x)}px, ${r(spot.y + (1 - cardShown) * 8)}px)`);
-          drawArrow(spot, ease(part(inkAt + INKING + NOTE * 0.6, NOTE)));
+          drawArrow(spot, ease(part(marked + NOTE * 0.6, NOTE)));
           if (parked > 0) at = { ...at, ...land(at, { x: spot.x + 36, y: spot.y + spot.h - 6 - LEG * SIZE, size: SIZE }, parked) };
         }
         // After a tick it lands beside the words, off the ones that follow.
@@ -862,12 +888,13 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
       // The nose follows the way it really goes, dipped a little so that the plane stays above the words.
       const [dx, dy] = last ? [at.x - last.x, at.y - last.y] : [0, 0];
       if (calm.matches) heading = 0;
+      else if (at.roll > 0.3) heading = steer(heading, HELD + motion.swing * 0.5, ms);
       else if (at.fold < 0.45) heading = steer(heading, at.rock ?? 0, ms);
       else if (Math.hypot(dx, dy) / ms > 0.03) {
         const to = Math.atan2(dx, -dy) / TURN;
         heading = steer(heading, to + 16 * Math.sin(to * TURN), ms);
       }
-      const isGliding = visible && !calm.matches && at.fold > 0.6 && (!now || time - now.start < GLIDE || cardShown > 0);
+      const isGliding = visible && !calm.matches && at.fold > 0.6 && !(at.roll > 0.1);
       flown = [...flown, ...(isGliding ? [{ x: at.x, y: at.y, time }] : [])].filter((point) => time - point.time < 420);
       const spread = Math.sin(time * 7.3);
       if (visible && !now && mood === "happy" && !calm.matches) sparks.add(time, 150, { x: at.x + spread * 20, y: at.y - 30 * at.size, dx: spread * 26, dy: -16, size: 0.7 });
@@ -894,7 +921,7 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     const range = find(point.words);
     if (!range) return false;
     const from = position();
-    if (now) now.sweepDone = now.markDone = 1;
+    if (now) now.done = 1;
     choice = 0;
     now = addMark({ ...point, range, from, isTight: point.mark === "tick" && isFollowed(range), start: performance.now(), busy: true });
     card.textContent = point.note;
@@ -915,7 +942,7 @@ function createPen({ find, avoid, seat, bounds, stays = false, onlyBelow = false
     /** Goes back to its seat, or fades away if it has none here. The ink stays. */
     rest() {
       if (!now) return;
-      now.sweepDone = now.markDone = 1;
+      now.done = 1;
       leftFrom = last;
       leftAt = performance.now();
       now = null;

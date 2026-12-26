@@ -79,9 +79,9 @@ In the long agreement, Yaani's helper walks through the document as it talks and
 
 ![A long loan agreement beside Yaani's check in Hindi. After a wrong answer, Yaani's paper helper has circled the Rs. 3,600 fee and the Rs. 76,400 that arrives, and stands beside the sum.](assets/screenshots/agreement.webp)
 
-The helper is a sheet of the agreement. To mark a line, it folds into a paper plane and flies along it:
+The helper is one page of the agreement. It folds into a paper plane to reach a line, then rolls itself into a marker to highlight, underline or circle what matters:
 
-![A paper character folds into a plane, flies along the fee line leaving yellow highlighter behind it, then unfolds beside the sum ₹80,000 − ₹3,600 = ₹76,400.](assets/screenshots/paper-plane.gif)
+![A paper character folds into a plane, flies to the fee line, rolls into a yellow marker to highlight it, then unrolls beside the sum ₹80,000 − ₹3,600 = ₹76,400.](assets/screenshots/paper-plane.gif)
 
 Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 

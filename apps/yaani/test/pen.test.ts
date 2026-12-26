@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { bearing, curve, foldPaper, follow, gesture, nextMotion, planeAt, SHEET, steer, STILL } from "../embed/paper.js";
-import { timesOf } from "../embed/pen.js";
+import { bearing, curve, foldPaper, follow, gesture, nextMotion, planeAt, rollPaper, SHEET, steer, STILL } from "../embed/paper.js";
+import { timesOf, wayOf } from "../embed/pen.js";
 import { asOneModule } from "../lib/pen-file";
 import { readFileSync } from "node:fs";
 
@@ -119,6 +119,30 @@ describe("the paper as it folds into a plane", () => {
   test("the corners turn on their creases without stretching", () => {
     const flat = gap(foldPaper(W, H / 2, 0) as Point, foldPaper(W, H / 2 - W, 0) as Point);
     for (const fold of [0.1, 0.2, 0.3]) expect(gap(foldPaper(W, H / 2, fold) as Point, foldPaper(W, H / 2 - W, fold) as Point)).toBeCloseTo(flat, 0);
+  });
+});
+
+describe("the paper as it rolls into a marker", () => {
+  test("it is a tube as long as the page, and its two sides meet without overlapping", () => {
+    const [middle, edge, other] = [rollPaper(0, 0), rollPaper(W, 0), rollPaper(-W, 0)] as [Point, Point, Point];
+    for (const [x, , z] of [middle, edge, other]) expect(Math.hypot(x, z)).toBeCloseTo(middle[2]);
+    expect(rollPaper(0, H / 2)[1]! - rollPaper(0, -H / 2)[1]!).toBe(H);
+    expect(gap(edge, other)).toBeLessThan(4);
+    expect(edge[2]).toBeLessThan(0);
+  });
+});
+
+describe("the one mark each place gets", () => {
+  test.each([
+    ["underline", "A processing fee of Rs. 3,600, which is not refundable", 2, "highlight"],
+    ["underline", "Rs. 80,000", 1, "underline"],
+    ["circle", "Rs. 3,600", 1, "circle"],
+    ["circle", "joining fee of Rs. 1,000", 1, "circle"],
+    // A circle cannot go round words on two lines.
+    ["circle", "Rs. 76,400", 2, "underline"],
+    ["tick", "The borrower will receive Rs. 76,400 in their bank account.", 1, "tick"],
+  ])("%s on \"%s\" across %i line(s) is drawn as: %s", (mark, words, lines, way) => {
+    expect(wayOf(mark, words, lines)).toBe(way);
   });
 });
 
