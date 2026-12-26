@@ -1,7 +1,9 @@
 import { homeText } from "@/lib/home-text";
+import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
 import { siteLang } from "@/lib/site-lang";
 import { SiteLangs } from "./langs";
 import { LiveWidget } from "./live-widget";
+import { Menu } from "./menu";
 import { OpeningCheck } from "./opening";
 import { Welcome } from "./welcome";
 
@@ -14,24 +16,23 @@ const SNIPPET = `<script src="https://yaani.angarkar.tech/v1.js" async defer></s
 
 const SUMMARY_SNIPPET = `<script src="https://yaani.angarkar.tech/summary.js" async></script>`;
 
-const BEFORE = ["compare", "read", "offers", "practice", "lens"] as const;
-const AFTER = ["loan", "cancel", "savings"] as const;
 const DEMOS = [["loan", "Udaan Sample Finance"], ["gym", "Dumroo Sample Fitness"], ["agreement", "Udaan Sample Finance"]] as const;
 
 export default async function Home() {
   const { lang, isChosen } = await siteLang();
   const t = homeText[lang];
-  const tools = (names: readonly (typeof BEFORE | typeof AFTER)[number][]) => (
-    <ul>{names.map((name) => <li key={name}><a href={`/${name}`}>{t.tools[name][0]}</a><p>{t.tools[name][1]}</p></li>)}</ul>
+  const menu = menuText[lang];
+  const tools = (names: readonly ToolName[]) => (
+    <ul>{names.map((name) => <li key={name}><a href={`/${name}`}>{menu.tools[name][0]}</a><p>{menu.tools[name][1]}</p></li>)}</ul>
   );
   return (
     <div lang={lang}>
       <Welcome lang={lang} isChosen={isChosen} place="home" />
       <div className="site">
-        <header className="nav home-nav">
+        <header className="nav">
           <a className="wordmark" href="/"><mark>yaani</mark></a>
-          <nav><a href="#try">{t.nav.try}</a><a href="#tools">{t.nav.tools}</a><a href="#add">{t.nav.sites}</a><a href="/docs">{t.nav.docs}</a><a href="/portal">{t.nav.portal}</a></nav>
           <SiteLangs lang={lang} label={t.language} />
+          <Menu lang={lang} />
         </header>
         <section className="hero">
           <div className="intro">
@@ -67,8 +68,8 @@ export default async function Home() {
       <section className="site block" id="tools">
         <h2>{t.toolsTitle}</h2>
         <div className="moments">
-          <div><h3>{t.before}</h3>{tools(BEFORE)}</div>
-          <div><h3>{t.after}</h3>{tools(AFTER)}</div>
+          <div><h3>{menu.before}</h3>{tools(BEFORE)}</div>
+          <div><h3>{menu.after}</h3>{tools(AFTER)}</div>
         </div>
       </section>
 
@@ -102,7 +103,7 @@ export default async function Home() {
       <footer className="site foot">
         <p>{t.foot[0]}</p>
         <p>{t.foot[1]} <a href="/privacy">{t.privacy}</a></p>
-        <p className="foot-links"><a href="/docs">{t.nav.docs}</a> <a href="/portal">{t.nav.portal}</a></p>
+        <p className="foot-links"><a href="/docs">{menu.docs}</a> <a href="/portal">{menu.portal}</a></p>
       </footer>
     </div>
   );

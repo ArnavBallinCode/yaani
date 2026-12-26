@@ -1,7 +1,7 @@
 import type { SummaryLang } from "./summary-view";
 
 const en = {
-  docs: "Docs", yours: "Your documents", live: "Live", draft: "Draft",
+  yours: "Your documents", live: "Live", draft: "Draft",
   title: "Put a Yaani check on your own terms", lead: "Add your terms, pick the clauses that cost money, and approve the questions. You get a site key for your website.",
   create: "Create a portal key", noEmail: "No email or password. The key is your sign-in.", have: "Already have a key?", signIn: "Sign in", signOut: "Sign out",
   save: "Save your portal key", saveSub: "This is the only way back to your documents from another browser. We can't show it again or reset it.", key: "Portal key", saved: "I've saved it",
@@ -15,7 +15,7 @@ export type PortalText = typeof en;
 export const portalText: Record<SummaryLang, PortalText> = {
   en,
   hi: {
-    docs: "Docs (अंग्रेज़ी)", yours: "आपके दस्तावेज़", live: "चालू", draft: "ड्राफ़्ट",
+    yours: "आपके दस्तावेज़", live: "चालू", draft: "ड्राफ़्ट",
     title: "अपनी शर्तों पर Yaani की जाँच लगाइए", lead: "अपनी शर्तें जोड़िए, पैसे वाली शर्तें चुनिए और सवाल मंज़ूर कीजिए। आपको अपनी वेबसाइट के लिए साइट की (site key) मिलेगी।",
     create: "पोर्टल की (key) बनाइए", noEmail: "ईमेल या पासवर्ड नहीं चाहिए। इसी की (key) से साइन इन होता है।", have: "पहले से की (key) है?", signIn: "साइन इन", signOut: "साइन आउट",
     save: "अपनी पोर्टल की (key) सँभालकर रखिए", saveSub: "दूसरे ब्राउज़र से अपने दस्तावेज़ों तक पहुँचने का यही एक रास्ता है। हम इसे दोबारा नहीं दिखा सकते और न ही बदल सकते हैं।", key: "पोर्टल की (key)", saved: "मैंने सँभाल ली",
@@ -25,7 +25,7 @@ export const portalText: Record<SummaryLang, PortalText> = {
     english: "अगला पेज, जहाँ आप सवाल मंज़ूर करते हैं, अभी अंग्रेज़ी में है।",
   },
   mr: {
-    docs: "Docs (इंग्रजी)", yours: "तुमची कागदपत्रं", live: "चालू", draft: "मसुदा",
+    yours: "तुमची कागदपत्रं", live: "चालू", draft: "मसुदा",
     title: "तुमच्या अटींवर Yaani ची तपासणी लावा", lead: "तुमच्या अटी जोडा, पैशांच्या अटी निवडा आणि प्रश्न मंजूर करा. तुम्हाला वेबसाइटसाठी साइट की (site key) मिळेल.",
     create: "पोर्टल की (key) तयार करा", noEmail: "ईमेल किंवा पासवर्ड लागत नाही. याच की (key) ने साइन इन होतं.", have: "आधीच की (key) आहे?", signIn: "साइन इन", signOut: "साइन आउट",
     save: "तुमची पोर्टल की (key) जपून ठेवा", saveSub: "दुसऱ्या ब्राउझरमधून तुमच्या कागदपत्रांपर्यंत पोहोचण्याचा हा एकच मार्ग आहे. आम्ही ती पुन्हा दाखवू शकत नाही किंवा बदलू शकत नाही.", key: "पोर्टल की (key)", saved: "मी जपून ठेवली",

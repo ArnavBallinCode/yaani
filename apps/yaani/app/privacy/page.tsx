@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Menu } from "../menu";
 
 export const metadata: Metadata = { title: "Yaani: privacy", description: "What Yaani reads, where it goes and what it keeps." };
 
@@ -55,7 +56,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
 export default function PrivacyPage() {
   return (
     <main className="site block privacy">
-      <a className="wordmark" href="/"><mark>yaani</mark></a>
+      <header className="nav"><a className="wordmark" href="/"><mark>yaani</mark></a><Menu lang="en" /></header>
       <h1>What Yaani reads, and what it keeps</h1>
       <p className="lead">Yaani reads terms only when you ask. It doesn&apos;t save the page, your voice or your words.</p>
       {SECTIONS.map(([heading, lines]) => (

@@ -5,6 +5,7 @@ import { portalKey } from "@/lib/portal-http";
 import { portalText } from "@/lib/portal-text";
 import { siteLang } from "@/lib/site-lang";
 import { store } from "@/lib/store";
+import { Menu } from "../menu";
 import { SiteLangs } from "../langs";
 import { Welcome } from "../welcome";
 import { NewDocument } from "./new-document";
@@ -24,10 +25,11 @@ export default async function Portal() {
   return (
     <div className="site portal" lang={lang}>
       <Welcome lang={lang} isChosen={isChosen} place="portal" />
-      <header className="nav portal-nav">
+      <header className="nav">
         <a className="wordmark" href="/"><mark>yaani</mark></a>
-        <nav><a href="/docs">{t.docs}</a>{owner && <SignOut lang={lang} />}</nav>
+        {owner && <nav><SignOut lang={lang} /></nav>}
         <SiteLangs lang={lang} label={homeText[lang].language} />
+        <Menu lang={lang} />
       </header>
       <main className="start">
         {owner ? (

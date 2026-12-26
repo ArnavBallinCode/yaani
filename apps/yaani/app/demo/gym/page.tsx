@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Dumroo Sample Fitness", description:
 export default function GymPage() {
   return (
     <div className={`demo gym ${font.className}`}>
-      <p className="sample-note">Sample company for a demo. Not a real gym.</p>
+      <p className="sample-note">Sample company for a demo. Not a real gym. <a href="/">Back to Yaani</a></p>
       <main className="page">
         <section className="offer">
           <p className="brand">Dumroo Sample Fitness</p>
