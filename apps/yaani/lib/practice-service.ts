@@ -1,4 +1,5 @@
 // Opens a practice call with Sarvam Voice Agents. Every call costs money, so the limits come first and fail closed.
+import { belowLimit } from "./limits";
 import { ServiceError } from "./service";
 import type { Store } from "./store";
 
@@ -22,6 +23,17 @@ function agent() {
 
 export const isCallOpen = (): boolean => agent() !== null && perDay() > 0 && inAll() > 0;
 
+const dailyKey = (now: number) => `practice/${new Date(now).toISOString().slice(0, 10)}`;
+
+/** Advisory only. Signing still claims a slot because another visitor can start a call meanwhile. */
+export async function canStartCall(db: Store, now: number, ip: string): Promise<boolean> {
+  if (!isCallOpen()) return false;
+  const [total, today, available] = await Promise.all([
+    db.get<number>("practice/all"), db.get<number>(dailyKey(now)), belowLimit(db, "practice", ip, now),
+  ]);
+  return available && (total?.value ?? 0) < inAll() && (today?.value ?? 0) < perDay();
+}
+
 /** Takes one from a counter. Unlike `increment`, a count that can't be saved is a refusal. */
 async function take(db: Store, key: string, most: number): Promise<boolean> {
   for (let i = 0; i < TRIES; i++) {
@@ -34,7 +46,7 @@ async function take(db: Store, key: string, most: number): Promise<boolean> {
 }
 
 export async function claimCall(db: Store, now: number): Promise<boolean> {
-  return (await take(db, `practice/${new Date(now).toISOString().slice(0, 10)}`, perDay())) && (await take(db, "practice/all", inAll()));
+  return (await take(db, dailyKey(now), perDay())) && (await take(db, "practice/all", inAll()));
 }
 
 /** Gets an address that works for one call. A failed call still counts, so nothing can retry its way through the credits. */

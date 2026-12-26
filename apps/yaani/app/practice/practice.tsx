@@ -18,7 +18,7 @@ const MAX_LINE = 300;
 export function PracticeCall() {
   const [lang, setLang] = useState<SummaryLang>("en");
   const [mode, setMode] = useState<"choose" | "offer" | "typing" | "voice" | "result">("choose");
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState<boolean | null>(null);
   const [said, setSaid] = useState<readonly Said[]>([]);
   const [paper, setPaper] = useState("");
   const [choice, setChoice] = useState<Choice>({ kind: "sample" });
@@ -32,8 +32,19 @@ export function PracticeCall() {
 
   useEffect(() => {
     setLang(savedLang());
-    fetch("/api/v1/practice").then((r) => r.json()).then((body: { isOpen?: unknown }) => setOpen(body.isOpen === true), () => {});
   }, []);
+  useEffect(() => {
+    if (mode !== "choose") {
+      setOpen(null);
+      return;
+    }
+    const controller = new AbortController();
+    fetch("/api/v1/practice", { signal: controller.signal })
+      .then((r) => r.ok ? r.json() : null)
+      .then((body) => { if (!controller.signal.aborted) setOpen(body?.isOpen === true); })
+      .catch(() => { if (!controller.signal.aborted) setOpen(false); });
+    return () => controller.abort();
+  }, [mode]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     if (call.stage === "done") setMode("result");
@@ -77,7 +88,7 @@ export function PracticeCall() {
                   <button className="primary" disabled={!isReady} onClick={ring}>{t.call}</button>
                   <p className="fine">{t.recorded}</p>
                 </div>
-              ) : !call.problem && <p className="fine">{t.closed}</p>}
+              ) : isOpen === false && !call.problem && <p className="fine">{t.closed}</p>}
               <div>
                 <h2>{t.type}</h2>
                 <p>{situation.pick}</p>
