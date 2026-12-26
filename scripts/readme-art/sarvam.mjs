@@ -7,7 +7,8 @@ import { INK, MARKER, PEN, picture, THEMES } from "./look.mjs";
 const ROWS = [
   ["When you answer", "[Bulbul] asks the question aloud. [Saaras] writes down what you say. [Sarvam Prism] judges whether your own words show that you understood."],
   ["When you bring the paper", "[Document AI] reads the photo. [Sarvam 105B] finds the lines that cost you money. [Dictate] tidies what the seller promised, and [Token Factory] asks a second reader. [Mayura] and [Sarvam Translate] put summaries into 11 more languages."],
-  ["When you practise", "[Voice Agents] plays a pushy loan agent in a one-minute call. [Cowork] drafted four typed offers. [Content Studio] dubbed our guide into Hindi."],
+  ["When you practise", "[Voice Agents] plays a pushy loan agent in a one-minute call."],
+  ["Behind the scenes", "A [Cowork] agent makes up answers to trick our questions. [Content Studio] dubs our guide into Hindi."],
 ];
 const LAST = "Yaani’s code checks every number.";
 /** The whole picture in words, for its alt text. */

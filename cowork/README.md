@@ -38,6 +38,6 @@ Run `npm run cowork` to build that file again.
 
 Cowork wrote words, never figures. Its lines have gaps such as `{fee}`, and [situations.ts](../apps/yaani/lib/situations.ts) fills them. The build stops if a line has a number of its own, a missing or extra gap, or the wrong script. Our code also decides which questions a person asked.
 
-These lines were written in Cowork's own app before the build, so the page doesn't call it.
+These lines were written in Cowork's own app, so the practice page has no need to call it. The agent above is the part that our code runs.
 
 The Hindi and Marathi still need a fluent speaker's review.

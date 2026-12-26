@@ -2,6 +2,8 @@
 
 The homepage has a 40-second guide that shows how Yaani works, in the visitor's language. The launch film is in English with text on screen, so it doesn't help someone who can't read it.
 
+Our script calls Content Studio's dubbing API: [scripts/dub-guide.mjs](../scripts/dub-guide.mjs).
+
 | Step | How |
 |---|---|
 | Pictures | The real homepage, recorded once in each language while someone uses it |
