@@ -30,6 +30,29 @@ NODE_PATH="$driver/node_modules" node scripts/check-phone.cjs 3000
 
 The script checks horizontal overflow and uncaught page errors. It isolates the homepage exercise from the embedded widget and blocks external requests and server writes. The simulated call availability and speech failure tell us nothing about live credits, phone acoustics or how a browser handles permission prompts.
 
+## Embedded loan and number entry
+
+The [widget check](../scripts/check-widget.cjs) uses the real local session and verification endpoints. Rebuild in a clean checkout without provider keys. Use the same origin at build and runtime because the build limits which sites may display the widget. Stop the first local server before starting this one.
+
+```sh
+export YAANI_ORIGIN=http://127.0.0.1:3000 YAANI_ALLOW_LOCALHOST=1
+export SARVAM_API_KEY='' SARVAM_API_KEY_SECONDARY=''
+export YAANI_SECRET_LOAN="$(node -p 'crypto.randomUUID()')"
+npm run build
+cd apps/yaani
+node ../../node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+```
+
+In the second terminal, use the driver installed above from the repository root.
+
+```sh
+NODE_PATH="$driver/node_modules" node scripts/check-widget.cjs
+```
+
+At 360 × 800 in Chrome, English, Hindi and Marathi each reached the fictional host’s confirmation page. An uncertain deposit prompted an empty amount field. Switching between digits and words kept the draft and input focus. The deposit alone did not clear the shortfall check. A guess at the penalty kept the host locked.
+
+The automated check covers the browser’s input mode. On a physical phone, check whether the number pad opens, whether the input stays visible and whether switching to words lets you ask a question.
+
 ## Physical devices and fluent speakers
 
 **Pending.** Use a fresh tab on the HTTPS site. Try Android Chrome on an entry-level phone and Safari on an iPhone. Repeat once on a slow connection. Use the fictional samples only. Before voice testing, explain where audio goes and get permission. A live practice call may be recorded by Sarvam and uses a limited slot. Skip it unless the team has budgeted for the test.
