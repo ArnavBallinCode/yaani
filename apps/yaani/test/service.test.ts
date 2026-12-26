@@ -1,8 +1,9 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { LANGS, publicDocs } from "@yaani/core";
 import { commonScripts, serverFixtures, type PrismResult } from "@yaani/core/server";
 import { isSample, sampleDoc } from "@/lib/docs";
 import { lineFor } from "@/lib/engine";
+import { resultsFor } from "@/lib/results";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import { agree, answer, clipAllowed, readReceipt, receiptIdFor, ServiceError, start, type Deps, type Input } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
@@ -58,6 +59,50 @@ async function play(deps: Deps, view: View, ...said: Said[]): Promise<View> {
 const next = { continue: true } as const;
 const toCheck1: Said[] = ["80,000", next, next, next, next];
 const failsWith = (code: string) => expect.objectContaining({ code });
+
+describe("loan demo replays", () => {
+  test("only the start confirms the replay, which still needs a pass and gets a receipt and single-use token", async () => {
+    const { deps } = setup();
+    const open = await begin(deps, { sampleTest: true });
+    expect(open).toHaveProperty("sampleTest", true);
+    await expect(agree(deps, open.id)).rejects.toEqual(failsWith("not_passed"));
+    const check = await play(deps, open, ...toCheck1, "3600 short");
+    expect(check).not.toHaveProperty("sampleTest");
+    const last = { turn: check.turn, text: "1000", sampleTest: false };
+    const done = await answer(deps, open.id, last);
+    expect(done.status).toBe("passed");
+    expect(done).not.toHaveProperty("sampleTest");
+    expect(await readReceipt(deps.db, await receiptIdFor(deps, open.id))).toMatchObject({ status: "passed" });
+    const { token } = await agree(deps, open.id);
+    const verifyOnce = () => verify(deps.db, "local-demo_loan", token, deps.now());
+    expect(await verifyOnce()).toMatchObject({ success: true, checks_passed: 2 });
+    expect(await verifyOnce()).toMatchObject({ success: false, error_codes: ["timeout-or-duplicate"] });
+    expect(await deps.db.get("results/demo_loan")).toBeNull();
+  });
+
+  test("replays needing help stay out of the counts and ordinary answers cannot opt out", async () => {
+    const { deps } = setup();
+    const lost = await play(deps, await begin(deps, { sampleTest: true }), ...toCheck1, "yes", "yes");
+    expect(lost.status).toBe("needs_help");
+    expect(await deps.db.get("results/demo_loan")).toBeNull();
+    for (const extra of [{}, { sampleTest: false }, { sampleTest: "true" }, { sampleTest: 1 }, { sampleTest: null }]) {
+      const open = await begin(deps, extra);
+      expect(open).not.toHaveProperty("sampleTest");
+      const check = await play(deps, open, ...toCheck1, "3600 short");
+      const last = { turn: check.turn, text: "1000", sampleTest: true };
+      expect((await answer(deps, open.id, last)).status).toBe("passed");
+    }
+    expect(await resultsFor(deps.db, "demo_loan", "udaan-loan-v1")).toMatchObject({ finished: 5, guessed: 0, understood: 5 });
+  });
+
+  test("the gym ignores the loan replay flag", async () => {
+    const { deps } = setup();
+    const open = await begin(deps, { sitekey: "demo_gym", docId: "dumroo-gym-v1", parent: "https://dumroo-sample-fitness.netlify.app", sampleTest: true });
+    expect(open).not.toHaveProperty("sampleTest");
+    expect((await play(deps, open, "18000", next, next, next, next, "6750")).status).toBe("passed");
+    expect(await deps.db.get("results/demo_gym")).not.toBeNull();
+  });
+});
 
 describe("the loan flow", () => {
   test("a person who learns the fee passes both checks", async () => {
@@ -154,6 +199,47 @@ describe("the loan flow", () => {
 });
 
 describe("voice", () => {
+  function wav(samples: Int16Array<ArrayBuffer>, channels = 1) {
+    const block = 2 * channels;
+    return new Blob([
+      "RIFF", new Uint32Array([46 + samples.byteLength]), "WAVEfmt ", new Uint32Array([16]),
+      new Uint16Array([1, channels]), new Uint32Array([16_000, 16_000 * block]), new Uint16Array([block, 16]),
+      "JUNK", new Uint32Array([1]), new Uint8Array(2), "data", new Uint32Array([samples.byteLength]), samples,
+    ], { type: "audio/wav" });
+  }
+
+  test("silence and steady noise leave the Hindi fee question, attempts and call budget untouched", async () => {
+    const { deps } = setup({ hears: ["हाँ"] });
+    const view = await play(deps, await begin(deps, { lang: "hi" }), ...toCheck1);
+    const transcribe = vi.spyOn(deps.sarvam, "transcribe");
+    const write = vi.spyOn(deps.db, "put");
+    let seed = 42;
+    const noise = Int16Array.from({ length: 48_000 }, () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return (seed / 2 ** 32 - 0.5) * 1700;
+    });
+    for (const samples of [new Int16Array(48_000), noise]) {
+      await expect(answer(deps, view.id, { turn: view.turn, audio: wav(samples) })).rejects.toMatchObject({ code: "not_heard", status: 422 });
+    }
+    expect(transcribe).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+    await expect(agree(deps, view.id)).rejects.toEqual(failsWith("not_passed"));
+    const retry = await play(deps, view, { audio: true });
+    expect(retry).toMatchObject({ verdict: "wrong", points: [{ tries: 1 }, {}] });
+    await expect(answer(deps, retry.id, { turn: retry.turn, audio: wav(noise) })).rejects.toEqual(failsWith("not_heard"));
+    expect(await play(deps, retry, "1600 कम पड़ेंगे")).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+  });
+
+  test("a quiet answer on just one channel, a truncated WAV and unknown formats still go to transcription", async () => {
+    const { deps } = setup({ hears: ["80000", "80000", "80000"] });
+    const quiet = wav(Int16Array.from({ length: 32_000 }, (_, i) => i % 2 && i > 14_000 && i < 20_000 ? 6 * Math.sin(i / 20) : 0), 2);
+    const silent = wav(new Int16Array(16_000));
+    for (const audio of [quiet, silent.slice(0, -2, silent.type), new Blob([silent], { type: "audio/webm" })]) {
+      const { id, turn } = await begin(deps);
+      expect(await answer(deps, id, { turn, audio })).toMatchObject({ step: { kind: "reveal" }, reveal: { guess: "₹80,000" } });
+    }
+  });
+
   test("a spoken amount that looks wrong is read back before it counts", async () => {
     const { deps } = setup({ hears: ["5,000", "5,000", "1,000"] });
     let view = await play(deps, await begin(deps), ...toCheck1, "3600 short", { audio: true });
@@ -342,4 +428,45 @@ describe("the pen", () => {
     view = await play(deps, view, "1,600");
     expect(view.understood).toEqual([expect.stringContaining("processing fee of Rs. 3,600")]);
   });
+});
+
+test.each([
+  [false, "The processing fee takes 3600 off the top, so 76000 lands in my account."],
+  [false, "76000 lands in my account. I'm 3600 short."],
+  [false, "76400 lands in my account, 3600 short, 3650 short."],
+  [true, "76000 lands in my account, 1600 short."],
+  [true, "I am 1600 short. 76000 lands in my account."],
+])("one true figure cannot mask a conflicting deposit or gap (retry %s) %s", async (retry, text) => {
+  const { deps } = setup({ prism: { no: 1, reason_match: 1 } });
+  const open = await play(deps, await begin(deps), ...toCheck1);
+  const check = retry ? await play(deps, open, "80000") : open;
+  const held = await play(deps, check, text);
+  expect(held.step.id).toBe("check1");
+  await expect(agree(deps, held.id)).rejects.toEqual(failsWith("not_passed"));
+  const exact = await play(deps, held, retry ? "1600" : "3600");
+  expect(exact.step.id).toBe("check2");
+});
+
+test.each([
+  ["hi", "3600 का चार्ज पहले लगेगा। 76000 बचेंगे।"],
+  ["mr", "८०००० मधून ३६५० फी कापून उरलेले ७६४०० पाठवतील."],
+])("a spoken explanation in %s must get the deduction and the deposit right", async (lang, text) => {
+  const { deps } = setup({ hears: [text], prism: { no: 1, reason_match: 1 } });
+  const held = await play(deps, await begin(deps, { lang }), ...toCheck1, { audio: true });
+  expect(held.step.id).toBe("check1");
+  await expect(agree(deps, held.id)).rejects.toEqual(failsWith("not_passed"));
+});
+
+test("a rounded deposit must be backed up by the actual shortfall before the loan advances", async () => {
+  for (const spoken of [true, false]) {
+    const rounded = "No, after the fee I'll get only ₹76,000.";
+    const { deps } = setup({ hears: [rounded] });
+    const open = await play(deps, await begin(deps), ...toCheck1);
+    const asked = await play(deps, open, spoken ? { audio: true } : rounded);
+    expect(asked).toMatchObject({ step: { id: "check1" }, verdict: "follow_up", prompt: { text: "How much will be short?" } });
+    await expect(agree(deps, asked.id)).rejects.toEqual(failsWith("not_passed"));
+    const stillOpen = await play(deps, asked, "3550");
+    expect(stillOpen.step.id).toBe("check1");
+    expect(await play(deps, stillOpen, "3600")).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+  }
 });

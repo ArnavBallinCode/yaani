@@ -1,6 +1,6 @@
 import { isHinglish, readAmounts, type Amount, type AmountLang } from "../amounts";
 import { clean } from "./clean";
-import { fromMarathi } from "./marathi";
+import { fromMarathi, splitMarathiSuffixes } from "./marathi";
 import { canonical, FILLER_PHRASES, PERSON } from "./words";
 
 /** Longer answers are not read. */
@@ -48,7 +48,7 @@ const TAG_NA = /(?<=(?:(?<![\p{L}\p{M}])(?:है|हैं|hai|hain)|[\p{L}\p{M
 /** "Two instalments छूट गईं". Alone "छूट" is a discount. */
 const SLIPPED = /(?<=(?:किस्त|किस्तें|किश्त|किश्तें|इंस्टॉलमेंट|ईएमआई|kist|kisht|kisten|instal?l?ments?|emi|emis)\s+)(?:छूट|chhoot|chhut|choot)\s+(?:गईं?|गए|गया|जाएं?|जाएंगी|gayi|gaye|gaya|jaaye|jaye|jaayen)(?![\p{L}\p{M}])/giu;
 /** "500 और 500 मिला के", "दो बार 500 जोड़ लो": the sum comes next. "जोड़ने पड़ेंगे" is money to add. */
-const PUT_TOGETHER = /(?<![\p{L}\p{M}])(?:(?:मिला|लगा|mila|laga)\s+(?:के|कर|ke|kar)|(?:जोड़|जोड)(?:ा|ो|कर|के)?(?:\s+(?:लो|दो|दिया|लिया|के|कर))?|jod(?:a|o|kar|ke)?(?:\s+(?:lo|do|diya|ke|kar))?)(?![\p{L}\p{M}])/giu;
+const PUT_TOGETHER = /(?<![\p{L}\p{M}])(?:(?:मिला|लगा|mila|laga)\s+(?:के|कर|ke|kar)|(?:जोड़|जोड)(?:ा|ो|कर|के)|(?:जोड़|जोड)\s+(?:लो|दो|दिया|लिया|के|कर)|jod(?:a|o|kar|ke)|jod\s+(?:lo|do|diya|ke|kar))(?![\p{L}\p{M}])/giu;
 /** "एक्स्ट्रा पे करने होंगे": here "पे" is the English "pay", not "on". */
 const PAY_IN_HINDI = /(?<![\p{L}\p{M}])(?:पे|pay|pe)\s+(?:करने|करना|karne|karna)(?![\p{L}\p{M}])/giu;
 /** "दो हैं", "दो मिस पे": after an instalment was named, two of them. */
@@ -64,7 +64,7 @@ const TAG_NA_MARATHI = /(?<=[\p{L}\p{M}])\s+ना(?=\s*[,।.]\s*\S)/gu;
 const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
 
 export function parseAnswer(input: string, lang: AmountLang): AnswerText {
-  const read = (lang === "mr" ? input.replace(FOR_TWO, "दोन्हीचे").replace(FOR_THREE, "तिन्हीचे").replace(TAG_NA_MARATHI, "") : input)
+  const read = (lang === "mr" ? splitMarathiSuffixes(input).replace(FOR_TWO, "दोन्हीचे").replace(FOR_THREE, "तिन्हीचे").replace(TAG_NA_MARATHI, "") : input)
     // "पाँच-पाँच सौ" and "पाँच सौ-पाँच सौ" are five hundred each.
     // "सीधा-सीधा" is only "plainly".
     .replace(/(?<![\p{L}\p{M}\p{N}])(?!(?:सीध|साफ|seedh|saaf|अलग|साथ|कभी))((?:[\p{L}\p{M}]+|\p{N}+)(?: (?:सौ|शे|sau))?)-\1(?![\p{L}\p{M}\p{N}])/gu, "हर $1")

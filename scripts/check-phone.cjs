@@ -39,8 +39,29 @@ async function check(browser, width) {
   };
 
   await page.goto(base);
+  await page.locator(".lang-pick select:enabled").waitFor();
+  await fits();
+  // The language choice must leave the example and both links usable without scrolling.
+  const hero = page.locator(".hero");
+  const demo = hero.getByRole("link", { name: "Try the loan demo" });
+  const film = hero.getByRole("link", { name: "Watch the film" });
+  assert.equal(await demo.getAttribute("href"), "/demo");
+  assert.equal(await film.getAttribute("href"), "/film");
+  for (const action of [demo, film, button("₹80,000"), button("₹76,400")]) {
+    const reachable = await action.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= innerHeight && el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    });
+    assert(reachable, await action.innerText() + " must be visible and reachable on first load");
+  }
+  await button("More languages").press("Enter");
+  assert.equal(await page.locator("dialog button[lang]:visible").count(), 14);
+  await fits();
   await page.locator("dialog button[lang=en]").click();
   await button("Let's start").click();
+  await page.locator("main h1:focus").waitFor();
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").getAttribute("href"), "/demo");
   const agree = page.locator(".opening-agree");
   assert(await agree.isDisabled());
   await button("Yes, I understood").press("Enter");
@@ -54,6 +75,14 @@ async function check(browser, width) {
   await agree.click();
   await page.getByText(/nothing was signed/).waitFor();
   await fits();
+
+  // Follow a bookmark on a new load, before the embedded check above it has mounted.
+  await page.goto("about:blank");
+  await page.goto(base + "/#guide");
+  await page.locator("#try iframe").waitFor({ state: "attached" });
+  await fits();
+  const guideTop = await page.locator("#guide-title").evaluate(title => title.getBoundingClientRect().top);
+  assert(guideTop >= 0 && guideTop < 300, "The widget pushed the guide away from its bookmark");
 
   await page.addInitScript(() => {
     if (location.pathname === "/practice") {

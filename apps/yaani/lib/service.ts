@@ -4,6 +4,7 @@ import type { CheckDoc } from "@yaani/core/server";
 import { docFor, isSample } from "./docs";
 import { newSession, respond, scriptText, viewOf, type Answer, type Session } from "./engine";
 import { spend, spendOnPortal } from "./limits";
+import { wavHasNoSpeech } from "./no-speech";
 import { countResult } from "./results";
 import { SarvamError, type Sarvam } from "./sarvam";
 import { siteFor } from "./sites";
@@ -39,7 +40,7 @@ const ID = /^[\w-]{32}$/;
 export const MAX_AUDIO_BYTES = 2_000_000;
 export const MAX_TEXT = 1_000;
 
-export async function start({ db, now }: Deps, input: Record<string, unknown>): Promise<View> {
+export async function start({ db, now }: Deps, input: Record<string, unknown>): Promise<View & Pick<Session, "sampleTest">> {
   const site = await siteFor(db, input.sitekey);
   if (!site || site.docId !== input.docId || !LANGS.includes(input.lang as Lang)) throw new ServiceError("bad_request", 400);
   // The browser already refuses to frame the widget elsewhere. This catches a copied widget address.
@@ -49,8 +50,9 @@ export async function start({ db, now }: Deps, input: Record<string, unknown>): 
   const session = newSession(doc, {
     id: newId(), receiptId: newId(), siteKey: input.sitekey as string, docId: site.docId, lang: input.lang as Lang, amountsOnly: false, now: now(),
   });
-  await db.put(`sessions/${session.id}`, session, null);
-  return viewOf(doc, session);
+  const replay: Pick<Session, "sampleTest"> = input.sitekey === "demo_loan" && input.sampleTest === true ? { sampleTest: true } : {};
+  await db.put(`sessions/${session.id}`, { ...session, ...replay }, null);
+  return { ...viewOf(doc, session), ...replay };
 }
 
 export async function load({ db, now }: Deps, id: string) {
@@ -84,6 +86,7 @@ export async function answer(deps: Deps, id: string, input: Input): Promise<View
     reply = { type: "said", original: heard, english: null, spoken: false };
   } else {
     if (input.audio.size === 0 || input.audio.size > MAX_AUDIO_BYTES) throw new ServiceError("bad_request", 400);
+    if (await wavHasNoSpeech(input.audio)) throw new ServiceError("not_heard", 422);
     if (!(await budget(db, 3, now()))) throw new ServiceError("voice_paused", 503);
     try {
       const { original, english } = await sarvam.transcribe(input.audio, session.lang);
@@ -102,7 +105,9 @@ export async function answer(deps: Deps, id: string, input: Input): Promise<View
   if (next === "bad_request") throw new ServiceError("bad_request", 400);
   // Only one answer per turn is saved, so answers sent together cannot buy extra tries.
   if (!(await db.put(`sessions/${id}`, next, version))) throw new ServiceError("old_turn", 409, viewOf(doc, (await load(deps, id)).value));
-  if (next.status !== "active") await Promise.all([saveReceipt(db, doc, next), countResult(db, doc, next)]);
+  if (next.status !== "active") {
+    await Promise.all([saveReceipt(db, doc, next), next.sampleTest ? undefined : countResult(db, doc, next)]);
+  }
   return viewOf(doc, next, heard);
 }
 

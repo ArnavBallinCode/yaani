@@ -8,6 +8,9 @@
 // In a pattern, "#" is a rupee amount, "N" is a count and "P" is a share other than a half. Words are in the canonical
 // spelling of ./words.
 import type { Topic } from "../types";
+import * as en from "./loan-en";
+import * as hi from "./loan-hi";
+import * as mr from "./loan-mr";
 
 export type Role =
   | "amount" // the amount as an answer: "1,000", "I will pay 6,750"
@@ -20,7 +23,7 @@ export type Role =
   | "share" // "3% of 10,000 is 300", recalculated by `addShare`
   | "rate" // "3 rupees for every 100"
   | "part" // 3,600 for the months, 500 for joining
-  | "yes" | "no" | "reason" | "feeReference" | "shortReference" | "context";
+  | "yes" | "no" | "reason" | "feeReference" | "shortReference" | "totalReference" | "context";
 
 export interface Statement {
   readonly role: Role;
@@ -33,7 +36,7 @@ export interface Statement {
   readonly core: string;
 }
 
-type Row = readonly [role: Role, cores: readonly string[], extras?: readonly string[]];
+export type Row = readonly [role: Role, cores: readonly string[], extras?: readonly string[]];
 
 const any = (...options: string[]): string => `(?:${options.join("|")})`;
 
@@ -126,7 +129,7 @@ const LATE_CHARGE: Row[] = [
   ["denied", ["(?:(?:it|that) )?(?:(?:is|will be) )?not #", "# नहीं"]],
   ["context", [
     // "और कुछ नहीं": nothing else. "कुछ नहीं" alone is nothing at all.
-    "और कुछ नहीं", "miss instalments N(?: है)?", "it is N instalments", `(?:${CHARGE_NAME} )?N times (?:लगेंगे|हुए)`, "N charge", BOTH, `that is total ${CHARGE}`, "apart from (?:my )?instalments(?: themselves)?", `both(?: (?:of them|instalments|payments))? (?:are|were) ${LATE}`, `of N(?: ${LATE})*(?: ${PAYMENTS})?`, "N times instalments miss(?: हुए| हो जाएंगे)?", "(?:(?:if|when|अगर) )?(?:(?:i|we|you) )?(?:miss instalments|instalments miss)", `(?:(?:if|when|on|for|there are|i|we|you|my|अगर|मैंने|मैं|हम|मेरे) )*${MISSED}(?: (?:का|है))?`, `(?:(?:if|when|on) )?(?:i |we |you )?miss ${MISSED}`,
+    "और कुछ नहीं", "miss instalments N(?: है)?", "it is N instalments", `(?:${CHARGE_NAME} )?N times (?:लगेंगे|हुए)`, "N charge", BOTH, "apart from (?:my )?instalments(?: themselves)?", `both(?: (?:of them|instalments|payments))? (?:are|were) ${LATE}`, `of N(?: ${LATE})*(?: ${PAYMENTS})?`, "N times instalments miss(?: हुए| हो जाएंगे)?", "(?:(?:if|when|अगर) )?(?:(?:i|we|you) )?(?:miss instalments|instalments miss)", `(?:(?:if|when|on|for|there are|i|we|you|my|अगर|मैंने|मैं|हम|मेरे) )*${MISSED}(?: (?:का|है))?`, `(?:(?:if|when|on) )?(?:i |we |you )?miss ${MISSED}`,
     "that is lot(?: for me)?", ...TOTAL, "(?:apart from|without|not counting) (?:my |two )?instalments", "(?:my |two )?instalments are separate", "instalments भरने है(?: है)?(?: अलग से)?",
     "i (?:owe|have to pay) (?:my |two )?instalments", "instalments (?:which )?i have to pay", `(?:N )?instalments (?:${HINDI_PAY}|${MUST_BE_PAID}(?: anyway)?)`,
   ], ["still"]],
@@ -233,7 +236,7 @@ const AFTER_CUT = any(
 /** "The loan alone", "by itself". */
 const ALONE = ["alone", "by itself", "on its own", "अकेले", "अकेला"];
 const EXTRA = any("another", "other", "extra", "more", "remaining");
-const ABOUT_CUT = [EARLY, "that(?= #)", `(?:as|for|in|towards) (?:(?:it is|their|processing) )*${FEE}`, "for processing", "processing", "that(?= (?:processing )?fee)", "उतना", "as(?= (?:#|they|bank|company|processing|fee))", "their", "some", "it is", "see", "अपनी", "(?:out of|from) #", "# का loan (?:में )?से", "remaining", "जो", "(?:loan का )?# में से", `(?:processing )?${FEE} का नाम पर`, "जो", "(?:they|you) (?:said|say)", "it says"];
+const ABOUT_CUT = [EARLY, "that(?= #)", `(?:as|for|in|towards) (?:(?:it is|their|processing) )*${FEE}`, "for processing", "processing", "that(?= (?:processing )?fee)", "as(?= (?:#|they|bank|company|processing|fee))", "their", "some", "it is", "see", "अपनी", "(?:out of|from) #", "# का loan (?:में )?से", "remaining", "जो", "(?:loan का )?# में से", `(?:processing )?${FEE} का नाम पर`, "जो", "(?:they|you) (?:said|say)", "it says"];
 const FULL_MONEY = any("(?:full|whole|all)(?: of it)?(?: (?:amount|पैसे|loan|loan amount))?", "पूरे(?: पैसे)?");
 const COVER = any("cover", "covered", "paid", "enough", "sufficient", "complete", "possible");
 const COURSE = any("everything", "(?:full |whole )?(?:course )?fee", "course", "full amount", "it", "all", "fully", "full");
@@ -304,7 +307,7 @@ const COURSE_FEE: Row[] = [
     `# (?:(?:is|will be|would be) not|(?:will|would) not be) ${any("enough", "sufficient")}`, `# will not cover ${COURSE}`, `${COURSE} will not be covered (?:with|by|from) #`,
     "(?:i|we) (?:will|would|do) not have enough(?: पैसे)?", "(?:it|that|this|loan) (?:will|would|does) not work(?: out)?", `(?:${LOAN} )?(?:will|would|do|does|can|could) not (?:be able to )?pay (?:for )?${COURSE}(?: ${COURSE})?`, "(?:i|we|you) (?:will be |am |are )?short(?: of (?:some )?पैसे)?",
     `${any(LOAN, "i", "we", "you", "there")} (?:am|is|are|will be|would be|will fall|falls?|come) (?:short|shortage|shortfall|gap|less)(?: by (?:processing )?${FEE}(?: amount)?)?`,
-    `(?:पैसे |उतने |उतना |loan )?कम ${any("पडेंगे", "पड जाएंगे", "होंगे")}`,
+    `(?:पैसे |loan )?कम ${any("पडेंगे", "पड जाएंगे", "होंगे")}`,
     "(?:ऐसा )?नहीं हो (?:सकता|सकते|सकती)", "(?:loan )?से (?:पूरे )?course नहीं (?:हो पाएगी|होंगे)", "नहीं (?:भरेगी|भर पाएगी) पूरे", "(?:वो )?loan (?:पूरे )?(?:course का )?fee नहीं देंगे",
     "(?:loan |वो )?(?:से )?काम नहीं चलेगा", "(?:loan |वो |इससे )?(?:(?:पूरे|course|fee|का) ){0,4}cover नहीं (?:करेगा|होंगे|हो पाएगी|कर पाएगी)", "पूरे नहीं पडेंगे",
     "(?:(?:मैं|हम|इससे|(?:वो )?loan|full|से|# से|# में|पूरे|course|fee|पैसे|का) ){0,6}नहीं (?:भरेगी|भर पाएगी|भर जाएंगे|जाएंगे|निकलेगी|निकल पाएगी|चुका पाएगी)",
@@ -336,8 +339,8 @@ const compile = (rows: readonly Row[]) =>
   }));
 
 const KNOWN: Readonly<Record<Topic["kind"], ReturnType<typeof compile>>> = {
-  course_fee: compile([...COURSE_FEE, ...COMMON]),
-  late_charge: compile([...COMMON, ...LATE_CHARGE]),
+  course_fee: compile([...COURSE_FEE, ...COMMON, ...en.fee, ...hi.fee, ...mr.fee]),
+  late_charge: compile([...COMMON, ...LATE_CHARGE, ...en.late, ...hi.late, ...mr.late]),
   exit_fee: compile([...EXIT_FEE, ...SHARE, ...COMMON]),
   amount: compile([...COMMON, ...PLAIN, ...SHARE]),
 };

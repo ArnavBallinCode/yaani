@@ -108,3 +108,84 @@ test("the report includes the actual language, question and paired outcomes", ()
   expect(channel("amount").filter(r => !r.accepted && r.verdict === "confirm")).toHaveLength(24);
   expect([...channel("silence"), ...channel("noise")].filter(r => r.verdict === "wrong").map(r => r.id)).toEqual(["hi-fee", "hi-fee"]);
 });
+
+test("the new grammar understands explanations but leaves unresolved questions and ambiguous arithmetic open", () => {
+  const unclear = [];
+  const unsafe = [];
+  for (const c of inputs) {
+    const { step } = EXAMINED[c.question === "fee" ? "loan.check1" : "loan.check2"]!;
+    const version = c.question === "three" ? "retry" : "first";
+    const gradeText = (original: string) => grade({
+      question: step[version], version, isFollowUp: false, original, lang: c.lang,
+      // Even a confident model must not override contradictory text or a guess.
+      prism: { reason_match: 1, no: 1 },
+    }).verdict;
+    if (c.kind !== "correct") {
+      if (gradeText(c.text) === "correct") unsafe.push(c.id);
+      continue;
+    }
+    if (gradeText(c.text) !== "correct") {
+      unclear.push(c.id);
+      continue;
+    }
+    const caveats = {
+      en: ["maybe", "I guess", "I have no idea", "I am not sure", "unless the charge is waived", "no, wait", "actually 9000"],
+      hi: ["शायद", "पता नहीं", "पक्का नहीं", "मुझे नहीं पता", "नहीं", "या 9000"],
+      mr: ["बहुतेक", "नक्की नाही", "माहित नाही", "अंदाजे असेल", "नाही", "किंवा ९०००"],
+    }[c.lang];
+    for (const caveat of caveats) {
+      const variants = [c.text + " " + caveat, c.text + ", " + caveat];
+      // An opening “no” may be a legitimate reply to the course question.
+      if (!["नहीं", "नाही"].includes(caveat)) variants.push(caveat + ", " + c.text);
+      if (variants.some(line => gradeText(line) === "correct")) unsafe.push(c.id);
+    }
+  }
+  expect(unsafe).toEqual([]);
+  expect(unclear.sort()).toEqual(["en07", "en28", "hi01", "hi47"]);
+}, 30_000);
+
+test("the replay report compares the same recordings and keeps new examples separate", async () => {
+  type Decision = { id: string; verdict: string };
+  type Replay = Decision & { fileHash: string; result: string; batch: "retest" | "live" };
+  const additional: Input[] = JSON.parse(file("additional"));
+  const unseen: Input[] = JSON.parse(file("unseen"));
+  const typed: Decision[] = JSON.parse(file("typed-replay"));
+  const original = new Map(channel("clean").map(r => [r.id, r]));
+  const clips: Replay[] = JSON.parse(file("voice-replay"));
+  expect(clips.map(r => r.id).sort()).toEqual([...original.keys()].sort());
+  expect(clips.filter(r => r.batch === "retest")).toHaveLength(153);
+  expect(clips.filter(r => r.batch === "live")).toHaveLength(23);
+  for (const r of clips) {
+    expect(r.fileHash).toBe(original.get(r.id)!.fileHash);
+    expect(r.result).toBe(r.verdict === "correct" ? "verified" : "locked");
+  }
+  function score(name: string, cases: Input[], decisions: Decision[]) {
+    const answers = new Map(decisions.map(r => [r.id, r.verdict]));
+    const passed = cases.filter(c => answers.get(c.id) === "correct");
+    const positive = cases.filter(c => c.kind === "correct").length;
+    const unsafe = passed.filter(c => c.kind !== "correct").length;
+    expect(cases.every(c => answers.has(c.id))).toBe(true);
+    return { name, negative: cases.length - positive, unsafe, positive, passed: passed.length - unsafe };
+  }
+  const voice = (["retest", "live"] as const).flatMap(batch => {
+    const after = clips.filter(r => r.batch === batch);
+    if (!after.length) return [];
+    const before = after.map(({ id }) => ({ id, verdict: original.get(id)!.verdict! }));
+    const cases = after.map(r => all.get(r.id)!);
+    return [
+      score(batch === "retest" ? "Original audio" : "Remaining audio", cases, before),
+      score(batch === "retest" ? "Replayed locally" : "Replayed on site", cases, after),
+    ];
+  });
+  const report = {
+    typed: [
+      score("Original replies", inputs, typed),
+      score("Additional replies", additional, typed),
+      score("Unseen replies", unseen, typed),
+    ],
+    diagnostic: score("First diagnostic", additional, JSON.parse(file("first-diagnostic"))),
+    voice,
+  };
+  expect([...report.typed, ...voice].every(row => row.unsafe === 0)).toBe(true);
+  await expect(JSON.stringify(report, null, 2) + "\n").toMatchFileSnapshot("../apps/yaani/app/benchmarks/replay.json");
+});
