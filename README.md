@@ -102,6 +102,8 @@ The helper is one page of the agreement. It folds into a paper plane to reach a 
 
 [**Follow a voice answer from the fee line to the decision →**](https://yaani.angarkar.tech/sarvam) Compare a guess and a clear reply in English, Hindi or Marathi. The page uses saved speech tests, so it works without microphone access.
 
+[Compare the three guide tracks](https://yaani.angarkar.tech/sarvam#more) at the same moment. Hear the corrected second example, see why a dub was rejected, then try the [document reader with a fictional loan](https://yaani.angarkar.tech/read?sample=1).
+
 The table names twelve products and models. The event groups Mayura and Sarvam Translate under one choice, giving eleven product categories. Some run in the live loan. Others support document reading, practice, testing or production of the guide.
 
 <picture>

@@ -5,7 +5,9 @@ import { saveLang } from "@/lib/saved-lang";
 import { SUMMARY_LANGS, type SummaryLang } from "@/lib/summary-view";
 import { languages } from "../listen/copy";
 import { proofText } from "./copy";
+import { More } from "./more";
 import replies from "./replies.json";
+import { dubbing } from "./uses";
 import s from "./proof.module.css";
 
 type Text = Record<SummaryLang, string>;
@@ -49,7 +51,7 @@ export function Walkthrough({ initial, terms, equation, explanation, question }:
         <div className={s.intro}>
           <p className={s.label} lang="en">Yaani × Sarvam</p>
           <h1>{t.title}</h1>
-          <p>{t.sub}</p>
+          <p>{t.sub} <a href="#more">{dubbing.more[lang]} ↓</a></p>
         </div>
         <div className={s.pair}>
           <section className={s.paper}>
@@ -95,6 +97,7 @@ export function Walkthrough({ initial, terms, equation, explanation, question }:
           </div>
           <p className={s.note}>{t.help}</p>
         </section>
+        <More lang={lang} />
       </main>
     </div>
   );

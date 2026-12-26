@@ -1,5 +1,7 @@
 # How Yaani uses Sarvam Content Studio
 
+[Listen at the same point in all three published versions](https://yaani.angarkar.tech/sarvam#more). Select “Play the second example” and switch languages. The Marathi recording there is the corrected one. The original dubbing subtitles below document the mistake.
+
 The homepage has a 40-second guide that shows how Yaani works, in the visitor's language. The launch film is in English with text on screen, so it doesn't help someone who can't read it.
 
 Compare the [English original](https://yaani.angarkar.tech/guide-en.mp4) and the [Hindi dub](https://yaani.angarkar.tech/guide-hi.mp4). These links play the chosen language regardless of your browser settings. The [full film](https://yaani.angarkar.tech/film) opens with the same Hindi guide and offers English captions.
