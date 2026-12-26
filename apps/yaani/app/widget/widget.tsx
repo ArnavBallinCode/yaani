@@ -12,6 +12,7 @@ import { useNarrator, useRecorder, type Track } from "./use-voice";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
 const LANG_ORDER = ["hi", "mr", "en"] as const satisfies readonly Lang[];
+const pickedFirst = (picked: Lang | null): readonly Lang[] => LANG_ORDER.toSorted((a, b) => Number(b === picked) - Number(a === picked));
 const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
 
 class Refused extends Error {
@@ -43,10 +44,12 @@ interface Props {
   questions: number;
   parent: string;
   isDemo: boolean;
+  /** Picked on our own site before the check opened. Other websites never send one. */
+  picked: Lang | null;
 }
 
-export function Widget({ sitekey, docId, company, isSample, questions, parent, isDemo }: Props) {
-  const [lang, setLang] = useState<Lang>("en");
+export function Widget({ sitekey, docId, company, isSample, questions, parent, isDemo, picked }: Props) {
+  const [lang, setLang] = useState<Lang>(picked ?? "en");
   const [view, setView] = useState<View | null>(null);
   const [busy, setBusy] = useState(false);
   const ready = useReady();
@@ -224,15 +227,15 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     return (
       <main className="widget" ref={root} lang={lang}>
         <header className="bar"><Mark /><Seat hidden={pen.hidden} /></header>
-        <h1 className="ask">{t.title}<span lang="hi" className="second">{uiText.hi.title}</span></h1>
+        <h1 className="ask">{t.title}{lang === "en" && <span lang="hi" className="second">{uiText.hi.title}</span>}</h1>
         <p className="body">{questions === 1 ? t.introOne : questions === 2 ? t.intro : fill(t.introMany, { n: questions })}</p>
         {notice && <p className="note" role="alert">{notice}</p>}
         <div className="langs" role="group" aria-label={t.choose}>
-          {LANG_ORDER.map((code) => (
-            <button key={code} lang={code} className="lang" disabled={busy || !ready} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
+          {pickedFirst(picked).map((code) => (
+            <button key={code} lang={code} className="lang" data-picked={code === picked || undefined} disabled={busy || !ready} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
           ))}
         </div>
-        <p className="fine">{publicLabels.audio_notice.text.en}</p>
+        <p className="fine">{publicLabels.audio_notice.text[lang]}</p>
       </main>
     );
   }

@@ -50,7 +50,7 @@ export default async function Home() {
             <p className="sub">{t.yesSub}</p>
             <div className="talk">{t.answers.map(([said, then]) => <div key={said}><q>{said}</q><p>{then}</p></div>)}</div>
           </div>
-          <LiveWidget title={t.widget} />
+          <LiveWidget title={t.widget} lang={lang} />
         </div>
       </section>
 

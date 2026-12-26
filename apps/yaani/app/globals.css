@@ -83,6 +83,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .pair, .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .langs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lang { padding-inline: 8px; font-size: 22px; min-height: 64px; border-color: var(--pen); color: var(--pen); }
+.lang[data-picked] { background: var(--pen); color: #fff; }
+.lang[data-picked]:hover:not(:disabled) { background: var(--pen-deep); }
 .choices { display: grid; gap: 10px; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .links button, .links a { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 500; color: var(--pen); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

@@ -54,7 +54,11 @@ Then commit a version. A call can't start without one.
 
 ## 2. Tell Yaani which agent it is
 
-Put these in `.env` to test on your computer, or in Netlify's settings for the live site. They come from the agent's page in Sarvam.
+Put these in `.env` to test on your computer, or in Netlify's settings for the live site. The app ID is in the agent's address: `…/update-agent/<app ID>?edit=true`. Sarvam's guide doesn't say where the other two are shown, but the browser has them:
+
+1. On the agent's page, open the browser's developer tools, choose **Network** and type `workspaces` in the filter.
+2. Refresh the page and click the line that starts with the app ID.
+3. Under **Headers**, the **Request URL** has both: `…/orgs/<org ID>/workspaces/<workspace ID>/…`. Copy only those parts, not the whole address, and nothing further down, because it can include your login.
 
 ```
 SARVAM_ORG_ID=
