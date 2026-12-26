@@ -1,0 +1,29 @@
+.practice-call { display: grid; gap: 24px; width: 100%; max-width: 760px; min-width: 0; scroll-margin-top: 12px; }
+.practice-call:focus { outline: none; }
+.ways-in { display: grid; gap: 28px; }
+.ways-in > div { display: grid; gap: 10px; justify-items: start; }
+.on-call { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 16px; border-block: 2px solid var(--ink); }
+.on-call strong { font-variant-numeric: tabular-nums; }
+.on-call .hang-up { margin-left: auto; }
+.talk { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.talk li { display: grid; gap: 4px; max-width: 85%; justify-self: start; min-width: 0; }
+/* Leaves room for the answer box below the newest line. */
+.talk li:last-child { scroll-margin-bottom: 240px; }
+.talk li[data-who="you"] { justify-self: end; }
+.talk span { font-size: 15px; color: var(--soft); }
+.talk li[data-who="you"] span { text-align: right; }
+.talk p { padding: 14px 18px; border-radius: 16px; background: var(--desk); font-size: 19px; line-height: 1.45; overflow-wrap: anywhere; }
+.talk li[data-who="you"] p { background: var(--pen); color: var(--paper); }
+.say { display: grid; gap: 10px; }
+.say label { font-size: 20px; font-weight: 600; }
+.say > div { display: flex; gap: 10px; }
+.say input { flex: 1; min-width: 0; min-height: 60px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: inherit; font: inherit; font-size: 19px; }
+.practice-call > .link { justify-self: start; text-align: left; }
+.found-out { display: grid; gap: 16px; justify-items: start; padding-top: 32px; border-top: 2px solid var(--ink); }
+.found-out ul { list-style: none; margin: 0; padding: 0; width: 100%; }
+.found-out li { display: grid; gap: 10px; padding-block: 24px; border-top: 1px solid var(--line); }
+.found-out h3 { font-size: 24px; line-height: 1.3; }
+.found-out li[data-asked] h3::after { content: " ✓"; color: var(--good); }
+.found-out li p { font-size: 19px; line-height: 1.5; overflow-wrap: anywhere; }
+.found-out blockquote { margin: 0; display: grid; gap: 4px; justify-items: start; font-size: 17px; line-height: 1.7; }
+.found-out blockquote span { font-size: 15px; color: var(--soft); }
