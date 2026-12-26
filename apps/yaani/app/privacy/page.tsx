@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AskTab } from "../ask-tab";
 import { Menu } from "../menu";
 
 export const metadata: Metadata = { title: "Yaani: privacy", description: "What Yaani reads, where it goes and what it keeps." };
@@ -28,6 +29,10 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "In a voice practice call, your voice goes straight from your browser to Sarvam AI, which plays the made-up loan agent. Sarvam may keep a recording and a transcript. Don't say your name, phone number or bank details. Yaani's server doesn't receive or keep either one.",
     "When you practise by typing, what you type stays in your browser. So do loan terms you paste to practise with. If you add a photo or PDF of them instead, it goes to Yaani and may go to Sarvam AI to be read. Yaani doesn't keep it.",
   ]],
+  ["The “Ask in your language” box", [
+    "What you say or type there goes to Yaani's server and from there to Sarvam AI, which writes down your voice and finds which of our answers fits. Yaani doesn't keep the recording or your words, and doesn't write them to its logs. Don't say your name, account number, OTP or PIN.",
+    "Everyone gets the same answers, which we wrote. Tapping a picture sends nothing until you press Listen, and then only which answer to read aloud.",
+  ]],
   ["Checks on a company's page", [
     "When you answer by voice, the recording goes to Sarvam AI to be turned into text. Yaani doesn't keep the recording, and doesn't keep what you said or typed. If you ask a question of your own, it goes to Sarvam AI with the terms, and Yaani doesn't keep it.",
     "Yaani saves your progress so the check can finish: which step you're on, your guess and how many tries each question took. It doesn't hold your words, and it can't be opened after two hours.",
@@ -56,7 +61,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
 export default function PrivacyPage() {
   return (
     <main className="site block privacy">
-      <header className="nav"><a className="wordmark" href="/"><mark>yaani</mark></a><Menu lang="en" /></header>
+      <header className="nav"><AskTab lang="en" /><a className="wordmark" href="/"><mark>yaani</mark></a><Menu lang="en" /></header>
       <h1>What Yaani reads, and what it keeps</h1>
       <p className="lead">Yaani reads terms only when you ask. It doesn&apos;t save the page, your voice or your words.</p>
       {SECTIONS.map(([heading, lines]) => (

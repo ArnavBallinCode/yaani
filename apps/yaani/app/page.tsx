@@ -2,6 +2,7 @@ import { guideText } from "@/lib/guide";
 import { homeText } from "@/lib/home-text";
 import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
 import { siteLang } from "@/lib/site-lang";
+import { AskTab } from "./ask-tab";
 import { SiteLangs } from "./langs";
 import { LiveWidget } from "./live-widget";
 import { Menu } from "./menu";
@@ -32,6 +33,7 @@ export default async function Home() {
       <Welcome lang={lang} isChosen={isChosen} place="home" />
       <div className="site">
         <header className="nav">
+          <AskTab lang={lang} />
           <a className="wordmark" href="/"><mark>yaani</mark></a>
           <SiteLangs lang={lang} label={t.language} />
           <Menu lang={lang} />

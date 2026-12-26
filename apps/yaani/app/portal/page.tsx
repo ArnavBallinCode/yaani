@@ -5,6 +5,7 @@ import { portalKey } from "@/lib/portal-http";
 import { portalText } from "@/lib/portal-text";
 import { siteLang } from "@/lib/site-lang";
 import { store } from "@/lib/store";
+import { AskTab } from "../ask-tab";
 import { Menu } from "../menu";
 import { SiteLangs } from "../langs";
 import { Welcome } from "../welcome";
@@ -26,6 +27,7 @@ export default async function Portal() {
     <div className="site portal" lang={lang}>
       <Welcome lang={lang} isChosen={isChosen} place="portal" />
       <header className="nav">
+        <AskTab lang={lang} />
         <a className="wordmark" href="/"><mark>yaani</mark></a>
         {owner && <nav><SignOut lang={lang} /></nav>}
         <SiteLangs lang={lang} label={homeText[lang].language} />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AskTab } from "../ask-tab";
 import { Snippet, SummaryExample } from "./examples";
 import { formSnippet, verifySnippet } from "@/lib/snippets";
 import "./docs.css";
@@ -13,6 +14,7 @@ export default function Docs() {
   return (
     <div className="site devdocs">
       <header className="nav">
+        <AskTab lang="en" />
         <a className="wordmark" href="/"><mark>yaani</mark></a>
         <nav><a href="#summary">Summary</a><a href="#check">Form check</a></nav>
         <Menu lang="en" />
