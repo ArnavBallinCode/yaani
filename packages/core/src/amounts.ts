@@ -67,6 +67,8 @@ const ORDINAL = /^(?:st|nd|rd|th|वां|वीं|वें|वाँ)$/;
 const HELPER_BEFORE = /^(?:दे|बता|कर|बोल|दिला|लिख|समझा|de|bata|kar|bol|dila|likh|samjha|के|ke)$/;
 /** "दो का", "ek par": of two, on one. */
 const CASE_MARKER = /^(?:का|के|की|पर|ka|ke|ki|pe|par)$/;
+/** "दो जुर्मानों के": two of something that can be counted, so the word is not "give". */
+const COUNTED = /^(?:जुर्मान(?:े|ों)|भुगतान(?:ों)?|पेमेंट|चूक|लेट|देर)$/;
 const DETERMINER = /^(?:that|this|which|no|any|every|each|the|other|another|last|next|first)$/;
 const NEGATION = /^(?:no|not|नहीं|नही|नाही|नाहीत|nahi|nahin)$/;
 /** "500 महीने का" means ₹500 a month. No contract here runs for 30 years. */
@@ -399,6 +401,7 @@ class Reader {
     if (this.tokens.length === 1) return !latinHindi;
     if (!token.word.english && CASE_MARKER.test(normaliseWord(this.tokens[i + 1]?.raw ?? ""))) return true;
     if (DETERMINER.test(beforeName)) return false;
+    if (other && COUNTED.test(normaliseWord(this.tokens[i + 1]?.raw ?? ""))) return true;
     // "एक या दो", "one or two"
     if (this.at(i + 1).or && this.tokens[i + 2]?.word.num !== undefined) return true;
     return before?.word.or === true && this.tokens[i - 2]?.word.num !== undefined && i === this.tokens.length - 1;

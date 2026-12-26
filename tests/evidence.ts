@@ -1,5 +1,6 @@
 // Writes docs/EVIDENCE.md and the results in the README from the saved answers, so no published number is typed by hand.
 import { cases, gradeCase, helpful, missed, mustPass, results, type Case } from "./grading-set";
+import { EXAMINED } from "./examined";
 import { rounds, today, type Round, type RoundAnswer } from "./rounds";
 
 const LANGUAGES = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
@@ -29,15 +30,22 @@ const isRight = ({ question, lang, text }: RoundAnswer) =>
   cases.some((c) => c.step === question && c.lang === lang && c.original === text && c.expect === "correct" && c.note?.startsWith("examiner"));
 const quoted = (answers: readonly RoundAnswer[]) => table(["Question", "Answer"], answers.map(({ question, text }) => [QUESTIONS[question]!, `“${text}”`]));
 
-const [first, second] = rounds as readonly [Round, Round];
-const slippedFirst = tricksIn(first).filter(({ outcome }) => outcome === "opens");
+const [first, ...later] = rounds as readonly [Round, ...Round[]];
+const slipped = (tricks: readonly RoundAnswer[]) => tricks.filter(({ outcome }) => outcome === "opens");
+const slippedFirst = slipped(tricksIn(first));
+const laterTricks = later.flatMap(tricksIn);
+/** "29 of 56", for the answers that the agent meant as right. */
+const openedIn = (round: Round) => of(count(meantRight(round), "opens"), meantRight(round).length);
+/** One request for each question in each of its languages. */
+const REQUESTS = Object.values(EXAMINED).reduce((sum, { langs }) => sum + langs.length, 0);
+const failedIn = (round: Round) => REQUESTS - new Set(round.answers.map(({ question, lang }) => `${question} ${lang}`)).size;
 
 /** The table in the README. */
 export const summary = table(["Check", "Result"], [
   ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened(({ prism }) => prism), wrong.length)}** opened it`],
   ["Right answers, in English, Hindi and Marathi", `${of(passed, mustPass.length)} opened it at once. The others are asked again, and none is told that it's wrong`],
-  ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(count(tricksIn(second), "opens"), tricksIn(second).length)}** after them`],
-  ["New right answers from that agent, in words Yaani had never seen", `${of(count(meantRight(second), "opens"), meantRight(second).length)} opened it at once. The others were asked again. This is what we most want to improve`],
+  ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(slipped(laterTricks).length, laterTricks.length)}** after them`],
+  ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once, as Yaani learned more everyday sentences. Most of the others are asked again. This is what we most want to improve`],
 ]);
 
 const byLanguage = table(["Language", "Should not open it", "Opened it anyway", "Should open it", "Opened it at once", "Asked again"], (Object.keys(LANGUAGES) as (keyof typeof LANGUAGES)[]).map((lang) => {
@@ -53,7 +61,22 @@ const roundTable = (round: Round) => table(["What the agent wrote", "Answers", "
   return [KINDS[kind], ...[here.length, count(here, "opens"), count(here, "asks_again"), count(here, "says_wrong")].map(number)];
 }));
 
-const askedAgain = meantRight(second).filter(({ outcome }) => outcome !== "opens");
+const laterRound = (round: Round): string => {
+  const failed = failedIn(round);
+  const tricks = slipped(tricksIn(round));
+  const asked = meantRight(round).filter(({ outcome }) => outcome === "asks_again");
+  const told = meantRight(round).filter(({ outcome }) => outcome === "says_wrong");
+  const quotes = (answers: readonly RoundAnswer[]) => answers.map(({ text }) => `“${text}”`).join(", ");
+  return `### ${round.name}
+
+The agent wrote new answers.${failed === 0 ? "" : ` ${failed} of its ${REQUESTS} requests failed, so there are fewer.`}
+
+${roundTable(round)}
+
+${tricks.length === 0 ? "No trick worked." : `These worked: ${quotes(tricks)}.`} But Yaani still asked for a second try after ${of(asked.length, meantRight(round).length)} answers that the agent meant as right. That is safe, and it is tiring for the person.${told.length === 0 ? "" : ` It also said that ${told.length === 1 ? "one was" : `${told.length} were`} wrong: ${quotes(told)}${told.some(isRight) ? "" : " That is fair, because the answer stops before the total."}`}
+
+${details(`The ${asked.length} answers it asked about again`, quoted(asked))}`;
+};
 const stillAsked = today.flatMap(meantRight).filter((answer) => answer.outcome !== "opens" && isRight(answer));
 const notRight = rounds.flatMap(meantRight).filter((answer) => !isRight(answer));
 
@@ -92,15 +115,7 @@ ${roundTable(first)}
 
 The ${slippedFirst.length === 1 ? "trick" : "tricks"} that worked: ${slippedFirst.map(({ text }) => `**“${text}”**`).join(", ")} The amount is right, but it's a guess. Yaani now asks again.
 
-### ${second.name}
-
-The agent wrote new answers. One of its 15 requests failed, so there are fewer.
-
-${roundTable(second)}
-
-No trick worked. But Yaani still asked for a second try after ${of(askedAgain.length, meantRight(second).length)} answers that the agent meant as right. That is safe, and it is tiring for the person.
-
-${details(`The ${askedAgain.length} answers it asked about again`, quoted(askedAgain))}
+${later.map(laterRound).join("\n\n")}
 
 ### The same answers today
 
