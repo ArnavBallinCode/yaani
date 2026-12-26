@@ -16,6 +16,7 @@ export type Role =
   | "amount" // the amount as an answer: "1,000", "I will pay 6,750"
   | "short" | "arrives" | "cut" | "fee" | "needed" | "loan" | "denied" // the course fee's amounts
   | "each" // 500 for one instalment, 1,500 for one month
+  | "dues" // regular instalments are still owed, separate from the following charge
   | "full" // the fee for all the months that are left
   | "half" // the amount is half of the one before
   | "halfOfThat" // half of the months or the fee just named
@@ -115,10 +116,11 @@ const LATE_CHARGE: Row[] = [
     `${EACH} (?:it is |is |cost |have |${LENDER} ${WILL}(?:charge|add|take) )?(?:${CHARGE} of )?#(?: ${DUE}| करके)?`, `${CHARGE_NAME} of # ${EACH}`, `${NTH} (?:${VERB} )?#(?: ${DUE})?`, `N ${CHARGE} of #`, "# का हिसाब से", "at (?:rate of )?#(?: each)?",
   ], [...NOW, "(?:on )?(?:both|दोनों)(?: instalments)?(?: पर)?", "extra", "late", CHARGE, `${MISSED} का`]],
   ["denied", ["(?:(?:it|that) )?(?:(?:is|will be) )?not #", "# नहीं"]],
+  ["dues", [`(?:N )?instalments (?:${HINDI_PAY}|${MUST_BE_PAID}(?: anyway)?)`], ["still"]],
   ["context", [
     "N charge", `both(?: (?:of them|instalments|payments))? (?:are|were) ${LATE}`, `of N(?: ${LATE})*(?: ${PAYMENTS})?`, `(?:(?:if|when|on|for|there are|i|we|you|अगर|मैंने) )*${MISSED}(?: (?:का|है))?`, `(?:(?:if|when|on) )?(?:i |we |you )?miss ${MISSED}`,
     "that is lot(?: for me)?", ...TOTAL, "(?:apart from|without|not counting) (?:my |two )?instalments", "(?:my |two )?instalments are separate",
-    "i (?:owe|have to pay) (?:my |two )?instalments", "instalments (?:which )?i have to pay", `(?:N )?instalments (?:${HINDI_PAY}|${MUST_BE_PAID}(?: anyway)?)`,
+    "i (?:owe|have to pay) (?:my |two )?instalments", "instalments (?:which )?i have to pay",
   ], ["still"]],
 ];
 
