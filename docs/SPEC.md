@@ -316,10 +316,11 @@ Reconsider FastAPI if we start running our own models, need heavy document proce
 
 ### The pen
 
-A small hooded character explains the terms on the page itself. `embed/pen.js` draws it. It is our own drawing and code.
+A small sheet of paper, the contract itself, explains the terms on the page. `embed/paper.js` is its body and `embed/pen.js` decides where it goes. It is our own drawing and code, with no 3D library.
 
 - **It follows the voice.** Each script lists the words it points at (`pointers` in `packages/core/src/fixtures`). `scripts/cues.mjs` finds when each amount is spoken in the recording and stores it in `audio/cues.json`, along with the loudness that moves the mouth. Nothing extra runs on the live site.
-- **It moves like a person.** It explains with both hands (`gesture`). It takes the highlighter out only to mark something, and puts it away after (`hold`). It runs, and settles on springs (`nextMotion`). The tip follows each stroke exactly, and lifts between strokes.
+- **It is really folded.** The body is a small 3D mesh (`foldPaper`). It stands, turns, bows, twists and jumps as one sheet (`bearing`), and explains with both hands (`gesture`).
+- **It marks by flying.** It folds into a paper plane, glides to the words and leaves the highlight behind its nose, which follows each stroke exactly. It loops back for the next line, then opens and rocks down like falling paper (`planeAt`, `land`). Long lines take longer than short ones, within a limit, so the voice never waits (`timesOf`).
 - **It shows its working.** It highlights the exact words, underlines or circles them, and writes a short note with an arrow in the person's language. Tests check that the words are in the terms, that every sum adds up, and that a retry's answer is never written early.
 - **After a wrong answer** it says "Look at this line carefully", goes back to the words and marks them again. After a right one it ticks the line.
 - **Two places.** When the terms are on screen, `v1.js` draws it on the website's page. Otherwise, as on most phones, it marks the quoted lines inside the widget. The website needs only `data-yaani-terms`, plus `data-yaani-scroll` if the terms scroll in their own box.

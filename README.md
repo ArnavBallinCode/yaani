@@ -77,7 +77,11 @@ All of these calls are in [`apps/yaani/lib/sarvam.ts`](apps/yaani/lib/sarvam.ts)
 
 In the long agreement, Yaani's helper walks through the document as it talks and circles the amounts. Tap it to ask "why?". It answers from the terms, then carries on.
 
-![A long loan agreement beside Yaani's check in Hindi. After a wrong answer, a small hooded helper circles the Rs. 3,600 fee and highlights the Rs. 76,400 that arrives.](assets/screenshots/agreement.webp)
+![A long loan agreement beside Yaani's check in Hindi. After a wrong answer, Yaani's paper helper has circled the Rs. 3,600 fee and the Rs. 76,400 that arrives, and stands beside the sum.](assets/screenshots/agreement.webp)
+
+The helper is a sheet of the agreement. To mark a line, it folds into a paper plane and flies along it:
+
+![A paper character folds into a plane, flies along the fee line leaving yellow highlighter behind it, then unfolds beside the sum ₹80,000 − ₹3,600 = ₹76,400.](assets/screenshots/paper-plane.gif)
 
 Built for the Sarvam Year-End Hackathon, 25–30 December 2026.
 
@@ -95,7 +99,7 @@ Every company in these pictures is made up.
 
 | On a phone, in Hindi | On a phone, in Marathi |
 |---|---|
-| <img src="assets/screenshots/phone-hindi.webp" width="300" alt="The loan check on a phone in Hindi, with the helper circling the amount that arrives."> | <img src="assets/screenshots/phone-marathi.webp" width="300" alt="The loan check on a phone in Marathi, with the helper beside the sum 80,000 − 3,600 = 76,400."> |
+| <img src="assets/screenshots/phone-hindi.webp" width="300" alt="The loan check on a phone in Hindi, with the helper beside the sum and the amount that arrives circled."> | <img src="assets/screenshots/phone-marathi.webp" width="300" alt="The loan check on a phone in Marathi, with the helper beside the sum 80,000 − 3,600 = 76,400."> |
 
 ## Progress
 

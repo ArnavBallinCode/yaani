@@ -189,5 +189,5 @@ test.each([
 
 test("the extension's copy of the pen is up to date (run node scripts/extension-pen.mjs)", () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-  expect(read("../../extension/pen.js")).toBe(plainPen(read("../embed/pen.js")));
+  expect(read("../../extension/pen.js")).toBe(plainPen(read("../embed/paper.js"), read("../embed/pen.js")));
 });

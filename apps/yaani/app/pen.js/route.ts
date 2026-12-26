@@ -1,10 +1,12 @@
 import { readFile } from "node:fs/promises";
+import { asOneModule } from "@/lib/pen-file";
 
 export const dynamic = "force-static";
 
-/** The pen as a module, so v1.js can load it from any website. */
+/** The character, for v1.js to load from any website. */
 export async function GET() {
-  return new Response(await readFile("embed/pen.js", "utf8"), {
+  const [paper, pen] = await Promise.all([readFile("embed/paper.js", "utf8"), readFile("embed/pen.js", "utf8")]);
+  return new Response(asOneModule(paper, pen), {
     headers: { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" },
   });
 }
