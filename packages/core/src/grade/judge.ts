@@ -76,9 +76,21 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
   if (text.corrected || parts.some((part) => part === null)) return { understood: false, answer: null, sides: new Set(), hasReason: false, saysCovered: false };
 
   const statements = parts.flat() as Statement[];
+  // A single rounded amount can prompt a follow-up. In an explanation with
+  // several figures, an exact shortfall must not mask an inconsistent deposit.
+  if (topic.kind === "course_fee" && topic.asksCover && text.amounts.length > 1) {
+    const figures = [topic.loan, topic.needed, topic.arrives, topic.fee, topic.needed - topic.arrives];
+    if (text.amounts.some(({ value }) => !figures.includes(value))) claims.reject();
+  }
   statements.forEach((statement, i) => {
     // After the answer a denial takes it back. A plain "no" may still open a full one: "no, it will not cover the fee".
     const next = statements[i + 1];
+    // Adding two payments is different from adding the penalties on them.
+    const namesPayments = /\bboth (?:instalments|payments) (?:put )?together\b|^instalments (?:भी )?(?:भरनी|देने) /.test(statement.clause);
+    if (topic.kind === "late_charge" && namesPayments) {
+      const total = statement.role === "context" ? next : statement;
+      if (!total || !/(?:^| )(?:penalty|charge|fee|extra|फाइन|अलावा|अलग|ऊपर से)(?: |$)/.test(total.clause)) return claims.reject();
+    }
     // A pause between two opening negatives still counts as a repeated "no".
     if (next && /^(?:no|नहीं|ना) (?:no|नहीं|ना)(?: |$)/.test(statement.clause + " " + next.clause)) return claims.reject();
     const opensNo = /^(?:no|नहीं)$/.test(statement.clause) && next?.role === "no" && !isDenial(next);

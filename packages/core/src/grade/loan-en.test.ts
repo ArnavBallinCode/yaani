@@ -98,6 +98,9 @@ test.each([
   "That brings the penalty to 1000, or maybe not.",
   "That brings the penalty to 1000, except the second fee is waived.",
   "Does that bring the penalty to 1000?",
+  "Both instalments put together. That comes to a thousand.",
+  "Both payments put together, 1000.",
+  "Both payments together, that works out to 1000.",
 ])("declines an ambiguous or conflicting total in %s", (text) => {
   expect(verdict(late, text)).not.toBe("correct");
 });

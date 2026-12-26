@@ -344,6 +344,33 @@ describe("the pen", () => {
   });
 });
 
+test.each([
+  [false, "The processing fee takes 3600 off the top, so 76000 lands in my account."],
+  [false, "76000 lands in my account. I'm 3600 short."],
+  [false, "76400 lands in my account, 3600 short, 3650 short."],
+  [true, "76000 lands in my account, 1600 short."],
+  [true, "I am 1600 short. 76000 lands in my account."],
+])("one true figure cannot mask a conflicting deposit or gap (retry %s) %s", async (retry, text) => {
+  const { deps } = setup({ prism: { no: 1, reason_match: 1 } });
+  const open = await play(deps, await begin(deps), ...toCheck1);
+  const check = retry ? await play(deps, open, "80000") : open;
+  const held = await play(deps, check, text);
+  expect(held.step.id).toBe("check1");
+  await expect(agree(deps, held.id)).rejects.toEqual(failsWith("not_passed"));
+  const exact = await play(deps, held, retry ? "1600" : "3600");
+  expect(exact.step.id).toBe("check2");
+});
+
+test.each([
+  ["hi", "3600 का चार्ज पहले लगेगा। 76000 बचेंगे।"],
+  ["mr", "८०००० मधून ३६५० फी कापून उरलेले ७६४०० पाठवतील."],
+])("a spoken explanation in %s must get the deduction and the deposit right", async (lang, text) => {
+  const { deps } = setup({ hears: [text], prism: { no: 1, reason_match: 1 } });
+  const held = await play(deps, await begin(deps, { lang }), ...toCheck1, { audio: true });
+  expect(held.step.id).toBe("check1");
+  await expect(agree(deps, held.id)).rejects.toEqual(failsWith("not_passed"));
+});
+
 test("a rounded deposit must be backed up by the actual shortfall before the loan advances", async () => {
   for (const spoken of [true, false]) {
     const rounded = "No, after the fee I'll get only ₹76,000.";
