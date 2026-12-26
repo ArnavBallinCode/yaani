@@ -39,7 +39,7 @@ const ID = /^[\w-]{32}$/;
 export const MAX_AUDIO_BYTES = 2_000_000;
 export const MAX_TEXT = 1_000;
 
-export async function start({ db, now }: Deps, input: Record<string, unknown>): Promise<View> {
+export async function start({ db, now }: Deps, input: Record<string, unknown>): Promise<View & Pick<Session, "sampleTest">> {
   const site = await siteFor(db, input.sitekey);
   if (!site || site.docId !== input.docId || !LANGS.includes(input.lang as Lang)) throw new ServiceError("bad_request", 400);
   // The browser already refuses to frame the widget elsewhere. This catches a copied widget address.
@@ -49,8 +49,9 @@ export async function start({ db, now }: Deps, input: Record<string, unknown>): 
   const session = newSession(doc, {
     id: newId(), receiptId: newId(), siteKey: input.sitekey as string, docId: site.docId, lang: input.lang as Lang, amountsOnly: false, now: now(),
   });
-  await db.put(`sessions/${session.id}`, session, null);
-  return viewOf(doc, session);
+  const replay: Pick<Session, "sampleTest"> = input.sitekey === "demo_loan" && input.sampleTest === true ? { sampleTest: true } : {};
+  await db.put(`sessions/${session.id}`, { ...session, ...replay }, null);
+  return { ...viewOf(doc, session), ...replay };
 }
 
 export async function load({ db, now }: Deps, id: string) {
@@ -102,7 +103,9 @@ export async function answer(deps: Deps, id: string, input: Input): Promise<View
   if (next === "bad_request") throw new ServiceError("bad_request", 400);
   // Only one answer per turn is saved, so answers sent together cannot buy extra tries.
   if (!(await db.put(`sessions/${id}`, next, version))) throw new ServiceError("old_turn", 409, viewOf(doc, (await load(deps, id)).value));
-  if (next.status !== "active") await Promise.all([saveReceipt(db, doc, next), countResult(db, doc, next)]);
+  if (next.status !== "active") {
+    await Promise.all([saveReceipt(db, doc, next), next.sampleTest ? undefined : countResult(db, doc, next)]);
+  }
   return viewOf(doc, next, heard);
 }
 
