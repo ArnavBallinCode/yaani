@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { hasNoSpeech } from "@/lib/no-speech";
 import { resumeAt } from "@/lib/resume";
 import { MOUTH_FPS, type Line } from "@/lib/view";
 
@@ -7,16 +8,32 @@ const QUIET_MS = 1_500;
 const SPEECH_LEVEL = 0.035;
 const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 
+/** Check the whole recording. The level meter can miss a quiet word between animation frames. */
+async function noSpeech(context: AudioContext, audio: Blob, silentTap: boolean): Promise<boolean> {
+  if (!audio.size) return true;
+  try {
+    const decoded = await context.decodeAudioData(await audio.arrayBuffer());
+    if (decoded.length === 0) return true;
+    for (let i = 0; i < decoded.numberOfChannels; i++) {
+      if (!hasNoSpeech(decoded.getChannelData(i), decoded.sampleRate, true)) return false;
+    }
+    return decoded.numberOfChannels > 0;
+  } catch {
+    // A double tap can produce just a container header. Otherwise leave unknown audio to STT.
+    return silentTap;
+  }
+}
+
 /** Records one answer. Stops when tapped, after a pause once the person has spoken, or at 25 seconds. */
 export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void, quietMs = QUIET_MS) {
   const [recording, setRecording] = useState(false);
   const stopRef = useRef<((send: boolean) => void) | null>(null);
   const meter = useRef<HTMLButtonElement>(null);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (onNotHeard?: () => void) => {
     if (stopRef.current) return;
     const type = typeof MediaRecorder === "undefined" ? undefined : TYPES.find((t) => MediaRecorder.isTypeSupported(t));
-    if (!type || !navigator.mediaDevices) return onBlocked();
+    if (!type || !navigator.mediaDevices?.getUserMedia) return onBlocked();
     let cancelled = false;
     stopRef.current = () => { cancelled = true; };
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).catch(() => null);
@@ -34,8 +51,10 @@ export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void
     const chunks: Blob[] = [];
     const context = new AudioContext();
     const analyser = context.createAnalyser();
+    if (onNotHeard) analyser.fftSize = 8192;
     context.createMediaStreamSource(stream).connect(analyser);
     const samples = new Float32Array(analyser.fftSize);
+    const recent = samples.subarray(-2048); // Keep the meter and auto-stop on their original window.
     let send = true;
     let frame = 0;
     let spoke = false;
@@ -43,21 +62,28 @@ export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void
     const began = lastSound;
 
     recorder.ondataavailable = ({ data }) => { if (data.size) chunks.push(data); };
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       cancelAnimationFrame(frame);
+      // Only trust the meter if it covers the entire tap, with no nonzero sample.
+      const fits = context.state === "running" && (performance.now() - began) * context.sampleRate <= samples.length * 1000;
+      if (fits && onNotHeard) analyser.getFloatTimeDomainData(samples);
       release();
+      const audio = new Blob(chunks, { type: type.split(";")[0]! });
+      const unheard = send && onNotHeard && await noSpeech(context, audio, fits && samples.every((s) => s === 0));
       void context.close();
       stopRef.current = null;
       setRecording(false);
-      if (send && chunks.length) onDone(new Blob(chunks, { type: type.split(";")[0]! }));
+      if (!send) return;
+      if (unheard) onNotHeard();
+      else if (audio.size) onDone(audio);
     };
     stopRef.current = (keep) => {
-      send = keep;
+      send &&= keep; // Typing or leaving while decoding cancels delivery too.
       if (recorder.state !== "inactive") recorder.stop();
     };
     const watch = () => {
       analyser.getFloatTimeDomainData(samples);
-      const level = Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
+      const level = Math.sqrt(recent.reduce((sum, s) => sum + s * s, 0) / recent.length);
       meter.current?.style.setProperty("--level", String(Math.min(1, level * 6)));
       const now = performance.now();
       if (level > SPEECH_LEVEL) {

@@ -113,7 +113,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     const { code, view: latest } = error instanceof Refused ? error : new Refused("server");
     if (latest) setView(latest);
     if (code === "voice_unavailable" || code === "voice_paused") setTyping(true);
-    if (code !== "old_turn") setNotice(errorText[lang][code]);
+    if (code !== "old_turn") setNotice(code === "not_heard" ? uiText[lang].notHeard : errorText[lang][code]);
     if (code === "not_found" || code === "not_passed") setView(null);
   }, [lang]);
 
@@ -130,8 +130,10 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
         payload.append("turn", String(view.turn));
         payload.append("audio", body.audio);
       }
+      const next = await post<View>(`/sessions/${view.id}/answers`, payload);
       setByVoice("audio" in body);
-      show(await post<View>(`/sessions/${view.id}/answers`, payload));
+      setEnding("choose");
+      show(next);
       heading.current?.focus({ preventScroll: true });
     } catch (error) {
       refused(error);
@@ -145,6 +147,10 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     setNotice(publicLabels.mic_unavailable.text[lang]);
   }, [lang]);
   const recorder = useRecorder(useCallback((audio: Blob) => void send({ audio }), [send]), blocked);
+  function startAnswer() {
+    setNotice(null);
+    void recorder.start(() => setNotice(t.notHeard));
+  }
   const ask = useRef<(question: string | Blob) => void>(() => {});
   const asker = useRecorder(useCallback((audio: Blob) => ask.current(audio), []), useCallback(() => { setWantsMic(false); aside.setNotice(errorText[lang].no_mic); }, [aside.setNotice, lang]));
   const isDrafting = useRef(false);
@@ -269,7 +275,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
       hush();
       aside.unlock();
       pen.attend();
-      if (canListen) void recorder.start();
+      if (canListen) startAnswer();
       return;
     }
     openAsk();
@@ -380,7 +386,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           ) : (
             <button
               className="mic" ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
-              onClick={() => { hush(); aside.unlock(); hasSpoken.current = true; if (recorder.recording) recorder.stop(); else void recorder.start(); }}
+              onClick={() => { hush(); aside.unlock(); hasSpoken.current = true; if (recorder.recording) recorder.stop(); else startAnswer(); }}
             >
               <span className="disc"><Mic /></span>
               <span role="status">{busy ? `${t.checking}…` : recorder.recording ? t.listening : t.answer}</span>
@@ -390,11 +396,19 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           <div className="links">
             {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
             {asking ? null : player.playing === "off"
-              ? <button onClick={() => { setAskingAt(null); aside.stop(); player.unlock(); pen.clear(); tell({ type: "quotes", quotes: aside.asked?.quotes ?? view.quotes, understood: view.understood }); void player.play(tracks(view, sound)); }}>{t.replay}</button>
+              ? <button onClick={() => {
+                  recorder.stop(false); // Never send Yaani's own voice as the person's answer.
+                  setAskingAt(null);
+                  aside.stop();
+                  player.unlock();
+                  pen.clear();
+                  tell({ type: "quotes", quotes: aside.asked?.quotes ?? view.quotes, understood: view.understood });
+                  void player.play(tracks(view, sound));
+                }}>{t.replay}</button>
               : <button onClick={() => player.pause(player.playing === "on")}>{player.playing === "on" ? t.pause : t.resume}</button>}
             {view.input === "continue" && askLink}
             <button onClick={() => pen.hide(!pen.hidden)}>{pen.hidden ? t.showPen : t.hidePen}</button>
-            {view.step.kind === "check" && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
+            {(view.step.kind === "check" || view.step.kind === "guess") && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
           </div>
           {ending === "help" && <p className="note">{helpBody}</p>}
         </footer>

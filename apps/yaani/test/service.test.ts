@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { LANGS, publicDocs } from "@yaani/core";
 import { commonScripts, serverFixtures, type PrismResult } from "@yaani/core/server";
 import { isSample, sampleDoc } from "@/lib/docs";
@@ -199,6 +199,47 @@ describe("the loan flow", () => {
 });
 
 describe("voice", () => {
+  function wav(samples: Int16Array<ArrayBuffer>, channels = 1) {
+    const block = 2 * channels;
+    return new Blob([
+      "RIFF", new Uint32Array([46 + samples.byteLength]), "WAVEfmt ", new Uint32Array([16]),
+      new Uint16Array([1, channels]), new Uint32Array([16_000, 16_000 * block]), new Uint16Array([block, 16]),
+      "JUNK", new Uint32Array([1]), new Uint8Array(2), "data", new Uint32Array([samples.byteLength]), samples,
+    ], { type: "audio/wav" });
+  }
+
+  test("silence and steady noise leave the Hindi fee question, attempts and call budget untouched", async () => {
+    const { deps } = setup({ hears: ["हाँ"] });
+    const view = await play(deps, await begin(deps, { lang: "hi" }), ...toCheck1);
+    const transcribe = vi.spyOn(deps.sarvam, "transcribe");
+    const write = vi.spyOn(deps.db, "put");
+    let seed = 42;
+    const noise = Int16Array.from({ length: 48_000 }, () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return (seed / 2 ** 32 - 0.5) * 1700;
+    });
+    for (const samples of [new Int16Array(48_000), noise]) {
+      await expect(answer(deps, view.id, { turn: view.turn, audio: wav(samples) })).rejects.toMatchObject({ code: "not_heard", status: 422 });
+    }
+    expect(transcribe).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+    await expect(agree(deps, view.id)).rejects.toEqual(failsWith("not_passed"));
+    const retry = await play(deps, view, { audio: true });
+    expect(retry).toMatchObject({ verdict: "wrong", points: [{ tries: 1 }, {}] });
+    await expect(answer(deps, retry.id, { turn: retry.turn, audio: wav(noise) })).rejects.toEqual(failsWith("not_heard"));
+    expect(await play(deps, retry, "1600 कम पड़ेंगे")).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+  });
+
+  test("a quiet answer on just one channel, a truncated WAV and unknown formats still go to transcription", async () => {
+    const { deps } = setup({ hears: ["80000", "80000", "80000"] });
+    const quiet = wav(Int16Array.from({ length: 32_000 }, (_, i) => i % 2 && i > 14_000 && i < 20_000 ? 6 * Math.sin(i / 20) : 0), 2);
+    const silent = wav(new Int16Array(16_000));
+    for (const audio of [quiet, silent.slice(0, -2, silent.type), new Blob([silent], { type: "audio/webm" })]) {
+      const { id, turn } = await begin(deps);
+      expect(await answer(deps, id, { turn, audio })).toMatchObject({ step: { kind: "reveal" }, reveal: { guess: "₹80,000" } });
+    }
+  });
+
   test("a spoken amount that looks wrong is read back before it counts", async () => {
     const { deps } = setup({ hears: ["5,000", "5,000", "1,000"] });
     let view = await play(deps, await begin(deps), ...toCheck1, "3600 short", { audio: true });
