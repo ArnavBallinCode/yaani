@@ -9,6 +9,7 @@ import type { Day } from "@/lib/day";
 import type { SummaryLang } from "@/lib/summary-view";
 import { ListenButton, Message } from "../tool";
 import { Guide } from "./guide";
+import { Instalments } from "./instalments";
 import { TellBack } from "./tell-back";
 import { Times } from "./times";
 import { useGuide, type Voice } from "./use-guide";
@@ -54,6 +55,7 @@ export function Results({ lang, result: { points, sums, partial }, asked, whole,
     else guide.listen(from);
   }
 
+  const picture = sums?.when ? <Times lang={lang} timing={sums.when} guide={guide} /> : sums?.loan ? <Instalments lang={lang} loan={sums.loan} guide={guide} /> : null;
   const isEmpty = asked.length === 0;
   const count = points.filter(({ verdict }) => verdict === "different").length;
   const open = points.filter(({ verdict }) => verdict !== "same");
@@ -72,7 +74,7 @@ export function Results({ lang, result: { points, sums, partial }, asked, whole,
         {!isEmpty && <ListenButton isOn={now !== null && !isInWhole} onClick={() => toggle(now !== null && !isInWhole, 0)} listen={t.listen} stop={t.stop} />}
         <button className="link" onClick={onEdit}>{t.edit}</button>
       </div>
-      {!isEmpty && <Entries items={asked.filter(({ key }) => key !== CHECK)} lang={lang} reading={reading} more={sums?.when ? { [WHEN]: <Times lang={lang} timing={sums.when} guide={guide} /> } : undefined} />}
+      {!isEmpty && <Entries items={asked.filter(({ key }) => key !== CHECK)} lang={lang} reading={reading} more={picture ? { [WHEN]: picture } : undefined} />}
       {partial && <p className="note">{t.partial}</p>}
       {sums && <TellBack lang={lang} sums={sums} guide={guide} />}
 

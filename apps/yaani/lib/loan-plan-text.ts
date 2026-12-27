@@ -1,0 +1,92 @@
+// The words for a loan's dates and money. The figures come from loan-plan.ts. Safe for the browser.
+// The Hindi and Marathi are drafts until fluent speakers check them.
+import type { SummaryLang } from "./summary-view";
+
+const count = (n: number) => (n === 1 ? "1 instalment" : `${n} instalments`);
+const isAre = (n: number) => (n === 1 ? "is" : "are");
+
+const en = {
+  titles: { sums: "What the loan costs", ends: "When the loan ends", emi: "Each month", total: "What you pay back", gets: "What reaches your bank", cost: "What the loan costs", by: "Up to then", left: "What is left to pay", began: "Your dates" },
+  each: (amount: string, n: number) => (n === 1 ? `You pay ${amount} once.` : `You pay ${amount} every month, ${n} times.`),
+  total: (amount: string) => `That is ${amount} in all.`,
+  reaches: (got: string, loan: string | null, cut: string | null) => (cut ? `${got} reaches your bank, not ${loan}. ${cut} is cut first.` : `${got} reaches your bank.`),
+  cost: (total: string, got: string, cost: string) => `You pay back ${total} for the ${got} that reaches you. So the loan costs you ${cost}.`,
+  costOnLoan: (total: string, loan: string, more: string) => `You pay back ${total} for a loan of ${loan}. That is ${more} more. If a fee is cut before the money reaches you, it costs you more than that.`,
+  rate: (rate: number, isCut: boolean) => `${isCut ? "Counting what is cut first, that" : "That"} is about ${rate}% a year.`,
+  floating: "The paper says the interest rate can change. Then these amounts can change too.",
+  last: (n: number) => `The last instalment is ${n === 1 ? "1 month" : `${n} months`} after the first.`,
+  lastOn: (when: string) => `The last instalment is ${when}.`,
+  lastWas: (when: string) => `The last instalment was ${when}.`,
+  askFirst: "Tell me the date of the first instalment, and I'll tell you the date.",
+  askFirstSum: "Tell me the date of the first instalment, and I'll work it out.",
+  began: (day: string) => `The first instalment: ${day}.`,
+  after: (n: number, paid: string) => `After ${count(n)}, you will have paid ${paid}.`,
+  byToday: (n: number, paid: string) => `By today, ${count(n)} ${n === 1 ? "has" : "have"} come due: ${paid}.`,
+  byDay: (day: string, n: number, paid: string) => `By ${day}, ${count(n)} will have come due: ${paid}.`,
+  noneBy: (day: string | null) => `No instalment is due by ${day ?? "today"}.`,
+  left: (n: number, owed: string) => `${n} ${isAre(n)} left: ${owed}.`,
+  done: (n: number, total: string) => `After ${count(n)}, the loan is fully paid: ${total} in all.`,
+  onTime: "This is only if every instalment is paid on time. Late charges are not counted.",
+  ask: "Over all the months, how much will you pay back in total?",
+  again: (each: string, n: number) => `It is ${each} a month, for ${n} months. Add up all the months and tell me again.`,
+  picture: { reaches: "Reaches you", back: "You pay back", cost: "The loan costs you", last: "Last instalment", after: (n: number) => `${n} months after the first`, once: "Paid once" },
+  firstLabel: "When is the first instalment?",
+};
+export type LoanPlanWords = typeof en;
+
+const hi: LoanPlanWords = {
+  titles: { sums: "लोन कितने का पड़ेगा", ends: "लोन कब पूरा होगा", emi: "हर महीने की किस्त", total: "कुल कितना लौटाना है", gets: "बैंक में कितना आएगा", cost: "लोन कितने का पड़ेगा", by: "तब तक का हिसाब", left: "कितना बाक़ी है", began: "आपकी तारीख़ें" },
+  each: (amount, n) => (n === 1 ? `आपको एक बार ${amount} देने हैं।` : `आपको हर महीने ${amount} देने हैं, ${n} बार।`),
+  total: (amount) => `कुल मिलाकर ${amount}।`,
+  reaches: (got, loan, cut) => (cut ? `आपके बैंक में ${got} आएँगे, ${loan} नहीं। ${cut} पहले ही कट जाएँगे।` : `आपके बैंक में ${got} आएँगे।`),
+  cost: (total, got, cost) => `आप तक ${got} पहुँचेंगे और आप ${total} लौटाएँगे। यानी ये लोन आपको ${cost} का पड़ेगा।`,
+  costOnLoan: (total, loan, more) => `लोन ${loan} का है और आप ${total} लौटाएँगे। यानी ${more} ज़्यादा। अगर पैसा आने से पहले कोई फ़ीस कटती है, तो ये इससे भी महँगा पड़ेगा।`,
+  rate: (rate, isCut) => `${isCut ? "पहले कटने वाला पैसा मिलाकर, ये" : "ये"} साल का लगभग ${rate}% है।`,
+  floating: "काग़ज़ में लिखा है कि ब्याज दर बदल सकती है। तब ये रक़म भी बदल सकती है।",
+  last: (n) => `आख़िरी किस्त पहली किस्त के ${n} महीने बाद है।`,
+  lastOn: (when) => `आख़िरी किस्त ${when} है।`,
+  lastWas: (when) => `आख़िरी किस्त ${when} थी।`,
+  askFirst: "पहली किस्त की तारीख़ बताइए, तो मैं आपको तारीख़ बता दूँगी।",
+  askFirstSum: "पहली किस्त की तारीख़ बताइए, तो मैं हिसाब लगा दूँगी।",
+  began: (day) => `पहली किस्त: ${day}।`,
+  after: (n, paid) => `${n} किस्तों के बाद आप ${paid} दे चुके होंगे।`,
+  byToday: (n, paid) => `आज तक ${n} किस्तों की तारीख़ आ चुकी है: ${paid}।`,
+  byDay: (day, n, paid) => `${day} तक ${n} किस्तों की तारीख़ आ चुकी होगी: ${paid}।`,
+  noneBy: (day) => `${day ?? "आज"} तक कोई किस्त नहीं देनी है।`,
+  left: (n, owed) => `${n} बाक़ी रहेंगी: ${owed}।`,
+  done: (n, total) => `${n} किस्तों के बाद लोन पूरा हो जाएगा: कुल ${total}।`,
+  onTime: "ये तभी, जब हर किस्त समय पर भरी जाए। देर के चार्ज इसमें नहीं हैं।",
+  ask: "सारे महीने मिलाकर आप कुल कितना पैसा लौटाएँगे?",
+  again: (each, n) => `हर महीने ${each} देने हैं, ${n} महीने तक। सारे महीने जोड़कर फिर से बताइए।`,
+  picture: { reaches: "आप तक पहुँचेंगे", back: "आप लौटाएँगे", cost: "लोन इतने का पड़ेगा", last: "आख़िरी किस्त", after: (n) => `पहली के ${n} महीने बाद`, once: "एक ही बार" },
+  firstLabel: "पहली किस्त कब है?",
+};
+
+const mr: LoanPlanWords = {
+  titles: { sums: "कर्ज कितीला पडेल", ends: "कर्ज कधी संपेल", emi: "दर महिन्याचा हप्ता", total: "एकूण किती परत द्यायचे", gets: "बँकेत किती येतील", cost: "कर्ज कितीला पडेल", by: "तोपर्यंतचा हिशोब", left: "किती बाकी आहे", began: "तुमच्या तारखा" },
+  each: (amount, n) => (n === 1 ? `तुम्हाला एकदाच ${amount} द्यायचे आहेत.` : `तुम्हाला दर महिन्याला ${amount} द्यायचे आहेत, ${n} वेळा.`),
+  total: (amount) => `एकूण ${amount}.`,
+  reaches: (got, loan, cut) => (cut ? `तुमच्या बँकेत ${got} येतील, ${loan} नाही. ${cut} आधीच कापले जातील.` : `तुमच्या बँकेत ${got} येतील.`),
+  cost: (total, got, cost) => `तुमच्यापर्यंत ${got} पोहोचतील आणि तुम्ही ${total} परत द्याल. म्हणजे हे कर्ज तुम्हाला ${cost} ला पडेल.`,
+  costOnLoan: (total, loan, more) => `कर्ज ${loan} चं आहे आणि तुम्ही ${total} परत द्याल. म्हणजे ${more} जास्त. पैसे येण्याआधी फी कापली गेली, तर ते यापेक्षाही महाग पडेल.`,
+  rate: (rate, isCut) => `${isCut ? "आधी कापले जाणारे पैसे धरून, हे" : "हे"} वर्षाला सुमारे ${rate}% आहे.`,
+  floating: "कागदावर लिहिलं आहे की व्याजदर बदलू शकतो. तेव्हा या रकमाही बदलू शकतात.",
+  last: (n) => `शेवटचा हप्ता पहिल्या हप्त्यानंतर ${n} महिन्यांनी आहे.`,
+  lastOn: (when) => `शेवटचा हप्ता ${when} आहे.`,
+  lastWas: (when) => `शेवटचा हप्ता ${when} होता.`,
+  askFirst: "पहिल्या हप्त्याची तारीख सांगा, म्हणजे मी तुम्हाला तारीख सांगेन.",
+  askFirstSum: "पहिल्या हप्त्याची तारीख सांगा, म्हणजे मी हिशोब करेन.",
+  began: (day) => `पहिला हप्ता: ${day}.`,
+  after: (n, paid) => `${n} हप्त्यांनंतर तुम्ही ${paid} दिलेले असतील.`,
+  byToday: (n, paid) => `आजपर्यंत ${n} हप्त्यांची तारीख येऊन गेली आहे: ${paid}.`,
+  byDay: (day, n, paid) => `${day} पर्यंत ${n} हप्त्यांची तारीख आलेली असेल: ${paid}.`,
+  noneBy: (day) => `${day ? `${day} पर्यंत` : "आजपर्यंत"} एकही हप्ता द्यायचा नाही.`,
+  left: (n, owed) => `${n} बाकी राहतील: ${owed}.`,
+  done: (n, total) => `${n} हप्त्यांनंतर कर्ज पूर्ण फिटेल: एकूण ${total}.`,
+  onTime: "प्रत्येक हप्ता वेळेवर भरला तरच हे खरं आहे. उशिराचे चार्ज यात धरलेले नाहीत.",
+  ask: "सगळे महिने मिळून तुम्ही एकूण किती पैसे परत द्याल?",
+  again: (each, n) => `दर महिन्याला ${each} द्यायचे आहेत, ${n} महिने. सगळे महिने मिळवून पुन्हा सांगा.`,
+  picture: { reaches: "तुमच्यापर्यंत पोहोचतील", back: "तुम्ही परत द्याल", cost: "कर्ज इतक्याला पडेल", last: "शेवटचा हप्ता", after: (n) => `पहिल्यानंतर ${n} महिन्यांनी`, once: "एकदाच" },
+  firstLabel: "पहिला हप्ता कधी आहे?",
+};
+export const loanPlanText: Readonly<Record<SummaryLang, LoanPlanWords>> = { en, hi, mr };

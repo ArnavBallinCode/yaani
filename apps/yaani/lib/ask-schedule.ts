@@ -49,10 +49,10 @@ const SURELY_OURS = 0.7;
 const DIES = /\b(?:die|dies|died|death|dead|passes? away|mar (?:gaya|gayi|jaye|jaun)|maut)\b|मृत्यु|मृत्यू|मौत|मर ग|मर जा|नहीं रह|वारल|वारला/iu;
 const BONUS_OR_COVER = /bonus|\bclaim|\bcover|क्लेम|insured from|बोनस|कवर|विमा (?:कधी|कव)|बीमा (?:कब|कव)/iu;
 const ASKS_BOTH = /\bpay\b[^.?]*\band how much\b[^.?]*\bget\b|भर[^.?।]*(?:और|आणि) (?:कितना|कितने|किती)[^.?।]*(?:मिल|मिळ)/iu;
-const ASKS_WHEN = /\bwhen\b|\bwhich (?:year|date|day|month)\b|\bdate\b|\bkab\b|\bkis (?:din|saal|tarikh)\b|कब|कधी|केव्हा|तारीख|डेट|किस (?:दिन|साल)|कितने साल बाद|किती वर्षांनी/iu;
+export const ASKS_WHEN = /\bwhen\b|\bwhich (?:year|date|day|month)\b|\bdate\b|\bkab\b|\bkis (?:din|saal|tarikh)\b|कब|कधी|केव्हा|तारीख|डेट|किस (?:दिन|साल)|कितने साल बाद|किती वर्षांनी/iu;
 const ASKS_RATE = /%|per ?cent|percent|interest|\breturns? (?:per|rate)|\brate\b|\bFD\b|fixed deposit|ब्याज|व्याज|परसेंट|प्रतिशत|टक्के|एफ़?डी/iu;
 
-const TODAY = /\b(?:so far|till now|until now|until today|till today|ab tak|abhi tak|already)\b|अब तक|अभी तक|आज तक|आतापर्यंत|आत्तापर्यंत|आजपर्यंत/iu;
+export const TODAY = /\b(?:so far|till now|until now|until today|till today|ab tak|abhi tak|already)\b|अब तक|अभी तक|आज तक|आतापर्यंत|आत्तापर्यंत|आजपर्यंत/iu;
 const RANGE = /\d\s*(?:-|–|or|to|या|से|ते|किंवा)\s*\d+\s*(?:years?|saal|साल|वर्ष)/iu;
 /** How many years somebody named: "after 5 years", "पाँच साल बाद", "in the 7th year". */
 export function yearsIn(question: string, lang: SummaryLang): number | null {

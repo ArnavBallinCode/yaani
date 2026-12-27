@@ -8,7 +8,8 @@ type Suggestions = Partial<Record<Field, { value: number; line: string }>>;
 const digits = /(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d?(?:,\d{2})+,\d{3}|[1-9]\d*|0)(?:\.\d{1,2})?/;
 const rupees = String.raw`(?:(?:₹|rs\.?|inr|रु\.?) ?)?${digits.source}(?: ?(?:rupees|रुपये|/-))?`;
 const count = String.raw`[1-9]\d{0,2}`;
-const separator = String.raw`(?: ?[:=|] ?| is | )`;
+/** A Key Facts Statement puts the unit after the label. */
+const separator = String.raw`(?: \((?:in )?(?:rupees|rs\.?|inr|₹)\))?(?: ?[:=|] ?| is | )`;
 const whole = (pattern: string) => new RegExp(`^(?:${pattern})[.।]?$`, "i");
 const amount = (field: Field, label: RegExp, suffix = "") =>
   whole(`(?:${label.source})${separator}(?<${field}>${rupees})${suffix}`);
@@ -16,8 +17,8 @@ const amount = (field: Field, label: RegExp, suffix = "") =>
 const patterns = [
   amount("borrowed", /(?:the )?(?:sanctioned )?loan amount(?: sanctioned)?|sanctioned amount|principal amount|loan sanctioned|(?:ऋण|लोन) की (?:राशि|रकम)|स्वीकृत ऋण राशि|(?:मंजूर )?कर्जाची रक्कम/),
   amount("received", /(?:net )?amount (?:received|credited)|net disbursement(?: amount)?|net (?:amount )?disbursed|net disbursed amount|net amount credited to (?:your )?bank account|amount reaching the bank|खाते में जमा राशि|प्राप्त राशि|खात्यात जमा (?:झालेली )?रक्कम|मिळालेली रक्कम/),
-  amount("instalment", /(?:monthly )?emi(?: amount)?|(?:equated )?monthly install?ment(?: \(emi\))?|मासिक (?:किस्त|किश्त|हप्ता|ईएमआई)/, "(?: per month)?"),
-  whole(String.raw`(?:(?:number|no\.?) of (?:emis|(?:monthly )?install?ments)|(?:loan )?(?:tenure|term) \(months\)|कुल किस्तें|किस्तों की संख्या|एकूण हप्ते|हप्त्यांची संख्या)${separator}(?<months>${count})`),
+  amount("instalment", /(?:monthly )?e[mp]i(?: amount)?|(?:equated )?monthly install?ment(?: \(emi\))?|मासिक (?:किस्त|किश्त|हप्ता|ईएमआई)/, "(?: per month)?"),
+  whole(String.raw`(?:(?:number|no\.?) of (?:e[mp]is|(?:monthly )?install?ments)|(?:loan )?(?:tenure|term) \(months\)|कुल किस्तें|किस्तों की संख्या|एकूण हप्ते|हप्त्यांची संख्या)${separator}(?<months>${count})`),
   whole(String.raw`(?:loan )?(?:tenure|term|duration|अवधि|ऋण अवधि|कर्जाचा कालावधी|कालावधी)${separator}(?<months>${count}) (?:months?|monthly install?ments|महीने|महिने)`),
 
   // A statement of receipt can follow the deduction on the same line. Never

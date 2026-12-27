@@ -1,3 +1,4 @@
+import { publicDocs } from "@yaani/core";
 import { expect, test } from "vitest";
 import { addsLimit } from "@/lib/ask";
 import { compare, hearTold } from "@/lib/compare";
@@ -208,7 +209,7 @@ test("answers what the person asked, in their own words, and not only what they 
   const { answers, points, sums } = await run({ told: ASKED, paper: SCHEDULE, questions: [howLong], reply: term, hindi: [{ title: "भरने के साल", text: "आप 12 साल तक प्रीमियम भरते हैं।" }] }, "hi");
   expect(points).toEqual([]);
   expect(answers).toEqual([expect.objectContaining({ question: howLong.said, quotes: term.quotes, outcome: "answered", say: expect.objectContaining({ title: "सवाल 1: भरने के साल", text: "आप 12 साल तक प्रीमियम भरते हैं।" }) })]);
-  expect(sums).toMatchObject({ yearly: 50_000, years: 12, total: 6_00_000, line: { text: expect.stringContaining("₹5,79,006") } });
+  expect(sums).toMatchObject({ each: 50_000, times: 12, loan: null, total: 6_00_000, line: { text: expect.stringContaining("₹5,79,006") } });
 });
 test("code answers how much is paid and how much comes back, from the schedule's own rows", async () => {
   const getBack = { said: "अंत में कितना पैसा मिलेगा", question: "How much money will I get in the end?" };
@@ -343,4 +344,18 @@ test("no model is shown a line for customers with another term", async () => {
   const papers = shown.filter((user) => user.includes("Premium Paying Term 12 Years"));
   expect(papers.length).toBeGreaterThanOrEqual(2);
   for (const user of papers) expect(user).not.toContain("is 8 years");
+});
+
+test("adds up a loan from its own lines, answers from them, and asks for its own total back", async () => {
+  const LOAN = publicDocs["udaan-loan-v1"].terms;
+  const ends = { said: "when does it end", question: "When does the loan end?" };
+  const { deps, chats } = setup({ questions: [ends], reply: { quotes: [] }, picks: { [ends.question]: { ends: 0.9 } } });
+  const { answers, sums } = await compare(deps, { told: `Tell me: ${ends.said}?`, paper: LOAN, lang: "en" });
+  expect(answers[0]!.line!.text).toContain("The last instalment is 17 months after the first.");
+  expect(chats).toEqual(["questions", "claims"]);
+  expect(sums).toMatchObject({
+    each: 5_258, times: 18, total: 94_644, when: null, loan: { got: 76_400, cost: 18_244, months: 18, first: null },
+    line: { title: "What the loan costs", text: "You pay ₹5,258 every month, 18 times. You pay back ₹94,644 for the ₹76,400 that reaches you. So the loan costs you ₹18,244. Counting what is cut first, that is about 28.3% a year." },
+    ask: { text: "Over all the months, how much will you pay back in total?" }, again: { text: "It is ₹5,258 a month, for 18 months. Add up all the months and tell me again." },
+  });
 });

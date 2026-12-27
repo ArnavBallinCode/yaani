@@ -5,6 +5,7 @@ import { fromLeaving } from "./ask-schedule";
 import { askText } from "./ask-text";
 import { guideText } from "./compare-guide-text";
 import type { Answer, Whole } from "./compare-view";
+import { loanPlan } from "./loan-plan";
 import { forThisCustomer } from "./policy-promise";
 import { coverOnDeath, policySums, sayCover, SUM_TITLES } from "./policy-sums";
 import { SarvamError } from "./sarvam";
@@ -26,7 +27,7 @@ const IS_INSURANCE = /\b(?:sum assured|life assured|life insured|death benefit|n
 
 /** The sum already says what they pay, and only insurance has something for the family. */
 const basicsFor = (paper: string): Basic[] => [
-  "what", ...(policySums(paper) ? [] : ["pay" as const]), "late", "leave", ...(IS_INSURANCE.test(paper) ? ["family" as const] : []),
+  "what", ...(policySums(paper) || loanPlan(paper) ? [] : ["pay" as const]), "late", "leave", ...(IS_INSURANCE.test(paper) ? ["family" as const] : []),
 ];
 
 /** The schedule has the family's amount as a row of its own, so code says it and no model is asked. */

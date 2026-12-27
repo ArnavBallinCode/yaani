@@ -41,7 +41,7 @@ function lasting(paper: string): { readonly years: number; readonly quote: strin
 
 const STARTS = String.raw`(?:(?:Policy|Risk)[ \t]+(?:Commencement|Start)[ \t]+Date|Date[ \t]+of[ \t]+(?:Risk[ \t]+)?Commencement(?:[ \t]+of[ \t]+(?:the[ \t]+)?(?:Policy|Risk))?|(?:Commencement|Start)[ \t]+Date)`;
 /** The full dates that the paper gives beside a label. */
-const datesBeside = (paper: string, label: string): Day[] => [...new Set(
+export const datesBeside = (paper: string, label: string): Day[] => [...new Set(
   [...paper.matchAll(new RegExp(String.raw`^[ \t|*•]*${label}\b[ \t|:-]*(?:\r?\n[ \t|:-]*)?([^\n|]{4,40})`, "gim"))].flatMap((match) => dayIn(match[1]!, "en") ?? []).filter((day) => day.length === 10),
 )];
 const DAY_MS = 86_400_000;
