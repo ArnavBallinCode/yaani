@@ -4,6 +4,7 @@ import { benchmarks } from "@/lib/benchmarks";
 import { SUMMARY_LANGS } from "@/lib/summary-view";
 import { AskTab } from "../ask-tab";
 import { Menu } from "../menu";
+import { FieldTest } from "./field";
 import { Challenge } from "./challenge";
 import audio from "./voice.json";
 import replay from "./replay.json";
@@ -49,6 +50,7 @@ export default function Benchmarks() {
         <h1>Can a guess get through?</h1>
         <p>Of {n(all.negative)} wrong or unproven answers we tested, Yaani accepted <strong>{n(all.unsafe)}</strong>. What happens if you try your own?</p>
         <p><a href="/listen">Hear two replies and decide which should pass →</a></p>
+        <p><a href="#field">Try the fix inspired by a first-time user →</a></p>
         <section>
           <h2>Try to fool Yaani</h2>
           <figure>
@@ -58,6 +60,7 @@ export default function Benchmarks() {
           <Challenge question={loanFixture.scripts["loan.check2"].text.en} />
           <p>Need help with a real charge? Ask your lender to show you each missed date and its fee.</p>
         </section>
+        <FieldTest />
         <section>
           <h2>What we check before release</h2>
           <p>We rerun {n(all.negative + all.positive)} labelled answers. A false pass means a wrong answer or a guess got through. The last column shows how many correct answers passed immediately.</p>
