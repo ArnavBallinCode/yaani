@@ -133,7 +133,8 @@ const fromBonus = (bonus: Bonus, { gets }: PolicySums, question: string, rate: n
   question, quotes: [...new Set([...bonus.quotes, ...gets.quotes])], line: line(lang, bonusText[lang].title, sayBonus(bonus, gets.total, rate, lang)), outcome: "answered",
 });
 
-export async function fromSchedule(sarvam: Sarvam, text: string, question: string, lang: SummaryLang, clock: Clock, original = question): Promise<Asked | null> {
+/** A static example can use the same decisions with no classifier. Only explicit choices can proceed then. */
+export async function fromSchedule(sarvam: Sarvam | null, text: string, question: string, lang: SummaryLang, clock: Clock, original = question): Promise<Asked | null> {
   const sums = policySums(text);
   if (!sums) return null;
   const when = ASKS_WHEN.test(question);
@@ -145,7 +146,8 @@ export async function fromSchedule(sarvam: Sarvam, text: string, question: strin
   const bonus = bonusOf(text);
   const told = bonus && bonusRateIn(question, lang);
   if (bonus && told !== null) return fromBonus(bonus, sums, question, told, lang);
-  const odds = intent || isBareDay(question, lang) ? null : await sarvam.pick({ question }, "A customer asks this about their savings policy. What do they want to know?", OPTIONS);
+  if (!sarvam && !intent) return null;
+  const odds = !sarvam || intent || isBareDay(question, lang) ? null : await sarvam.pick({ question }, "A customer asks this about their savings policy. What do they want to know?", OPTIONS);
   if (bonus && odds && isAboutBonus(odds, question)) return fromBonus(bonus, sums, question, null, lang);
   // Don't turn a split vote on leaving versus receiving into a calendar date.
   if (odds && when && (odds.leave ?? 0) >= LIKELIEST && (odds.start ?? 0) + (odds.gets ?? 0) >= LIKELIEST) {

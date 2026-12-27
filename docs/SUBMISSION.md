@@ -10,9 +10,17 @@
 4. [Judge two replies yourself](https://yaani.angarkar.tech/listen). Listen for the difference between guessing a number and using it confidently. On the third pair, see which correct answer Yaani missed.
 5. [Challenge the grader](https://yaani.angarkar.tech/benchmarks) with a guess, then a definite answer. Inspect the saved examples and the failures on fresh ones.
 
-[Three money lessons](https://yaani.angarkar.tech/learn) include the verified Hindi dub. The [voluntary study](https://yaani.angarkar.tech/impact) measures paired answers on fictional examples. We have no participant outcomes or verified savings to report. See the [study protocol](STUDY.md) and [phone checks](PHONE-QA.md).
+[Three money lessons](https://yaani.angarkar.tech/learn) include the verified Hindi dub. The [voluntary study](https://yaani.angarkar.tech/impact) measures paired answers on fictional examples. We have no paired study results or verified savings to report. See the [study protocol](STUDY.md) and [phone checks](PHONE-QA.md).
 
 [Watch the real widget in a fictional lender’s form (1:03)](https://yaani.angarkar.tech/film/embed). Skip to “Still locked” to see what happens after “Yes, I understood”. The local recording uses typed replies and selected Bulbul prompts. The last chapter shows server verification.
+
+## What we changed after watching someone use it
+
+In one recorded session, a first-time user asked questions in Hindi without coaching. After hearing scheduled payment dates he asked when he could cash out, paraphrased here in English. The clip ends as the reply starts. The team had permission to record and share the session.
+
+[Try both choices on a fictional policy](https://yaani.angarkar.tech/benchmarks#field). Yaani now checks the original wording, asks which event the person means and keeps the start year for scheduled payments. An example for one year alone cannot establish the earliest exit date. The example uses the same schedule code as the reader and contains no personal material. We have not observed the participant repeat this task.
+
+The team reports 17 people tried their own documents. Feedback was generally positive and people expressed interest in using Yaani. One developer also tested adding the widget to a loan website for a non-banking financial company. We have no independently verified completion rate or production rollout. We do not add the developer or recorded participant to the 17.
 
 ## Pitch
 
@@ -70,7 +78,7 @@ On [153 matching synthetic recordings](LOAN-AUDIO.md), Yaani accepted 55 of 62 c
 
 On [413 more AI-written typed replies](https://yaani.angarkar.tech/benchmarks#wording), immediate acceptance of positive labels rose from 106 to 179 of 250. All 163 other replies stayed locked. We replayed each of the 71 remaining positive labels twice. A scripted correct amount always advanced, and a wrong one never did. These are [regression tests with known limitations](LOAN-AUDIO.md#larger-wording-test).
 
-The loan journey passed at 360 pixels wide in Chrome and WebKit. The unpacked extension panel was tested with simulated responses. Real phone microphones, real speakers and fluent review of the Hindi and Marathi copy remain outstanding. Yaani provides evidence of understanding and does not certify legal compliance.
+The loan journey passed at 360 pixels wide in Chrome and WebKit. The unpacked extension panel was tested with simulated responses. Independent tests of the loan check with real phone microphones, speaker diversity and fluent review of Hindi and Marathi remain outstanding. Yaani provides evidence of understanding and does not certify legal compliance.
 
 ## Try the smaller EMI
 

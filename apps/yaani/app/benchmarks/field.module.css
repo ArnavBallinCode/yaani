@@ -1,0 +1,10 @@
+.story { scroll-margin-block-start: 20px; }
+.sample { display: grid; gap: 14px; padding: clamp(16px, 4vw, 30px); background: var(--desk); border-radius: 16px; }
+.story .sample > blockquote { margin: 0; font-size: clamp(24px, 5vw, 34px); font-weight: 700; line-height: 1.16; letter-spacing: -.024em; }
+.sample details { min-width: 0; border-radius: 10px; border: 1px solid var(--pen); background: var(--paper); }
+.sample summary { padding: 13px 18px; color: var(--pen); font-weight: 650; cursor: pointer; min-height: 48px; }
+.sample summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 10px; }
+.sample details[open] { padding-bottom: 16px; }
+.sample details p, .sample details div, .sample details blockquote { margin: 8px 18px; }
+.sample details div { margin-top: 17px; }
+.story .sample details blockquote { font-size: 17px; line-height: 1.48; overflow-wrap: anywhere; }

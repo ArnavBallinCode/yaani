@@ -15,6 +15,8 @@
 
 [Try a loan step by step](https://yaani.angarkar.tech/demo) · [Challenge the grader](https://yaani.angarkar.tech/benchmarks) · [Three money lessons](https://yaani.angarkar.tech/learn)
 
+[**What did “cash out” mean?**](https://yaani.angarkar.tech/benchmarks#field) A first-time user asked in Hindi when he could break his policy. Try both interpretations on a fictional agreement and see which date the document can support.
+
 ## Try it in 30 seconds
 
 1. Open **https://yaani.angarkar.tech** and tap **I agree**. It stays locked.
