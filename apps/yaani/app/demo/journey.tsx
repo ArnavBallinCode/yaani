@@ -109,6 +109,7 @@ function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; 
         </h1>
         <p className="lead">{current.lead}</p>
         {step === 1 && <Recording key={lang} lang={lang} text={t} />}
+        {step === 1 && <a href="/demo/reminder" target="_blank" rel="noopener">{t.reminder} ↗</a>}
         {step === 3 && <p className="fine">{call.typeSub}</p>}
       </div>
 
@@ -181,6 +182,7 @@ function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; 
 
       <footer>
         {done && <div className="tour-practice">
+          <a href="/demo/reminder">{t.reminder}</a>
           <a href="/offers?sample=1">{t.negotiate}</a>
           <a href="/practice">{call.title}</a>
         </div>}

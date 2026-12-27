@@ -40,6 +40,8 @@ export interface Sarvam {
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** An English line in another language. Numbers stay in 0 to 9. */
   translate(text: string, lang: TranslationLang, model?: Translator): Promise<string>;
+  /** One-time reference. No saved voice, no reusable ID. */
+  reminder?(audio: Blob, text: string, lang: Lang): Promise<{ speech: Blob; transcript: string }>;
   /** An MP3 of the text. */
   speak(text: string, lang: SpokenLang): Promise<Uint8Array<ArrayBuffer>>;
   /** The words on a photo or a scan, one block to a line. Empty if there are none. */
@@ -100,7 +102,8 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
   let preferredKey = key?.trim();
   const backup = secondaryKey?.trim();
 
-  async function call(path: string, body: (() => FormData | string) | null, account = { key: preferredKey }): Promise<Record<string, unknown>> {
+  type Account = { key: string | undefined; once?: boolean };
+  async function call(path: string, body: (() => FormData | string) | null, account: Account = { key: preferredKey }, timeout = timeoutMs): Promise<Record<string, unknown>> {
     if (!account.key) throw new SarvamError("no_key");
     let retries = 0;
     for (;;) {
@@ -111,7 +114,8 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
           method: data === undefined ? "GET" : "POST",
           headers: { "api-subscription-key": account.key, ...(typeof data === "string" ? { "content-type": "application/json" } : {}) },
           ...(data === undefined ? {} : { body: data }),
-          signal: AbortSignal.timeout(timeoutMs),
+          ...(account.once ? { redirect: "error" } : {}),
+          signal: AbortSignal.timeout(timeout),
         });
       } catch (error) {
         // A slow call is not repeated: the person is waiting.
@@ -119,6 +123,7 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       }
       if (response.ok) return (await response.json()) as Record<string, unknown>;
       const { status } = response;
+      if (account.once) throw new SarvamError("failed", status);
       if (status === 401 || status === 403) throw new SarvamError("wrong_key", status);
       if (status === 402) {
         // A job ID belongs to the account that accepted the upload. Never move a poll or result lookup.
@@ -135,7 +140,7 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
   }
 
   const named = (audio: Blob) => `answer.${audio.type.includes("mp4") ? "mp4" : audio.type.includes("wav") ? "wav" : "webm"}`;
-  const listenFor = async (audio: Blob, language: string, mode: "transcribe" | "translate") => {
+  const listenFor = async (audio: Blob, language: string, mode: "transcribe" | "translate", account?: Account) => {
     const result = await call("/speech-to-text", () => {
       const form = new FormData();
       form.append("file", audio, named(audio));
@@ -143,7 +148,7 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       form.append("mode", mode);
       form.append("language_code", language);
       return form;
-    });
+    }, account);
     if (typeof result.transcript !== "string") throw new SarvamError("failed");
     return { text: result.transcript.trim(), code: result.language_code, sure: result.language_probability };
   };
@@ -184,6 +189,25 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       }));
       if (typeof said !== "string" || !said.trim()) throw new SarvamError("failed");
       return said.trim();
+    },
+    async reminder(audio, text, lang) {
+      // Keep both clips on one account. Neither upload may redirect or retry.
+      const account = { key: preferredKey, once: true };
+      const body = new FormData();
+      body.set("ref_audio", audio, "sample.wav");
+      body.set("text", text);
+      body.set("language_code", languageCode(lang));
+      body.set("output_audio_codec", "wav");
+      body.set("enable_qc", "true");
+      body.set("enable_cached_responses", "false");
+      const result = await call("/voices/clone", () => body, account, 30_000);
+      if (typeof result.audio_b64 !== "string" || result.audio_b64.length > 2_000_000) throw new SarvamError("failed");
+      const bytes = Buffer.from(result.audio_b64, "base64");
+      if (bytes.length < 1000 || bytes.toString("ascii", 0, 4) !== "RIFF" ||
+        bytes.toString("ascii", 8, 12) !== "WAVE") throw new SarvamError("failed");
+      const speech = new Blob([new Uint8Array(bytes)], { type: "audio/wav" });
+      const { text: transcript } = await listenFor(speech, languageCode(lang), "transcribe", account);
+      return { speech, transcript };
     },
     async speak(text, lang) {
       const { audios } = await call("/text-to-speech", () => JSON.stringify({

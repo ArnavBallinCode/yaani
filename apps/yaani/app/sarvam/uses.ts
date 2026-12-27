@@ -6,6 +6,7 @@ const repo = "https://github.com/ArnavBallinCode/yaani/blob/main/";
 const lib = repo + "apps/yaani/lib/";
 
 export const dubbing = {
+  reminder: tr("Try a reminder in your own voice", "अपनी आवाज़ में फ़ीस सुनें", "तुमच्याच आवाजात फी ऐका"),
   title: tr("Can a dub change the cost?", "क्या डबिंग में रकम बदल सकती है?", "डबिंगमध्ये रक्कम बदलू शकते का?"),
   intro: tr(
     "Content Studio dubbed our English guide into Hindi. We kept the Hindi amounts and replaced one unclear line with Bulbul.",

@@ -167,6 +167,7 @@ The welcome, the menu, the top of the homepage, the [page that explains your pap
 | **Before you sign** | Compare what a seller said with what the paper says | [/compare](https://yaani.angarkar.tech/compare) |
 | | Paste terms or add a photo, and hear what could cost you, in English or 13 Indian languages | [/read](https://yaani.angarkar.tech/read) |
 | | See which of two loan offers costs less | [/offers](https://yaani.angarkar.tech/offers) |
+| | Preview your own recording, then opt in to a one-time AI reminder of the fictional ₹3,600 fee in English, Hindi or Marathi. Yaani checks the spoken amount before playback. | [/demo/reminder](https://yaani.angarkar.tech/demo/reminder) |
 | | Practise with a pushy, made-up agent: a loan app, a gold loan, a phone on EMI, or your own offer | [/practice](https://yaani.angarkar.tech/practice) |
 | | Ask questions about rent, insurance, gym or card terms | [/lens](https://yaani.angarkar.tech/lens) |
 | **After you sign** | See what a loan really costs, with a letter to send | [/loan](https://yaani.angarkar.tech/loan) |

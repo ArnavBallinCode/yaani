@@ -58,6 +58,7 @@ export function More({ lang }: { lang: SummaryLang }) {
             <button type="button" className={s.jump} onClick={playExample} disabled={failed}><span aria-hidden>▶</span> {t.jump[lang]}</button>
             <a href={dubReview}>{t.method[lang]} ↗</a>
           </div>
+          <a href="/demo/reminder">{t.reminder[lang]} →</a>
           {failed && <p role="alert">{t.fail[lang]}</p>}
         </div>
         <video ref={player} key={track} controls playsInline preload="metadata" width={864} height={1080}

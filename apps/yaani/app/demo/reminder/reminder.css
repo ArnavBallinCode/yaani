@@ -1,0 +1,8 @@
+.voice-card blockquote { font-size: clamp(21px, 2.2vw, 26px); line-height: 1.5; }
+.voice-card label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.voice-card input { flex: none; margin: 3px 0 0; width: 22px; height: 22px; accent-color: var(--pen); }
+.voice-card [role=status]:empty { display: none; }
+.voice-card [data-recording=true] { background: #9c2925; border-color: #9c2925; }
+.voice-time { font-variant-numeric: tabular-nums; text-align: center; }
+.voice-card audio { display: block; width: 100%; min-width: 0; }
+.voice-card .fine { font-size: 16px; }

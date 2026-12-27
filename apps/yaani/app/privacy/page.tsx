@@ -23,6 +23,10 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "What-if calculations and pay-later arithmetic run in this tab. Copying a draft puts it on your clipboard. “Open in WhatsApp” hands the draft to WhatsApp, and you choose who gets it. Only you send a message. Downloaded reports can contain private terms.",
     "Saving a money record writes its kind, amount and date to this browser only. People sharing the browser can see these records. Remove an entry or erase all on My money records. Clearing site data also removes them.",
   ]],
+  ["Personal voice reminder", [
+    "Record your own voice only. You can preview or discard the clip in your browser. After you give permission and choose Create, Yaani sends the sample to Sarvam AI to imitate your voice for a fixed fictional fee reminder. Sarvam also transcribes the generated audio so Yaani can check the amount.",
+    "Yaani does not store recordings or transcripts on its server or create a saved voice profile. Clearing removes the browser preview. It cannot recall an upload already sent or remove a file you downloaded.",
+  ]],
   ["What a loan costs", [
     "The numbers you type go to Yaani's server, which works out the cost and doesn't keep them. If you press Listen, the sentences with those numbers go to Sarvam AI to be spoken. The letter is written on your own screen, and your name and loan number are yours to add after copying it.",
   ]],
