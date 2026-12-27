@@ -37,6 +37,29 @@ Open the [sample loan](https://yaani.angarkar.tech/demo/loan) and pick a languag
 
 Every company in the samples is made up. No money moves.
 
+## A worked example: "the money doubles"
+
+An agent sells a savings policy. This is what [our sample](https://yaani.angarkar.tech/compare) says you were told, and what Yaani found in the policy's own words when we ran it on the live site on 27 December 2026. The company is made up. The answers are real, and shortened here.
+
+| The agent said | Yaani found in the paper |
+|---|---|
+| "I pay 50,000 a year for only **5 years**" | You pay for **10 years**. That is ₹2,50,000 more than you were told |
+| "**The money doubles**" | You pay ₹5,00,000 and ₹5,40,000 is guaranteed after 15 years. That is **₹40,000 more**, not double |
+| "It's like a **fixed deposit**" | It's a life insurance policy, not a fixed deposit |
+| "I can take it out **any time**" | Leave in the third year and you get **35%** of what you paid |
+| "I also get a **free smartwatch**" | The paper doesn't say so. Ask for it in writing |
+
+Then we asked about the bonus: "If the bonus is 4.5% a year, how much do I get in all?"
+
+<p><a href="https://yaani.angarkar.tech/compare"><picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/example-phone.webp">
+  <img src="assets/readme/example-wide.webp" width="100%" alt="Yaani's answer: if the bonus is 4.5% every year for 15 years, it comes to about ₹3,64,500. Then about ₹9,04,500 comes back in all. Only ₹5,40,000 of that is fixed. The paper says the bonus rate is not guaranteed. The three lines it used are marked in yellow.">
+</picture></a></p>
+
+Our code does the sum: ₹5,40,000 × 4.5% × 15 years = ₹3,64,500. The paper gives the rule but no rate, so Yaani asks for the rate you were told and never makes one up.
+
+**Try it yourself:** open [Compare](https://yaani.angarkar.tech/compare), tap **Try a made-up example**, then **Compare**. Type `4.5` in the bonus box.
+
 ## Why Yaani
 
 | You might ask | Our answer |
