@@ -4,11 +4,15 @@ import { addsLimit, answerFrom, IS_SUPPORTED, promisesMoneyBack, sayAgain, SUPPO
 import { askText } from "./ask-text";
 import { guideText, numbered } from "./compare-guide-text";
 import { compareText } from "./compare-text";
-import { MAX_TOLD, type Answer, type Compared, type Comparison, type Sums } from "./compare-view";
+import { MAX_TOLD, type Answer, type Compared, type Comparison, type Sums, type Timing } from "./compare-view";
+import { dayInIndia } from "./day";
 import { misreads, READ_RIGHT } from "./misreads";
 import { spendOnSummaries } from "./limits";
 import { money } from "./own-offer";
 import { withRupees } from "./plain-money";
+import { sayFirst } from "./plan-say";
+import { planText } from "./plan-text";
+import { policyPlan } from "./policy-plan";
 import { brokenPromise, forThisCustomer, isTheirMoney } from "./policy-promise";
 import { howItIsPaid, policySums, saySums, SUM_TITLES } from "./policy-sums";
 import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
@@ -146,7 +150,18 @@ function sayPoint(point: Omit<Compared, "say">, i: number, lang: SummaryLang): C
 }
 
 /** The whole sum that a policy's schedule adds up to. Only code works on it. */
-function sumsOf(paper: string, lang: SummaryLang): Sums | null {
+/** When the money moves, for the same page. Null where the paper leaves a doubt about the time. */
+function whenOf(paper: string, lang: SummaryLang, now: number): Timing | null {
+  const plan = policyPlan(paper);
+  if (!plan) return null;
+  const { term, first, isExact, start, quotes, sums: { pays, gets } } = plan;
+  return {
+    line: line(lang, planText[lang].titles.start, sayFirst(plan, { start, today: dayInIndia(now) }, lang)),
+    quotes, term, first, isExact, start, pays: pays.years, gets: gets.years ?? 1,
+  };
+}
+
+function sumsOf(paper: string, lang: SummaryLang, now: number): Sums | null {
   const sums = policySums(paper);
   if (!sums) return null;
   const t = guideText[lang];
@@ -156,6 +171,7 @@ function sumsOf(paper: string, lang: SummaryLang): Sums | null {
     line: line(lang, SUM_TITLES[lang].both, saySums(sums, lang)),
     quotes: [...sums.pays.quotes, ...sums.gets.quotes],
     yearly, years, total,
+    when: whenOf(paper, lang, now),
     ask: line(lang, t.check, t.checkAsk),
     right: line(lang, t.right, t.rightText.replace("{total}", money(total))),
     again: line(lang, t.again, t.againText.replace("{yearly}", money(yearly)).replace("{years}", String(years))),
@@ -257,7 +273,7 @@ export async function compare(deps: Deps, input: Record<string, unknown>): Promi
   const paper = forThisCustomer(given.trim().slice(0, MAX_PAPER_TEXT));
   const parts = chunks(paper);
   const most = 2 + 2 * parts.length + MAX_CLAIMS * (2 * parts.length + 6) + MAX_QUESTIONS * (2 * parts.length + 9);
-  const found = await withinSummaries(deps, most, (sarvam) => comparePaper(sarvam, told.trim(), paper, parts, lang as SummaryLang));
+  const found = await withinSummaries(deps, most, (sarvam) => comparePaper(sarvam, told.trim(), paper, parts, lang as SummaryLang, deps.now()));
   return { ...found, partial: found.points.length + found.answers.length > 0 && given.trim().length > MAX_PAPER_TEXT };
 }
 
@@ -274,9 +290,9 @@ async function compareLines(sarvam: Sarvam, parts: readonly string[], claims: re
   return best.map(({ words, verdict, quotes, twice }, i) => ({ said: words, verdict, quotes, line: lines[i]!, ...(twice ? { twice } : {}) }));
 }
 
-async function comparePaper(sarvam: Sarvam, told: string, paper: string, parts: readonly string[], as: SummaryLang): Promise<Omit<Comparison, "partial">> {
+async function comparePaper(sarvam: Sarvam, told: string, paper: string, parts: readonly string[], as: SummaryLang, now: number): Promise<Omit<Comparison, "partial">> {
   const answered = async (questions: readonly Question[]) =>
-    (await Promise.all(questions.map(({ said, question }) => answerFrom(sarvam, paper, question, said, as)))).map((asked, i) => sayAnswer(asked, i, as));
+    (await Promise.all(questions.map(({ said, question }) => answerFrom(sarvam, paper, question, said, as, now)))).map((asked, i) => sayAnswer(asked, i, as));
   const compared = async (claims: readonly Claim[]): Promise<Compared[]> => {
     // Code settles what the schedule's own figures can settle. Only the rest needs reading.
     const sums = policySums(paper);
@@ -295,7 +311,7 @@ async function comparePaper(sarvam: Sarvam, told: string, paper: string, parts: 
     const promised = claims.filter(({ said }) => !questions.some((asked) => overlap(said, asked.said)));
     const [points, answers] = await Promise.all([compared(promised), answered(questions)]);
     // A whole sum is worth showing beside an answer. On its own it would look as if the person had been understood.
-    return { points, answers, sums: points.length + answers.length > 0 ? sumsOf(paper, as) : null };
+    return { points, answers, sums: points.length + answers.length > 0 ? sumsOf(paper, as, now) : null };
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

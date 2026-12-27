@@ -21,7 +21,9 @@ interface Setup {
   paper?: string;
   lines?: Line[];
   /** Prism's scores for one claim, by its English sentence. */
-  scores?: Record<string, Partial<Record<"faithful" | "agrees" | "surprise" | "about" | "supported" | "asks" | "wants" | "relevant" | "pays" | "gets" | "both" | "gains" | "death" | "other", number>>>;
+  scores?: Record<string, Partial<Record<"faithful" | "agrees" | "surprise" | "about" | "supported" | "asks" | "wants" | "relevant", number>>>;
+  /** What Prism says was asked, by the question in English. */
+  picks?: Record<string, Partial<Record<"pays" | "gets" | "both" | "gain" | "death" | "ends" | "start" | "other", number>>>;
   again?: { title: string; text: string };
   hindi?: { title: string; text: string }[];
   down?: boolean;
@@ -31,7 +33,7 @@ interface Setup {
   /** What the second model finds. Without it, that model is down. */
   second?: Line[];
 }
-function setup({ claims = [], questions = [], reply, lines = [], scores = {}, again, hindi, down, hears = "", dictates, second }: Setup) {
+function setup({ claims = [], questions = [], reply, lines = [], scores = {}, picks = {}, again, hindi, down, hears = "", dictates, second }: Setup) {
   const chats: string[] = [];
   const reread: string[] = [];
   const fail = () => { if (down) throw new SarvamError("timeout"); };
@@ -52,6 +54,7 @@ function setup({ claims = [], questions = [], reply, lines = [], scores = {}, ag
       chats.push(kind);
       return { again: again ?? {}, translate: { points: hindi }, claims: { claims }, questions: { questions }, answer: { asked: "", ...reply }, lines: { lines: lines.map((line, id) => ({ id, ...line })) } }[kind];
     },
+    pick: async ({ question = "" }: Record<string, string>) => picks[question] ?? { other: 0.9 },
     async score(state: Record<string, string>, questions: Record<string, string>) {
       const mine = { faithful: 0.9, agrees: 0.1, surprise: 0.1, about: 0.9, supported: 0.9, same: 0.9, asks: 0.9, wants: 0.9, relevant: 0.9, asksWhy: 0.1, givesReason: 0.9, ...scores[state.claim ?? state.english ?? state.question ?? ""] };
       return Object.fromEntries(Object.keys(questions).map((name) => [name, mine[name as keyof typeof mine]]));
@@ -210,8 +213,8 @@ test("answers what the person asked, in their own words, and not only what they 
 test("code answers how much is paid and how much comes back, from the schedule's own rows", async () => {
   const getBack = { said: "अंत में कितना पैसा मिलेगा", question: "How much money will I get in the end?" };
   const told = `${howLong.said}? ${getBack.said}?`;
-  const scores = { [howLong.question]: { pays: 0.9, other: 0.1 }, [getBack.question]: { gets: 0.9, other: 0.1 } };
-  const { deps, chats } = setup({ questions: [howLong, getBack], reply: term, scores });
+  const picks = { [howLong.question]: { pays: 0.9 }, [getBack.question]: { gets: 0.9 } };
+  const { deps, chats } = setup({ questions: [howLong, getBack], reply: term, picks });
   const { answers, sums } = await compare(deps, { told, paper: SCHEDULE, lang: "hi" });
   expect(answers.map(({ question, quotes, line }) => [question, quotes, line?.title, line?.text])).toEqual([
     [howLong.said, ["Annualised Premium ₹ 50,000.00", "Premium Paying Term 12 Years"], "कितना भरना है", "आपको हर साल ₹50,000 भरने हैं, 12 साल तक। कुल मिलाकर ₹6,00,000।"],
@@ -224,14 +227,14 @@ test("code answers how much is paid and how much comes back, from the schedule's
 });
 test("one question about both sides gets both, and one about gaining gets the whole sum", async () => {
   const [inAll, gain] = [{ said: "कुल कितना भरना है और कितना मिलेगा", question: "How much do I pay in all, and what comes back?" }, { said: "क्या फ़ायदा होगा", question: "Will I gain from this?" }];
-  const scores = { [inAll.question]: { both: 0.95, pays: 0.6, other: 0.1 }, [gain.question]: { gains: 0.95, other: 0.1 } };
-  const { answers } = await run({ told: `${inAll.said}? ${gain.said}?`, paper: SCHEDULE, questions: [inAll, gain], reply: { quotes: [] }, scores });
+  const picks = { [inAll.question]: { both: 0.9 }, [gain.question]: { gain: 0.9 } };
+  const { answers } = await run({ told: `${inAll.said}? ${gain.said}?`, paper: SCHEDULE, questions: [inAll, gain], reply: { quotes: [] }, picks });
   for (const figure of ["₹6,00,000", "₹5,79,006"]) expect(answers[0]!.line!.text).toContain(figure);
   expect(answers[1]!.line!.text).toContain("₹20,994 less than you paid");
 });
-test("a question about something else is never answered with the premium", async () => {
+test("how long it lasts is never answered with the premium, or guessed when the paper does not say", async () => {
   const lasts = { said: "ये पॉलिसी कितने साल की है", question: "How long is the policy?" };
-  const { answers } = await run({ told: lasts.said, paper: SCHEDULE, questions: [lasts], reply: { quotes: [] }, scores: { [lasts.question]: { pays: 0.95, other: 0.9 } } });
+  const { answers } = await run({ told: lasts.said, paper: SCHEDULE, questions: [lasts], reply: { quotes: [] }, picks: { [lasts.question]: { ends: 0.9 } } });
   expect(answers[0]).toMatchObject({ outcome: "not_found", quotes: [] });
 });
 test("a question nobody asked, or one that changed in English, is dropped", async () => {
@@ -286,7 +289,7 @@ const SOLD = `They said ${back.said} and we give ${eight.said}`;
 test("what the family gets is answered from its own row, by code", async () => {
   const cover = "Sum Assured on Death ₹ 700,000.00";
   const asks = { said: "what will they get at home if papa dies", question: "How much does the family get if the insured person dies?" };
-  const ask = (death: number) => run({ told: `Tell me ${asks.said}?`, paper: `${SCHEDULE}\n${cover}`, questions: [asks], scores: { [asks.question]: { other: 0.9, death } } });
+  const ask = (death: number) => run({ told: `Tell me ${asks.said}?`, paper: `${SCHEDULE}\n${cover}`, questions: [asks], picks: { [asks.question]: { death, other: 1 - death } } });
   expect((await ask(0.9)).answers[0]).toMatchObject({ outcome: "answered", quotes: [cover], line: { text: expect.stringMatching(/^If the insured person dies, the family gets ₹7,00,000\./) } });
   expect((await ask(0.2)).answers[0]).toMatchObject({ outcome: "not_found" });
 });

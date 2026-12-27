@@ -1,6 +1,7 @@
 // Explains a whole paper to somebody who may not know what to ask: what anybody should know before they agree, each with its own line.
 // Where the paper says nothing about it, that is the answer, because it is what to ask the company.
 import { answerFrom } from "./ask";
+import { fromLeaving } from "./ask-schedule";
 import { askText } from "./ask-text";
 import { guideText } from "./compare-guide-text";
 import type { Answer, Whole } from "./compare-view";
@@ -34,6 +35,12 @@ function fromCover(paper: string, lang: SummaryLang): Asked | null {
   return cover && { question: guideText[lang].basics.family, quotes: [cover.quote], line: line(lang, SUM_TITLES[lang].cover, sayCover(cover, lang)), outcome: "answered" };
 }
 
+/** What code can read for itself. */
+function fromRows(basic: Basic, paper: string, lang: SummaryLang): Asked | null {
+  if (basic === "family") return fromCover(paper, lang);
+  return basic === "leave" ? fromLeaving(paper, guideText[lang].basics.leave, lang) : null;
+}
+
 /** Where an answer could not be put in simple words, the summary may have done it for the same line, and its words have passed the same checks. */
 function explained(found: Asked, points: readonly SummaryPoint[], lang: SummaryLang): Asked {
   const [own] = found.quotes;
@@ -48,7 +55,7 @@ export async function explainWhole(deps: Deps, input: Record<string, unknown>): 
   const paper = forThisCustomer(given.trim().slice(0, MAX_PAPER_TEXT));
   const asked = basicsFor(paper);
   const answers = withinSummaries(deps, asked.length * (2 * chunks(paper).length + 9), (sarvam) =>
-    Promise.all(asked.map((basic) => (basic === "family" ? fromCover(paper, lang) : null) ?? answerFrom(sarvam, paper, BASICS[basic], guideText[lang].basics[basic], lang))));
+    Promise.all(asked.map((basic) => fromRows(basic, paper, lang) ?? answerFrom(sarvam, paper, BASICS[basic], guideText[lang].basics[basic], lang, deps.now()))));
   try {
     const [found, { points }] = await Promise.all([answers, summarise(deps, { text: paper, kind: "page" })]);
     const basics = found.map((next): Answer => {

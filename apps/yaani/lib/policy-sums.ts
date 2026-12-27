@@ -18,7 +18,7 @@ export interface PolicySums {
 }
 
 const RUPEES = String.raw`(?:₹|Rs\.?|INR)[ \t]*(\d[\d,]*(?:\.\d{1,2})?)(?![\d%])`;
-const YEARS = String.raw`(?:last[ \t]+)?(\d{1,2})[ \t]*years?\b`;
+export const YEARS = String.raw`(?:last[ \t]+)?(\d{1,2})[ \t]*years?\b`;
 const YEARLY = String.raw`(annual(?:ly)?|yearly)\b`;
 
 interface Row {
@@ -26,13 +26,13 @@ interface Row {
   readonly quote: string;
 }
 /** One row of the schedule, on one line or as a table. Null if it is missing, or if two rows disagree. */
-function row(text: string, label: string, value: string): Row | null {
+export function row(text: string, label: string, value: string): Row | null {
   const found = [...text.matchAll(new RegExp(String.raw`^[ \t|*•]*${label}[ \t|:*]*(?:\r?\n[ \t|:*]*)?${value}[^\r\n|]*`, "gimu"))];
   if (new Set(found.map((match) => match[1]!.replaceAll(",", "").toLowerCase())).size !== 1) return null;
   return { value: found[0]![1]!.replaceAll(",", ""), quote: found[0]![0].replace(/[|*•]+/g, " ").replace(/\s+/g, " ").trim() };
 }
 const yearlyBenefit = (paper: string) => row(paper, "Annual Survival Benefit", RUPEES);
-const payoutPeriod = (paper: string) => row(paper, "Payout Period", YEARS);
+export const payoutPeriod = (paper: string) => row(paper, "Payout Period", YEARS);
 const premiumTerm = (paper: string) => row(paper, "Premium Pay(?:ing|ment) Term", YEARS);
 /** For how many years this customer pays. */
 export function premiumYears(paper: string): number | null {

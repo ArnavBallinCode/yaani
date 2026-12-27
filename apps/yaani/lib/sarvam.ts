@@ -39,6 +39,8 @@ export interface Sarvam {
   chat(system: string, user: string, model?: Reader): Promise<Record<string, unknown>>;
   /** Prism's score from 0 to 1 for each question about the given text. */
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
+  /** Which of the options fits, as odds from 0 to 1 that add up to 1. Empty if Prism gives none. */
+  pick<K extends string>(state: Record<string, string>, instructions: string, options: Readonly<Record<K, string>>): Promise<Partial<Record<K, number>>>;
   /** An English line in another language. Numbers stay in 0 to 9. */
   translate(text: string, lang: TranslationLang, model?: Translator): Promise<string>;
   /** A server-only fingerprint of the credential that passed the text check. */
@@ -183,6 +185,14 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
         if (typeof value === "number") scores[name] = value;
       }
       return scores;
+    },
+    async pick(state, instructions, options) {
+      const names = Object.keys(options) as (keyof typeof options)[];
+      const { answers } = await call("/v2/systemone", () => JSON.stringify({
+        model: "sarvam-prism", state, questions: { which: { type: "choice", instructions, criteria: options } },
+      }));
+      const odds = (answers as { which?: { probabilities?: Record<string, unknown> } } | undefined)?.which?.probabilities;
+      return Object.fromEntries(names.flatMap((name) => (typeof odds?.[name] === "number" ? [[name, odds[name]]] : []))) as Partial<Record<(typeof names)[number], number>>;
     },
     async translate(text, lang, model = translatorsFor(lang, text).first) {
       const { translated_text: said } = await call("/translate", () => JSON.stringify({

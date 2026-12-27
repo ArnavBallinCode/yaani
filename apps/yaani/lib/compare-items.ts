@@ -2,7 +2,7 @@
 import { askText } from "./ask-text";
 import { guideText, numbered } from "./compare-guide-text";
 import { compareText } from "./compare-text";
-import type { Compared, Comparison, Whole } from "./compare-view";
+import type { Compared, Comparison, Timing, Whole } from "./compare-view";
 import { SUM_TITLES } from "./policy-sums";
 import type { Asked, SummaryLang, SummaryLine } from "./summary-view";
 
@@ -21,8 +21,16 @@ export interface Item {
 }
 /** The place where the person is asked something back. It has a part of the page of its own. */
 export const CHECK = "check";
+/** The part about time, which has a picture and the dates below it. */
+export const WHEN = "when";
 
 const textOf = ({ line, outcome }: Asked, lang: SummaryLang) => line?.text ?? askText[lang][outcome === "answered" ? "line_only" : outcome];
+
+/** Somebody who asked when has just been told, so then only the picture and the dates are left to show. */
+function whenItem({ line, quotes }: Timing, answers: Comparison["answers"]): Item {
+  const isTold = answers.some((asked) => asked.line?.text === line.text);
+  return { key: WHEN, head: line.title, ...(isTold ? { text: null, quotes: [], say: null } : { text: line.text, quotes, say: line }) };
+}
 
 /** What they asked and what they were told, then the sum, then a question back to them. */
 export function askedItems({ points, answers, sums }: Comparison, lang: SummaryLang): Item[] {
@@ -33,6 +41,7 @@ export function askedItems({ points, answers, sums }: Comparison, lang: SummaryL
       key: `answer${i}`, label: numbered(g.question, i), head: asked.question, isTheirs: true, quotes: asked.quotes, say: asked.say, text: textOf(asked, lang),
     })),
     ...(sums ? [{ key: "sums", head: SUM_TITLES[lang].both, text: sums.line.text, note: g.sumsNote, quotes: sums.quotes, say: sums.line }] : []),
+    ...(sums?.when ? [whenItem(sums.when, answers)] : []),
     ...points.map(({ said, verdict, quotes, line, twice, say }, i): Item => ({
       key: `point${i}`, label: numbered(g.promise, i), head: said, isTheirs: true, verdict, quotes, say,
       text: line?.text ?? (verdict === "missing" ? null : t.lineOnly),

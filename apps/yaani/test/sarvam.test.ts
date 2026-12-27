@@ -195,3 +195,10 @@ test.each([[{ status: "failed" }, "failed"], [{ status: "pending" }, "timeout"]]
   const send = (async (url: string) => Response.json(url.endsWith("parse") ? { job_id: "a" } : status)) as unknown as typeof fetch;
   await expect(createSarvam({ key: "k", fetch: send, wait: async () => {} }).read(new Blob(["x"]), "a.png")).rejects.toMatchObject({ code });
 });
+
+test("Prism's choice gives the odds of each option, and nothing that was not asked for", async () => {
+  const { sent, sarvam } = fake([200, JSON.stringify({ answers: { which: { choice: "a", probabilities: { a: 0.7, b: "0.3", c: 0.1 } } } })], [200, "{}"]);
+  expect(await sarvam.pick({ question: "Q" }, "Which?", { a: "First", b: "Second" })).toEqual({ a: 0.7 });
+  expect(JSON.parse(String(sent[0]!.body))).toMatchObject({ model: "sarvam-prism", state: { question: "Q" }, questions: { which: { type: "choice", instructions: "Which?", criteria: { a: "First", b: "Second" } } } });
+  expect(await sarvam.pick({ question: "Q" }, "Which?", { a: "First" })).toEqual({});
+});

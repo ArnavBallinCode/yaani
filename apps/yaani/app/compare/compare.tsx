@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "reac
 import { askedItems, wholeItems } from "@/lib/compare-items";
 import { compareText, SAMPLE_PAPER, SAMPLE_TOLD } from "@/lib/compare-text";
 import { MAX_TOLD, type Comparison, type Whole } from "@/lib/compare-view";
+import type { Day } from "@/lib/day";
 import { savedLang, saveLang } from "@/lib/saved-lang";
 import { paperText, readPage } from "@/lib/loan-paper";
 import type { SummaryLang } from "@/lib/summary-view";
@@ -39,6 +40,8 @@ export function Compare() {
   const [whole, setWhole] = useState<"busy" | "failed" | Whole>("busy");
   /** It explains aloud by itself, so nobody has to read, until somebody presses Stop. */
   const [isLoud, setLoud] = useState(true);
+  /** When the policy started, as the person said it. It is kept only in this tab, and goes when the paper changes. */
+  const [start, setStart] = useState<Day | null>(null);
   const isReady = useReady();
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef<HTMLTextAreaElement>(null);
@@ -138,6 +141,7 @@ export function Compare() {
     run.current++;
     reader.quiet();
     setResult(null);
+    setStart(null);
     requestAnimationFrame(() => first.current?.focus());
   }
 
@@ -157,7 +161,7 @@ export function Compare() {
       <main className="site">
         {result ? (
           <>
-            <Results lang={lang} result={result} asked={asked} whole={rest} wholeIs={typeof whole === "string" ? whole : "ready"} paper={paper} voice={{ ...reader, read: (from) => void read(from), goOn: () => { if (isLoud) setNext(asked.length); } }} onLoud={setLoud} heading={heading} onEdit={edit} onRetry={() => void explainWhole(lang, paper, false)} isSample={isSample} />
+            <Results lang={lang} result={result} asked={asked} whole={rest} wholeIs={typeof whole === "string" ? whole : "ready"} paper={paper} voice={{ ...reader, read: (from) => void read(from), goOn: () => { if (isLoud) setNext(asked.length); } }} onLoud={setLoud} heading={heading} onEdit={edit} onRetry={() => void explainWhole(lang, paper, false)} isSample={isSample} start={start} onStart={setStart} />
             {openLoan}
           </>
         ) : busy === "comparing" ? (
