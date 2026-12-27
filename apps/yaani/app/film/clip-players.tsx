@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { PlayCover, usePlayback } from "./playback";
+import { useRef } from "react";
+import { PlayCover, usePlayback, useSoloMedia } from "./playback";
 import styles from "./screens.module.css";
 
 type Clip = { title: string; asset: string; screen: string; transcript: string };
@@ -22,18 +22,7 @@ function ClipVideo({ asset, title }: Pick<Clip, "asset" | "title">) {
 export function ClipPlayers({ clips }: { clips: Clip[] }) {
   const pair = useRef<HTMLDivElement>(null);
 
-  // The same page may also have the full film or a spoken prompt.
-  useEffect(() => {
-    const area = pair.current?.closest("main");
-    if (!area) return;
-    function solo(event: Event) {
-      area?.querySelectorAll<HTMLMediaElement>("audio, video").forEach(other => {
-        if (other !== event.target && !other.paused) other.pause();
-      });
-    }
-    area.addEventListener("play", solo, true);
-    return () => area.removeEventListener("play", solo, true);
-  }, []);
+  useSoloMedia(pair);
 
   return (
     <div className={styles.pair} lang="en" ref={pair}>

@@ -17,6 +17,11 @@
 
 [**What did “cash out” mean?**](https://yaani.angarkar.tech/benchmarks#field) A first-time user asked in Hindi when he could break his policy. Try both interpretations on a fictional agreement and see which date the document can support.
 
+<a href="https://yaani.angarkar.tech/film/field#screens"><img src="apps/yaani/public/screens/field-payout.jpg" width="49%" alt="A close-up in the Hindi field recording shows the term and payout lines."></a>
+<a href="https://yaani.angarkar.tech/benchmarks#field"><img src="apps/yaani/public/screens/policy-choices.png" width="43%" alt="Separate fictional replay. Yaani asks about the first payout or closing early."></a>
+
+[Watch in 58 seconds](https://yaani.angarkar.tech/film/short) · [See the fee and the retry in two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) · [Open the screenshots](https://yaani.angarkar.tech/film#screens)
+
 ## Try it in 30 seconds
 
 1. Open **https://yaani.angarkar.tech** and tap **I agree**. It stays locked.

@@ -1,4 +1,5 @@
 import { Screening } from "../screening";
+import { Screens } from "../screens";
 
 export const metadata = {
   title: "When can I cash out my policy? | Yaani",
@@ -19,6 +20,9 @@ export default function FieldFilm() {
         The last card describes a change we’ve since made. Yaani now asks whether the person means
         a scheduled payout or closing the policy early. We checked it separately using a fictional policy.
       </p>
+      <Screens title="What he saw in Hindi" items={["term", "timeline"]} />
+      <Screens id="replay" title="What changed on a separate fictional policy" items={["date", "exit"]} />
+      <a className="button" href="/benchmarks#field">Try both choices</a>
     </Screening>
   );
 }

@@ -229,6 +229,9 @@
 .home :global(.talk) { margin-top: 10px; }
 .movies { display: grid; grid-template-columns: 2fr 3fr; gap: 72px; }
 .home .movies h2 { font-size: clamp(32px, 3.5vw, 44px); }
+.home .movies :global(#film) > p { margin-bottom: 20px; }
+.moreFilms { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
+.moreFilms a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; }
 .movies video { max-height: 440px; border-radius: 8px; }
 .movies video[width="864"] { max-width: 352px; border: 1px solid var(--line); }
 .fictional { margin-top: 48px; font-size: 22px; }

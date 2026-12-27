@@ -1,4 +1,5 @@
 import { Screening } from "./screening";
+import { Screens } from "./screens";
 
 export const metadata = {
   title: "What happens before you agree? | Yaani",
@@ -19,6 +20,7 @@ export default function Film() {
         We tested the new follow-up separately on a fictional policy.{" "}
         <a href="/offers?sample=1">Compare the two offers</a>.
       </p>
+      <Screens title="A closer look at the examples" items={["fee", "offers", "meanings"]} />
     </Screening>
   );
 }

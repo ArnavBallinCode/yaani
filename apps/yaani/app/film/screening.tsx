@@ -26,7 +26,7 @@ export function Screening({ film, title, intro, children }: {
         <h1>{title}</h1>
         <p>{intro}</p>
         <Player key={film} id={film} />
-        <div className="transcripts">
+        <div className="transcripts" id="transcripts">
           {captionsFor(film).map(({ lang, label, read }) => {
             const cues = transcript(asset, lang);
             return (

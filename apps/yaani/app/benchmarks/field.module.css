@@ -8,3 +8,10 @@
 .sample details p, .sample details div, .sample details blockquote { margin: 8px 18px; }
 .sample details div { margin-top: 17px; }
 .story .sample details blockquote { font-size: 17px; line-height: 1.48; overflow-wrap: anywhere; }
+
+.recording { display: grid; grid-template-columns: 3fr 2fr; align-items: center; gap: 18px; }
+.recording figcaption { color: var(--soft); font-size: 17px; }
+.recording a { display: block; padding-block: 10px; font-weight: 550; }
+@media (max-width: 640px) {
+  .recording { grid-template-columns: 1fr; gap: 8px; }
+}

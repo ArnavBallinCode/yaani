@@ -1,4 +1,5 @@
 import { Screening } from "../screening";
+import { Screens } from "../screens";
 
 export const metadata = {
   title: "Yaani in under a minute",
@@ -18,6 +19,7 @@ export default function ShortFilm() {
         The loan replies are scripted. The <a href="/film/field">Hindi field test</a> was recorded with permission.
         We replayed the question on a fictional policy to show the change.
       </p>
+      <Screens title="Two reasons to ask again" items={["locked", "meanings"]} />
     </Screening>
   );
 }

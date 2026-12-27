@@ -139,6 +139,16 @@ async function check(browser, width) {
   await fits();
   const guideTop = await page.locator("#guide-title").evaluate(title => title.getBoundingClientRect().top);
   assert(guideTop >= 0 && guideTop < 300, "The widget pushed the guide away from its bookmark");
+  const story = page.locator("#film video");
+  assert.equal(await story.getAttribute("preload"), "none");
+  assert.equal(await story.locator("track").count(), 3);
+  assert(await page.locator("#film a[href='/film/short']").isVisible());
+  assert(await page.locator("#evidence a[href='/film/field']").isVisible());
+  await page.locator("#film button").press("Enter");
+  await page.waitForFunction(() => document.querySelector("#film video").currentTime > 0);
+  await page.locator("#guide video").evaluate(video => video.play());
+  await page.waitForFunction(() => document.querySelector("#film video").paused);
+  await page.locator("#guide video").evaluate(video => video.pause());
 
   await page.locator('a[href="/listen"]').first().click();
   await page.locator("figure button:enabled").first().waitFor();

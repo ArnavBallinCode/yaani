@@ -13,6 +13,7 @@ import { dirOf, hasVoice, htmlLang, isMore, READ_LANGS } from "@/lib/summary-vie
 import { AskTab } from "./ask-tab";
 import { Counted } from "./counted";
 import { films } from "./film/catalog";
+import { InlineFilm } from "./film/inline-film";
 import { LangPick } from "./langs";
 import { LiveWidget } from "./live-widget";
 import { Menu } from "./menu";
@@ -38,6 +39,7 @@ function Arrow() {
 
 export const metadata = {
   title: "Yaani | Spot red flags before you agree",
+  openGraph: { images: ["/yaani-story.png"] },
   description: "Check a loan, rental agreement, subscription or policy. Yaani explains costly terms in your language, shows the exact lines and checks what you understood.",
 };
 
@@ -96,6 +98,7 @@ export default async function Home() {
         <h2>{t.evidence}</h2>
         <p>{t.evidenceSub}</p>
         <a href="/listen">{t.listen} <Arrow /></a>
+        <a href={films.field.href}>{t.story.field} ({films.field.duration}) <Arrow /></a>
         <a href="/benchmarks">{t.results} <Arrow /></a>
       </section>
     </div>
@@ -199,11 +202,17 @@ export default async function Home() {
               </details>
             </section>
             <section className="film" id="film" aria-labelledby="film-title">
-              <h2 id="film-title">{t.filmTitle}</h2>
-              <p className="sub">{t.filmSub}</p>
-              <video aria-labelledby="film-title" controls playsInline preload="none" width="1920" height="1080" poster="/yaani-film.jpg" src="/yaani-film.mp4" />
+              <h2 id="film-title">{t.story.title}</h2>
+              <p className="sub">{t.story.about}</p>
+              <InlineFilm key={below} id="story" lang={below} label={t.watch} transcript={t.transcript} />
+              <div className={styles.moreFilms}>
+                <a href={films.story.href + "#transcripts"}>{t.story.chapters}</a>
+                <a href={films.short.href}>{t.story.short} ({films.short.duration})</a>
+              </div>
               <details>
-                <summary>{t.transcript}</summary>
+                <summary>{t.filmTitle} (1:22)</summary>
+                <p>{t.filmSub} <a href="/yaani-film.mp4">{t.watch}</a></p>
+                <p><strong>{t.transcript}</strong></p>
                 {t.film.map((line) => <p key={line}>{line}</p>)}
               </details>
               <a className={styles.read} href="/demo">{t.demo} <Arrow /></a>
