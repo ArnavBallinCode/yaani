@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SUMMARY_LANGS, type SummaryLang } from "@/lib/summary-view";
+import { useReady } from "@/lib/use-ready";
 import { languages, words } from "./copy";
 import { recording, rounds } from "./library";
 import styles from "./listen.module.css";
@@ -14,6 +15,7 @@ type Copy = typeof words.en;
 function Reply({ letter, clip, t, stopOther }: {
   letter: string; clip: Clip; t: Copy; stopOther: (audio: HTMLAudioElement) => void;
 }) {
+  const isReady = useReady();
   const ref = useRef<HTMLAudioElement>(null);
   const duration = clip.seconds.toFixed(1) + "s";
   const [playing, setPlaying] = useState(false);
@@ -39,7 +41,7 @@ function Reply({ letter, clip, t, stopOther }: {
       <div className={styles.track}>
         <strong>{letter}</strong>
         {failed ? <span className={styles.failure} role="status">{t.unavailable}</span> :
-          <button type="button" onClick={toggle} aria-label={(playing ? t.pause : t.play) + " " + letter + ", " + duration}>
+          <button type="button" disabled={!isReady} onClick={toggle} aria-label={(playing ? t.pause : t.play) + " " + letter + ", " + duration}>
             <span className={styles.play}>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
                 <path d={playing ? "M5 4h5v16H5zm9 0h5v16h-5z" : "M6 3l15 9-15 9Z"} />

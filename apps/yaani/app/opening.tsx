@@ -72,11 +72,14 @@ export function OpeningCheck({ lang, onSolved, next }: {
     if (hasAgreed) onward.current?.focus();
   }, [hasAgreed]);
 
+  const [prefix, fee, suffix] = opening.clause.split(/(Rs\. [\d,]*\d)/);
   const hint = hasAgreed ? t.signed : isOpen ? t.open : step.isPressed ? t.pressed : t.locked;
 
   return (
     <section className="opening" ref={root} aria-labelledby="guess-title">
-      <p className="clause" lang="en" dir="ltr" aria-label={t.clause}>{opening.clause}</p>
+      <p className="clause" lang="en" dir="ltr" aria-label={t.clause}>
+        {next && fee ? <>{prefix}<mark>{fee}</mark>{suffix}</> : opening.clause}
+      </p>
       <div className="opening-stage">
         <span data-seat aria-hidden="true" />
         <h2 id="guess-title" ref={asked} tabIndex={-1} className={step.phase === "ask" ? undefined : "sr"}>{step.round > 0 && `${t.same} `}{t.ask(borrowed)}</h2>

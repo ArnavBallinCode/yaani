@@ -4,7 +4,7 @@ import { Reader } from "./reader";
 import "../tool.css";
 import "./read.css";
 
-export const metadata: Metadata = { title: "Yaani | Paste your terms" };
+export const metadata: Metadata = { title: "Yaani | Check my agreement" };
 
 export default function Page() {
   return <Reader limit={MAX_PAGE} />;

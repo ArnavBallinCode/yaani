@@ -1,8 +1,12 @@
+.reader { background: #faf9f3; min-height: 100dvh; }
 .reader .site { max-width: 820px; }
+.reader main.site { padding-top: clamp(18px, 3vw, 36px); gap: 16px; }
+.reader .loan-paper #privacy { font-size: 16px; color: var(--soft); line-height: 1.4; }
+.reader .loan-paper .pick { background: white; min-height: 52px; }
+.reader .loan-paper .pick:hover { background: var(--desk); }
 .reader .loan-paper { min-width: 0; }
-.reader .pick { justify-self: start; }
 .reader .sample-label { font-size: 16px; font-weight: 550; color: var(--soft); }
-.reader .loan-paper .tools { row-gap: 4px; }
+.reader .loan-paper .tools { gap: 4px 16px; }
 .sample-scan { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px; background: var(--desk); border-radius: 12px; }
 .sample-scan a { display: flex; gap: 12px; align-items: center; color: var(--pen); font-size: 17px; }
 .sample-scan img { border: 1px solid var(--line); }

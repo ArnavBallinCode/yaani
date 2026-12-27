@@ -1,4 +1,5 @@
 "use client";
+import { findPaper, paperExamples } from "@/lib/agreement-examples";
 import { PayLater } from "./pay-later";
 import { useState, useEffect } from "react";
 import { readPage } from "@/lib/loan-paper";
@@ -10,6 +11,7 @@ import { FilePick, ToolHeader } from "../tool";
 import { Conversation } from "./conversation";
 import "../tool.css";
 import "../offers/offers.css";
+import styles from "./example.module.css";
 
 const topics = [
   ["Pay later", "बाद में भुगतान", "नंतर पैसे द्या", "processing|interest|late|penalty|down payment|शुल्क|ब्याज|व्याज"],
@@ -19,15 +21,8 @@ const topics = [
   ["Rent", "किराया", "भाडे", "deposit|deduct|notice|lock.in|maintenance|जमा|कटौती|ठेव|कपात"],
   ["Subscription", "सदस्यता", "सदस्यत्व", "trial|renew|cancel|billing|recurring|रद्द|नूतनीकरण|नवीनीकरण"],
 ] as const;
-const RENT = 4;
-const SAMPLE = `Neem Sample Homes, rent agreement
-The monthly rent is Rs. 15,000, due by the 5th of each month.
-The security deposit is Rs. 45,000.
-Rs. 7,500 will be deducted from the deposit for painting when you leave.
-There is a lock-in period of 11 months. Leaving earlier costs one month's rent.
-Give two months' notice in writing before you move out.
-Maintenance of Rs. 1,200 a month is charged separately.
-The flat has two bedrooms and one balcony.`;
+const rent = findPaper("rent")!;
+const topicOf = (paper: (typeof paperExamples)[number]) => topics.findIndex(([name]) => name === paper.name.en);
 
 export default function Lens() {
   const [lang, change] = useState<SummaryLang>("en"),
@@ -38,9 +33,19 @@ export default function Lens() {
     [review, open] = useState(false);
   const tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
   const busy = reading !== null,
-    isSample = docs[0] === SAMPLE,
+    example = paperExamples.find(paper => docs[0] === paper.text),
     t = compareText[lang];
-  useEffect(() => change(savedLang()), []);
+  // Never attach the sample answer to an edited document or a comparison.
+  const shown = review && docs.length === 1 && example && topicOf(example) === topic ? example : null;
+  useEffect(() => {
+    change(savedLang());
+    const paper = findPaper(new URLSearchParams(location.search).get("sample"));
+    if (paper && topicOf(paper) >= 0) {
+      set([paper.text]);
+      pick(topicOf(paper));
+      open(true);
+    }
+  }, []);
   function replace(i: number, v: string) {
     set(docs.map((d, k) => (k === i ? v : d)));
     warn("");
@@ -57,35 +62,57 @@ export default function Lens() {
         }}
       />
       <main className="site">
-        <h1>{tr("Find the costly lines", "खर्च वाली शर्तें खोजें", "खर्चाच्या अटी शोधा")}</h1>
-        <p className="lead">
-          {tr(
-            "Add an agreement for rent, insurance, a gym or a card. Yaani marks the lines about money and answers your questions from them.",
-            "किराए, बीमा, जिम या कार्ड का काग़ज़ जोड़िए। Yaani पैसे वाली पंक्तियाँ दिखाती है और आपके सवालों के जवाब उन्हीं से देती है।",
-            "भाडं, विमा, जिम किंवा कार्डचा कागद जोडा. Yaani पैशांच्या ओळी दाखवते आणि तुमच्या प्रश्नांची उत्तरं त्यातूनच देते.",
-          )}
-        </p>
-        <div className="topics" role="group" aria-label={tr("Look for", "श्रेणी", "प्रकार")}>
-          {topics.map(([en, hi, mr], i) => (
-            <button key={en} type="button" aria-pressed={i === topic} onClick={() => pick(i)}>
-              {tr(en, hi, mr)}
-            </button>
-          ))}
-        </div>
+        {shown && (
+          <div className={styles.links}>
+            <a href="/#examples">← {tr("All examples", "सभी उदाहरण", "सर्व उदाहरणे")}</a>
+            <a href="/read">{tr("Check my agreement", "अपना समझौता जाँचिए", "माझा करार तपासा")} →</a>
+          </div>
+        )}
+        <h1>{shown?.question[lang] ?? tr("Find the costly lines", "खर्च वाली शर्तें खोजें", "खर्चाच्या अटी शोधा")}</h1>
+        {shown ? (
+          <div className={styles.finding}>
+            <div>
+              <h2>{tr("What it means", "इसका मतलब", "याचा अर्थ")}</h2>
+              <p className="lead">{shown.explanation[lang]}</p>
+            </div>
+            <div>
+              <h2>{tr("The exact line", "मूल पंक्ति", "मूळ ओळ")}</h2>
+              <blockquote lang="en"><mark>{shown.line}</mark></blockquote>
+              <p className="fine">{t.sampleNote}</p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="lead">
+              {tr(
+                "Add an agreement for rent, insurance, a gym or a card. Yaani marks the lines about money and answers your questions from them.",
+                "किराए, बीमा, जिम या कार्ड का काग़ज़ जोड़िए। Yaani पैसे वाली पंक्तियाँ दिखाती है और आपके सवालों के जवाब उन्हीं से देती है।",
+                "भाडं, विमा, जिम किंवा कार्डचा कागद जोडा. Yaani पैशांच्या ओळी दाखवते आणि तुमच्या प्रश्नांची उत्तरं त्यातूनच देते.",
+              )}
+            </p>
+            <div className="topics" role="group" aria-label={tr("Look for", "श्रेणी", "प्रकार")}>
+              {topics.map(([en, hi, mr], i) => (
+                <button key={en} type="button" aria-pressed={i === topic} onClick={() => pick(i)}>
+                  {tr(en, hi, mr)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {!docs[0] && (
           <button
             className="plain"
             disabled={busy}
             onClick={() => {
-              set([SAMPLE]);
-              pick(RENT);
+              set([rent.text]);
+              pick(topicOf(rent));
               warn("");
             }}
           >
             {t.sample}
           </button>
         )}
-        {isSample && <p className="fine">{t.sampleNote}</p>}
+        {example && !shown && <p className="fine">{t.sampleNote}</p>}
         <div className="sides">
           {docs.map((d, i) => {
             const re = new RegExp(topics[topic]![3], "i");

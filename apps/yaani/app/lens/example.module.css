@@ -1,0 +1,18 @@
+.links { width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; }
+.finding {
+  display: grid;
+  gap: 24px 40px;
+  width: 100%;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #faf9f3;
+  overflow-wrap: anywhere;
+}
+.finding h2 { font-size: 18px; color: var(--pen); margin-bottom: 8px; }
+.finding blockquote { line-height: 1.55; }
+.finding blockquote + p { margin-top: 12px; color: var(--soft); }
+@media (min-width: 900px) {
+  .finding { grid-template-columns: 1fr 1fr; }
+}

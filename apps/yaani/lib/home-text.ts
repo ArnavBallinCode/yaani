@@ -16,6 +16,14 @@ export interface HomeText {
   readonly counted: (counts: { readonly finished: number; readonly guessed: number; readonly understood: number }) => string;
   readonly filmTitle: string; readonly filmSub: string; readonly transcript: string; readonly film: readonly string[];
   readonly toolsTitle: string;
+  readonly emphasis: string;
+  readonly check: string;
+  readonly examplesNav: string;
+  readonly examplesTitle: string;
+  readonly examplesHint: string;
+  readonly languages: string;
+  readonly reminder: string;
+  readonly reminderSub: string;
   readonly addTitle: string; readonly lock: string; readonly lockSub: string; readonly guide: string; readonly openPortal: string;
   readonly explain: string; readonly explainSub: string; readonly sample: string;
   readonly extension: string; readonly download: string; readonly steps: readonly string[];
@@ -26,8 +34,17 @@ export interface HomeText {
 export const homeText: Record<SummaryLang, HomeText> = {
   en: {
     language: "Language",
-    title: "Would you spot the {fee} fee?",
-    lead: "Yaani explains loan fees aloud in your language. Pick the amount you’ll receive to unlock “I agree”.",
+    title: "Spot red flags before you agree.",
+    emphasis: "red flags",
+    lead: "Upload a photo or PDF, or paste your agreement. Hear fees and penalties explained in your language, see the exact lines and test your understanding.",
+    check: "Check my agreement",
+    examplesNav: "Examples",
+    examplesTitle: "What are you agreeing to?",
+    examplesHint: "Try a fictional example. No upload needed.",
+    toolsTitle: "What do you need help with?",
+    languages: "Read in {read} languages · Listen in {spoken}",
+    reminder: "Hear the fee in your own voice",
+    reminderSub: "Make a one-time voice reminder of the fee in the sample loan.",
     voice: "Try the spoken check", watch: "Watch the film",
     demo: "Try the loan demo", how: "How it works", tools: "Tools", evidence: "Evidence", sampleLoan: "Fictional loan",
     outcome: "What will you pay?", outcomeSub: "A smaller monthly payment can cost more over time. Compare the full cost of two loans.", compare: "Compare two offers",
@@ -58,7 +75,6 @@ export const homeText: Record<SummaryLang, HomeText> = {
       "On a phone, the borrower checks the figures. The quoted annual rate is 22%. Including the fee, the annual rate is about 28.3%. Repaying ₹94,644 after receiving ₹76,400 costs ₹18,244. The results appear in English, Hindi and Marathi.",
       "Hear it. Before you sign. Yaani. Know before you agree.",
     ],
-    toolsTitle: "Check your own terms.",
     addTitle: "Put it on your own page.",
     lock: "Lock the Agree button", lockSub: "Add your terms, approve the questions Yaani writes, and get a site key. After a pass, your server checks a one-time token.", guide: "See the setup guide", openPortal: "Open the portal",
     explain: "Or just explain the page", explainSub: "One line, no sign-up. Visitors get an “Explain this page” button.", sample: "Try it on sample terms",
@@ -73,8 +89,17 @@ export const homeText: Record<SummaryLang, HomeText> = {
   },
   hi: {
     language: "भाषा",
-    title: "क्या आपको {fee} की फ़ीस दिखी?",
-    lead: "Yaani आपकी भाषा में लोन की फ़ीस बोलकर समझाती है। खाते में आने वाली रकम चुनिए, तभी “मंज़ूर है” बटन खुलेगा।",
+    title: "हाँ कहने से पहले महँगी शर्तें पहचानिए।",
+    emphasis: "महँगी शर्तें",
+    lead: "फ़ोटो या PDF जोड़िए या शर्तें पेस्ट कीजिए। अपनी भाषा में फ़ीस और जुर्माने के बारे में सुनिए, असली पंक्तियाँ देखिए और जाँचिए कि आपने क्या समझा।",
+    check: "अपना समझौता जाँचिए",
+    examplesNav: "उदाहरण",
+    examplesTitle: "आप किस बात के लिए हाँ कह रहे हैं?",
+    examplesHint: "कोई काल्पनिक उदाहरण चुनिए। फ़ाइल की ज़रूरत नहीं है।",
+    toolsTitle: "आपको किस काम में मदद चाहिए?",
+    languages: "{read} भाषाओं में पढ़िए · {spoken} में सुनिए",
+    reminder: "अपनी आवाज़ में फ़ीस सुनिए",
+    reminderSub: "नमूना लोन की फ़ीस याद रखने के लिए एक बार अपनी आवाज़ में रिमाइंडर बनाइए।",
     voice: "बोलकर जाँच आज़माइए", watch: "फ़िल्म देखिए",
     demo: "लोन का डेमो आज़माइए", how: "कैसे काम करती है", tools: "साधन", evidence: "जाँच के नतीजे", sampleLoan: "काल्पनिक लोन",
     outcome: "कितना चुकाना होगा?", outcomeSub: "छोटी किस्त वाला लोन भी महँगा पड़ सकता है। दो लोन की पूरी लागत की तुलना कीजिए।", compare: "दो ऑफ़र की तुलना कीजिए",
@@ -105,7 +130,6 @@ export const homeText: Record<SummaryLang, HomeText> = {
       "फ़ोन पर वह सारे आँकड़े देखता है। बताई गई सालाना दर 22% है। फ़ीस जोड़ने पर यह क़रीब 28.3% होती है। ₹76,400 पाकर ₹94,644 चुकाने का ख़र्च ₹18,244 है। नतीजे अंग्रेज़ी, हिंदी और मराठी में दिखते हैं।",
       "सुनिए। साइन करने से पहले। Yaani. हाँ कहने से पहले जानिए।",
     ],
-    toolsTitle: "अपनी शर्तें जाँचिए।",
     addTitle: "इसे अपनी वेबसाइट पर लगाइए।",
     lock: "“मंज़ूर है” बटन को लॉक कीजिए", lockSub: "अपनी शर्तें जोड़िए, Yaani के लिखे सवाल मंज़ूर कीजिए और साइट की (site key) पाइए। ग्राहक के समझ लेने पर आपका सर्वर एक बार चलने वाला टोकन जाँचता है।", guide: "लगाने का तरीका देखिए (अंग्रेज़ी में)", openPortal: "पोर्टल खोलिए",
     explain: "या सिर्फ़ पेज को समझाइए", explainSub: "बस एक लाइन, कोई साइन-अप नहीं। आने वालों को “यह पेज समझाइए” का बटन मिलता है।", sample: "नमूना शर्तों पर आज़माइए",
@@ -120,8 +144,17 @@ export const homeText: Record<SummaryLang, HomeText> = {
   },
   mr: {
     language: "भाषा",
-    title: "तुम्हाला {fee} फी दिसली का?",
-    lead: "Yaani कर्जाची फी तुमच्या भाषेत बोलून समजावते. खात्यात येणारी रक्कम निवडा. मगच “मान्य आहे” बटण उघडेल.",
+    title: "हो म्हणण्याआधी खर्चाच्या अटी ओळखा.",
+    emphasis: "खर्चाच्या अटी",
+    lead: "फोटो किंवा PDF जोडा किंवा अटी पेस्ट करा. तुमच्या भाषेत फी आणि दंडाबद्दल ऐका, मूळ ओळी पाहा आणि काय समजलं ते तपासा.",
+    check: "माझा करार तपासा",
+    examplesNav: "उदाहरणे",
+    examplesTitle: "तुम्ही कशाला हो म्हणत आहात?",
+    examplesHint: "काल्पनिक उदाहरण निवडा. फाइलची गरज नाही.",
+    toolsTitle: "तुम्हाला कशासाठी मदत हवी आहे?",
+    languages: "{read} भाषांत वाचा · {spoken} भाषांत ऐका",
+    reminder: "स्वतःच्या आवाजात फी ऐका",
+    reminderSub: "नमुना कर्जाची फी लक्षात ठेवण्यासाठी एकदा स्वतःच्या आवाजात स्मरणपत्र बनवा.",
     voice: "बोलून तपासणी करून पाहा", watch: "फिल्म पाहा",
     demo: "कर्जाचा डेमो पाहा", how: "कसं काम करतं", tools: "साधनं", evidence: "चाचणीचे निकाल", sampleLoan: "काल्पनिक कर्ज",
     outcome: "किती फेडावं लागेल?", outcomeSub: "कमी हप्त्याचं कर्जही महाग पडू शकतं. दोन कर्जांच्या एकूण खर्चाची तुलना करा.", compare: "दोन ऑफरची तुलना करा",
@@ -152,7 +185,6 @@ export const homeText: Record<SummaryLang, HomeText> = {
       "फोनवर तो सगळे आकडे पाहतो. सांगितलेला वार्षिक दर 22% आहे. फी धरली तर तो सुमारे 28.3% होतो. ₹76,400 मिळून ₹94,644 फेडण्याचा खर्च ₹18,244 आहे. निकाल इंग्रजी, हिंदी आणि मराठीत दिसतात.",
       "ऐका. सही करण्याआधी. Yaani. हो म्हणण्याआधी जाणून घ्या.",
     ],
-    toolsTitle: "तुमच्या अटी तपासा.",
     addTitle: "तुमच्या वेबसाइटवर लावा.",
     lock: "“मान्य आहे” बटण लॉक करा", lockSub: "तुमच्या अटी जोडा, Yaani ने लिहिलेले प्रश्न मंजूर करा आणि साइट की (site key) मिळवा. ग्राहकाला समजल्यावर तुमचा सर्व्हर एकदाच चालणारं टोकन तपासतो.", guide: "लावण्याची पद्धत पाहा (इंग्रजीत)", openPortal: "पोर्टल उघडा",
     explain: "किंवा फक्त पेज समजावा", explainSub: "फक्त एक ओळ, साइन-अप नाही. येणाऱ्यांना “हे पेज समजावा” असं बटण मिळतं.", sample: "नमुना अटींवर वापरून पाहा",
