@@ -143,7 +143,7 @@ export function useGuide({ lang, paper, items, sums, voice, start, onStart }: So
     tellStart: (day: Day) => { hush(); setHeld(null); setTyping(false); onStart(day); void ask.send(dayText(day, lang)); },
     /** The bonus at this rate, added to the fixed money. */
     tellRate: (rate: string) => { hush(); setHeld(null); setTyping(false); void ask.send(bonusText[lang].ask(rate)); },
-    send: (question: string) => { ask.unlock(); void ask.send(question); },
+    send: (question: string) => { hush(); void ask.send(question); },
     tell: (words: string) => { hush(); void check(words); },
   };
 }

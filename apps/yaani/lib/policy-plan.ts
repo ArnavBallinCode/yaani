@@ -133,6 +133,14 @@ function leastYears(paper: string): { readonly least: number; readonly quote: st
   return new Set(found.map(({ least }) => least)).size === 1 ? found[0]! : null;
 }
 
+// A lapse rule or a nearby surrender table alone cannot establish when a value is acquired.
+// Read only an explicit, unconditional requirement and keep the exact line for the person.
+const EARNS = /^(?:the |this )?policy (?:will acquire|acquires|shall acquire) (?:a )?(?:guaranteed )?surrender value (?:after|once) (?:the )?first (?:\d{1,2}|\w+) (?:full )?years?['’]? premiums? (?:are|have been) paid\.?$/i;
+export function surrenderCondition(paper: string) {
+  const rule = leastYears(paper);
+  return rule && rule.least > 0 && EARNS.test(rule.quote) ? rule : null;
+}
+
 const HEADING = /[^\n]*(?:surrender\s+value|\bGSV\b|\bSSV\b)[^\n]{0,80}(?:percentage|%)\s+of\s+(?:the\s+|all\s+)?(?:total\s+|cumulative\s+)?premiums?\b[^\n]*/i;
 const PERCENT = /\d{1,3}(?:\.\d+)?(?=[ \t]?%)/g;
 type Share = readonly [year: number, percents: readonly number[], row: string];

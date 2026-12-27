@@ -3,6 +3,7 @@ import type { SummaryLang } from "./summary-view";
 
 const en = {
   open: "Ask a question",
+  clarify: "Do you mean the first scheduled payout, or closing the policy early?",
   label: "Ask anything about these terms",
   placeholder: "Can I cancel early?",
   ask: "Ask",
@@ -27,6 +28,7 @@ export type AskText = typeof en;
 
 const hi: AskText = {
   open: "कुछ पूछिए",
+  clarify: "आप पहली बार पैसा मिलने की तारीख़ पूछ रहे हैं या पॉलिसी बीच में बंद करने की?",
   label: "इन शर्तों के बारे में कुछ भी पूछिए",
   placeholder: "क्या इसे जल्दी बंद किया जा सकता है?",
   ask: "पूछिए",
@@ -50,6 +52,7 @@ const hi: AskText = {
 
 const mr: AskText = {
   open: "काहीतरी विचारा",
+  clarify: "तुम्ही पहिल्यांदा पैसे कधी मिळतील हे विचारत आहात की पॉलिसी मध्येच कधी बंद करता येईल हे?",
   label: "या अटींबद्दल काहीही विचारा",
   placeholder: "मला लवकर बंद करता येईल का?",
   ask: "विचारा",

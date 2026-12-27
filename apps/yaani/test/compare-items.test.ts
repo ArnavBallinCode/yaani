@@ -59,3 +59,10 @@ test("the message to keep has every answer with its line from the paper, and not
 test("the sample shows a full sum too", () => {
   expect(policySums(SAMPLE_PAPER)).toMatchObject({ pays: { total: 5_00_000_00, years: 10 }, gets: { total: 5_40_000_00, years: null } });
 });
+
+test("the initial comparison carries both choices when the question needs clarification", () => {
+  const choices = ["First scheduled payout", "Closing the policy early"] as const;
+  const prompt = line("Which do you mean?", "Do you mean the first payout, or leaving early?");
+  const answers = [{ question: "When can I cash out?", choices, outcome: "clarify" as const, quotes: [], line: prompt, say: prompt }];
+  expect(askedItems({ ...RESULT, answers }, "en")[0]).toMatchObject({ choices, quotes: [], text: prompt.text });
+});

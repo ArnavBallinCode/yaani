@@ -167,7 +167,12 @@ export function Conversation({ lang, text, suggestion }: { lang: SummaryLang; te
           )}
         </div>
       </form>
-      <Answered lang={lang} busy={a.busy} asked={a.asked} notice={a.notice} />
+      <Answered lang={lang} busy={a.busy} asked={a.asked} notice={a.notice} onChoose={(choice) => {
+        stop();
+        set(choice);
+        a.unlock();
+        void submit(choice);
+      }} />
       <p>{t.limits}</p>
     </section>
   );
