@@ -33,7 +33,7 @@ export function sayFirst(plan: Plan, { start, today }: When, lang: SummaryLang):
   const next = Array.from({ length: gets.years ?? 1 }, (_, i) => addYears(start, plan.first + i)).find((each) => !isPast(each, today));
   return say(t.firstWas(on(day, lang)), next && t.nextOn(on(next, lang)), how, t.onlyIf);
 }
-function lastPayment({ sums: { pays } }: Plan, { start, today }: When, lang: SummaryLang): string {
+export function lastPayment({ sums: { pays } }: Pick<Plan, "sums">, { start, today }: When, lang: SummaryLang): string {
   const t = planText[lang];
   if (!start || pays.years === 1) return t.lastPay(pays.years - 1);
   const day = addYears(start, pays.years - 1);

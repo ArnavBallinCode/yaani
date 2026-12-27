@@ -1,6 +1,7 @@
 // Works out what a savings policy takes and gives, from the figures in its own schedule. No model is involved.
 // It answers only when the paper gives every figure, once. Otherwise it says nothing, because a guess about money is worse.
 import { readAmounts } from "@yaani/core";
+import { dayIn } from "./day";
 import { money } from "./own-offer";
 import type { SummaryLang } from "./summary-view";
 
@@ -152,5 +153,7 @@ export function saysTotal(answer: string, lang: SummaryLang, yearly: number, tot
   const amounts = readAmounts(answer, lang);
   if (amounts.some(({ unreadable }) => unreadable)) return false;
   const said = amounts.filter(({ unit }) => unit === "INR" || unit === "none").map(({ value }) => value);
-  return said.includes(total) && said.every((value) => value === total || value === yearly);
+  // "6 lakh by 2031" is the right total with a year beside it.
+  const year = Number(dayIn(answer, lang)?.slice(0, 4));
+  return said.includes(total) && said.every((value) => value === total || value === yearly || value === year);
 }

@@ -1,6 +1,5 @@
 // Questions about a loan's dates and money need sums, and a model may not do one. Where the paper's own lines have every figure, code works
 // the answer out. Prism only tells what was asked. Null if it was something else, such as a late charge, or if the paper leaves a doubt.
-import { readAmounts } from "@yaani/core";
 import { ASKS_WHEN, TODAY, type Clock } from "./ask-schedule";
 import { dayIn, isBareDay } from "./day";
 import { loanPlan, type LoanPlan } from "./loan-plan";
@@ -8,6 +7,7 @@ import { loanPlanText } from "./loan-plan-text";
 import { askFirst, sayAfter, sayAllDates, sayCost, sayEach, sayEnds, sayReaches, sayTotal, sayUpTo } from "./loan-say";
 import type { When } from "./plan-say";
 import type { Sarvam } from "./sarvam";
+import { monthsIn } from "./spoken-time";
 import { line } from "./summary";
 import type { Asked, SummaryLang } from "./summary-view";
 
@@ -43,23 +43,9 @@ const SURELY_OURS = 0.7;
 
 /** Sums that count on every instalment being paid on time would mislead here, so the paper has to answer. */
 const OFF_PLAN = /\b(?:late|miss(?:ed|es|ing)?|skip(?:ped)?|bounced?|default|penalty|early|earlier|prepay\w*|pre-pay\w*|foreclos\w*|clos(?:e|ed|ing)|jaldi|band)\b|चूक|चुक (?:ग|ज)|देर|उशीर|उशिर|बाउंस|बाऊंस|जल्दी|लवकर|समय से पहले|वेळेआधी|बंद/iu;
-const FIRST = /\b(?:first|1st|pehli|pahli)\b|पहली|पहिल/iu;
+export const FIRST = /\b(?:first|1st|pehli|pahli)\b|पहली|पहिल/iu;
 const REST = /\b(?:left|remain\w*|pending|still|more|ba+ki)\b|बाक\u093c?ी|शेष|उरल/iu;
 const NAMES_FEE = /\b(?:fees?|charges?)\b|फ\u093c?ीस|फी(?![\p{L}\p{M}])|चार्ज/iu;
-const RANGE = /\d\s*(?:-|–|or|to|या|से|ते|किंवा)\s*\d+\s*(?:months?|years?|emis?|mahine|saal|महीने|महिने|साल|वर्ष|किस्त|हप्त)/iu;
-
-/** How many instalments somebody named: "after 6 months", "after 1 year and 6 months", "after the 7th EMI". */
-export function monthsIn(question: string, lang: SummaryLang): number | null {
-  if (RANGE.test(question)) return null;
-  const counted = readAmounts(question, lang).filter(({ unreadable }) => !unreadable);
-  const of = (...units: readonly string[]) => [...new Set(counted.filter(({ unit }) => units.includes(unit)).map(({ value }) => value))];
-  const placed = [...question.matchAll(/(?<![\d,.])(\d{1,3})(?:st|nd|rd|th|वीं|वें|वी|वा|व्या)\s*(?:month|emi|install?ment|महीने|महिन|किस्त|किश्त|हप्त)/giu)].map((match) => Number(match[1]));
-  const [months, years] = [[...new Set([...of("months", "instalments"), ...placed])], of("years")];
-  if (months.length > 1 || years.length > 1 || months.length + years.length === 0) return null;
-  const all = (months[0] ?? 0) + (years[0] ?? 0) * 12;
-  return Number.isInteger(all) && all > 0 ? all : null;
-}
-
 /** What was asked. The odds are Prism's, and code corrects what the words themselves settle. */
 export function wantedOfLoan(odds: Odds, question: string, lang: SummaryLang): WantedOfLoan | null {
   if (OFF_PLAN.test(question)) return null;

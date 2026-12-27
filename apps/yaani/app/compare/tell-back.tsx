@@ -15,7 +15,7 @@ export function TellBack({ lang, sums, guide: { answer, tell, record, mic, isBus
   // What was heard goes in the box, so that a wrong word can be put right.
   useEffect(() => { if (answer) setDraft(answer.words); }, [answer]);
   const isFree = !isBusy && !mic.recording;
-  const reply = answer?.words === draft ? (answer.isRight ? sums.right : sums.again) : null;
+  const reply = answer?.words === draft ? answer.reply : null;
 
   // Otherwise the reply could be under the character.
   useEffect(() => { if (reply) said.current?.scrollIntoView({ block: "nearest" }); }, [reply]);

@@ -1,12 +1,12 @@
 // Questions about a policy's dates, time and money need sums, and a model may not do one. A policy's own rows have every figure, so code
 // works the answer out. Prism only tells what was asked. Null if it was something else, such as tax, or if the paper leaves a doubt.
-import { readAmounts } from "@yaani/core";
 import { dayIn, isBareDay, yearsSince, type Day } from "./day";
 import { sayBy, sayByDay, sayDates, sayEnd, sayFirst, sayGrowth, sayLeaving, sayMonth, sayRecovered, sayUntil, type When } from "./plan-say";
 import { planText } from "./plan-text";
 import { leavingRules, policyPlan, type Plan } from "./policy-plan";
 import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, SUM_TITLES } from "./policy-sums";
 import type { Sarvam } from "./sarvam";
+import { yearsIn } from "./spoken-time";
 import { line } from "./summary";
 import type { Asked, SummaryLang } from "./summary-view";
 
@@ -53,16 +53,6 @@ export const ASKS_WHEN = /\bwhen\b|\bwhich (?:year|date|day|month)\b|\bdate\b|\b
 const ASKS_RATE = /%|per ?cent|percent|interest|\breturns? (?:per|rate)|\brate\b|\bFD\b|fixed deposit|ब्याज|व्याज|परसेंट|प्रतिशत|टक्के|एफ़?डी/iu;
 
 export const TODAY = /\b(?:so far|till now|until now|until today|till today|ab tak|abhi tak|already)\b|अब तक|अभी तक|आज तक|आतापर्यंत|आत्तापर्यंत|आजपर्यंत/iu;
-const RANGE = /\d\s*(?:-|–|or|to|या|से|ते|किंवा)\s*\d+\s*(?:years?|saal|साल|वर्ष)/iu;
-/** How many years somebody named: "after 5 years", "पाँच साल बाद", "in the 7th year". */
-export function yearsIn(question: string, lang: SummaryLang): number | null {
-  if (RANGE.test(question)) return null;
-  const counted = readAmounts(question, lang).filter(({ unit, unreadable }) => unit === "years" && !unreadable).map(({ value }) => value);
-  const placed = [...question.matchAll(/\b(\d{1,2})(?:st|nd|rd|th|वें|वे|व्या)?\s*(?:policy\s+)?(?:years?|saal|साल|वर्ष)/giu)].map((match) => Number(match[1]));
-  const found = [...new Set([...counted, ...placed])];
-  return found.length === 1 && Number.isInteger(found[0]) && found[0]! > 0 ? found[0]! : null;
-}
-
 /** What was asked. The odds are Prism's, and code corrects what the words themselves settle. */
 export function wantedFrom(odds: Odds, question: string, lang: SummaryLang): Wanted | null {
   const ours = (Object.keys(OURS) as Wanted[]).toSorted((a, b) => (odds[b] ?? 0) - (odds[a] ?? 0));

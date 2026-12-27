@@ -28,7 +28,7 @@ export function sayCost({ total, borrowed, received, cost, rate, isFloating }: L
 /** Everything that the money comes to. */
 export const sayLoan = (plan: LoanPlan, lang: SummaryLang): string => say(sayEach({ ...plan, isFloating: false }, lang), sayCost(plan, lang));
 
-function lastOne({ months }: LoanPlan, { start, today }: When, lang: SummaryLang): string | null {
+export function lastOne({ months }: LoanPlan, { start, today }: When, lang: SummaryLang): string | null {
   const t = loanPlanText[lang];
   if (months === 1) return null;
   if (!start) return t.last(months - 1);
