@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { clauses } from "@/lib/demo";
+import { DemoBar } from "../demo-bar";
 import { Signature } from "./signature";
 import { TOKEN_LIFE_MS } from "@/lib/tokens";
 import "./agreement.css";
@@ -34,26 +35,31 @@ function paragraphs(items: string[][]) {
 export default function AgreementPage() {
   const schedule = clauses("udaan-loan-v1");
   return (
-    <main className="contract">
-      <header><strong>udaan</strong> Sample Finance · Fictional demo <a href="/">Back to Yaani</a></header>
-      <h1>Personal loan agreement</h1>
-      <p>Review the agreement before you sign. No money will move.</p>
-      <div className="paper">
-        <nav aria-label="Agreement sections">
-          <a href="#opening">General terms</a><a href="#schedule">Loan schedule</a><a href="#closing">Repayment &amp; support</a>
-        </nav>
-        <article tabIndex={0} aria-label="Full loan agreement" data-yaani-terms data-yaani-scroll>
-          <h2 id="opening">A. General terms</h2>
-          {paragraphs(opening)}
-          <h2 id="schedule">B. Loan schedule</h2>
-          <ol>{schedule.map(({ heading, text }) => <li key={heading}><strong>{heading}.</strong> <span>{text}</span></li>)}</ol>
-          <h2 id="closing">C. Repayment and support</h2>
-          {paragraphs(closing)}
-          <hr />End of agreement
-        </article>
-      </div>
-      <Signature lifetime={TOKEN_LIFE_MS} />
-      <Script src="/v1.js" strategy="afterInteractive" />
-    </main>
+    <div className="contract-page">
+      <DemoBar />
+      <main className="contract">
+        <header>
+          <strong>Udaan Sample Finance</strong>
+          <h1>Personal loan agreement</h1>
+          <p>Review the terms, then check your understanding. Signing here is only a simulation.</p>
+        </header>
+        <div className="paper">
+          <nav aria-label="Agreement sections">
+            <a href="#opening">General terms</a><a href="#schedule">Loan schedule</a><a href="#closing">Repayment &amp; support</a>
+          </nav>
+          <article tabIndex={0} aria-label="Full loan agreement" data-yaani-terms data-yaani-scroll>
+            <h2 id="opening">A. General terms</h2>
+            {paragraphs(opening)}
+            <h2 id="schedule">B. Loan schedule</h2>
+            <ol>{schedule.map(({ heading, text }) => <li key={heading}><strong>{heading}.</strong> <span>{text}</span></li>)}</ol>
+            <h2 id="closing">C. Repayment and support</h2>
+            {paragraphs(closing)}
+            <hr />End of agreement
+          </article>
+        </div>
+        <Signature lifetime={TOKEN_LIFE_MS} />
+        <Script src="/v1.js" strategy="afterInteractive" />
+      </main>
+    </div>
   );
 }

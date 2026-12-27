@@ -47,6 +47,14 @@ async function check(browser, lang, uncertain, guess) {
   const choice = widget.locator(`button.lang[lang=${lang}]`);
   await choice.waitFor();
   assert.equal(await page.evaluate(() => scrollY), 0);
+  assert(await host.isDisabled());
+  // Only mobile puts the widget above the terms. Both jumps should move keyboard focus.
+  const language = await choice.boundingBox();
+  assert(language && language.y + language.height <= viewport.height);
+  await page.locator(".terms-link").click();
+  await page.locator("#terms:focus").waitFor();
+  await page.locator(".terms a").click();
+  await page.locator("#check:focus").waitFor();
   await host.evaluate(button => button.scrollIntoView({ block: "end" }));
   await choice.click();
   await widget.locator(".dock .links button").first().click();

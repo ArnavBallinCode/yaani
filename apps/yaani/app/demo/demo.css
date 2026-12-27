@@ -1,39 +1,82 @@
-/* The two sample companies. Each has its own look, so it's clear Yaani is a guest on someone else's page. */
-.demo { min-height: 100vh; min-height: 100dvh; font-size: 18px; line-height: 1.5; color: var(--text); background: var(--back); }
-.loan { --brand: #0a5c55; --back: #e4efec; --text: #17211f; --action: #0a5c55; --off: #e3e8e6; --off-text: #5d6966; --aside: #55615e; --ring: #0a5c55; }
-.gym { --brand: #c2331f; --back: #c2331f; --text: #fff; --action: #211a1d; --off: #ebe7e6; --off-text: #6b6063; --aside: #62575a; --ring: #fff; }
-.demo .page { max-width: 1180px; margin: 0 auto; padding: 12px clamp(18px, 4vw, 40px) 72px; display: grid; gap: 36px; }
-.demo .easy { margin-top: 14px; font-size: 21px; max-width: 26em; }
-.demo .terms h2 { font-size: 20px; }
-.demo .terms ol { margin: 10px 0 0; padding-left: 1.3em; font-size: 15px; line-height: 1.65; max-width: 42em; }
-.demo .terms li + li { margin-top: 7px; }
-.demo .agree { background: #fff; border-radius: 18px; overflow: hidden; align-self: start; }
-.demo .yaani { min-height: 420px; }
-.demo .agree > button { display: block; width: calc(100% - 44px); min-height: 58px; margin: 6px 22px 0; border: 0; border-radius: 12px; background: var(--action); color: #fff; font-size: 20px; font-weight: 700; }
-.demo .agree > button:disabled { background: var(--off); color: var(--off-text); cursor: not-allowed; opacity: 1; }
-.demo .agree > p { padding: 10px 22px 22px; font-size: 16px; color: var(--aside); }
-.demo :focus-visible { outline-color: var(--ring); }
-
-.loan .top { display: flex; align-items: baseline; gap: 8px; max-width: 1180px; margin: 0 auto; padding: 20px clamp(18px, 4vw, 40px); color: var(--brand); }
-.loan .top strong { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-.loan .offer h1 { font-size: clamp(76px, 15vw, 148px); line-height: 0.95; letter-spacing: -0.05em; font-weight: 800; color: var(--brand); }
-.loan .offer small { display: block; font-size: 22px; line-height: 1.4; letter-spacing: 0; font-weight: 600; color: var(--text); }
-.loan .terms ol { color: #46524f; }
-.loan .agree { box-shadow: 0 24px 60px -30px rgb(10 92 85 / 0.5); }
-
-.gym .page { padding-top: 28px; }
-.gym .brand { font-weight: 700; font-size: 20px; }
-.gym .offer h1 { margin-top: 28px; font-size: clamp(54px, 9.5vw, 116px); line-height: 0.88; letter-spacing: -0.03em; font-weight: 900; font-stretch: 72%; text-wrap: balance; }
-.gym .easy { margin-top: 22px; max-width: 24em; }
-.gym .terms { padding: 22px 24px; border-radius: 14px; background: #fff; color: #211a1d; max-width: 44em; }
-.gym .agree { color: #211a1d; }
-.gym .agree :focus-visible { outline-color: var(--brand); }
-
-@media (min-width: 900px) {
-  .demo .page { grid-template: auto 1fr / 1fr 440px; column-gap: 64px; align-items: start; }
-  .demo :is(.offer, .terms) { grid-column: 1; }
-  .demo .agree { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; }
+/* Two host sites. Yaani keeps the same appearance inside both. */
+.demo { min-height: 100dvh; font-size: 18px; line-height: 1.5; color: var(--text); background: var(--back); }
+.demo.loan { --brand: #08584e; --back: #e9f1ed; --text: #193730; --muted: #405852; --accent: #c3efda; --edge: #cbded4; }
+.demo.gym { --brand: #912b16; --back: #fbf3ea; --text: #302226; --muted: #5d4b49; --accent: #ffb18d; --edge: #e8d8c9; }
+.demo .page {
+  max-width: 1220px;
+  padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 40px) 80px;
+  margin: auto;
+  display: grid;
+  gap: 22px;
+  align-items: start;
 }
-
-/* Room for Netlify's badge in the bottom corner on phones. */
-@media (max-width: 899px) { .demo { padding-bottom: 72px; } }
+.demo .page > * { border-radius: 20px; background: white; border: 1px solid var(--edge); min-width: 0; }
+.demo .page .offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 31%;
+  align-items: center;
+  gap: 8px 12px;
+  position: relative;
+  background: var(--accent);
+  padding: clamp(18px, 2.2vw, 30px);
+  border: none;
+}
+.demo .offer > svg { width: 100%; max-width: 174px; height: auto; grid-area: 1 / 2 / span 3; justify-self: center; }
+.demo .brand { font-weight: 700; font-size: 19px; color: var(--brand); }
+.demo .offer h1 { font-size: clamp(60px, 6vw, 86px); line-height: 1; font-weight: 800; letter-spacing: -.045em; }
+.demo .offer small { display: block; font-size: 18px; line-height: 1.4; letter-spacing: 0; font-weight: 500; margin-bottom: 9px; }
+.demo .easy { font-size: 19px; font-weight: 600; }
+.demo.gym .offer h1 { font-weight: 850; font-stretch: 85%; }
+.demo.gym .offer h1 span { font-size: .34em; letter-spacing: -.025em; font-weight: 600; white-space: nowrap; }
+.demo .terms-link, .demo .terms a { display: none; }
+.demo .terms { padding: clamp(16px, 2.3vw, 32px); }
+.demo .terms > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--edge); padding-bottom: 12px; }
+.demo .terms h2 { font-size: 23px; font-weight: 700; letter-spacing: -.015em; scroll-margin-top: 24px; }
+.demo .terms ol { font-size: 17px; line-height: 1.56; padding-left: 1.3em; margin: 16px 0 0; color: var(--muted); }
+.demo .terms b, .demo .terms li::marker { color: var(--text); font-weight: 700; }
+.demo .terms li + li { margin-top: 12px; }
+.demo .agree { overflow: hidden; box-shadow: 0 10px 38px -25px #1c352e60; scroll-margin-top: 12px; }
+.demo .agree .loading { display: none; }
+.demo .yaani:empty + .loading { display: block; padding: 50px 22px; font: 500 18px/1.45 var(--sans); }
+.demo .loading a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pen); }
+.demo .agree > button { display: flex; align-items: center; justify-content: center; gap: 9px; width: calc(100% - 44px); min-height: 54px; margin: 6px 22px 0; border: 0; border-radius: 10px; background: var(--brand); color: #fff; font-size: 19px; font-weight: 700; }
+.demo .agree > button:disabled { background: #e9edeb; color: #535e5a; cursor: not-allowed; opacity: 1; }
+.demo .agree > button:enabled svg, .demo .agree > button:enabled + p { display: none; }
+.demo .agree > button:enabled { margin-bottom: 22px; }
+.demo #lock-reason { padding: 10px 22px 22px; color: var(--muted); text-align: center; font: 400 16px/1.4 var(--sans); }
+@media (min-width: 900px) {
+  .demo .page { grid-template: auto 1fr / minmax(0, 1.17fr) minmax(390px, 1fr); column-gap: clamp(24px, 4vw, 54px); }
+  .demo .terms { grid-column: 1; }
+  .demo .agree { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 16px; }
+}
+@media (max-width: 899px) {
+  .demo .page { max-width: 630px; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 16px; }
+  .demo .page .offer { gap: 5px 6px; padding-bottom: 5px; }
+  .demo .offer > svg { grid-area: 2 / 2 / span 2; }
+  .demo .brand, .demo .easy { grid-column: 1 / -1; }
+  .demo .terms-link, .demo .terms a { display: inline-flex; align-items: center; gap: 8px; color: var(--text); min-height: 44px; text-underline-offset: 3px; font-weight: 600; font-size: 16px; }
+  .demo .terms-link { grid-column: 1 / -1; width: fit-content; }
+  .demo .terms h2 { font-size: 20px; line-height: 1.2; }
+  .demo .terms a { flex: none; }
+}
+@media (max-width: 600px) {
+  .demo .page > * { border-radius: 15px; }
+  .demo .offer h1 { font-size: clamp(40px, 13vw, 60px); }
+  .demo .offer small { margin-bottom: 6px; font-size: 16px; }
+  .demo .brand { font-size: 17px; }
+  .demo .easy, .demo .terms ol { font-size: 16px; }
+}
+/* On short phones keep the jump to the document beside the company name. */
+@media (max-width: 359px), (max-width: 899px) and (max-height: 720px) {
+  .demo .page { padding: 8px 10px 80px; gap: 10px; }
+  .demo .page .offer { padding: 0 12px 12px; gap: 3px 5px; grid-template-columns: minmax(0, 1fr) auto; }
+  .demo .brand { grid-area: 1 / 1; font-size: 16px; }
+  .demo .terms-link { grid-area: 1 / 2; justify-self: end; }
+  .demo .terms-link .long, .demo .offer small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .demo .offer h1 { grid-area: 2 / 1; font-size: 42px; }
+  .demo .offer > svg { grid-area: 2 / 2; width: 56px; }
+  .demo .easy { font-size: 15px; }
+}
+@media (min-width: 360px) and (min-height: 721px), (min-width: 900px) {
+  .demo .terms-link .short { display: none; }
+}
