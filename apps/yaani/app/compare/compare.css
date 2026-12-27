@@ -1,6 +1,6 @@
 /* The result: what was asked and told, beside the paper, with the character at the foot of the page */
 /* Nothing that is focused or read aloud may end up behind the character. */
-html:has(.explainer) { scroll-padding-bottom: 160px; }
+html:has(.explainer) { scroll-padding-bottom: calc(var(--guide, 144px) + 16px); }
 /* The character is on screen the whole time and takes questions, so the tab leaves with the top of the page and covers nothing. */
 html:has(.explainer) .ask-tab { position: absolute; }
 .promises li { scroll-margin-block: 20px; }
@@ -9,6 +9,19 @@ html:has(.explainer) .ask-tab { position: absolute; }
 
 .results summary { padding-block: 10px; cursor: pointer; color: var(--pen); font-weight: 600; }
 .results details { width: 100%; }
+
+/* When the money goes in and comes out, one column for each year. */
+.times { display: grid; gap: 18px; width: 100%; max-width: 640px; }
+.times .bars { display: grid; gap: 6px 0; }
+.times .bars span { padding: 8px 10px; border-radius: 8px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.times .pays { background: var(--ink); color: var(--paper); }
+.times .gets { background: var(--good); color: #fff; }
+.times small { font-size: 15px; }
+.times .end { text-align: end; }
+.times dl { display: grid; gap: 0; margin: 0; }
+.times dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding-block: 10px; border-bottom: 1px solid rgb(20 24 40 / 0.18); }
+.times dt { font-size: 17px; }
+.times dd { margin: 0; font-size: 19px; font-weight: 650; }
 
 .tell-back, .whole { display: grid; justify-items: start; gap: 14px; width: 100%; margin-top: 12px; padding-top: 36px; border-top: 2px solid var(--ink); }
 .tool .tell-back h2, .tool .whole h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.25; }
@@ -19,10 +32,13 @@ html:has(.explainer) .ask-tab { position: absolute; }
 .tell-back .say svg { flex: none; width: 24px; }
 .whole .promises { width: 100%; }
 
-.explainer { position: sticky; bottom: 0; z-index: 2; width: 100%; margin-top: 24px; padding-block: 8px max(8px, env(safe-area-inset-bottom)); border-top: 1.5px solid var(--ink); background: var(--paper); }
+.explainer { position: sticky; bottom: 0; z-index: 2; width: 100%; margin-top: 24px; padding-block: 8px max(8px, env(safe-area-inset-bottom)); background: var(--paper); }
 /* A little wider than the column, so that no marked line shows beside it. A shadow adds no width to scroll. */
-.explainer { bottom: -1px; box-shadow: -40px 0 0 var(--paper), 40px 0 0 var(--paper); }
-.explainer-said { display: grid; gap: 14px; max-height: min(46vh, 420px); overflow: auto; padding-block: 8px 14px; overflow-wrap: anywhere; }
+.explainer { bottom: -1px; box-shadow: -40px 0 0 var(--paper), 40px 0 0 var(--paper), 0 -14px 20px -8px rgb(20 24 40 / 0.14); }
+.explainer > .note { margin-block: 8px 10px; }
+.explainer-said { display: grid; gap: 14px; max-height: min(42vh, 420px); overflow: auto; padding-block: 8px 14px; overflow-wrap: anywhere; }
+.explainer-said .shut { position: sticky; top: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px; justify-self: end; min-height: 44px; margin-bottom: -48px; padding: 4px 0 4px 14px; border: 0; background: var(--paper); color: var(--pen); font-size: 17px; font-weight: 600; }
+.explainer-said .shut svg { width: 18px; }
 .explainer-said .found { max-width: 44em; }
 .explainer-said .type { max-width: 640px; }
 .explainer-bar { display: flex; align-items: center; gap: 8px 18px; }
@@ -35,6 +51,6 @@ html:has(.explainer) .ask-tab { position: absolute; }
 
 /* On paper only the explanation is left. */
 @media print {
-  .tool .nav, .tool .tools, .tool .explainer, .tool .tell-back, .tool .message, .tool .listen, .tool button { display: none; }
+  .tool .nav, .tool .tools, .tool .explainer, .tool .tell-back, .tool .message, .tool .listen, .tool .times form, .tool button { display: none; }
   .promises li { break-inside: avoid; }
 }

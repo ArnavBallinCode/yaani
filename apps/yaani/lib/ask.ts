@@ -2,14 +2,16 @@
 // Code keeps an answer only if those sentences are really in the document and hold every number the answer uses.
 // An answer never counts towards a check. Earlier questions only help to work out what "it" or "why?" means.
 import { readAmounts } from "@yaani/core";
+import { fromSchedule, type Clock } from "./ask-schedule";
 import { askText } from "./ask-text";
+import { dayInIndia, isDay } from "./day";
 import { stepOf } from "./engine";
 import { isSample } from "./docs";
 import { spend, spendOnPortal } from "./limits";
 import { misreads, READ_RIGHT } from "./misreads";
 import { withRupees } from "./plain-money";
 import { forThisCustomer } from "./policy-promise";
-import { coverOnDeath, howItIsPaid, policySums, sayCover, sayGets, sayPays, saySums, SUM_TITLES } from "./policy-sums";
+import { howItIsPaid } from "./policy-sums";
 import { answerQuestion } from "./questions";
 import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
 import { load, MAX_AUDIO_BYTES, ServiceError, type Deps } from "./service";
@@ -24,10 +26,6 @@ export const SUPPORTED = 0.6;
 const RELEVANT = 0.5;
 /** From here up, Prism has said yes. */
 const YES = 0.5;
-/** In our samples the schedule's own sums scored 0.67 or more for the questions that they answer. */
-const FITS = 0.6;
-const GAINS = 0.7;
-const BOTH = 0.8;
 /** One to find it, one to judge it, one for its first sentence, two for each other try, one to translate and one to check that. */
 const CALLS = 9;
 
@@ -227,41 +225,14 @@ export async function askInSession(deps: Deps, id: string, input: ({ question: u
   }
 }
 
-/**
- * "How much do I pay, and how much do I get?" needs a sum, and a model may not do one. A policy's schedule has every figure, so code adds
- * them up and says so in plain words. Prism only tells which of them was asked for. Null if it was something else, such as tax.
- */
-async function fromSchedule(sarvam: Sarvam, text: string, question: string, lang: SummaryLang): Promise<Asked | null> {
-  const sums = policySums(text);
-  if (!sums) return null;
-  const { pays = 0, gets = 0, both = 0, gains = 0, death = 0, other = 1 } = await sarvam.score({ question, payment: sayPays(sums, "en"), payout: sayGets(sums, "en"), comparison: saySums(sums, "en") }, {
-    pays: "Does the payment answer the question?",
-    gets: "Does the payout answer the question?",
-    both: "Does the question ask both how much the customer pays and how much they get back?",
-    gains: "Does the question ask whether the customer gains or loses money overall?",
-    death: "Does the question ask how much money is paid if the insured person dies?",
-    other: "Does the question ask about something else, such as how long the policy lasts, tax, a loan, a late payment, leaving early, bonuses or what happens on death?",
-  });
-  const titles = SUM_TITLES[lang];
-  const rows = [...sums.pays.quotes, ...sums.gets.quotes];
-  const say = (title: string, text: string, quotes: readonly string[]): Asked => ({ question, quotes, line: line(lang, title, text), outcome: "answered" });
-  const cover = death >= GAINS ? coverOnDeath(text) : null;
-  if (cover) return say(titles.cover, sayCover(cover, lang), [cover.quote]);
-  if (other >= YES) return null;
-  if (gains >= GAINS) return say(titles.both, saySums(sums, lang), rows);
-  if (both >= BOTH) return say(titles.each, `${sayPays(sums, lang)} ${sayGets(sums, lang)}`, rows);
-  if (pays >= FITS) return say(titles.pays, sayPays(sums, lang), sums.pays.quotes);
-  return gets >= FITS ? say(titles.gets, sayGets(sums, lang), sums.gets.quotes) : null;
-}
-
 /** What a paper says to a question. */
-async function answerIn(sarvam: Sarvam, text: string, question: string, context: Context, lang: SummaryLang): Promise<Asked> {
-  return (await fromSchedule(sarvam, text, question, lang)) ?? explain(sarvam, question, await find(sarvam, text, question, context), lang);
+async function answerIn(sarvam: Sarvam, text: string, question: string, context: Context, lang: SummaryLang, clock: Clock): Promise<Asked> {
+  return (await fromSchedule(sarvam, text, question, lang, clock)) ?? explain(sarvam, question, await find(sarvam, text, question, context), lang);
 }
 
 /** A question already put in full English. The person sees it in their own words. */
-export async function answerFrom(sarvam: Sarvam, paper: string, question: string, theirs: string, lang: SummaryLang): Promise<Asked> {
-  return { ...(await answerIn(sarvam, paper, question, { explaining: [], earlier: [] }, lang)), question: theirs };
+export async function answerFrom(sarvam: Sarvam, paper: string, question: string, theirs: string, lang: SummaryLang, now: number): Promise<Asked> {
+  return { ...(await answerIn(sarvam, paper, question, { explaining: [], earlier: [] }, lang, { today: dayInIndia(now), start: null })), question: theirs };
 }
 
 /** The lines being explained when somebody stopped the voice to ask. They count only if they are really on the page. */
@@ -277,10 +248,12 @@ export async function askPage(deps: Deps, input: Record<string, unknown>): Promi
   const question = readQuestion(input.question);
   const { text, lang } = input;
   if (!isText(text, 2_000_000) || !SUMMARY_LANGS.includes(lang as SummaryLang)) throw new ServiceError("bad_request", 400);
+  if (input.start !== undefined && !isDay(input.start)) throw new ServiceError("bad_request", 400);
+  const clock: Clock = { today: dayInIndia(deps.now()), start: input.start ?? null };
   const page = forThisCustomer(text.trim().slice(0, MAX_PAGE));
   const context: Context = { explaining: readExplaining(input.explaining, page), earlier: readEarlier(input.earlier, page) };
   try {
-    return await withinSummaries(deps, chunks(page).length * 2 + 8, (sarvam) => answerIn(sarvam, page, question, context, lang as SummaryLang));
+    return await withinSummaries(deps, chunks(page).length * 2 + 8, (sarvam) => answerIn(sarvam, page, question, context, lang as SummaryLang, clock));
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

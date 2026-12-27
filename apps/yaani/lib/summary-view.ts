@@ -62,6 +62,8 @@ export interface Asked {
    * `question_open`: a check question is waiting, so only the line is shown. `wait`: the line would give away the guess. `not_found`: the terms do not say.
    */
   readonly outcome: "answered" | "line_only" | "question_open" | "wait" | "not_found";
+  /** The day that the person says the policy started: "2015-03-28", "2015-03" or "2015". */
+  readonly start?: string;
 }
 
 export interface Summary {

@@ -40,6 +40,7 @@ function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks 
   const sent: string[] = [];
   const spoken: string[] = [];
   const sarvam: Sarvam = {
+    pick: async () => ({}),
     transcribe: async () => ({ original: "", english: "" }), hear: async () => ({ text: "", code: null }),
     judge: async () => ({}), read: async () => "", translate: async () => "",
     async chat(system, user) {

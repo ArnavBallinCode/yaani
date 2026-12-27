@@ -29,6 +29,7 @@ function setup({ says = reply, scores = {}, hindi, again, down, hears = "" }: Se
   const judged: Record<string, string>[] = [];
   const all = { relevant: 0.9, supported: 0.9, same: 0.9, about: 0.9, asksWhy: 0.1, givesReason: 0.1, ...scores };
   const sarvam: Sarvam = {
+    pick: async () => ({}),
     transcribe: async () => ({ original: hears, english: hears }), hear: async () => ({ text: hears, code: null }),
     judge: async () => ({}), read: async () => "", translate: async () => "",
     async chat(system, user) {
@@ -327,4 +328,9 @@ describe("a good answer that says a little too much", () => {
       expect(await askInSession(deps, (await at(deps, 1)).id, { question })).toMatchObject({ outcome: "line_only", line: null });
     }
   });
+});
+
+test("a start that is not a real day is refused", async () => {
+  const { deps } = setup();
+  for (const start of ["2015-02-30", "yesterday", 2015, null]) await expect(askPage(deps, { text: TERMS, lang: "en", question: "When?", start })).rejects.toEqual(failsWith("bad_request"));
 });

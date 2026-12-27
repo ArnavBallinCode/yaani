@@ -1,6 +1,8 @@
+import { readAmounts } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CHECK, type Item } from "@/lib/compare-items";
 import type { Sums } from "@/lib/compare-view";
+import { dayText, isBareDay, type Day } from "@/lib/day";
 import { saysTotal } from "@/lib/policy-sums";
 import type { SummaryLang } from "@/lib/summary-view";
 import { errorText } from "@/lib/ui-text";
@@ -11,6 +13,10 @@ import { useAsk } from "../widget/ask";
 import { useHeard } from "./use-heard";
 
 const MAX_QUESTION = 300;
+/** An answer is an amount and little else. A question has more words. */
+const ANSWER_WORDS = 5;
+const isAmount = (words: string, lang: SummaryLang) =>
+  words.trim().split(/\s+/).length <= ANSWER_WORDS && !/[?？]/.test(words) && !isBareDay(words, lang) && readAmounts(words, lang).some(({ unit }) => unit === "INR" || unit === "none");
 
 /** The voice of the page. `read` goes from one place to the end of its part, and `goOn` to the rest of the paper. */
 export interface Voice extends Pick<Reader, "now" | "speaking" | "voiceDown" | "quiet" | "unlock" | "say"> {
@@ -23,10 +29,13 @@ interface Source {
   items: readonly Item[];
   sums: Sums | null;
   voice: Voice;
+  /** The day that the policy started, once the person has said it. */
+  start: Day | null;
+  onStart: (day: Day) => void;
 }
 
 /** Whoever speaks on this page, it is one at a time: the voice that explains, the answer to a question, or the person. */
-export function useGuide({ lang, paper, items, sums, voice }: Source) {
+export function useGuide({ lang, paper, items, sums, voice, start, onStart }: Source) {
   const [isTyping, setTyping] = useState(false);
   /** Where the voice was when somebody stopped it. */
   const [held, setHeld] = useState<number | null>(null);
@@ -35,8 +44,11 @@ export function useGuide({ lang, paper, items, sums, voice }: Source) {
   const recordingFor = useRef<"question" | "answer">("question");
   /** The lines being read when it was stopped, so that "why?" makes sense. */
   const leaning = useRef<readonly string[]>([]);
-  const ask = useAsk({ lang, path: "/api/v1/summary/ask", extra: () => ({ text: paper, explaining: leaning.current }), sound: true, onAnswer: () => {} });
+  const ask = useAsk({ lang, path: "/api/v1/summary/ask", extra: () => ({ text: paper, explaining: leaning.current, ...(start ? { start } : {}) }), sound: true, onAnswer: ({ start: said }) => { if (said) onStart(said); } });
   const { setNotice } = ask;
+
+  /** It has asked, and waits for the person. */
+  const isWaiting = sums !== null && isAsked && !answer?.isRight && voice.now === null;
 
   const now = voice.now === null ? undefined : items[voice.now];
   const key = now?.key;
@@ -53,7 +65,12 @@ export function useGuide({ lang, paper, items, sums, voice }: Source) {
     void voice.say(isRight ? sums.right : sums.again).then((isHeard) => { if (isRight && isHeard) voice.goOn(); });
   }
   const onWords = useRef(check);
-  onWords.current = (words) => { if (recordingFor.current === "answer") check(words); else void ask.send(words.slice(0, MAX_QUESTION)); };
+  onWords.current = (words) => {
+    // Somebody who was just asked may answer with the microphone that is always there.
+    const isAnswer = recordingFor.current === "answer" || (isWaiting && isAmount(words, lang));
+    if (isAnswer) check(words);
+    else void ask.send(words.slice(0, MAX_QUESTION));
+  };
   const mic = useHeard(
     lang,
     useCallback((words: string) => onWords.current(words), []),
@@ -92,13 +109,15 @@ export function useGuide({ lang, paper, items, sums, voice }: Source) {
   const isReading = voice.now !== null;
   const mood: HelperMood = mic.recording ? "listening" : voice.speaking || ask.speaking ? "talking" : isBusy || isReading ? "thinking" : "idle";
   return {
-    mood, mic, ask, isBusy, isReading, isTyping, answer, held,
-    /** It has asked, and waits for the person. */
-    isWaiting: isAsked && !answer?.isRight && !isReading,
+    mood, mic, ask, isBusy, isReading, isTyping, answer, held, start,
     listen, record,
+    /** Puts the answer away, so that the page can be seen again. */
+    shut: () => { ask.clear(); setTyping(false); },
     stop: () => { voice.quiet(); ask.clear(); },
     carryOn: () => listen(held ?? 0),
     type: () => { hush(); setTyping(true); },
+    /** Every date, counted from this day. */
+    tellStart: (day: Day) => { hush(); setHeld(null); setTyping(false); onStart(day); void ask.send(dayText(day, lang)); },
     send: (question: string) => { ask.unlock(); void ask.send(question); },
     tell: (words: string) => { hush(); check(words); },
   };

@@ -147,7 +147,7 @@ To stay inside our credits, the live site allows five Voice Agents calls in all.
 
 Yaani's code compares every amount.
 
-You can also ask your own questions there, such as "how many years do I pay, and what do I get?" The character explains the paper aloud by itself. Stop it at any word, ask something, and it carries on from there. For a policy with a clear schedule, our code adds up what you pay and what comes back. If they told you "only 8 years" and your schedule says 12, it says so, with what the extra years cost. Then Yaani asks you for the total, and "I understood" doesn't count as an answer.
+You can also ask your own questions there, such as "how many years do I pay, and what do I get?" The character explains the paper aloud by itself. Stop it at any word, ask something, and it carries on from there. For a policy with a clear schedule, our code adds up what you pay and what comes back. Ask "when will I start getting money?" and say the date the policy started: code works out the date of the first money, the last payment and the end. It also works out what you will have paid after 5 years, and what you lose if you leave early. If they told you "only 8 years" and your schedule says 12, it says so, with what the extra years cost. Then Yaani asks you for the total, and "I understood" doesn't count as an answer.
 
 ## 14 languages, 11 of them spoken
 

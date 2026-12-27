@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, type ReactNode, type RefObject } from "react";
 import { guideText } from "@/lib/compare-guide-text";
-import { asMessage, CHECK, type Item } from "@/lib/compare-items";
+import { asMessage, CHECK, WHEN, type Item } from "@/lib/compare-items";
 import { compareText } from "@/lib/compare-text";
 import type { Comparison } from "@/lib/compare-view";
+import type { Day } from "@/lib/day";
 import type { SummaryLang } from "@/lib/summary-view";
 import { ListenButton, Message } from "../tool";
 import { Guide } from "./guide";
 import { TellBack } from "./tell-back";
+import { Times } from "./times";
 import { useGuide, type Voice } from "./use-guide";
 
 interface Props {
@@ -27,13 +29,15 @@ interface Props {
   onEdit: () => void;
   onRetry: () => void;
   isSample: boolean;
+  start: Day | null;
+  onStart: (day: Day) => void;
 }
 
-export function Results({ lang, result: { points, sums, partial }, asked, whole, wholeIs, paper, voice, onLoud, heading, onEdit, onRetry, isSample }: Props) {
+export function Results({ lang, result: { points, sums, partial }, asked, whole, wholeIs, paper, voice, onLoud, heading, onEdit, onRetry, isSample, start, onStart }: Props) {
   const t = compareText[lang];
   const g = guideText[lang];
   const items = [...asked, ...whole];
-  const guide = useGuide({ lang, paper, items, sums, voice });
+  const guide = useGuide({ lang, paper, items, sums, voice, start, onStart });
   const { now } = voice;
   const reading = now === null ? null : (items[now]?.key ?? null);
   const isInWhole = now !== null && now >= asked.length;
@@ -68,7 +72,7 @@ export function Results({ lang, result: { points, sums, partial }, asked, whole,
         {!isEmpty && <ListenButton isOn={now !== null && !isInWhole} onClick={() => toggle(now !== null && !isInWhole, 0)} listen={t.listen} stop={t.stop} />}
         <button className="link" onClick={onEdit}>{t.edit}</button>
       </div>
-      {!isEmpty && <Entries items={asked.filter(({ key }) => key !== CHECK)} lang={lang} reading={reading} />}
+      {!isEmpty && <Entries items={asked.filter(({ key }) => key !== CHECK)} lang={lang} reading={reading} more={sums?.when ? { [WHEN]: <Times lang={lang} timing={sums.when} guide={guide} /> } : undefined} />}
       {partial && <p className="note">{t.partial}</p>}
       {sums && <TellBack lang={lang} sums={sums} guide={guide} />}
 
@@ -110,11 +114,11 @@ function Source({ quotes, lang }: { quotes: readonly string[]; lang: SummaryLang
   return <details><summary>{guideText[lang].source}</summary>{lines}</details>;
 }
 
-function Entries({ items, lang, reading }: { items: readonly Item[]; lang: SummaryLang; reading: string | null }) {
-  return <ol className="promises">{items.map((item) => <Entry key={item.key} item={item} lang={lang} isNow={item.key === reading} />)}</ol>;
+function Entries({ items, lang, reading, more }: { items: readonly Item[]; lang: SummaryLang; reading: string | null; more?: Readonly<Record<string, ReactNode>> }) {
+  return <ol className="promises">{items.map((item) => <Entry key={item.key} item={item} lang={lang} isNow={item.key === reading}>{more?.[item.key]}</Entry>)}</ol>;
 }
 
-function Entry({ item: { key, label, head, isTheirs, verdict, text, note, quotes }, lang, isNow }: { item: Item; lang: SummaryLang; isNow: boolean }) {
+function Entry({ item: { key, label, head, isTheirs, verdict, text, note, quotes }, lang, isNow, children }: { item: Item; lang: SummaryLang; isNow: boolean; children?: ReactNode }) {
   return (
     <li id={`compare-${key}`} data-verdict={verdict} data-now={isNow || undefined}>
       <div>
@@ -129,6 +133,7 @@ function Entry({ item: { key, label, head, isTheirs, verdict, text, note, quotes
           </p>
         )}
         {text && <p className="says">{text}</p>}
+        {children}
         <Source quotes={quotes} lang={lang} />
         {note && <p className="fine">{note}</p>}
       </div>

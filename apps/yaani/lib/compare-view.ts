@@ -23,6 +23,21 @@ export interface Answer extends Asked {
   readonly say: SummaryLine;
 }
 
+/** When a policy's money goes in and comes out, in years after it starts. */
+export interface Timing {
+  readonly line: SummaryLine;
+  readonly quotes: readonly string[];
+  readonly term: number;
+  /** For how many years they pay, and how many times money comes back. */
+  readonly pays: number;
+  readonly gets: number;
+  /** How many years after the start the first money comes. If not exact, it comes in the year before that. */
+  readonly first: number;
+  readonly isExact: boolean;
+  /** The day that the paper gives for the start. */
+  readonly start: string | null;
+}
+
 /** What the schedule of a policy adds up to. Code worked it out. Amounts are in rupees. */
 export interface Sums {
   readonly line: SummaryLine;
@@ -30,6 +45,8 @@ export interface Sums {
   readonly yearly: number;
   readonly years: number;
   readonly total: number;
+  /** When the money moves. Null where the paper leaves a doubt about that. */
+  readonly when: Timing | null;
   /** Asks the person to say the total back, and what it says to a right answer and to any other. */
   readonly ask: SummaryLine;
   readonly right: SummaryLine;

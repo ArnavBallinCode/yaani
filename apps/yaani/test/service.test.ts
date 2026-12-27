@@ -25,6 +25,7 @@ function setup({ hears = [], english, prism = {}, prismDown, voiceDown }: Setup 
   let clock = Date.parse("2026-12-27T10:00:00Z");
   const judged: unknown[] = [];
   const sarvam: Sarvam = {
+    pick: async () => ({}),
     async transcribe() {
       if (voiceDown) throw new SarvamError("no_credits", 402);
       const original = hears.shift() ?? "";
