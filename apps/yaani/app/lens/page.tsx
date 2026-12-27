@@ -1,5 +1,6 @@
 "use client";
 import { findPaper, paperExamples } from "@/lib/agreement-examples";
+import { AgreementArt } from "../agreement-art";
 import { PayLater } from "./pay-later";
 import { useState, useEffect } from "react";
 import { readPage } from "@/lib/loan-paper";
@@ -51,7 +52,7 @@ export default function Lens() {
     warn("");
   }
   return (
-    <div className="tool offers" lang={lang}>
+    <div className={`tool offers ${shown ? styles.sample : ""}`} lang={lang}>
       <ToolHeader
         lang={lang}
         label="Language"
@@ -68,7 +69,10 @@ export default function Lens() {
             <a href="/read">{tr("Check my agreement", "अपना समझौता जाँचिए", "माझा करार तपासा")} →</a>
           </div>
         )}
-        <h1>{shown?.question[lang] ?? tr("Find the costly lines", "खर्च वाली शर्तें खोजें", "खर्चाच्या अटी शोधा")}</h1>
+        <div className={shown ? styles.heading : undefined}>
+          {shown && <AgreementArt kind={shown.id} />}
+          <h1>{shown?.question[lang] ?? tr("Find the costly lines", "खर्च वाली शर्तें खोजें", "खर्चाच्या अटी शोधा")}</h1>
+        </div>
         {shown ? (
           <div className={styles.finding}>
             <div>
@@ -147,7 +151,7 @@ export default function Lens() {
                   </fieldset>
                 ) : (
                   <>
-                    <Conversation key={lang} lang={lang} text={d} />
+                    <Conversation key={lang} lang={lang} text={d} suggestion={shown?.followUp[lang]} />
                     <details>
                       <summary>{tr("All source lines", "सभी पंक्तियाँ", "सर्व ओळी")}</summary>
                       <p className="evidence">{d}</p>

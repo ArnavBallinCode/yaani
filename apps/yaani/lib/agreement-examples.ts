@@ -48,6 +48,7 @@ export const agreements = [
   },
   {
     ...sample("rent"),
+    followUp: labels("How much notice must I give?", "कितने समय पहले सूचना देनी होगी?", "किती आधी सूचना द्यावी लागेल?"),
     name: labels("Rent", "किराया", "भाडे"),
     question: labels("What comes out of my deposit?", "डिपॉज़िट से क्या कटेगा?", "ठेवीतून काय कापतील?"),
   },
@@ -58,16 +59,19 @@ export const agreements = [
   },
   {
     ...sample("subscription"),
+    followUp: labels("How can I cancel?", "मैं इसे कैसे रद्द करूँ?", "सदस्यत्व कसं रद्द करू?"),
     name: labels("Subscription", "सब्सक्रिप्शन", "सदस्यत्व"),
     question: labels("When will I be charged?", "मुफ़्त ट्रायल के बाद पैसे कब कटेंगे?", "मोफत ट्रायलचे पैसे कधी लागतील?"),
   },
   {
     ...sample("insurance"),
+    followUp: labels("What is the annual premium?", "साल का प्रीमियम कितना है?", "वार्षिक हप्ता किती आहे?"),
     name: labels("Insurance", "बीमा", "विमा"),
     question: labels("What isn’t covered?", "क्या कवर नहीं होगा?", "कशाचा खर्च मिळणार नाही?"),
   },
   {
     ...sample("card"),
+    followUp: labels("When is my payment due?", "भुगतान कब तक करना है?", "पैसे कधीपर्यंत भरायचे आहेत?"),
     name: labels("Credit card", "क्रेडिट कार्ड", "क्रेडिट कार्ड"),
     question: labels("What if I pay just the minimum?", "सिर्फ़ न्यूनतम रकम भरूँ तो?", "फक्त किमान रक्कम भरली तर?"),
   },

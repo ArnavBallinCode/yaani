@@ -16,3 +16,29 @@
 @media (min-width: 900px) {
   .finding { grid-template-columns: 1fr 1fr; }
 }
+.sample { background: #faf9f3; min-height: 100dvh; }
+.sample main { padding-top: 0; gap: 16px; }
+.sample .links { border-top: 1px solid #dad7cd; }
+.sample .links a { text-decoration: none; }
+.sample .links a:hover { text-decoration: underline; }
+.heading { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); }
+.heading svg { flex: none; width: clamp(56px, 12vw, 96px); height: auto; }
+.heading h1 { font-size: clamp(30px, 4.6vw, 54px); }
+.sample .finding, .sample article { background: white; border-color: #dad7cd; }
+.sample .finding > div + div { padding-top: 16px; border-top: 1px dashed #c7c3b6; }
+.sample .finding { gap: 16px; }
+.sample article section > p { color: var(--soft); font-size: 16px; }
+.suggestion { display: flex; align-items: center; justify-self: start; min-height: 44px; background: #f1f3ff; color: var(--pen); padding: 8px 14px; font-size: 17px; font-weight: 550; border-radius: 10px; border: 1px solid #c1c9f6; text-align: start; }
+.suggestion:hover { border-color: var(--pen); }
+@media (min-width: 900px) {
+  .sample .finding { gap: 40px; }
+  .sample .finding > div + div { padding: 0 0 0 24px; border-top: 0; border-left: 1px dashed #c7c3b6; }
+  .sample :global(.conversation) { grid-row: span 2; }
+}
+@media (max-width: 600px) {
+  .sample main { gap: 12px; }
+  .sample .links { font-size: 16px; }
+  .sample .finding { padding: 14px; gap: 12px; }
+  .sample .finding h2 { margin-bottom: 4px; }
+  .sample .finding > div + div { padding-top: 10px; }
+}

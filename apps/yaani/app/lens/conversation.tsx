@@ -1,13 +1,14 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import type { SummaryLang } from "@/lib/summary-view";
+import styles from "./example.module.css";
 import { useAsk, Answered } from "../widget/ask";
 import { useRecorder } from "../widget/use-voice";
 import { askText } from "@/lib/ask-text";
 import { errorText } from "@/lib/ui-text";
 import { loanText } from "@/lib/loan-text";
 
-export function Conversation({ lang, text }: { lang: SummaryLang; text: string }) {
+export function Conversation({ lang, text, suggestion }: { lang: SummaryLang; text: string; suggestion?: string | undefined }) {
   const t = askText[lang],
     tr = (en: string, hi: string, mr: string) => ({ en, hi, mr })[lang];
   const [q, set] = useState(""),
@@ -103,6 +104,14 @@ export function Conversation({ lang, text }: { lang: SummaryLang; text: string }
           "प्रश्न, आवाज आणि अटी Sarvam कडे जातात. हँड्स-फ्रीमध्ये प्रत्येक उत्तरानंतर माइक पुन्हा सुरू होतो.",
         )}
       </p>
+      {suggestion && !q && !pending && !mic.recording && !loop && (
+        <button type="button" className={styles.suggestion} onClick={() => {
+          set(suggestion);
+          panel.current?.querySelector("input")?.focus();
+        }}>
+          {tr("Try", "पूछकर देखें", "विचारून पाहा")} “{suggestion}”
+        </button>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -116,7 +125,7 @@ export function Conversation({ lang, text }: { lang: SummaryLang; text: string }
           value={q}
           disabled={pending || mic.recording}
           maxLength={300}
-          placeholder={t.placeholder}
+          placeholder={suggestion ? t.label : t.placeholder}
           aria-label={t.label}
           onChange={(e) => set(e.target.value)}
         />

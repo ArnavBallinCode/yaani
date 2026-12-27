@@ -106,6 +106,13 @@ async function check(browser, width) {
     assert((await page.locator("article details .evidence").textContent()).split("\n").includes(quote));
     assert((await page.locator("article mark").allTextContents()).includes(quote));
     await fits();
+    // Suggestions must be editable and wait for the visitor to press Ask.
+    const suggestion = page.locator(".conversation > button");
+    const input = page.locator(".conversation input");
+    await suggestion.click();
+    assert(await input.evaluate(el => el.value.length > 0 && el === document.activeElement));
+    await input.fill("");
+    await suggestion.waitFor();
     if (id === "rent") {
       await button("Edit").click();
       await page.locator("textarea").fill("These terms have changed.");
