@@ -4,6 +4,8 @@ import { reserveReminder } from "./limits";
 import { money } from "./loan-text";
 import { wavHasNoSpeech } from "./no-speech";
 import { ServiceError, type Deps } from "./service";
+import { ownOrigins } from "./sites";
+import { hash, newId } from "./tokens";
 
 const fee = loanFixture.facts.fee;
 const amount = money(fee.value);
@@ -35,16 +37,43 @@ async function sampleOK(audio: Blob) {
     !await wavHasNoSpeech(audio);
 }
 
+export function checkReminderOrigin(request: Request) {
+  // Next can put the internal worker hostname in request.url behind a proxy.
+  const site = request.headers.get("sec-fetch-site");
+  if (!ownOrigins.includes(request.headers.get("origin") ?? "") || (site && site !== "same-origin"))
+    throw new ServiceError("not_allowed", 403);
+}
+
+type Reservation = { lang: Lang; selection: string; expires: number };
+const reservationKey = (ticket: string) => "reminders/" + hash(ticket);
+
+/** Reserve the daily slot before the text check. No audio or account details in the response. */
+export async function prepareReminder({ sarvam, db, now }: Deps, lang: Lang) {
+  if (!await reserveReminder(db, now())) throw new ServiceError("voice_paused", 429);
+  const selection = await sarvam.checkReminderAccount?.().catch(() => null);
+  if (!selection) throw new ServiceError("voice_unavailable", 503);
+  const ticket = newId();
+  const reservation: Reservation = { lang, selection, expires: now() + 90_000 };
+  if (!await db.put(reservationKey(ticket), reservation, null)) throw new ServiceError("voice_unavailable", 503);
+  return ticket;
+}
+
 export async function makeReminder({ sarvam, db, now }: Deps, form: FormData) {
   const audio = form.get("audio");
   const lang = LANGS.find(code => code === form.get("lang"));
-  if (form.get("consent") !== "own-voice-once") throw new ServiceError("not_allowed", 403);
-  if (!lang || [...form.keys()].length !== 3 || !(audio instanceof Blob) || !await sampleOK(audio))
+  const ticket = form.get("ticket");
+  if (form.get("consent") !== "own-voice-once" || typeof ticket !== "string" || !/^[\w-]{32}$/.test(ticket))
+    throw new ServiceError("not_allowed", 403);
+  if (!lang || [...form.keys()].length !== 4 || !(audio instanceof Blob) || !await sampleOK(audio))
     throw new ServiceError("bad_request", 400);
-  if (!await reserveReminder(db, now())) throw new ServiceError("voice_paused", 429);
+  const key = reservationKey(ticket);
+  const entry = await db.get<Reservation | null>(key);
+  // Consume before contacting Sarvam, even if cloning or verification subsequently fails.
+  if (!entry?.value || entry.value.lang !== lang || entry.value.expires <= now() ||
+      !await db.put(key, null, entry.version)) throw new ServiceError("not_allowed", 403);
   try {
     if (sarvam.reminder) {
-      const { speech, transcript } = await sarvam.reminder(audio, reminderLines[lang], lang);
+      const { speech, transcript } = await sarvam.reminder(audio, reminderLines[lang], lang, entry.value.selection);
       if (feeMatches(transcript, lang)) return speech;
     }
   } catch {

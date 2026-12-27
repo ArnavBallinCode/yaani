@@ -369,6 +369,8 @@ A person can type the figures, paste loan terms or upload photos or PDFs via `/a
 | `POST /api/v1/sessions/:id/agree` | A passed session gets a token |
 | `POST /api/v1/sessions/:id/receipt` | The address of a finished session's receipt |
 | `GET /api/v1/audio/:clip?s=session` | Play a prepared clip, or the part of it that a `Range` header asks for. Never accepts free text. |
+| `POST /api/v1/reminder/prepare` | Accepts only `{lang}`. Checks the primary account with a fixed [language detection](https://docs.sarvam.ai/api-reference/text/identify-language) request. Only HTTP 402 triggers the same check on a distinct backup. A successful check returns a single-use ticket valid for 90 seconds. |
+| `POST /api/v1/reminder` | With permission, upload `audio`, `lang`, `consent` and `ticket` as a form. The ticket selects one account for both generation and verification. Neither clip may be retried or redirected. |
 | `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
 | `POST /api/v1/summary` | Up to five points from a page or selected text. Limited by size, by visitor and by a daily cap. Nothing is stored. |

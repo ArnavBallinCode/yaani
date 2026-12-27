@@ -57,14 +57,28 @@ function Record({ lang, clear }: { lang: SummaryLang; clear: () => void }) {
     if (!sample || !consent || request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    wait(t.waiting);
+    wait(t.checking);
     fail("");
-    const form = new FormData();
-    form.set("audio", sample, "sample.wav");
-    form.set("lang", lang);
-    form.set("consent", "own-voice-once");
+    let uploading = false;
     const timeout = setTimeout(() => controller.abort(), 50_000);
     try {
+      const check = await fetch("/api/v1/reminder/prepare", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang }), signal: controller.signal, redirect: "error",
+      });
+      const ticket: unknown = check.ok ? (await check.json())?.ticket : null;
+      if (typeof ticket !== "string" || !/^[\w-]{32}$/.test(ticket)) {
+        fail(check.status === 429 ? t.limited : t.unavailable);
+        return;
+      }
+      controller.signal.throwIfAborted();
+      const form = new FormData();
+      form.set("ticket", ticket);
+      form.set("audio", sample, "sample.wav");
+      form.set("lang", lang);
+      form.set("consent", "own-voice-once");
+      uploading = true;
+      wait(t.waiting);
       const response = await fetch("/api/v1/reminder", {
         method: "POST", body: form, signal: controller.signal, redirect: "error",
       });
@@ -74,11 +88,11 @@ function Record({ lang, clear }: { lang: SummaryLang; clear: () => void }) {
       }
       show(await response.blob());
     } catch {
-      fail(t.failed);
+      fail(uploading ? t.failed : t.unavailable);
     } finally {
       clearTimeout(timeout);
       request.current = null;
-      preview(null);
+      if (uploading) preview(null);
       allow(false);
       wait("");
     }

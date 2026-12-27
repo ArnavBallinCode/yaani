@@ -12,9 +12,9 @@ export function reminderWords(lang: SummaryLang) {
       "कुठल्याही कागदावर सही करण्याआधी मला प्रत्यक्षात किती पैसे मिळणार ते समजून घ्यायचं आहे. मी फी तपासेन आणि प्रश्न विचारेन."
     ),
     privacy: t(
-      "Record only yourself. Preview the clip here first. When you choose Create, Yaani sends it to Sarvam to imitate your voice for this one reminder. Yaani saves no audio or voice profile.",
-      "सिर्फ़ अपनी आवाज़ रिकॉर्ड करें। पहले उसे यहाँ सुनें। ‘मेरी आवाज़ में बनाएँ’ चुनने पर क्लिप Sarvam को भेजी जाएगी। यानी ऑडियो या आवाज़ की प्रोफ़ाइल सेव नहीं करता।",
-      "फक्त स्वतःचा आवाज रेकॉर्ड करा. आधी इथे ऐका. स्मरणपत्र तयार करतानाच तुमच्या आवाजाची नक्कल करण्यासाठी क्लिप Sarvam कडे पाठवली जाईल. यानी ऑडिओ किंवा आवाजाची प्रोफाइल ठेवत नाही."
+      "Record only yourself. When you choose Create, Yaani checks credits using sample text first. One Sarvam account receives your clip for this reminder. Yaani saves no audio or voice profile.",
+      "सिर्फ़ अपनी आवाज़ रिकॉर्ड करें। ‘मेरी आवाज़ में बनाएँ’ चुनने पर यानी पहले एक लिखे हुए वाक्य से क्रेडिट जाँचता है। फिर आपकी क्लिप सिर्फ़ एक Sarvam खाते को भेजी जाती है। यानी ऑडियो या आवाज़ की प्रोफ़ाइल सेव नहीं करता।",
+      "फक्त स्वतःचा आवाज रेकॉर्ड करा. ‘माझ्या आवाजात बनवा’ निवडल्यावर यानी आधी एका लिखित वाक्याने क्रेडिट तपासते. मग तुमची क्लिप फक्त एकाच Sarvam खात्यावर पाठवली जाते. यानी ऑडिओ किंवा आवाजाची प्रोफाइल ठेवत नाही."
     ),
     consent: t("This is my voice. I agree to this one-time AI voice copy.", "यह मेरी आवाज़ है। एक बार इसकी AI कॉपी बनाने की मेरी अनुमति है।", "हा माझा आवाज आहे. त्याची एकदा AI प्रत बनवायला माझी परवानगी आहे."),
     preparing: t("Preparing your preview…", "रिकॉर्डिंग तैयार हो रही है…", "रेकॉर्डिंग तयार होत आहे…"),
@@ -24,6 +24,12 @@ export function reminderWords(lang: SummaryLang) {
     allow: t("Allow microphone access to start.", "शुरू करने के लिए माइक की अनुमति दें।", "सुरू करण्यासाठी माइकची परवानगी द्या."),
     preview: t("Your recording · only on this device", "आपकी रिकॉर्डिंग · सिर्फ़ इस डिवाइस पर", "तुमचे रेकॉर्डिंग · फक्त या डिव्हाइसवर"),
     create: t("Create my reminder", "मेरी आवाज़ में बनाएँ", "माझ्या आवाजात बनवा"),
+    checking: t("Checking availability with text only…", "सिर्फ़ टेक्स्ट से उपलब्धता जाँच रहे हैं…", "फक्त मजकूर वापरून उपलब्धता तपासत आहोत…"),
+    unavailable: t(
+      "The Sarvam check failed. Your recording stayed on this device. Try later or continue by typing.",
+      "Sarvam की जाँच पूरी नहीं हुई। आपकी रिकॉर्डिंग इसी डिवाइस पर है। बाद में कोशिश करें या टाइप करें।",
+      "Sarvam ची तपासणी पूर्ण झाली नाही. तुमचे रेकॉर्डिंग याच डिव्हाइसवर आहे. नंतर प्रयत्न करा किंवा टाइप करा."
+    ),
     waiting: t("Creating the voice and checking the fee…", "आवाज़ बना रहे हैं और फ़ीस जाँच रहे हैं…", "आवाज बनवत आहोत आणि फी तपासत आहोत…"),
     output: t("AI reminder · made with Sarvam", "AI रिमाइंडर · Sarvam से बनाया", "AI स्मरणपत्र · Sarvam ने तयार केले"),
     save: t("Save reminder", "रिमाइंडर सेव करें", "स्मरणपत्र जतन करा"),
