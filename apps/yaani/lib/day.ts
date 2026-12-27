@@ -74,6 +74,15 @@ export function addYears(day: Day, years: number): Day {
   return isReal ? moved : moved.replace(/29$/, "28");
 }
 
+/** The same date some months later, or the last day of a month that is shorter. Needs a month to count from. */
+export function addMonths(day: Day, months: number): Day {
+  const all = monthOf(day) - 1 + months;
+  const month = `${Math.floor(all / 12)}-${two((all % 12) + 1)}`;
+  if (day.length < 10) return month;
+  const last = new Date(Date.UTC(Math.floor(all / 12), (all % 12) + 1, 0)).getUTCDate();
+  return `${month}-${two(Math.min(Number(day.slice(8)), last))}`;
+}
+
 const FORMATS: Readonly<Record<number, Intl.DateTimeFormatOptions>> = { 4: { year: "numeric" }, 7: { month: "long", year: "numeric" }, 10: { day: "numeric", month: "long", year: "numeric" } };
 /** The month is always in words, so that a date that was read the wrong way round is easy to see. */
 export const dayText = (day: Day, lang: SummaryLang): string =>

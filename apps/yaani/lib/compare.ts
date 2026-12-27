@@ -8,6 +8,9 @@ import { MAX_TOLD, type Answer, type Compared, type Comparison, type Sums, type 
 import { dayInIndia } from "./day";
 import { misreads, READ_RIGHT } from "./misreads";
 import { spendOnSummaries } from "./limits";
+import { loanPlan } from "./loan-plan";
+import { loanPlanText } from "./loan-plan-text";
+import { sayEnds, sayLoan } from "./loan-say";
 import { money } from "./own-offer";
 import { withRupees } from "./plain-money";
 import { sayFirst } from "./plan-say";
@@ -149,7 +152,6 @@ function sayPoint(point: Omit<Compared, "say">, i: number, lang: SummaryLang): C
   return { ...point, say: sayAs(lang, numbered(guideText[lang].promise, i), point.line, [`${t.verdict[point.verdict]}${stop}`, rest, doubt].filter(Boolean).join(" ")) };
 }
 
-/** The whole sum that a policy's schedule adds up to. Only code works on it. */
 /** When the money moves, for the same page. Null where the paper leaves a doubt about the time. */
 function whenOf(paper: string, lang: SummaryLang, now: number): Timing | null {
   const plan = policyPlan(paper);
@@ -161,20 +163,43 @@ function whenOf(paper: string, lang: SummaryLang, now: number): Timing | null {
   };
 }
 
-function sumsOf(paper: string, lang: SummaryLang, now: number): Sums | null {
+/** The whole sum that the paper's own lines add up to. Only code works on it. */
+const sumsOf = (paper: string, lang: SummaryLang, now: number): Sums | null => sumsOfPolicy(paper, lang, now) ?? sumsOfLoan(paper, lang, now);
+
+/** Asks for the total back, and answers a right one and any other. */
+function askBack(lang: SummaryLang, total: number, ask: string, again: string): Pick<Sums, "ask" | "right" | "again"> {
+  const t = guideText[lang];
+  return { ask: line(lang, t.check, ask), right: line(lang, t.right, t.rightText.replace("{total}", money(total))), again: line(lang, t.again, again) };
+}
+function sumsOfPolicy(paper: string, lang: SummaryLang, now: number): Sums | null {
   const sums = policySums(paper);
   if (!sums) return null;
   const t = guideText[lang];
   const { years } = sums.pays;
-  const [yearly, total] = [sums.pays.each / 100, sums.pays.total / 100];
+  const [each, total] = [sums.pays.each / 100, sums.pays.total / 100];
   return {
     line: line(lang, SUM_TITLES[lang].both, saySums(sums, lang)),
     quotes: [...sums.pays.quotes, ...sums.gets.quotes],
-    yearly, years, total,
-    when: whenOf(paper, lang, now),
-    ask: line(lang, t.check, t.checkAsk),
-    right: line(lang, t.right, t.rightText.replace("{total}", money(total))),
-    again: line(lang, t.again, t.againText.replace("{yearly}", money(yearly)).replace("{years}", String(years))),
+    each, times: years, total,
+    when: whenOf(paper, lang, now), loan: null,
+    ...askBack(lang, total, t.checkAsk, t.againText.replace("{yearly}", money(each)).replace("{years}", String(years))),
+  };
+}
+function sumsOfLoan(paper: string, lang: SummaryLang, now: number): Sums | null {
+  const plan = loanPlan(paper);
+  if (!plan) return null;
+  const t = loanPlanText[lang];
+  const { months, first, quotes } = plan;
+  const [each, total] = [plan.each / 100, plan.total / 100];
+  return {
+    line: line(lang, t.titles.sums, sayLoan(plan, lang)),
+    quotes: [...new Set([...quotes.gets, ...quotes.pays])],
+    each, times: months, total, when: null,
+    loan: {
+      line: line(lang, t.titles.ends, sayEnds(plan, { start: first, today: dayInIndia(now) }, lang)),
+      quotes: quotes.pays, got: plan.received === null ? null : plan.received / 100, total, cost: plan.cost / 100, months, first,
+    },
+    ...askBack(lang, total, t.ask, t.again(money(each), months)),
   };
 }
 

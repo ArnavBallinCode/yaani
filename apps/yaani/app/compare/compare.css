@@ -13,7 +13,9 @@ html:has(.explainer) .ask-tab { position: absolute; }
 /* When the money goes in and comes out, one column for each year. */
 .times { display: grid; gap: 18px; width: 100%; max-width: 640px; }
 .times .bars { display: grid; gap: 6px 0; }
-.times .bars span { padding: 8px 10px; border-radius: 8px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.times .bars span, .times .sizes span { padding: 8px 10px; border-radius: 8px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.times .sizes { display: grid; gap: 6px; }
+.times .sizes span { overflow: hidden; }
 .times .pays { background: var(--ink); color: var(--paper); }
 .times .gets { background: var(--good); color: #fff; }
 .times small { font-size: 15px; }

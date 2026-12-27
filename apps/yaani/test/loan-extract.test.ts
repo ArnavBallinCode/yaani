@@ -73,3 +73,11 @@ test("validates grouped numbers before removing punctuation", () => {
 test.each(["481 EMIs of ₹200", "EMI: 0 for 24 months"])("drops both parts of an invalid schedule — %s", (line) => {
   expect(extractLoan(line)).toEqual({});
 });
+
+test("reads the unit that a Key Facts Statement puts after a label, and its word for an instalment", () => {
+  const lines = ["Sanctioned Loan amount (in Rupees) 80,000", "Net disbursed amount (in Rs.): 76,400", "Number of EPIs: 18", "EPI (₹): 5,258"];
+  expect(extractLoan(lines.join("\n"))).toEqual({
+    borrowed: { value: 80000, line: lines[0] }, received: { value: 76400, line: lines[1] }, months: { value: 18, line: lines[2] }, instalment: { value: 5258, line: lines[3] },
+  });
+  expect(extractLoan("Loan amount (in lakhs): 80")).toEqual({});
+});

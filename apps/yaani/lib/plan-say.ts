@@ -13,10 +13,10 @@ export interface When {
 const MONTHS = 12;
 const rupees = (paise: number) => money(paise / 100);
 const say = (...sentences: readonly (string | null | undefined | false)[]) => sentences.filter(Boolean).join(" ");
-const on = (day: Day, lang: SummaryLang) => planText[lang].on(dayText(day, lang), day.length === 10);
+export const on = (day: Day, lang: SummaryLang) => planText[lang].on(dayText(day, lang), day.length === 10);
 /** True once a day is over. A month or a year is over only when the next one has begun. */
-const isPast = (day: Day, today: Day) => day < today.slice(0, day.length);
-function wait(day: Day, today: Day, lang: SummaryLang): string | null {
+export const isPast = (day: Day, today: Day) => day < today.slice(0, day.length);
+export function wait(day: Day, today: Day, lang: SummaryLang): string | null {
   const left = timeTo(day, today);
   return left && planText[lang].wait(left.years, left.months);
 }

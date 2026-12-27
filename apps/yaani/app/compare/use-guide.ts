@@ -60,7 +60,7 @@ export function useGuide({ lang, paper, items, sums, voice, start, onStart }: So
   /** Code checks the number. "I understood" is never enough, and anything unclear is asked again. */
   function check(words: string) {
     if (!sums) return;
-    const isRight = saysTotal(words, lang, sums.yearly, sums.total);
+    const isRight = saysTotal(words, lang, sums.each, sums.total);
     setAnswer({ words, isRight });
     void voice.say(isRight ? sums.right : sums.again).then((isHeard) => { if (isRight && isHeard) voice.goOn(); });
   }

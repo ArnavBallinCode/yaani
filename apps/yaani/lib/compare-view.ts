@@ -38,15 +38,31 @@ export interface Timing {
   readonly start: string | null;
 }
 
-/** What the schedule of a policy adds up to. Code worked it out. Amounts are in rupees. */
+/** What a loan's money comes to and when it ends. Amounts are in rupees. */
+export interface LoanTiming {
+  readonly line: SummaryLine;
+  readonly quotes: readonly string[];
+  /** What reaches the bank. Null if the paper doesn't clearly say. */
+  readonly got: number | null;
+  readonly total: number;
+  readonly cost: number;
+  readonly months: number;
+  /** The day that the paper gives for the first instalment. */
+  readonly first: string | null;
+}
+
+/** What a policy's schedule or a loan's instalments add up to. Code worked it out. Amounts are in rupees. */
 export interface Sums {
   readonly line: SummaryLine;
   readonly quotes: readonly string[];
-  readonly yearly: number;
-  readonly years: number;
+  /** One payment, how many there are, and all of them together. */
+  readonly each: number;
+  readonly times: number;
   readonly total: number;
   /** When the money moves. Null where the paper leaves a doubt about that. */
   readonly when: Timing | null;
+  /** Null for a policy. */
+  readonly loan: LoanTiming | null;
   /** Asks the person to say the total back, and what it says to a right answer and to any other. */
   readonly ask: SummaryLine;
   readonly right: SummaryLine;

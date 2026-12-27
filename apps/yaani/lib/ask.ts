@@ -2,6 +2,7 @@
 // Code keeps an answer only if those sentences are really in the document and hold every number the answer uses.
 // An answer never counts towards a check. Earlier questions only help to work out what "it" or "why?" means.
 import { readAmounts } from "@yaani/core";
+import { fromLoan } from "./ask-loan";
 import { fromSchedule, type Clock } from "./ask-schedule";
 import { askText } from "./ask-text";
 import { dayInIndia, isDay } from "./day";
@@ -227,7 +228,7 @@ export async function askInSession(deps: Deps, id: string, input: ({ question: u
 
 /** What a paper says to a question. */
 async function answerIn(sarvam: Sarvam, text: string, question: string, context: Context, lang: SummaryLang, clock: Clock): Promise<Asked> {
-  return (await fromSchedule(sarvam, text, question, lang, clock)) ?? explain(sarvam, question, await find(sarvam, text, question, context), lang);
+  return (await fromSchedule(sarvam, text, question, lang, clock)) ?? (await fromLoan(sarvam, text, question, lang, clock)) ?? explain(sarvam, question, await find(sarvam, text, question, context), lang);
 }
 
 /** A question already put in full English. The person sees it in their own words. */

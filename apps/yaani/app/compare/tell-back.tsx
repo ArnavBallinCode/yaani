@@ -27,7 +27,7 @@ export function TellBack({ lang, sums, guide: { answer, tell, record, mic, isBus
   return (
     <section className="tell-back" id="compare-check">
       <h2>{g.check}</h2>
-      <p className="says">{g.checkAsk}</p>
+      <p className="says">{sums.ask.text}</p>
       <form className="type" onSubmit={submit}>
         <label htmlFor="tell-back">{g.checkLabel}</label>
         <input id="tell-back" value={draft} maxLength={200} autoComplete="off" enterKeyHint="done" onChange={(event) => setDraft(event.target.value)} />

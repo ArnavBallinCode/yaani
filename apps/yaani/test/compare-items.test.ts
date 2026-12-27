@@ -11,7 +11,7 @@ const RESULT: Comparison = {
     { said: "it doubles", verdict: "different", quotes: ["You get Rs. 5,40,000."], line: line("Money back", "You get Rs. 5,40,000."), say: line("Promise 1: Money back", "The paper says something else. You get Rs. 5,40,000.") },
     { said: "a free watch", verdict: "missing", quotes: [], line: null, twice: true, say: line("Promise 2", "The paper doesn't settle this.") },
   ],
-  sums: { line: line("The full sum", "In all, you pay ₹6,00,000."), quotes: ["Annualised Premium ₹ 50,000.00"], when: null, yearly: 50_000, years: 12, total: 6_00_000, ask: line("Now you tell me", "How much?"), right: line("That's right", ""), again: line("Not yet", "") },
+  sums: { line: line("The full sum", "In all, you pay ₹6,00,000."), quotes: ["Annualised Premium ₹ 50,000.00"], when: null, loan: null, each: 50_000, times: 12, total: 6_00_000, ask: line("Now you tell me", "How much?"), right: line("That's right", ""), again: line("Not yet", "") },
   partial: false,
 };
 

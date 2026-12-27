@@ -2,8 +2,7 @@
 import { askText } from "./ask-text";
 import { guideText, numbered } from "./compare-guide-text";
 import { compareText } from "./compare-text";
-import type { Compared, Comparison, Timing, Whole } from "./compare-view";
-import { SUM_TITLES } from "./policy-sums";
+import type { Compared, Comparison, LoanTiming, Timing, Whole } from "./compare-view";
 import type { Asked, SummaryLang, SummaryLine } from "./summary-view";
 
 export interface Item {
@@ -27,7 +26,7 @@ export const WHEN = "when";
 const textOf = ({ line, outcome }: Asked, lang: SummaryLang) => line?.text ?? askText[lang][outcome === "answered" ? "line_only" : outcome];
 
 /** Somebody who asked when has just been told, so then only the picture and the dates are left to show. */
-function whenItem({ line, quotes }: Timing, answers: Comparison["answers"]): Item {
+function whenItem({ line, quotes }: Timing | LoanTiming, answers: Comparison["answers"]): Item {
   const isTold = answers.some((asked) => asked.line?.text === line.text);
   return { key: WHEN, head: line.title, ...(isTold ? { text: null, quotes: [], say: null } : { text: line.text, quotes, say: line }) };
 }
@@ -36,18 +35,19 @@ function whenItem({ line, quotes }: Timing, answers: Comparison["answers"]): Ite
 export function askedItems({ points, answers, sums }: Comparison, lang: SummaryLang): Item[] {
   const t = compareText[lang];
   const g = guideText[lang];
+  const when = sums?.when ?? sums?.loan;
   return [
     ...answers.map((asked, i): Item => ({
       key: `answer${i}`, label: numbered(g.question, i), head: asked.question, isTheirs: true, quotes: asked.quotes, say: asked.say, text: textOf(asked, lang),
     })),
-    ...(sums ? [{ key: "sums", head: SUM_TITLES[lang].both, text: sums.line.text, note: g.sumsNote, quotes: sums.quotes, say: sums.line }] : []),
-    ...(sums?.when ? [whenItem(sums.when, answers)] : []),
+    ...(sums ? [{ key: "sums", head: sums.line.title, text: sums.line.text, note: g.sumsNote, quotes: sums.quotes, say: sums.line }] : []),
+    ...(when ? [whenItem(when, answers)] : []),
     ...points.map(({ said, verdict, quotes, line, twice, say }, i): Item => ({
       key: `point${i}`, label: numbered(g.promise, i), head: said, isTheirs: true, verdict, quotes, say,
       text: line?.text ?? (verdict === "missing" ? null : t.lineOnly),
       ...(verdict === "missing" ? { note: quotes.length ? t.unclear : twice ? t.absentTwice : t.absent } : {}),
     })),
-    ...(sums ? [{ key: CHECK, head: g.check, text: g.checkAsk, quotes: [], say: sums.ask }] : []),
+    ...(sums ? [{ key: CHECK, head: sums.ask.title, text: sums.ask.text, quotes: [], say: sums.ask }] : []),
   ];
 }
 
