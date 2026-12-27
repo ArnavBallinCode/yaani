@@ -1,6 +1,7 @@
 import type { Lang } from "@yaani/core";
 import type { MoreLang, SpokenLang } from "./summary-view";
 import { PRISM_LABELS, type PrismLabel, type PrismResult } from "@yaani/core/server";
+import { hash } from "./tokens";
 
 const BASE = "https://api.sarvam.ai";
 const RETRY = new Set([429, 500, 502, 503]);
@@ -40,8 +41,9 @@ export interface Sarvam {
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** An English line in another language. Numbers stay in 0 to 9. */
   translate(text: string, lang: TranslationLang, model?: Translator): Promise<string>;
-  /** One-time reference. No saved voice, no reusable ID. */
-  reminder?(audio: Blob, text: string, lang: Lang): Promise<{ speech: Blob; transcript: string }>;
+  /** A server-only fingerprint of the credential that passed the text check. */
+  checkReminderAccount?(): Promise<string>;
+  reminder?(audio: Blob, text: string, lang: Lang, selection: string): Promise<{ speech: Blob; transcript: string }>;
   /** An MP3 of the text. */
   speak(text: string, lang: SpokenLang): Promise<Uint8Array<ArrayBuffer>>;
   /** The words on a photo or a scan, one block to a line. Empty if there are none. */
@@ -190,9 +192,28 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       if (typeof said !== "string" || !said.trim()) throw new SarvamError("failed");
       return said.trim();
     },
-    async reminder(audio, text, lang) {
-      // Keep both clips on one account. Neither upload may redirect or retry.
-      const account = { key: preferredKey, once: true };
+    async checkReminderAccount() {
+      // This fixed text is the only request allowed to switch accounts. It contains no user input.
+      const probe = async (credential: string | undefined) => {
+        if (!credential) throw new SarvamError("no_key");
+        const result = await call("/text-lid", () => JSON.stringify({ input: "Hello, how are you?" }),
+          { key: credential, once: true }, 4_000);
+        if (result?.language_code !== "en-IN") throw new SarvamError("failed");
+        return hash(credential);
+      };
+      const primary = key?.trim();
+      try {
+        return await probe(primary);
+      } catch (error) {
+        if (!(error instanceof SarvamError) || error.status !== 402 || !backup || primary === backup) throw error;
+        return probe(backup);
+      }
+    },
+    async reminder(audio, text, lang, selection) {
+      // A key rotation between requests must never silently move a voice to another account.
+      const selected = [key?.trim(), backup].find(k => k && hash(k) === selection);
+      if (!selected) throw new SarvamError("no_key");
+      const account = { key: selected, once: true };
       const body = new FormData();
       body.set("ref_audio", audio, "sample.wav");
       body.set("text", text);

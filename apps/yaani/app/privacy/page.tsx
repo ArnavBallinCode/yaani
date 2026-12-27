@@ -24,7 +24,8 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "Saving a money record writes its kind, amount and date to this browser only. People sharing the browser can see these records. Remove an entry or erase all on My money records. Clearing site data also removes them.",
   ]],
   ["Personal voice reminder", [
-    "Record your own voice only. You can preview or discard the clip in your browser. After you give permission and choose Create, Yaani sends the sample to Sarvam AI to imitate your voice for a fixed fictional fee reminder. Sarvam also transcribes the generated audio so Yaani can check the amount.",
+    "Record your own voice only. You can preview or discard the clip in your browser. After you give permission and choose Create, Yaani checks Sarvam credits with a fixed text sample. If the main account is out of credits, Yaani checks the backup with the same text. Your clip stays on this device until an account passes.",
+    "Only the selected Sarvam account receives your clip to imitate your voice for a fixed fictional fee reminder. The same account transcribes the generated audio so Yaani can check the amount. Neither audio file is retried or sent to another account.",
     "Yaani does not store recordings or transcripts on its server or create a saved voice profile. Clearing removes the browser preview. It cannot recall an upload already sent or remove a file you downloaded.",
   ]],
   ["What a loan costs", [
@@ -61,7 +62,7 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
   ]],
   ["Other companies involved", [
     "Sarvam AI provides the speech, translation and language models. Netlify hosts the site and stores what Yaani keeps. Each handles information under its own privacy policy.",
-    "If the main Sarvam account runs out of credits, Yaani may send the same text, audio or document through a second Sarvam account. Practice calls stay with the account that runs the agent.",
+    "If the main Sarvam account runs out of credits, Yaani may send the same text, audio or document through a second Sarvam account. Personal voice reminders stay on the account selected before upload. Practice calls stay with the account that runs the agent.",
   ]],
 ];
 
