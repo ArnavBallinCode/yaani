@@ -366,3 +366,12 @@ test("a policy with a bonus shows it apart from the fixed sum, at the rate they 
   expect((await bonus(`${ASKED} They said the bonus is 4.5% a year.`))!.line.text).toMatch(/comes to about ₹4,32,000\. Then about ₹10,11,006 comes back in all\. Only ₹5,79,006 of that is fixed\./);
   expect(await bonus(ASKED, SCHEDULE)).toBeNull();
 });
+
+test("a rewrite cannot lose the question about breaking a policy", async () => {
+  const said = "मेरी पॉलिसी कब तोड़ सकते हैं?";
+  const question = "When does the first payment arrive?";
+  const paper = SCHEDULE + "\nPolicy Term 24 Years\nSurvival Benefits are payable at the end of the policy year.";
+  const { answers } = await run({ told: said, paper, questions: [{ said, question }], picks: { [question]: { start: 0.94 } } }, "hi");
+  expect(answers[0]).toMatchObject({ outcome: "clarify", question: said, quotes: [] });
+  expect(answers[0]?.choices).toHaveLength(2);
+});

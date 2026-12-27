@@ -39,9 +39,11 @@ html:has(.explainer) .ask-tab { position: absolute; }
 .explainer { bottom: -1px; box-shadow: -40px 0 0 var(--paper), 40px 0 0 var(--paper), 0 -14px 20px -8px rgb(20 24 40 / 0.14); }
 .explainer > .note { margin-block: 8px 10px; }
 .explainer-said { display: grid; gap: 14px; max-height: min(42vh, 420px); overflow: auto; padding-block: 8px 14px; overflow-wrap: anywhere; }
-.explainer-said .shut { position: sticky; top: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px; justify-self: end; min-height: 44px; margin-bottom: -48px; padding: 4px 0 4px 14px; border: 0; background: var(--paper); color: var(--pen); font-size: 17px; font-weight: 600; }
+.explainer-said .shut { position: sticky; top: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px; justify-self: end; min-height: 44px; padding: 4px 0 4px 14px; border: 0; background: var(--paper); color: var(--pen); font-size: 17px; font-weight: 600; }
 .explainer-said .shut svg { width: 18px; }
-/* The question keeps clear of the Close button beside it. */
+/* Share the first row only with a question. A standalone error needs its full width. */
+.explainer-said .shut:has(+ .found .heard) { margin-bottom: -48px; }
+.explainer-said:has(.clarify) { max-height: min(56dvh, 500px); }
 .explainer-said .shut ~ .found .heard { padding-inline-end: 124px; }
 .explainer-said .found { max-width: 44em; }
 .explainer-said .type { max-width: 640px; }

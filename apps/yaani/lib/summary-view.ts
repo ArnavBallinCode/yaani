@@ -61,7 +61,9 @@ export interface Asked {
    * `answered`: `line` explains the quotes. `line_only`: the explanation failed its checks, or could not be made.
    * `question_open`: a check question is waiting, so only the line is shown. `wait`: the line would give away the guess. `not_found`: the terms do not say.
    */
-  readonly outcome: "answered" | "line_only" | "question_open" | "wait" | "not_found";
+  readonly outcome: "answered" | "line_only" | "question_open" | "wait" | "not_found" | "clarify";
+  /** Short follow-up questions for an ambiguity, sent just like a typed question. */
+  readonly choices?: readonly [string, string];
   /** The day that the person says the policy started: "2015-03-28", "2015-03" or "2015". */
   readonly start?: string;
 }
