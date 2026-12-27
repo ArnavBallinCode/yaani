@@ -1,4 +1,4 @@
-// Answers in the eight languages that Yaani puts into English first. Sarvam read each of them once, on 27 December 2026.
+// Answers in the eight languages that Yaani puts into English first. Sarvam read each of them once, on 27 and 28 December 2026.
 // Its replies are saved, so today's code grades every answer again before each deploy, without calling Sarvam.
 import { readFileSync } from "node:fs";
 import type { MoreCheckLang } from "../packages/core/src/types";
@@ -9,8 +9,10 @@ import { inEnglish, readAlone } from "../apps/yaani/lib/in-english";
 import { EXAMINED } from "./examined";
 
 export interface MoreAnswer {
-  /** "ours" was written while this was being built. A Sarvam model wrote "new", and they were graded only once it was finished. */
+  /** "ours" was written while this was being built. A Sarvam model wrote "new", in three rounds that were graded once each. */
   readonly set: "ours" | "new";
+  /** The round of a "new" answer. After each round Yaani was taught wording that it had missed. */
+  readonly round?: 1 | 2 | 3;
   readonly lang: MoreCheckLang;
   readonly question: "loan.check1" | "loan.check2";
   readonly version: "first" | "retry";

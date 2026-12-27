@@ -33,9 +33,29 @@ export const RUPEES: Readonly<Record<MoreCheckLang, string>> = {
   bn: "টাকা|টাকার|রুপি", gu: "રૂપિયા|રૂપિયો", kn: "ರೂಪಾಯಿ|ರೂಪಾಯಿಗಳು|ರೂ", ml: "രൂപ|രൂപയാണ്", od: "ଟଙ୍କା", pa: "ਰੁਪਏ|ਰੁਪਈਏ|ਰੁਪਿਆ", ta: "ரூபாய்|ரூபா", te: "రూపాయలు|రూపాయల|రూ",
 };
 
-/** After a number: "75 হাজার" is 75,000. */
+/** After a number: "75 হাজার" is 75,000. Some languages have another form when hundreds follow. */
 export const THOUSAND: Readonly<Record<MoreCheckLang, string>> = {
-  bn: "হাজার", gu: "હજાર", kn: "ಸಾವಿರ", ml: "ആയിരം", od: "ହଜାର", pa: "ਹਜ਼ਾਰ|ਹਜਾਰ", ta: "ஆயிரம்", te: "వేలు|వేల",
+  bn: "হাজার", gu: "હજાર", kn: "ಸಾವಿರದ|ಸಾವಿರ", ml: "ആയിരം|ആയിരത്തി", od: "ହଜାର", pa: "ਹਜ਼ਾਰ|ਹਜਾਰ", ta: "ஆயிரம்|ஆயிரத்து|ஆயிரத்தி", te: "వేలు|వేల",
+};
+
+/** "A thousand" and "five hundred", the only amounts that code reads in words, because people often write them out. */
+export interface RoundWords {
+  readonly one: string;
+  readonly thousand: string;
+  readonly fiveHundred: string;
+  /** What can stand right before one of them, besides the words in `PLAIN`. Never a number, or "two thousand" would be read as 1,000. */
+  readonly before: string;
+}
+
+export const ROUND: Readonly<Record<MoreCheckLang, RoundWords>> = {
+  bn: { one: "এক", thousand: "হাজার", fiveHundred: "পাঁচশো|পাঁচশ|পাঁচ শো|পাঁচ শত", before: "মোট|মিলিয়ে|মিলে|কিস্তিতে|কিস্তির|জন্য|জন্যে|করলে|হলে|দিলে|দুবার|দুইবার|তাই|মানে|অর্থাৎ" },
+  gu: { one: "એક", thousand: "હજાર", fiveHundred: "પાંચસો|પાંચ સો", before: "કુલ|મળીને|હપ્તે|હપ્તાના|હપ્તામાં|માટે|વાર|તો|એટલે" },
+  kn: { one: "ಒಂದು", thousand: "ಸಾವಿರ", fiveHundred: "ಐನೂರು|ಐದು ನೂರು|ಐದುನೂರು", before: "ಒಟ್ಟು|ಒಟ್ಟಿಗೆ|ಸೇರಿ|ಕಂತುಗಳಿಗೆ|ಕಂತಿಗೆ|ತಪ್ಪಿಗೆ|ತಪ್ಪಿದರೆ|ಬಾರಿ|ಅಂದರೆ|ಅಂದ್ರೆ" },
+  ml: { one: "ഒരു", thousand: "ആയിരം", fiveHundred: "അഞ്ഞൂറ്|അഞ്ഞൂറു", before: "ആകെ|മൊത്തം|ചേർത്ത്|ഗഡുക്കൾക്ക്|ഗഡുവിനും|ഗഡുവിന്|തവണ|മുടങ്ങിയാൽ|വൈകിയാൽ|അപ്പോൾ|അതായത്" },
+  od: { one: "ଏକ", thousand: "ହଜାର|ହଜାରେ", fiveHundred: "ପାଞ୍ଚଶହ|ପାଞ୍ଚ ଶହ|ପାଞ୍ଚଶ", before: "ମୋଟ|ମିଶି|ମିଶାଇ|ପାଇଁ|କିସ୍ତିକୁ|କିସ୍ତିରେ|ଥର|ହେଲେ|କଲେ|ଗଡ଼ିଲେ|ତେଣୁ|ମାନେ|ଅର୍ଥାତ୍" },
+  pa: { one: "ਇੱਕ|ਇਕ", thousand: "ਹਜ਼ਾਰ|ਹਜਾਰ", fiveHundred: "ਪੰਜ ਸੌ", before: "ਕੁੱਲ|ਕੇ|ਦਾ|ਦੇ|ਦੀ|ਲਈ|ਵਾਰ|ਤਾਂ|ਤੇ|ਮਤਲਬ|ਯਾਨੀ" },
+  ta: { one: "ஒரு", thousand: "ஆயிரம்", fiveHundred: "ஐநூறு|ஐந்நூறு", before: "மொத்தம்|மொத்தமா|மொத்தமாக|சேர்த்து|தவணைக்கு|தவணைக்கும்|தவணைகளுக்கு|ரெண்டுக்கும்|இரண்டுக்கும்|ஒவ்வொன்றுக்கும்|ஒவ்வொன்னுக்கும்|தடவை|கட்டலன்னா|தவறினால்|அதாவது|அதனால்" },
+  te: { one: "ఒక", thousand: "వెయ్యి|వేయి", fiveHundred: "ఐదు వందలు|ఐదు వందల|ఐదువందలు|ఐదొందలు", before: "మొత్తం|కలిపి|వాయిదాలకు|వాయిదాలకి|వాయిదాకు|వాయిదాకి|సార్లు|అయితే|ఆలస్యమైతే|తప్పితే|అంటే|కాబట్టి" },
 };
 
 /**
@@ -95,16 +115,19 @@ const END = `(?!${LETTER})`;
 const whole = (words: string) => `${START}(?:${words})${END}`;
 const ending = (endings: string, except = "") => `${START}${except && `(?!(?:${except})${END})`}${LETTER}*(?:${endings})${END}`;
 
-/** Every "no", "not" and "without". It is better to count a word too many: then the person is only asked again. */
+/**
+ * Every "no", "not" and "without". It is better to count a word too many: then the person is only asked again.
+ * The second list of words only look like one, such as "ఐదు" (five), "ତିନି" (three) and "விலை" (price).
+ */
 const NO: Readonly<Record<MoreCheckLang, string>> = {
   bn: `${whole("না|নয়|নেই|নাই|নি|নহে|নন|ছাড়া")}|${START}${LETTER}+(?:বেনা|বনা|ছেনা|চ্ছেনা|য়না|য়নি|েনি|িনি|লনা|লামনা|তেনা|বোনা)${END}`,
   gu: whole("ના|નહીં|નહિ|નહી|નહિં|નઈ|નથી|ન|નહોતા|નહોતી|નહોતું|વગર"),
   kn: ending("ಲ್ಲ|ಲ್ಲವ|ಲ್ಲಪ್ಪ|ಬೇಡ|ಬೇಡಿ|ಲಾರದು|ಲಾರೆ|ಸಾಲದು|ಆಗದು|ಾಗದು|ಬಾರದು|ಕೂಡದು|ಬೀಳದು|ಲ್ಲದೆ|ಲ್ಲದೇ", "ಎಲ್ಲ"),
-  ml: ending("ല്ല|ല്ലാ|ല്ലേ|ണ്ട|ണ്ടാ|പോരാ|പോര|ാതെ", "നല്ല"),
-  od: `${whole("ନା|ନାହିଁ|ନାହି|ନାଇଁ|ନାଁ|ନୁହେଁ|ନୁହେ|ନ|ନାହାନ୍ତି|ବିନା")}|${START}${LETTER}+(?:ିନି|ବନି|ବିନି|ବନାହିଁ|ନାହିଁ|ହନି|ଏନି)${END}`,
+  ml: ending("ല്ല|ല്ലാ|ല്ലേ|ണ്ട|ണ്ടാ|പോരാ|പോര|ാതെ", "നല്ല|എല്ലാ"),
+  od: `${whole("ନା|ନାହିଁ|ନାହି|ନାଇଁ|ନାଁ|ନୁହେଁ|ନୁହେ|ନ|ନାହାନ୍ତି|ବିନା")}|${ending("ିନି|ବନି|ବିନି|ବନାହିଁ|ନାହିଁ|ହନି|ଏନି", "ତିନି")}`,
   pa: whole("ਨਹੀਂ|ਨਹੀ|ਨਹੀਓਂ|ਨਾ|ਨਈਂ|ਨਈ|ਨੀਂ|ਨਾਂਹ|ਬਿਨਾਂ|ਬਿਨਾ"),
-  ta: ending("ில்லை|ில்ல|ில்லே|ில்லீங்க|இல்லை|இல்ல|இல்லே|இல்லீங்க|அல்ல|ாது|ாதே|ாதுங்க|மாட்டேன்|மாட்டாங்க|மாட்டார்கள்|மாட்டோம்|மாட்டார்|வேண்டாம்|வேணாம்|ாமல்|ாம|லை|வரல|தரல|லன்னா|லைன்னா|லேன்னா"),
-  te: ending("లేదు|లేదండి|కాదు|కాదండి|లేవు|లేను|లేము|లేం|లేమండి|లేరు|వద్దు|వద్దండి|(?<![్ం])దు|(?<![్ం])వు|లేకుండా|కాకుండా"),
+  ta: ending("ில்லை|ில்ல|ில்லே|ில்லீங்க|இல்லை|இல்ல|இல்லே|இல்லீங்க|அல்ல|ாது|ாதே|ாதுங்க|மாட்டேன்|மாட்டாங்க|மாட்டார்கள்|மாட்டோம்|மாட்டார்|வேண்டாம்|வேணாம்|ாமல்|ாம|லை|வரல|தரல|லன்னா|லைன்னா|லேன்னா", "விலை|வேலை|நிலை|தலை|கவலை|காலை|மாலை|நாம"),
+  te: ending("లేదు|లేదండి|కాదు|కాదండి|లేవు|లేను|లేము|లేం|లేమండి|లేరు|వద్దు|వద్దండి|(?<![్ం])దు|(?<![్ం])వు|లేకుండా|కాకుండా", "ఐదు|అయిదు|నగదు|రసీదు|గడువు|చదువు|అరువు|సెలవు|బరువు"),
 };
 const ENGLISH_NO = "\\b(?:no|not|never|none|nothing|cannot|without)\\b|n't\\b";
 const everyNo = Object.fromEntries(Object.entries({ ...NO, en: "" }).map(([lang, own]) => [lang, new RegExp(own ? `${own}|${ENGLISH_NO}` : ENGLISH_NO, "giu")])) as Record<MoreCheckLang | "en", RegExp>;

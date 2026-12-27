@@ -591,7 +591,7 @@ function addSum(claims: Claims, topic: Topic, statement: Statement, text: Answer
       continue;
     }
     const next = /^(?:plus|and|और)$/.test(token) ? "+" : /^(?:minus|subtract|घटा.*)$/.test(token) || token === "take" ? "-" : /^(?:x|times|into|गुना|of|का)$/.test(token) ? "x" : null;
-    if (next === null) isResult ||= /^(?:=|is|equals|makes?|that|है|होंगे|हो|मिलाकर)$/.test(token);
+    if (next === null) isResult ||= /^(?:=|is|equals|means|makes?|that|है|होंगे|हो|मिलाकर)$/.test(token);
     else if (operator !== null && operator !== next) ok = false;
     else operator = next;
   }

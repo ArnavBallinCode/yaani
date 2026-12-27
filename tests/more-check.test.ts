@@ -19,6 +19,10 @@ test("nothing but a right answer opens the button", () => {
   expect(notRight.filter(({ outcome }) => outcome === "opens").map(said)).toEqual([]);
 });
 
+test("three rounds of new answers are kept", () => {
+  for (const round of [1, 2, 3]) expect(moreToday.filter((answer) => answer.set === "new" && answer.round === round).length).toBeGreaterThan(100);
+});
+
 test("not even if both models agreed with every answer", async () => {
   const agree = { faithful: 1, prism: { reason_match: 0.99, no: 0.99 } };
   const opened = await Promise.all(notRight.map(async (answer) => ((await outcomeToday(answer, agree)) === "opens" ? said(answer) : null)));

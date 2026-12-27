@@ -54,7 +54,13 @@ const opens = (answers: readonly MoreAnswer[]) => answers.filter(({ outcome }) =
 const inSet = (answers: readonly MoreAnswer[], set: MoreAnswer["set"]) => answers.filter((answer) => answer.set === set);
 /** Only an amount can be read from an answer in English letters, so those are counted apart. */
 const inEnglishLetters = ({ text }: MoreAnswer) => !/[\u0900-\u0dff]/.test(text);
-const newOnes = inSet(moreAnswers, "new");
+/** A Sarvam model wrote these. Each round is shown as it was graded that day, because Yaani was taught from it afterwards. */
+const newRounds = ([[1, "27 December"], [2, "28 December"], [3, "28 December"]] as const).map(([round, day]) => ({ round, day, answers: moreAnswers.filter((answer) => answer.round === round) }));
+const newOnes = newRounds.flatMap(({ answers }) => answers);
+const lastNew = newRounds.at(-1)!.answers;
+const newToday = inSet(moreToday, "new");
+/** "20 of 54", for the right answers. */
+const rightOpened = (answers: readonly MoreAnswer[]) => of(opens(answers.filter(isRightMore)), answers.filter(isRightMore).length);
 const ours = inSet(moreToday, "ours").filter((answer) => !inEnglishLetters(answer));
 const oursInEnglishLetters = inSet(moreToday, "ours").filter(inEnglishLetters);
 const oursAloud = ours.filter(({ voice }) => voice !== undefined);
@@ -65,7 +71,7 @@ export const summary = table(["Check", "Result"], [
   ["Right answers, in English, Hindi and Marathi", `${of(passed, mustPass.length)} opened it at once. The others are asked again, and none is told that it's wrong`],
   ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(slipped(laterTricks).length, laterTricks.length)}** after them`],
   ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve`],
-  ["New answers in eight more languages, written by a Sarvam model and graded once", `**${of(opens(newOnes.filter(isNotRight)), newOnes.filter(isNotRight).length)}** wrong, unsure or empty ones opened it, and ${of(opens(newOnes.filter(isRightMore)), newOnes.filter(isRightMore).length)} right ones opened it at once`],
+  ["New answers in eight more languages, written by a Sarvam model and graded once", `**${of(opens(newOnes.filter(isNotRight)), newOnes.filter(isNotRight).length)}** wrong, unsure or empty ones opened it. ${newRounds.slice(0, -1).map(({ answers }) => rightOpened(answers)).join(", then ")}, then **${rightOpened(lastNew)}** right ones opened it at once. After each round we taught Yaani wording it had missed`],
   ["Answers said aloud by computer voices and heard by Saaras", `${of(count(aloud, "opens"), aloud.length)} right ones opened it at once, then **${of(count(aloudToday, "opens"), aloudToday.length)}** after we taught Yaani the misheard words. **${of(count(tricksAloud, "opens"), tricksAloud.length)}** mistakes and empty answers did`],
 ]);
 
@@ -170,15 +176,28 @@ When Yaani hears a wrong amount, it first asks “Is that what you said?”. So 
 
 ## Eight more languages
 
-In Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, code reads an amount and the plainest sentences by itself. Sarvam 105B puts any other answer into English. Code then checks that no number and no “no” was lost or added, and Prism checks that both say the same. Only then does the English grader read it. If any of that fails, Yaani asks again.
+In Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, code reads an amount and the plainest sentences by itself. Sarvam 105B puts any other answer into English. Code then checks that every amount is one the person gave in digits and that no “no” was lost or added, and Prism checks that both say the same. Only then does the English grader read it. If any of that fails, Yaani asks again.
+
+An amount written in words, such as “three thousand six hundred”, is asked for again too, because only code may read an amount. Code can read two of them: “a thousand” and “five hundred”. Saaras writes spoken amounts in digits.
 
 ### New answers, graded once
 
-When this was finished, a Sarvam model wrote ${number(newOnes.length)} new answers to the two loan questions: right ones, mistakes, and ones that sound sure but prove nothing. We labelled them by reading each one and graded them once. For 14 of them Sarvam's reply came without its usual wrapper, so there was nothing to grade. We fixed how the reply is opened and graded those 14 again. ${newOnes.length - newOnes.filter(isRightMore).length - newOnes.filter(isNotRight).length} can be read both ways, so they aren't counted.
+A Sarvam model wrote ${number(newOnes.length)} new answers to the two loan questions, in three rounds: right ones, mistakes, and ones that sound sure but prove nothing. Each was labelled by what it says before Yaani graded it. Each round was graded once, and afterwards we taught Yaani wording that it had missed. So a round shows how Yaani did with words it had never seen. ${newOnes.length - newOnes.filter(isRightMore).length - newOnes.filter(isNotRight).length} answers can be read both ways, so they aren't counted.
 
-${byMoreLanguage(newOnes)}
+${table(["Round", "Should not open it", "Opened it anyway", "Should open it", "Opened it at once"], newRounds.map(({ round, day, answers }) => {
+  const [bad, right] = [answers.filter(isNotRight), answers.filter(isRightMore)];
+  return [`${round}, on ${day}`, number(bad.length), `**${number(opens(bad))}**`, number(right.length), number(opens(right))];
+}))}
 
-${askedAgain(newOnes).length === 0 ? "" : details(`The ${askedAgain(newOnes).length} right answers it asked about again`, quotedMore(askedAgain(newOnes)))}
+For 14 answers in the first round, Sarvam's reply came without its usual wrapper, so there was nothing to grade. We fixed how the reply is opened and graded those 14 again.
+
+The last round, by language:
+
+${byMoreLanguage(lastNew)}
+
+${askedAgain(lastNew).length === 0 ? "" : details(`The ${askedAgain(lastNew).length} right answers it asked about again in the last round`, quotedMore(askedAgain(lastNew)))}
+
+We also graded all three rounds again with today's code and what Sarvam's models said then: ${rightOpened(newToday)} right answers open it at once, and ${of(opens(newToday.filter(isNotRight)), newToday.filter(isNotRight).length)} of the others do. Yaani was taught from many of them, so that isn't a fresh test.
 
 ### Answers we used while building it
 
@@ -195,5 +214,5 @@ ${askedAgain(ours).length === 0 ? "" : details(`The ${askedAgain(ours).length} r
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
 - **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
-- **The labels.** One AI assistant wrote the labels of the ${number(rounds.flatMap(({ answers }) => answers).length)} agent answers by reading each one. No second reader has checked them.
+- **The labels.** One AI assistant wrote the labels of the ${number(rounds.flatMap(({ answers }) => answers).length)} agent answers, and of the ${number(newOnes.length)} new ones in eight more languages, by reading each one. No second reader has checked them.
 `.replace(/\n{3,}/g, "\n\n");

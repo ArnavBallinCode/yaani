@@ -126,7 +126,10 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     .replace(COUNTED_COMES, "$1 makes $2")
     .replace(NOT_PAID_TIMES, (_, when: string, after = "", before = "") => `${when} it is late ${after || before} times`)
     .replace(/\bbe got\b/gi, "be received")
+    .replace(/\beven though\b/gi, "though")
     .replace(IF_CUT, "after")
+    // "Subtract 76,400 from 80,000" is a sum. "If you subtract 3,600" says what is cut.
+    .replace(/\bafter subtract\b/gi, "after subtracting")
     .replace(LAST_IF_CUT, "after")
     .replace(OF_THOUSAND, "$1 of a ")
     .replace(LESS, " minus ")

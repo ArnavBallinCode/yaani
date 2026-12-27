@@ -16,7 +16,7 @@ get: gets getting
 receive: receives received receiving obtain obtained
 come: arrive arrives arrived arriving land lands landing comes coming came
 reach: reaches
-cut: कटौती cuts cutting deduct deducts deducting deducted deduction deductions subtract subtracting
+cut: कटौती cuts cutting deduct deducts deducting deducted deduction deductions subtracting
 take: takes taking keeps keep
 taken: subtracted
 leave: leaving leaves
