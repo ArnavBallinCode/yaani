@@ -9,6 +9,7 @@ import type { SummaryLang } from "@/lib/summary-view";
 import type { walkthrough } from "@/lib/walkthrough";
 import { OpeningCheck } from "../opening";
 import { ToolHeader } from "../tool";
+import { CourseArt } from "./course-art";
 import { journeyText } from "./journey-text";
 
 type Example = ReturnType<typeof walkthrough>;
@@ -89,28 +90,41 @@ function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; 
   const advance = step === 0 ? solved : step === 2 ? !!pick : step === 3 ? !!last : !done;
   const sources = agent.asks.filter(item => last && item.find([last.line]));
   const send = (line: string) => ask({ line, turn: last ? last.turn + 1 : 0 });
+  const offers = useRef<HTMLDivElement>(null);
+  function compareAgain() {
+    select("");
+    requestAnimationFrame(() => offers.current?.querySelector("button")?.focus());
+  }
   return (
     <main className="site tour" lang={lang}>
       <div className="tour-bar">
-        <strong>{t.name}</strong>
+        <a className="all-examples" href="/#examples"><span aria-hidden="true">←</span> {t.examples}</a>
         <span>{t.mode}</span>
         <a href="/demo/loan">{t.live} <span aria-hidden="true">→</span></a>
       </div>
 
+      <div className="tour-progress">
+        <ol className="tour-stages" aria-label={t.name}>
+          {t.steps.map((item, i) => (
+            <li key={i} data-on={i < step || undefined} aria-current={i === step ? "step" : undefined}>
+              <span aria-hidden="true">{i < step ? "✓" : i + 1}</span>
+              <b>{item.label}</b>
+            </li>
+          ))}
+        </ol>
+        <span id="tour-position">{t.progress(step + 1, t.steps.length)}</span>
+      </div>
       <div className="tour-intro">
-        <div className="tour-progress">
-          <span id="tour-position">{t.progress(step + 1, t.steps.length)}</span>
-          <div className="steps" aria-hidden="true">
-            {t.steps.map((item, i) => <i key={item.title} data-on={i < step || undefined} data-now={i === step || undefined} />)}
-          </div>
-        </div>
+        <strong className="tour-context">{t.name}<span> · {current.label}</span></strong>
         <h1 ref={title} tabIndex={-1} aria-describedby="tour-position">
           {current.title.split(/(₹[\d,]+)/).map((part, i) => i % 2 ? <span className="tour-amount" key={i}>{part}</span> : part)}
         </h1>
         <p className="lead">{current.lead}</p>
+        {step === 0 && <CourseArt />}
         {step === 1 && <Recording key={lang} lang={lang} text={t} />}
         {step === 1 && <a href="/demo/reminder" target="_blank" rel="noopener">{t.reminder} ↗</a>}
         {step === 3 && <p className="fine">{call.typeSub}</p>}
+        {done && <a href="/read" className="tour-own">{t.check} <span aria-hidden="true">→</span></a>}
       </div>
 
       <div className="tour-sheet" onClick={({ target, currentTarget }) => {
@@ -120,7 +134,12 @@ function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; 
         }
       }}>
         {step === 0 && <>
-          <p className="label">{demo.sources.fee.label}</p>
+          <p className="label tour-line">
+            <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 1h9l5 5v15H3zM12 1v6h5M6 11h8m-8 4h6"/>
+            </svg>
+            {demo.sources.fee.label}
+          </p>
           <OpeningCheck lang={lang} onSolved={() => solve(true)} />
         </>}
         {step === 1 && <>
@@ -134,18 +153,23 @@ function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; 
             <p>{t.picked(pick)}</p>
             <strong>{demo.conclusion}</strong>
           </div>}
-          <div className="tour-offers">
+          <div className="tour-offers" ref={offers}>
             {demo.schedules.map((schedule, i) => {
               const letter = i ? "B" : "A";
-              return pick ? <div key={letter}>
-                <strong>{letter} · {schedule.monthly} = {schedule.paid}</strong>
+              return pick ? <div key={letter} data-cheaper={letter === demo.cheaper || undefined}>
+                <div className="offer-result">
+                  <span className="offer-letter">{letter}</span>
+                  <strong>{schedule.monthly} = {schedule.paid}</strong>
+                  {letter === demo.cheaper && <span className="lower-cost">✓ {t.cheaper}</span>}
+                </div>
                 <p>{loanText[lang].rows.cost}</p>
                 <p>{schedule.cost}</p>
               </div> : <button key={letter} className="plain" onClick={() => select(letter)}>
-                <span>{letter}</span> {schedule.monthly} <span aria-hidden="true">→</span>
+                <span className="offer-letter">{letter}</span> {schedule.monthly} <span aria-hidden="true">→</span>
               </button>;
             })}
           </div>
+          {pick && !done && <button type="button" className="link tour-repeat" onClick={compareAgain}>{t.tryAnother}</button>}
           <details>
             <summary>{t.sources}</summary>
             {Object.values(demo.sources).map(source => <Source key={source.label} {...source} />)}
@@ -155,7 +179,7 @@ function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; 
           <p className="label">{t.agent}</p>
           <p className="tour-greeting">{agent.greeting}</p>
           <div className="tools">{agent.asks.map(item =>
-            <button key={item.id} className="link" onClick={() => send(item.example)}>{item.example}</button>
+            <button key={item.id} type="button" className="plain" onClick={() => send(item.example)}>{item.example}</button>
           )}</div>
           <form className="tour-ask" onSubmit={event => {
             event.preventDefault();

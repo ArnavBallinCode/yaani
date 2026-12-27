@@ -8,10 +8,15 @@ export function journeyText(lang: SummaryLang, demo: ReturnType<typeof walkthrou
     name: tr("Fictional loan demo", "काल्पनिक लोन", "काल्पनिक कर्ज"),
     reminder: tr("Hear the fee in your own voice", "अपनी आवाज़ में फ़ीस सुनें", "तुमच्याच आवाजात फी ऐका"),
     live: tr("Live voice check", "बोलकर जाँच करें", "बोलून तपासा"),
-    mode: tr("Speak or type your own answers", "बोलकर या लिखकर जवाब दें", "बोलून किंवा टाइप करून उत्तर द्या"),
+    mode: tr("Prefer to speak or type?", "बोलकर या लिखकर जवाब दें", "बोलून किंवा टाइप करून उत्तर द्या"),
     progress: (step: number, total: number) => tr(`Step ${step} of ${total}`, `${total} में से चरण ${step}`, `${total} पैकी टप्पा ${step}`),
+    examples: tr("All examples", "सभी उदाहरण", "सर्व उदाहरणे"),
+    check: tr("Check my agreement", "अपना समझौता जाँचिए", "माझा करार तपासा"),
+    cheaper: tr("Lower cost", "कम खर्च", "कमी खर्च"),
+    tryAnother: tr("Compare again", "फिर तुलना करें", "पुन्हा तुलना करा"),
     steps: [
       {
+        label: tr("Loan amount", "लोन की रकम", "कर्जाची रक्कम"),
         title: tr(`Your course costs ${borrowed}.`, `आपके कोर्स की फ़ीस ${borrowed} है।`, `तुमच्या कोर्सची फी ${borrowed} आहे.`),
         lead: tr(
           "Will this loan cover it? Choose what reaches your bank to unlock “I agree”.",
@@ -21,11 +26,13 @@ export function journeyText(lang: SummaryLang, demo: ReturnType<typeof walkthrou
         next: tr("See how the fee works", "देखिए फ़ीस कैसे कटती है", "फी कशी कापली जाते ते पाहा"),
       },
       {
+        label: tr("Fee", "फ़ीस", "फी"),
         title: tr(`You’re ${fee} short.`, `${fee} कम पड़ेंगे।`, `${fee} कमी पडतील.`),
         lead: demo.description,
         next: tr("Compare two offers", "दो ऑफ़र की तुलना करें", "दोन ऑफरची तुलना करा"),
       },
       {
+        label: tr("Compare", "तुलना", "तुलना"),
         title: tr("Which loan costs less?", "कुल मिलाकर कौन सा लोन सस्ता है?", "एकूण कोणतं कर्ज स्वस्त आहे?"),
         lead: tr(
           `Both put ${received} in your bank. Compare the full cost with fixed payments and no extra charges.`,
@@ -35,7 +42,8 @@ export function journeyText(lang: SummaryLang, demo: ReturnType<typeof walkthrou
         next: tr("Ask the loan agent", "लोन एजेंट से पूछें", "कर्ज एजंटला विचारा"),
       },
       {
-        title: tr("What would you ask before saying yes?", "हाँ कहने से पहले क्या पूछेंगे?", "हो म्हणण्याआधी काय विचाराल?"),
+        label: tr("Ask the agent", "एजेंट से पूछें", "एजंटला विचारा"),
+        title: tr("What would you ask the agent?", "हाँ कहने से पहले क्या पूछेंगे?", "हो म्हणण्याआधी काय विचाराल?"),
         lead: tr(
           "The agent wants a quick yes on offer A. Choose a question or type your own.",
           "एजेंट ऑफ़र A पर तुरंत हाँ चाहता है। कोई सवाल चुनिए या अपना सवाल लिखिए।",
@@ -44,6 +52,7 @@ export function journeyText(lang: SummaryLang, demo: ReturnType<typeof walkthrou
         next: tr("See your comparison", "अपनी तुलना देखें", "तुमची तुलना पाहा"),
       },
       {
+        label: tr("Your results", "नतीजे", "निकाल"),
         title: tr(`Offer ${cheaper} costs ${difference} less.`, `ऑफ़र ${cheaper} का खर्च ${difference} कम है।`, `ऑफर ${cheaper} चा खर्च ${difference} कमी आहे.`),
         lead: tr(
           `Both offers pay out ${received}. The smaller monthly payment lasts longer and costs more in total.`,

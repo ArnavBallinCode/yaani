@@ -26,7 +26,9 @@ async function check(browser, width, lang) {
   const choose = code => page.locator(`.tongues [lang="${code}"]`).click();
   const amount = name => main.getByRole("button", { name, exact: true });
   const step = async n => {
-    await main.locator(`.steps i:nth-child(${n})[data-now]`).waitFor();
+    await main.locator(`.tour-stages li:nth-child(${n})[aria-current="step"]`).waitFor();
+    assert.equal(await main.locator(".tour-stages [aria-current]").count(), 1);
+    assert.equal(await main.locator(".tour-stages [data-on]").count(), n - 1);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${width}px, step ${n} overflows`);
   };
 
@@ -60,6 +62,10 @@ async function check(browser, width, lang) {
 
   await next.click();
   await step(3);
+  await main.locator(".tour-offers button").first().click();
+  await main.locator(".tour-repeat").click();
+  await main.locator(".tour-offers button:focus").waitFor();
+  assert.equal(await next.count(), 0);
   await main.locator(".tour-offers button").last().press("Enter");
   await main.locator(".tour-verdict:focus").waitFor();
   assert.match(await main.locator(".tour-verdict").innerText(), /₹6,156/);
@@ -75,6 +81,7 @@ async function check(browser, width, lang) {
 
   await next.click();
   await step(5);
+  assert(await main.locator('a[href="/read"]').isVisible());
   await main.locator("summary").click();
   const quotes = await main.locator("blockquote").allTextContents();
   assert.equal(quotes.length, 4);

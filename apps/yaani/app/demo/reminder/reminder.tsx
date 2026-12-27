@@ -105,7 +105,12 @@ function Record({ lang, clear }: { lang: SummaryLang; clear: () => void }) {
       <label><input type="checkbox" checked={consent} disabled={!!pending} onChange={e => allow(e.target.checked)} />{t.consent}</label>
       <button className="primary" disabled={!!pending || !consent} onClick={create}>{t.create}</button>
     </> : <>
-      <strong>{t.read}</strong>
+      <strong className="voice-read">
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+          <path d="M3 13v6m5-11v16m5-21v26m6-19v12m5-15v18m5-13v8" />
+        </svg>
+        {t.read}
+      </strong>
       <blockquote>“{t.phrase}”</blockquote>
       <p className="fine">{t.privacy}</p>
       <button className="primary" ref={mic.meter} data-recording={mic.recording} disabled={!!pending && !mic.recording}
@@ -128,7 +133,7 @@ export function Reminder({ lines, quote }: { lines: Record<SummaryLang, string>;
   useEffect(() => choose(savedLang()), []);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const t = reminderWords(lang);
-  return <div className="tool journey" lang={lang}>
+  return <div className="tool journey reminder" lang={lang}>
     <ToolHeader lang={lang} label={loanText[lang].language} disabled={false} onChoose={l => { saveLang(l); choose(l); }} />
     <main className="site tour">
       <div className="tour-bar"><a href="/demo">← {t.back}</a><a href="/demo/loan">{t.type} →</a></div>
