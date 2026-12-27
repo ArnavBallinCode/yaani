@@ -174,6 +174,8 @@ You can also ask your own questions there, such as "how many years do I pay, and
 
 ## 14 languages, 11 of them spoken
 
+[**Hear one scanned loan clause in 10 languages →**](https://yaani.angarkar.tech/benchmarks#languages) Compare 13 saved explanations with the original early closure clause. See why the Tamil example was withheld. Listen without a microphone or a live model call. [Inspect the scan and language check](docs/READER-CHECK.md#checking-one-clause-across-languages).
+
 | Language | Check: answer aloud or type | Page summary | Read aloud |
 |---|---|---|---|
 | Hindi, Marathi, English | Yes | Yes | Yes |
