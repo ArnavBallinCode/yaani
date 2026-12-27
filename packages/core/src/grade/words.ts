@@ -49,7 +49,7 @@ bring: brings bringing
 eat: eats eating
 add: adds adding
 carry: carries attracts attract
-amounts: amounting
+amounts: amounting amounted
 course: कोर्स
 payments: payout payouts payment date dates तारीख तारीखें तारीखों tareekh tarikh tareekhen भुगतान भुगतानों पेमेंट bhugtan
 joining: जॉइनिंग जोइनिंग जॉईनिंग ज्वाइनिंग

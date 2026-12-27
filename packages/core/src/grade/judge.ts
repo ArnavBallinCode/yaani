@@ -246,7 +246,7 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
     case "denied":
       if (clause.startsWith("out of") ? value !== topic.loan || value !== topic.needed : IS_ABOUT_NEED.test(clause) ? value !== topic.needed : !isWhole(value)) return claims.reject();
       // "I won't get 80,000" says that less arrives. "It won't cover 80,000" only repeats the "no".
-      claims.hasReason ||= /(?:get|receive|come|reach|less than|आएंगे|मिलेंगे)/.test(clause);
+      claims.hasReason ||= /(?:^| )(?:get|receive|come|reach|less than|आएंगे|मिलेंगे)(?: |$)/.test(clause);
       if (IS_ABOUT_NEED.test(clause)) claims.sides.add("no");
       return;
     case "reason":
@@ -261,6 +261,8 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
       claims.sides.add(role);
       claims.saysCovered ||= role === "yes" && !clause.startsWith("yes");
       if (amounts.length === 0) return;
+      // "80,000 will not be enough" is the loan itself, so the missing money still has to be named.
+      if (value === topic.loan) return;
       // "76,400 is not enough"
       return matches(question, value, topic.arrives) ? claims.step(value) : claims.reject();
     default:
@@ -382,7 +384,7 @@ function lateCharge(claims: Claims, topic: Of<"late_charge">, question: AmountQu
     case "context":
       if (!isMissed) return claims.reject();
       // "1,000, because I missed two": the count is only the reason.
-      if (claims.answers.length === 1 && claims.answers[0] === total && /^of |miss|late/.test(clause)) return;
+      if (claims.answers.length === 1 && claims.answers[0] === total && /^(?:of|for) |miss|late/.test(clause)) return;
       if (counts.length === 0 || clause.startsWith("there are") || claims.answers.length === 0 || claims.steps.includes(topic.charge)) return;
       // "500, two times" is working. "1,000 and two instalments" is not.
       if (!isCharge(1)) return claims.reject();

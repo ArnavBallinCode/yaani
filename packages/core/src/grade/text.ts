@@ -47,17 +47,26 @@ const OPENS_WITH = new RegExp(`((?:^|[,.;:!?।])\\s*(?:${[
   "for (?:each|every)(?: (?:missed|late))? (?:instal?lment|emi|payment|delay|mistake|one)",
   "from (?:the )?(?:rs\\.?\\s*|₹\\s*)?\\d[\\d,]*(?: rupees)?",
 ].join("|")}))\\s*,`, "gi");
-const DIGITS = "(?:rs\\.?\\s*|₹\\s*)?\\d[\\d,]*(?:\\s+rupees)?";
+const COUNT_WORD = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)";
+/** "3,600", "₹3,600 rupees", "three thousand six hundred". */
+const AN_AMOUNT = `(?:(?:rs\\.?\\s*|₹\\s*)?\\d[\\d,]*|(?:a\\s+)?${COUNT_WORD}(?:[\\s-]+(?:and\\s+)?${COUNT_WORD})*)(?:\\s+rupees)?`;
 /** Words up to the next pause. The comma in "3,600" is not one. */
 const TO_PAUSE = "(?:[^,.;:!?।]|(?<=\\d)[,.](?=\\d))*";
 /** What follows is a statement with an amount, so not "will 76,400 come?" */
-const THEN_AMOUNT = `,\\s+(?:then\\s+)?(?:(?:i|we|you)\\s+(?:(?:will|would)\\s+)?(?:only\\s+)?(?:get|receive)\\s+)?(?:only\\s+)?${DIGITS}`;
+const THEN_AMOUNT = `,\\s+(?:then\\s+)?(?:(?:i|we|you)\\s+(?:(?:will|would)\\s+)?(?:only\\s+)?(?:get|receive)\\s+|(?:it|that)\\s+(?:is|will\\s+be|becomes|comes\\s+to)\\s+)?(?:only\\s+)?${AN_AMOUNT}`;
 /** "If 3,600 is cut from 80,000, 76,400 will come" says the same as "after". "If 3,600 is cut" alone says nothing yet. */
 const IF_CUT = new RegExp(`\\bif(?:\\s+(?:i|we|you))?(?=\\s${TO_PAUSE}\\b(?:cut|subtract(?:ed)?|deduct(?:ed)?|taken)\\b${TO_PAUSE}${THEN_AMOUNT})`, "gi");
 /** "76,400 will come if 3,600 is cut" */
-const LAST_IF_CUT = new RegExp(`(?<=\\d(?:\\s+rupees)?\\s+(?:will|would|is)\\s[^,.;:!?।]*)\\bif(?=\\s+${DIGITS}\\s+(?:is|are)\\s+(?:cut|subtracted|deducted|taken)\\s*(?:\\.|$))`, "gi");
+const LAST_IF_CUT = new RegExp(`(?<=(?:\\d|hundred|thousand)(?:\\s+rupees)?\\s+(?:will|would|is)\\s[^,.;:!?।]*)\\bif(?=\\s+${AN_AMOUNT}\\s+(?:is|are)\\s+(?:cut|subtracted|deducted|taken)\\s*(?:\\.|$))`, "gi");
 /** "80,000 less 3,600 is 76,400" */
-const LESS = new RegExp(`(?<=\\d(?:\\s+rupees)?)\\s+less\\s+(?=${DIGITS}\\s+(?:is|equals|means|leaves|=)\\s)`, "gi");
+const LESS = new RegExp(`(?<=(?:\\d|hundred|thousand)(?:\\s+rupees)?)\\s+less\\s+(?=${AN_AMOUNT}\\s+(?:is|equals|means|leaves|=)\\s)`, "gi");
+/** "Once late, 500": the pause must not part the count from its amount. */
+const ONCE_LATE = new RegExp(`(?:\\b(?:if|when)\\s+)?(?:\\b(?:it|i|we)(?:'s|'m|'re|\\s+(?:is|am|are))?\\s+)?\\b(?:(?:late|missed|delayed)\\s+once|once\\s+(?:late|missed|delayed))\\s*,?\\s+(?=${AN_AMOUNT})`, "gi");
+/** "If 500 is counted two times, 1,000 will come" and "500 two times, if calculated, 1,000 will come" are sums. */
+const IF_COUNTED = new RegExp(`\\bif\\s+(?:(?:i|we|you)\\s+(?:count|calculate|add|multiply)\\s+)?(${AN_AMOUNT})\\s+(?:is\\s+(?:counted|calculated|added|multiplied)\\s+)?(\\w+\\s+times)\\s*,\\s+(?:it\\s+(?:is|will\\s+be|becomes|comes\\s+to)\\s+)?(${AN_AMOUNT})(?:\\s+will\\s+come)?`, "gi");
+const COUNTED_COMES = new RegExp(`(\\btimes),?\\s+(?:if|when)\\s+(?:calculated|counted|added),?\\s+(${AN_AMOUNT})\\s+will\\s+come`, "gi");
+/** "If it is not paid both times": it was late both times. */
+const NOT_PAID_TIMES = /\b(if|when)\s+(?:(?:it|they)\s+(?:is|are)\s+not\s+paid\s+(?:for\s+)?(both|two|three)\s+times|(both|two|three)\s+times\s+(?:is|are)\s+not\s+paid)\b/gi;
 /** "A fine of thousand rupees" is a thousand. "A couple of thousand" is not. */
 const OF_THOUSAND = /\b(fines?|fees?|charges?|penalty) of (?=(?:hundred|thousand)\b)/gi;
 const BORROWER = /(?<![\p{L}\p{M}])(?:उधारकर्ता|कर्ज़दार|कर्जदार) को(?![\p{L}\p{M}])/gu;
@@ -112,6 +121,11 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     .replace(/\bmultipl(?:ied|y) by\b/gi, "x")
     .replace(/\bbecause of (?:that|this)\b/gi, "so")
     .replace(OPENS_WITH, "$1")
+    .replace(ONCE_LATE, "one late ")
+    .replace(IF_COUNTED, "$1 $2 makes $3")
+    .replace(COUNTED_COMES, "$1 makes $2")
+    .replace(NOT_PAID_TIMES, (_, when: string, after = "", before = "") => `${when} it is late ${after || before} times`)
+    .replace(/\bbe got\b/gi, "be received")
     .replace(IF_CUT, "after")
     .replace(LAST_IF_CUT, "after")
     .replace(OF_THOUSAND, "$1 of a ")
