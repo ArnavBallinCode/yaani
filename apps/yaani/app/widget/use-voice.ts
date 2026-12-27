@@ -47,12 +47,27 @@ export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void
       return release();
     }
 
-    const recorder = new MediaRecorder(stream, { mimeType: type });
+    // Permission can succeed even when this device can't open a recorder or analyser.
+    let recorder: MediaRecorder;
+    let context: AudioContext;
+    let analyser: AnalyserNode;
+    let opened: AudioContext | undefined;
+    const blocked = () => {
+      release();
+      void opened?.close();
+      stopRef.current = null;
+      onBlocked();
+    };
+    try {
+      recorder = new MediaRecorder(stream, { mimeType: type });
+      opened = context = new AudioContext();
+      analyser = context.createAnalyser();
+      if (onNotHeard) analyser.fftSize = 8192;
+      context.createMediaStreamSource(stream).connect(analyser);
+    } catch {
+      return blocked();
+    }
     const chunks: Blob[] = [];
-    const context = new AudioContext();
-    const analyser = context.createAnalyser();
-    if (onNotHeard) analyser.fftSize = 8192;
-    context.createMediaStreamSource(stream).connect(analyser);
     const samples = new Float32Array(analyser.fftSize);
     const recent = samples.subarray(-2048); // Keep the meter and auto-stop on their original window.
     let send = true;
@@ -93,7 +108,11 @@ export function useRecorder(onDone: (audio: Blob) => void, onBlocked: () => void
       if ((spoke && now - lastSound > quietMs) || now - began > MAX_MS) return stopRef.current?.(true);
       frame = requestAnimationFrame(watch);
     };
-    recorder.start();
+    try {
+      recorder.start();
+    } catch {
+      return blocked();
+    }
     setRecording(true);
     watch();
   }, [onDone, onBlocked, quietMs]);

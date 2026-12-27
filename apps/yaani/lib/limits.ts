@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { increment, type Store } from "./store";
 
 const HOUR = 3_600_000;
-export const LIMITS = { sessions: 40, answers: 300, questions: 60, verify: 600, summaries: 30, translations: 60, speech: 200, portal: 600, signups: 20, suggestions: 30, practice: 2, exams: 10 } as const;
+export const LIMITS = { sessions: 40, answers: 300, questions: 60, verify: 600, summaries: 30, translations: 60, speech: 200, portal: 600, signups: 20, suggestions: 30, practice: 2, exams: 10, reminders: 4 } as const;
 
 const perDay = () => Number(process.env.YAANI_DAILY_CALLS || 4_000);
 
@@ -44,6 +44,11 @@ export async function spendOnHelp(db: Store, calls: number, now = Date.now()): P
 /** The examiner is an agent that writes a page of answers each time, so it has a small cap of its own. */
 export async function spendOnExams(db: Store, now = Date.now()): Promise<boolean> {
   return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}/exams`)) <= Number(process.env.YAANI_DAILY_EXAMS || 20);
+}
+
+/** Keep optional voice reminders out of the loan check budget. */
+export async function reserveReminder(db: Store, now: number): Promise<boolean> {
+  return (await increment(db, `spend/${new Date(now).toISOString().slice(0, 10)}/reminders`)) <= 100;
 }
 
 export const visitor = (request: Request): string =>

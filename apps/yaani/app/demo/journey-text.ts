@@ -6,6 +6,7 @@ export function journeyText(lang: SummaryLang, demo: ReturnType<typeof walkthrou
   const { borrowed, received, fee, cheaper, difference } = demo;
   return {
     name: tr("Fictional loan demo", "काल्पनिक लोन", "काल्पनिक कर्ज"),
+    reminder: tr("Hear the fee in your own voice", "अपनी आवाज़ में फ़ीस सुनें", "तुमच्याच आवाजात फी ऐका"),
     live: tr("Live voice check", "बोलकर जाँच करें", "बोलून तपासा"),
     mode: tr("Speak or type your own answers", "बोलकर या लिखकर जवाब दें", "बोलून किंवा टाइप करून उत्तर द्या"),
     progress: (step: number, total: number) => tr(`Step ${step} of ${total}`, `${total} में से चरण ${step}`, `${total} पैकी टप्पा ${step}`),
