@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { compareText, SAMPLE_PAPER, SAMPLE_TOLD, type CompareText } from "@/lib/compare-text";
-import { MAX_TOLD, type Compared, type Comparison } from "@/lib/compare-view";
+import { askedItems, wholeItems } from "@/lib/compare-items";
+import { compareText, SAMPLE_PAPER, SAMPLE_TOLD } from "@/lib/compare-text";
+import { MAX_TOLD, type Comparison, type Whole } from "@/lib/compare-view";
 import { savedLang, saveLang } from "@/lib/saved-lang";
 import { paperText, readPage } from "@/lib/loan-paper";
 import type { SummaryLang } from "@/lib/summary-view";
@@ -10,9 +11,10 @@ import { errorText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
 import type { ErrorCode } from "@/lib/view";
 import { LoanCostPage } from "../loan/loan";
-import { ListenButton, Message, ToolHeader, useReader } from "../tool";
+import { ToolHeader, useReader } from "../tool";
 import { Mic } from "../widget/ask";
 import { useRecorder } from "../widget/use-voice";
+import { Results } from "./results";
 
 type Busy = "hearing" | "reading" | "comparing" | null;
 type Place = "told" | "paper" | "compare";
@@ -34,6 +36,9 @@ export function Compare() {
   const [busy, setBusy] = useState<Busy>(null);
   const [notice, setNotice] = useState<{ place: Place; code: ErrorCode } | null>(null);
   const [result, setResult] = useState<Comparison | null>(null);
+  const [whole, setWhole] = useState<"busy" | "failed" | Whole>("busy");
+  /** It explains aloud by itself, so nobody has to read, until somebody presses Stop. */
+  const [isLoud, setLoud] = useState(true);
   const isReady = useReady();
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef<HTMLTextAreaElement>(null);
@@ -41,10 +46,26 @@ export function Compare() {
   const run = useRef(0);
   const t = compareText[lang];
   const isSample = paper === SAMPLE_PAPER;
+  const asked = result ? askedItems(result, lang) : [];
+  const rest = result && typeof whole !== "string" ? wholeItems(whole, asked, lang) : [];
+  const reader = useReader([...asked, ...rest].map(({ say }) => say), lang);
+  /** Where the voice begins as soon as the page shows it. */
+  const [next, setNext] = useState<number | null>(null);
+  /** The first part ends by asking something, and then it is the person's turn. With nothing to ask, it goes straight on to the rest. */
+  async function read(from: number) {
+    const isFirst = from < asked.length;
+    const isHeard = await reader.listen(from, isFirst ? asked.length : undefined);
+    if (isHeard && isFirst && !result?.sums) setNext(asked.length);
+  }
 
   useEffect(() => { setLang(savedLang()); }, []);
   useEffect(() => { if (!loan) document.documentElement.lang = lang; }, [lang, loan]);
   useEffect(() => { if (result) heading.current?.focus(); }, [result]);
+  useEffect(() => {
+    if (next === null) return;
+    setNext(null);
+    void read(next);
+  });
 
   const hear = useCallback(async (audio: Blob) => {
     setBusy("hearing");
@@ -79,6 +100,9 @@ export function Compare() {
 
   async function check(as: SummaryLang, words: string, terms: string) {
     const mine = ++run.current;
+    reader.quiet();
+    // Phones allow sound later only if it began with this tap.
+    reader.unlock();
     setBusy("comparing");
     setNotice(null);
     setResult(null);
@@ -87,6 +111,19 @@ export function Compare() {
     setBusy(null);
     if (failed(reply)) return setNotice({ place: "compare", code: reply.error });
     setResult(reply);
+    const isEmpty = reply.points.length + reply.answers.length === 0;
+    if (isLoud && !isEmpty) setNext(0);
+    void explainWhole(as, terms, isLoud && isEmpty);
+  }
+
+  /** The rest of the paper, for whoever wants it. Nobody has to ask for it, and it is read aloud by itself only if there is nothing else to say. */
+  async function explainWhole(as: SummaryLang, terms: string, aloud: boolean) {
+    const mine = run.current;
+    setWhole("busy");
+    const reply = await post<Whole>("/api/v1/compare/whole", JSON.stringify({ paper: terms, lang: as }), JSON_TYPE);
+    if (run.current !== mine) return;
+    setWhole(failed(reply) ? "failed" : reply);
+    if (aloud) setNext(0);
   }
 
   function choose(next: SummaryLang) {
@@ -99,6 +136,7 @@ export function Compare() {
 
   function edit() {
     run.current++;
+    reader.quiet();
     setResult(null);
     requestAnimationFrame(() => first.current?.focus());
   }
@@ -109,7 +147,7 @@ export function Compare() {
   }} />;
 
   const openLoan = !isSample && paper.trim() && (
-    <button className="link" disabled={!isReady || !!busy || recorder.recording} onClick={() => { recorder.stop(false); setLoan(true); }}>{paperText[lang].open}</button>
+    <button className="link" disabled={!isReady || !!busy || recorder.recording} onClick={() => { recorder.stop(false); reader.quiet(); setLoan(true); }}>{paperText[lang].open}</button>
   );
   const problem = (place: Place) => notice?.place === place && <p className="note" role="alert">{t.errors[notice.code] ?? errorText[lang][notice.code]}</p>;
   return (
@@ -119,7 +157,7 @@ export function Compare() {
       <main className="site">
         {result ? (
           <>
-            <Results key={lang} t={t} lang={lang} result={result} heading={heading} onEdit={edit} isSample={isSample} />
+            <Results lang={lang} result={result} asked={asked} whole={rest} wholeIs={typeof whole === "string" ? whole : "ready"} paper={paper} voice={{ ...reader, read: (from) => void read(from), goOn: () => { if (isLoud) setNext(asked.length); } }} onLoud={setLoud} heading={heading} onEdit={edit} onRetry={() => void explainWhole(lang, paper, false)} isSample={isSample} />
             {openLoan}
           </>
         ) : busy === "comparing" ? (
@@ -160,76 +198,10 @@ export function Compare() {
           </>
         )}
         <footer className="small">
-          {result && result.points.length > 0 && <p>{t.checked}</p>}
+          {result && <p>{t.checked}</p>}
           <p>{t.privacy}</p>
         </footer>
       </main>
     </div>
-  );
-}
-
-interface ResultsProps {
-  t: CompareText;
-  lang: SummaryLang;
-  result: Comparison;
-  heading: React.RefObject<HTMLHeadingElement | null>;
-  onEdit: () => void;
-  isSample: boolean;
-}
-
-function Results({ t, lang, result: { points, partial }, heading, onEdit, isSample }: ResultsProps) {
-  const { now, voiceDown, quiet, toggle } = useReader(points.map(({ line }) => line), lang);
-  const count = points.filter(({ verdict }) => verdict === "different").length;
-  const open = points.filter(({ verdict }) => verdict !== "same");
-  const message = [
-    t.message.start,
-    ...open.map(({ said, quotes, verdict }, i) => `${i + 1}. ${t.message.told}: “${said}”\n${verdict === "different" ? `${t.message.paper}: “${quotes.join(" ")}”` : t.message.none}`),
-  ].join("\n\n");
-
-  if (points.length === 0) {
-    return (
-      <section className="results">
-        <h1 ref={heading} tabIndex={-1}>{t.empty}</h1>
-        <p className="lead">{t.emptySub}</p>
-        <button className="primary go" onClick={onEdit}>{t.edit}</button>
-      </section>
-    );
-  }
-  return (
-    <section className="results">
-      <h1 ref={heading} tabIndex={-1}>{count === 0 ? (open.length ? t.unsettled : t.different.none) : count === 1 ? t.different.one : t.different.many.replace("{n}", String(count))}</h1>
-      {open.length === 0 && <p className="lead">{t.noneSub}</p>}
-      {isSample && <p className="fine">{t.sampleNote}</p>}
-      <div className="tools">
-        {points.some(({ line }) => line) && <ListenButton isOn={now !== null} onClick={toggle} listen={t.listen} stop={t.stop} />}
-        <button className="link" onClick={() => { quiet(); onEdit(); }}>{t.edit}</button>
-      </div>
-      {voiceDown && <p className="note" role="status">{t.voiceDown}</p>}
-      <ol className="promises">
-        {points.map((point, i) => <Promised key={point.said + i} t={t} point={point} isNow={i === now} />)}
-      </ol>
-      {partial && <p className="note">{t.partial}</p>}
-      {open.length > 0 && <Message title={t.ask} sub={t.askSub} text={message} copy={t.copy} copied={t.copied} lang={lang} />}
-    </section>
-  );
-}
-
-function Promised({ t, point: { said, verdict, quotes, line, twice }, isNow }: { t: CompareText; point: Compared; isNow: boolean }) {
-  return (
-    <li data-verdict={verdict} data-now={isNow || undefined}>
-      <div>
-        <p className="fine">{t.youWereTold}</p>
-        <q>{said}</q>
-      </div>
-      <div>
-        <p className="verdict">
-          {verdict === "same" && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>}
-          {t.verdict[verdict]}
-        </p>
-        {line ? <p className="says">{line.text}</p> : verdict !== "missing" && <p className="says">{t.lineOnly}</p>}
-        {quotes.length > 0 && <blockquote lang="und">{quotes.map((quote) => <mark key={quote}>{quote}</mark>)}</blockquote>}
-        {verdict === "missing" && <p className="fine">{quotes.length ? t.unclear : twice ? t.absentTwice : t.absent}</p>}
-      </div>
-    </li>
   );
 }

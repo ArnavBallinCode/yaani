@@ -198,6 +198,13 @@ describe("memory", () => {
     for (const user of sent) expect(JSON.parse(user)).toMatchObject({ question: "Why?", context: { earlier } });
   });
 
+  test("a question that stops the voice leans on the lines being read, if they are really there", async () => {
+    const { deps, sent } = setup();
+    await askPage(deps, { text: TERMS, question: "Why?", lang: "en", explaining: [FEE, "There is no fee at all, ever."] });
+    expect(JSON.parse(sent[0]!).context.explaining).toEqual([FEE]);
+    await expect(askPage(deps, { text: TERMS, question: "Why?", lang: "en", explaining: "x" })).rejects.toEqual(failsWith("bad_request"));
+  });
+
   test("an answer can use a third line, such as a way out", async () => {
     const LATE = /[^.\n]*Rs\. 500[^.\n]*\./.exec(TERMS)![0].trim();
     expect((await ask({ says: { ...reply, quotes: [FEE, COOLING, LATE] } })).asked.quotes).toEqual([FEE, COOLING, LATE]);

@@ -333,14 +333,22 @@ A small sheet of paper, the contract itself, explains the terms on the page. `em
 
 ### Told and written
 
-A person says or types what they were told about a deal, in their own words, and gives the paper as text, a photo or a PDF. Yaani shows each promise beside the paper's own line. Nobody else is recorded, and Yaani never says that anyone lied.
+A person says or types what they were told about a deal, in their own words, and gives the paper as text, a photo or a PDF. Yaani shows each promise beside the paper's own line. In the same box they can ask what they want to know, such as "how many years do I pay, and what do I get?" Nobody else is recorded, and Yaani never says that anyone lied.
 
 0. Spoken words are tidied by Dictate, which leaves out the "um"s, repeats and false starts. If a number in the tidy text is not in what was heard, or Dictate is down, the person gets the words as they were heard. Either way they read the text and can change it before anything is compared.
-1. The model splits what they said into up to six promises, each with their exact words and one English sentence. Code drops any whose words they did not say, and Prism drops any whose English means something else.
+1. The model splits what they said into up to six promises, each with their exact words and one English sentence. Code drops any whose words they did not say, and Prism drops any whose English means something else. Prism marks down rough words that are right ("50000 something everyear till 8 year"), so a promise about money paid or received stays without it when every number in the English is one they said, and neither text has a word such as "not" or another period such as "every month".
 2. For each promise, the model points at up to two sentences of the paper. Code drops any that are not in the paper.
    "I found nothing about this" has no line to check it against. So for those promises only, a different model, Gemma 4 on Token Factory, reads the paper again. What it finds goes through the same checks. The page says that the paper was read twice only when both readings finished. If the second model is down, the first answer stands.
 3. Prism compares the two. `different` means the line would be an unpleasant surprise to someone who believed the promise. `same` needs the line to confirm it, almost no surprise, and every number of the promise to be in the line. Anything else is `missing`: the paper does not settle it. Surprise is tested first, so a costly exit is never called the same as "leave any time".
 4. An explanation passes the same checks as a summary, and may not add "up to" or "at least" to an exact figure. If none passes, the person sees the line alone.
+5. The model also lists up to three questions, each in the person's exact words. Prism drops anything that asks nothing. A question is never shown as a promise. Each one is answered from the paper as in `/summary/ask`, with its lines.
+6. Where a policy's schedule gives the yearly premium, the number of years and what comes back, code reads those rows, does the sum and writes the answer. No model touches it. The page shows what is paid in all, what comes back and the difference. If a row is missing, unclear or disagrees with another, there is no sum. Bonuses and tax are not counted, and the page says so.
+   The same rows settle what the person was told about them. "You only pay for 8 years" is `different` when their own row says 12, and code adds up what the extra years cost. A policy often has lines for customers with another premium paying term. Those are taken out before any model reads the paper, so none can make a wrong promise look right.
+7. `/compare/whole` explains the rest, for somebody who may not know what to ask: what the paper is, what they pay, paying late, leaving early and, for insurance, what the family gets. Where the paper does not say, the page says that and tells them to ask the company. Other lines that could cost money follow. No line is explained twice.
+8. The character explains all of it aloud by itself, and the page follows the voice. A person can stop it at any word, ask something by voice or by typing, and let it carry on from there. After Stop it stays quiet until they press Listen.
+9. Where there is a sum, the character asks for the total the person will pay. Code checks the number. "I understood" is not an answer, and a wrong or unclear total is explained and asked again. This is for the person only: it unlocks nothing and is not kept.
+
+The person can send the explanation to themself or to somebody at home, or print it.
 
 The page is `/compare`. Photos are made smaller in the browser, which also drops hidden details such as location. Several pages are read one at a time and joined in order, and the text stays editable. At the end the person can copy a message, in their language, asking the seller to put the unsettled promises in writing.
 
@@ -374,9 +382,10 @@ A person can type the figures, paste loan terms or upload photos or PDFs via `/a
 | `POST /api/v1/siteverify` | Server to server: `{secret, response}` |
 | `GET /r/:receiptId` | Receipt with an unguessable ID |
 | `POST /api/v1/summary` | Up to five points from a page or selected text. Limited by size, by visitor and by a daily cap. Nothing is stored. |
-| `POST /api/v1/summary/ask` | A question about a page: `{text, question, lang, earlier}` |
+| `POST /api/v1/summary/ask` | A question about a page: `{text, question, lang, earlier, explaining}`. `explaining` holds the lines that were being read aloud when the person interrupted, so that "why?" makes sense. Only lines that are in `text` count. |
 | `POST /api/v1/paper` | Reads a photo (JPEG or PNG), a scan or a PDF up to 4 MB, sent as the body, and returns `{text}`. A PDF with its own text is read without Sarvam. The file is not kept. |
-| `POST /api/v1/compare` | What a person was told, beside what the paper says: `{told, paper, lang}`. See "Told and written". |
+| `POST /api/v1/compare` | What a person was told or asks, beside what the paper says: `{told, paper, lang}`. Returns `points`, `answers` and, for a policy with a clear schedule, `sums`. See "Told and written". |
+| `POST /api/v1/compare/whole` | What anybody should know before they agree to a paper, and the other lines that could cost money: `{paper, lang}` |
 | `POST /api/v1/compare/told` | Turns the person's own voice into text for them to check: a form with `audio` and `lang`. The recording is not kept. |
 | `POST /api/v1/summary/translate` | `{lang, lines}`: up to five of those points in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu, Assamese, Maithili or Urdu. Takes only English lines this server signed, so it cannot be used to translate anything else. |
 | `POST /api/v1/loan` | What a loan costs, with signed sentences: `{borrowed, received, instalment, months, told, listed, lang}`. Nothing is kept. |

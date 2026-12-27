@@ -147,6 +147,8 @@ To stay inside our credits, the live site allows five Voice Agents calls in all.
 
 Yaani's code compares every amount.
 
+You can also ask your own questions there, such as "how many years do I pay, and what do I get?" The character explains the paper aloud by itself. Stop it at any word, ask something, and it carries on from there. For a policy with a clear schedule, our code adds up what you pay and what comes back. If they told you "only 8 years" and your schedule says 12, it says so, with what the extra years cost. Then Yaani asks you for the total, and "I understood" doesn't count as an answer.
+
 ## 14 languages, 11 of them spoken
 
 | Language | Check: answer aloud or type | Page summary | Read aloud |
@@ -164,7 +166,7 @@ The welcome, the menu, the top of the homepage, the [page that explains your pap
 | When | What | Where |
 |---|---|---|
 | **Any time** | Ask about loans, papers or scams in your own language, by voice, picture or typing. The answer comes back in the language you used | The blue tab at the top of every main page |
-| **Before you sign** | Compare what a seller said with what the paper says | [/compare](https://yaani.angarkar.tech/compare) |
+| **Before you sign** | Ask your own questions about a paper, and compare what a seller said with what it says. Yaani explains it aloud and asks you the total back | [/compare](https://yaani.angarkar.tech/compare) |
 | | Paste terms or add a photo, and hear what could cost you, in English or 13 Indian languages | [/read](https://yaani.angarkar.tech/read) |
 | | See which of two loan offers costs less | [/offers](https://yaani.angarkar.tech/offers) |
 | | Preview your own recording, then opt in to a one-time AI reminder of the fictional ₹3,600 fee in English, Hindi or Marathi. Yaani checks the spoken amount before playback. | [/demo/reminder](https://yaani.angarkar.tech/demo/reminder) |

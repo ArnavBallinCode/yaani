@@ -15,9 +15,13 @@ interface Line { quotes: string[]; title?: string; text?: string }
 interface Setup {
   told?: string;
   claims?: { said: string; claim: string }[];
+  questions?: { said: string; question: string }[];
+  /** What the paper says to a question. */
+  reply?: Line;
+  paper?: string;
   lines?: Line[];
   /** Prism's scores for one claim, by its English sentence. */
-  scores?: Record<string, Partial<Record<"faithful" | "agrees" | "surprise" | "about" | "supported", number>>>;
+  scores?: Record<string, Partial<Record<"faithful" | "agrees" | "surprise" | "about" | "supported" | "asks" | "wants" | "relevant" | "pays" | "gets" | "both" | "gains" | "other", number>>>;
   again?: { title: string; text: string };
   hindi?: { title: string; text: string }[];
   down?: boolean;
@@ -27,7 +31,7 @@ interface Setup {
   /** What the second model finds. Without it, that model is down. */
   second?: Line[];
 }
-function setup({ claims = [], lines = [], scores = {}, again, hindi, down, hears = "", dictates, second }: Setup) {
+function setup({ claims = [], questions = [], reply, lines = [], scores = {}, again, hindi, down, hears = "", dictates, second }: Setup) {
   const chats: string[] = [];
   const reread: string[] = [];
   const fail = () => { if (down) throw new SarvamError("timeout"); };
@@ -44,18 +48,18 @@ function setup({ claims = [], lines = [], scores = {}, again, hindi, down, hears
         if (!second) throw new SarvamError("busy");
         return { lines: second.map((line, id) => ({ id, ...line })) };
       }
-      const kind = system.includes("nothing but the line") ? "again" : system.startsWith("Translate") ? "translate" : system.includes("was told by") ? "claims" : "lines";
+      const kind = system.includes("nothing but the line") ? "again" : system.startsWith("Translate") ? "translate" : system.includes("was told by") ? "claims" : system.includes("want to know about the deal") ? "questions" : system.startsWith("You answer a question") ? "answer" : "lines";
       chats.push(kind);
-      return { again: again ?? {}, translate: { points: hindi }, claims: { claims }, lines: { lines: lines.map((line, id) => ({ id, ...line })) } }[kind];
+      return { again: again ?? {}, translate: { points: hindi }, claims: { claims }, questions: { questions }, answer: { asked: "", ...reply }, lines: { lines: lines.map((line, id) => ({ id, ...line })) } }[kind];
     },
     async score(state: Record<string, string>, questions: Record<string, string>) {
-      const mine = { faithful: 0.9, agrees: 0.1, surprise: 0.1, about: 0.9, supported: 0.9, same: 0.9, ...scores[state.claim ?? state.english ?? ""] };
+      const mine = { faithful: 0.9, agrees: 0.1, surprise: 0.1, about: 0.9, supported: 0.9, same: 0.9, asks: 0.9, wants: 0.9, relevant: 0.9, asksWhy: 0.1, givesReason: 0.9, ...scores[state.claim ?? state.english ?? state.question ?? ""] };
       return Object.fromEntries(Object.keys(questions).map((name) => [name, mine[name as keyof typeof mine]]));
     },
   } as unknown as Sarvam;
   return { chats, reread, deps: { db: memoryStore(), sarvam, now: Date.now } satisfies Deps };
 }
-const run = (options: Setup, lang = "en") => compare(setup(options).deps, { told: options.told ?? TOLD, paper: PAPER, lang });
+const run = (options: Setup, lang = "en") => compare(setup(options).deps, { told: options.told ?? TOLD, paper: options.paper ?? PAPER, lang });
 
 const years = { said: "50,000 a year for 5 years", claim: "The customer pays Rs. 50,000 every year for 5 years." };
 const anyTime = { said: "take it out any time", claim: "The customer can take the money out at any time." };
@@ -64,7 +68,8 @@ const leave: Line = { quotes: [LEAVE], title: "Leaving early", text: "If you lea
 
 test("shows what was said beside the paper's own line", async () => {
   const { points } = await run({ claims: [years], lines: [premium], scores: { [years.claim]: { surprise: 0.95 } } });
-  expect(points).toEqual([{ said: years.said, verdict: "different", quotes: [PREMIUM], line: expect.objectContaining({ title: "Premium", signature: expect.any(String) }) }]);
+  expect(points).toEqual([{ said: years.said, verdict: "different", quotes: [PREMIUM], line: expect.objectContaining({ title: "Premium", signature: expect.any(String) }),
+    say: expect.objectContaining({ title: "Promise 1: Premium", text: `The paper says something else. ${premium.text}` }) }]);
 });
 test("a surprise wins over agreement, so a costly exit is never called the same", async () => {
   const { points } = await run({ claims: [anyTime], lines: [leave], scores: { [anyTime.claim]: { agrees: 0.77, surprise: 0.9 } } });
@@ -80,12 +85,16 @@ test("the same needs every number to be in the line", async () => {
 });
 test("a promise the paper never mentions has no line", async () => {
   const watch = { said: "any time", claim: "The customer gets a free watch." };
-  expect((await run({ claims: [watch], lines: [{ quotes: [] }] })).points).toEqual([{ said: "any time", verdict: "missing", quotes: [], line: null }]);
+  expect((await run({ claims: [watch], lines: [{ quotes: [] }] })).points).toEqual([{ said: "any time", verdict: "missing", quotes: [], line: null, say: expect.objectContaining({ title: "Promise 1" }) }]);
   expect((await run({ claims: [watch], lines: [premium], scores: { [watch.claim]: { surprise: 0.9, about: 0.05 } } })).points[0]).toMatchObject({ verdict: "missing", quotes: [] });
 });
 test("drops words nobody said, a changed claim and a line the paper does not have", async () => {
   expect((await run({ claims: [{ said: "it doubles in a year", claim: "It doubles." }], lines: [premium] })).points).toEqual([]);
-  expect((await run({ claims: [years], lines: [premium], scores: { [years.claim]: { faithful: 0.04 } } })).points).toEqual([]);
+  // Prism decides whenever the numbers alone do not: another fact, another number, or a "not".
+  for (const changed of [
+    { ...anyTime, claim: "The customer can never take the money out." }, { ...years, claim: "The customer pays Rs. 50,000 every year for 15 years." },
+    { ...years, claim: "The customer does not pay Rs. 50,000 every year for 5 years." },
+  ]) expect((await run({ claims: [changed], lines: [premium], scores: { [changed.claim]: { faithful: 0.04 } } })).points, changed.claim).toEqual([]);
   expect((await run({ claims: [years], lines: [{ quotes: ["You pay for 7 years."] }] })).points[0]).toMatchObject({ verdict: "missing", quotes: [] });
 });
 test("an explanation with a new limit, or the wrong person leaving, is written again or left out", async () => {
@@ -113,7 +122,7 @@ test("a heading brings its paragraph, and the same promise twice shows once", as
   expect(points.map(({ said, quotes }) => [said, quotes])).toEqual([[years.said, [`1. Premium. ${PREMIUM}`]]]);
 });
 test("small talk has no promises, bad input is refused, and a failure is said", async () => {
-  expect(await run({})).toEqual({ points: [], partial: false });
+  expect(await run({})).toEqual({ points: [], answers: [], sums: null, partial: false });
   const { deps } = setup({});
   for (const input of [{ told: "", paper: PAPER, lang: "en" }, { told: TOLD, paper: "", lang: "en" }, { told: TOLD, paper: PAPER, lang: "ta" }]) {
     await expect(compare(deps, input)).rejects.toEqual(failsWith("bad_request"));
@@ -142,7 +151,7 @@ test("the second model has to pass the same checks", async () => {
 });
 test("says that two models looked only when both did", async () => {
   const { points } = await run({ claims: [anyTime], lines: [{ quotes: [] }] });
-  expect(points).toEqual([{ said: anyTime.said, verdict: "missing", quotes: [], line: null }]);
+  expect(points).toEqual([{ said: anyTime.said, verdict: "missing", quotes: [], line: null, say: expect.anything() }]);
   expect(points[0]!.twice).toBeUndefined();
 });
 test("Dictate tidies what was said, but never changes a number", async () => {
@@ -173,4 +182,144 @@ test("knows a limit that the line does not have", () => {
   expect(addsLimit("You get up to 35%.", "It pays a maximum of 35%.")).toBe(false);
   expect(addsLimit("You must stay at least 6 months.", "The plan runs for 6 months.")).toBe(true);
   expect(addsLimit("You must stay at least 6 months.", "You may leave no earlier than 6 months.")).toBe(false);
+});
+
+/** The rows of a made-up policy schedule, and the general line of its leaflet that says less. */
+const SCHEDULE = `Annual Survival Benefit ₹ 48,250.50\nAnnualised Premium ₹ 50,000.00\nPremium Paying Term 12 Years\nPayout Period Last 12 years of policy term\nPremium Paying Frequency Annual\nYou pay premiums for a limited period of 8 to 12 years.`;
+const howLong = { said: "कितने साल तक पैसा जमा करना पड़ेगा", question: "How many years do I have to pay the premium?" };
+const ASKED = `ये मेरे पिताजी की पॉलिसी है। ${howLong.said}?`;
+const term: Line = { quotes: ["Premium Paying Term 12 Years"], title: "Years to pay", text: "You pay the premium for 12 years." };
+
+test("answers what the person asked, in their own words, and not only what they were told", async () => {
+  const { answers, points, sums } = await run({ told: ASKED, paper: SCHEDULE, questions: [howLong], reply: term, hindi: [{ title: "भरने के साल", text: "आप 12 साल तक प्रीमियम भरते हैं।" }] }, "hi");
+  expect(points).toEqual([]);
+  expect(answers).toEqual([expect.objectContaining({ question: howLong.said, quotes: term.quotes, outcome: "answered", say: expect.objectContaining({ title: "सवाल 1: भरने के साल", text: "आप 12 साल तक प्रीमियम भरते हैं।" }) })]);
+  expect(sums).toMatchObject({ yearly: 50_000, years: 12, total: 6_00_000, line: { text: expect.stringContaining("₹5,79,006") } });
+});
+test("code answers how much is paid and how much comes back, from the schedule's own rows", async () => {
+  const getBack = { said: "अंत में कितना पैसा मिलेगा", question: "How much money will I get in the end?" };
+  const told = `${howLong.said}? ${getBack.said}?`;
+  const scores = { [howLong.question]: { pays: 0.9, other: 0.1 }, [getBack.question]: { gets: 0.9, other: 0.1 } };
+  const { deps, chats } = setup({ questions: [howLong, getBack], reply: term, scores });
+  const { answers, sums } = await compare(deps, { told, paper: SCHEDULE, lang: "hi" });
+  expect(answers.map(({ question, quotes, line }) => [question, quotes, line?.title, line?.text])).toEqual([
+    [howLong.said, ["Annualised Premium ₹ 50,000.00", "Premium Paying Term 12 Years"], "कितना भरना है", "आपको हर साल ₹50,000 भरने हैं, 12 साल तक। कुल मिलाकर ₹6,00,000।"],
+    [getBack.said, ["Annual Survival Benefit ₹ 48,250.50", "Payout Period Last 12 years of policy term"], "कितना मिलेगा", "आपको हर साल ₹48,250.50 मिलेंगे, 12 साल तक। ये एक साथ नहीं मिलेंगे। कुल मिलाकर ₹5,79,006। बोनस इसमें नहीं जोड़ा है।"],
+  ]);
+  // No model wrote or translated any of it.
+  expect(chats).toEqual(["questions", "claims"]);
+  expect(sums).toMatchObject({ ask: { title: "अब आप बताइए" }, right: { text: "आप कुल ₹6,00,000 भरेंगे।" }, again: { text: expect.stringContaining("₹50,000") } });
+  expect(sums!.again.text).not.toContain("₹6,00,000");
+});
+test("one question about both sides gets both, and one about gaining gets the whole sum", async () => {
+  const [inAll, gain] = [{ said: "कुल कितना भरना है और कितना मिलेगा", question: "How much do I pay in all, and what comes back?" }, { said: "क्या फ़ायदा होगा", question: "Will I gain from this?" }];
+  const scores = { [inAll.question]: { both: 0.95, pays: 0.6, other: 0.1 }, [gain.question]: { gains: 0.95, other: 0.1 } };
+  const { answers } = await run({ told: `${inAll.said}? ${gain.said}?`, paper: SCHEDULE, questions: [inAll, gain], reply: { quotes: [] }, scores });
+  for (const figure of ["₹6,00,000", "₹5,79,006"]) expect(answers[0]!.line!.text).toContain(figure);
+  expect(answers[1]!.line!.text).toContain("₹20,994 less than you paid");
+});
+test("a question about something else is never answered with the premium", async () => {
+  const lasts = { said: "ये पॉलिसी कितने साल की है", question: "How long is the policy?" };
+  const { answers } = await run({ told: lasts.said, paper: SCHEDULE, questions: [lasts], reply: { quotes: [] }, scores: { [lasts.question]: { pays: 0.95, other: 0.9 } } });
+  expect(answers[0]).toMatchObject({ outcome: "not_found", quotes: [] });
+});
+test("a question nobody asked, or one that changed in English, is dropped", async () => {
+  expect((await run({ told: ASKED, paper: SCHEDULE, questions: [{ said: "क्या ये सुरक्षित है", question: "Is it safe?" }], reply: term })).answers).toEqual([]);
+  expect((await run({ told: ASKED, paper: SCHEDULE, questions: [howLong], reply: term, scores: { [howLong.question]: { asks: 0.1 } } })).answers).toEqual([]);
+});
+test("says so when the paper has no answer, and never uses a line that it does not have", async () => {
+  for (const reply of [{ quotes: [] }, { ...term, quotes: ["Premium Paying Term 15 Years"] }]) {
+    const { answers } = await run({ told: ASKED, paper: SCHEDULE, questions: [howLong], reply });
+    expect(answers[0]).toMatchObject({ quotes: [], line: null, outcome: "not_found", say: { title: "Question 1", text: expect.stringContaining("couldn't find this") } });
+  }
+});
+test("an answer with a number that is not in its line is not said", async () => {
+  const { answers } = await run({ told: ASKED, paper: SCHEDULE, questions: [howLong], reply: { ...term, text: "You pay the premium for 15 years." } });
+  expect(answers[0]).toMatchObject({ quotes: term.quotes, line: null, outcome: "line_only" });
+});
+test("a reply without its list of questions is a failure, not a person who asked nothing", async () => {
+  const { deps } = setup({ claims: [years], lines: [premium] });
+  const chat = deps.sarvam.chat;
+  deps.sarvam.chat = async (system, user) => { const said = await chat(system, user); return "questions" in said ? {} : said; };
+  await expect(compare(deps, { told: TOLD, paper: PAPER, lang: "en" })).rejects.toEqual(failsWith("summary_unavailable"));
+});
+test("a question is kept when the model leaves its English out, and a promise is never taken for one", async () => {
+  const bare = { said: howLong.said } as typeof howLong;
+  expect((await run({ told: ASKED, paper: SCHEDULE, questions: [bare], reply: term })).answers).toHaveLength(1);
+  // Otherwise a promise listed as a question would hide every promise in it.
+  const { points, answers } = await run({ questions: [{ said: TOLD } as typeof howLong], claims: [years], lines: [premium], scores: { [TOLD]: { wants: 0.08 }, [years.claim]: { surprise: 0.95 } } });
+  expect(answers).toEqual([]);
+  expect(points).toHaveLength(1);
+});
+test("a question is never shown as a promise that the paper breaks", async () => {
+  const { points, answers } = await run({ told: ASKED, paper: SCHEDULE, questions: [howLong], reply: term, claims: [{ said: howLong.said, claim: "The customer pays the premium." }], lines: [term], scores: { "The customer pays the premium.": { surprise: 0.9 } } });
+  expect(points).toEqual([]);
+  expect(answers).toHaveLength(1);
+});
+test("an answer cannot turn yearly payments into one sum at the end", async () => {
+  const big = "Sum Assured on Maturity ₹ 480,000.00";
+  const atTheEnd: Line = { quotes: [big], title: "Money at the end", text: "You get Rs. 480,000 when the policy ends." };
+  const { answers } = await run({ told: ASKED, paper: `${big}\n${SCHEDULE}`, questions: [howLong], reply: atTheEnd });
+  expect(answers[0]!.line).toBeNull();
+  expect(answers[0]!.quotes).toEqual(["Annual Survival Benefit ₹ 48,250.50", "Payout Period Last 12 years of policy term"]);
+  const promise = { said: "ये मेरे पिताजी की पॉलिसी है", claim: "The customer gets Rs. 480,000 at the end." };
+  const { points } = await run({ told: ASKED, paper: `${big}\n${SCHEDULE}`, claims: [promise], lines: [atTheEnd], scores: { [promise.claim]: { agrees: 0.95 } } });
+  expect(points[0]).toMatchObject({ verdict: "missing", line: null });
+});
+
+const FOR_OTHERS = "• 100% of Sum Assured on Maturity divided by Payout Period, if premium paying term is 8 years";
+const eight = { said: "50,000 every year till 8 year", claim: "The customer pays Rs. 50,000 every year for 8 years." };
+const back = { said: "we will get 52000 something", claim: "The customer gets Rs. 52,000." };
+const SOLD = `They said ${back.said} and we give ${eight.said}`;
+
+test("a promise of fewer years is settled by code, even when a model would believe the line for other customers", async () => {
+  const fooled: Line = { quotes: [FOR_OTHERS, "Annualised Premium ₹ 50,000.00"], title: "Years", text: "You pay Rs. 50,000 a year, for 8 years." };
+  const { deps, chats } = setup({ claims: [eight, back], lines: [fooled, fooled], scores: { [eight.claim]: { agrees: 0.99 }, [back.claim]: { agrees: 0.99 } } });
+  const { points, sums } = await compare(deps, { told: SOLD, paper: `${FOR_OTHERS}\n${SCHEDULE}`, lang: "en" });
+  expect(points.map(({ said, verdict, line, quotes }) => [said, verdict, line?.text, quotes])).toEqual([
+    [eight.said, "different", "You pay ₹50,000 a year for 12 years. That is ₹6,00,000 in all. You were told 8 years, so that is 4 more years and ₹2,00,000 more.", ["Annualised Premium ₹ 50,000.00", "Premium Paying Term 12 Years"]],
+    [back.said, "different", "You get ₹48,250.50 a year for 12 years, not all at once. That is ₹5,79,006 in all. Bonuses are not counted.", ["Annual Survival Benefit ₹ 48,250.50", "Payout Period Last 12 years of policy term"]],
+  ]);
+  expect(points[0]!.say).toMatchObject({ title: "Promise 1: What you pay", text: expect.stringMatching(/^The paper says something else\. You pay ₹50,000/) });
+  expect(sums).not.toBeNull();
+  // No model was asked to compare it.
+  expect(chats).toEqual(["questions", "claims"]);
+});
+test("other promises are still compared line by line beside it, and the same words show once", async () => {
+  const shorter = { said: "till 8 year", claim: "The customer pays the premium for 8 years." };
+  const safe = { said: "bonus is guaranteed", claim: "The bonus is guaranteed." };
+  const noBonus: Line = { quotes: ["No guarantee shall be applicable to future bonus."], title: "Bonus", text: "They do not guarantee any bonus." };
+  const { points } = await run({ told: `${SOLD}, ${safe.said}`, paper: `${SCHEDULE}\n${noBonus.quotes[0]}`, claims: [eight, shorter, safe], lines: [noBonus], scores: { [safe.claim]: { surprise: 0.95 } } });
+  expect(points.map(({ said, verdict }) => [said, verdict])).toEqual([[eight.said, "different"], [safe.said, "different"]]);
+  expect(points[1]!.line!.text).toBe("They do not guarantee any bonus.");
+});
+test("three facts in one breath are checked one by one, and both sides of the money are answered together", async () => {
+  const said = "we will get 52000 something and we have to provide 50000 something money everyear till 8 year";
+  const [kind, gets, pays] = ["The product is term insurance.", "The customer receives Rs. 52,000.", "The customer pays Rs. 50,000 every year for 8 years."];
+  const income: Line = { quotes: ["This is a regular income plan."], title: "Kind of plan", text: "It is a regular income plan." };
+  const setUp = { told: `term insurance, ${said}`, paper: `${SCHEDULE}\n${income.quotes[0]}`, claims: [{ said, claim: `${kind} ${gets} ${pays}` }], lines: [income] };
+  const { points } = await run({ ...setUp, scores: { [kind]: { surprise: 0.9 } } });
+  expect(points.map(({ line, verdict }) => [line?.title, verdict])).toEqual([["What you pay and get back", "different"], ["Kind of plan", "different"]]);
+  expect(points[0]!.line!.text).toMatch(/^You pay ₹50,000 a year for 12 years\..* 4 more years and ₹2,00,000 more\. You get ₹48,250\.50 a year/);
+  // What the person did not say is dropped, and the rest stays.
+  const tenTimes = "The customer receives Rs. 5,20,000.";
+  const mixed = { ...setUp, claims: [{ said, claim: `${kind} ${tenTimes} ${pays}` }], scores: { [kind]: { faithful: 0.1 }, [tenTimes]: { faithful: 0.1 } } };
+  expect((await run(mixed)).points.map(({ line }) => line?.title)).toEqual(["What you pay"]);
+});
+test("a money promise in rough words is kept when code finds every number in them, whatever Prism thinks of the English", async () => {
+  const doubts = { [eight.claim]: { faithful: 0.2 }, [back.claim]: { faithful: 0.41 } };
+  expect((await run({ told: SOLD, paper: SCHEDULE, claims: [eight, back], scores: doubts })).points.map(({ said }) => said)).toEqual([eight.said, back.said]);
+  // A number that they never said is still a changed claim.
+  const changed = { ...eight, claim: "The customer pays Rs. 50,000 every year for 18 years." };
+  expect((await run({ told: SOLD, paper: SCHEDULE, claims: [changed], scores: { [changed.claim]: { faithful: 0.08 } } })).points).toEqual([]);
+});
+test("no model is shown a line for customers with another term", async () => {
+  const { deps } = setup({ claims: [anyTime], questions: [howLong], lines: [{ quotes: [] }], reply: term });
+  const shown: string[] = [];
+  const { chat } = deps.sarvam;
+  deps.sarvam.chat = (system, user, model) => { shown.push(user); return chat(system, user, model); };
+  await compare(deps, { told: `${ASKED} ${anyTime.said}`, paper: `${FOR_OTHERS}\n${SCHEDULE}`, lang: "en" });
+  const papers = shown.filter((user) => user.includes("Premium Paying Term 12 Years"));
+  expect(papers.length).toBeGreaterThanOrEqual(2);
+  for (const user of papers) expect(user).not.toContain("is 8 years");
 });
