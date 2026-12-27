@@ -1,0 +1,31 @@
+.screens, .clips { margin-top: 40px; padding-top: 36px; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+.screens h2, .clips h2 { font-size: clamp(28px, 3vw, 38px); }
+.screens > p, .clips > p { margin: 8px 0 20px; color: var(--soft); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 24px; }
+.row figure { display: grid; }
+.row a { display: flex; flex-direction: column; gap: 10px; font-weight: 600; text-decoration: none; }
+.row a > span { padding-block: 8px; }
+.row a:hover > span { text-decoration: underline; }
+.row img { width: 100%; height: auto; flex: auto; min-height: 0; object-fit: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); cursor: zoom-in; }
+.row a:hover img { border-color: var(--pen); }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.frame { position: relative; width: 100%; }
+.frame button svg { width: 44px; }
+.pair figure { display: grid; grid-template-columns: minmax(148px, 43%) 1fr; align-items: start; gap: 20px; }
+.pair figure video { display: block; margin: 0; width: 100%; height: auto; max-height: none; border-radius: 12px; background: var(--ink); }
+.pair h3 { font-size: clamp(23px, 2.2vw, 29px); font-weight: 650; letter-spacing: -.02em; line-height: 1.12; margin-bottom: 6px; }
+.pair figcaption > span { display: block; color: var(--soft); font-size: 16px; margin-bottom: 10px; }
+.pair a { display: inline-block; padding-block: 10px; font-weight: 600; }
+.pair summary { width: fit-content; cursor: pointer; padding-block: 10px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 945px) {
+  .pair figure { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+  .pair figcaption { width: min(100%, 280px); }
+  .frame { width: min(100%, 260px); }
+}
+@media (max-width: 600px) {
+  .pair { grid-template-columns: 1fr; gap: 30px; }
+  .pair figure { justify-items: start; }
+  .frame { width: min(100%, 36svh); justify-self: center; }
+  .pair figcaption { width: 100%; }
+}

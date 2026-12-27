@@ -82,7 +82,7 @@ async function check(browser, width, lang) {
   await next.click();
   await step(5);
   assert(await main.locator('a[href="/read"]').isVisible());
-  await main.locator("summary").click();
+  await main.locator(".tour-sheet summary").click();
   const quotes = await main.locator("blockquote").allTextContents();
   assert.equal(quotes.length, 4);
   const link = main.locator("a[download]");
@@ -91,10 +91,20 @@ async function check(browser, width, lang) {
   const report = await readFile(await download.path(), "utf8");
   for (const line of [...quotes, "Fictional", "₹6,156"]) assert(report.includes(line));
   assert(!report.includes(question));
-  await main.locator("footer button").first().click();
+  const clips = main.locator(".tour-clips");
+  const toggle = clips.locator(":scope > summary");
+  await toggle.press("Enter");
+  assert.equal(await clips.locator("video[preload=none]:visible").count(), 2);
+  assert.equal(await clips.locator("track[kind=captions]").count(), 2);
+  assert.equal(await clips.locator("a[href^='/screens/']").count(), 2);
+  await clips.locator("figure button").first().press("Enter");
+  await page.waitForFunction(() => document.querySelector(".tour-clips video").currentTime > 0);
+  await toggle.click();
+  await page.waitForFunction(() => document.querySelector(".tour-clips video").paused);
+  await main.locator(".tour-actions button").first().click();
   await step(4);
   assert.match(await main.locator("blockquote").textContent(), /Rs\. 94,644/);
-  await main.locator("footer button").last().click();
+  await main.locator(".tour-actions button").last().click();
   await step(1);
   assert.equal(await next.count(), 0);
   if (width === 360) {
@@ -119,7 +129,7 @@ async function check(browser, width, lang) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--mute-audio"] });
   try {
     for (const width of [360, 1280]) for (const lang of ["en", "hi", "mr"]) {
       await check(browser, width, lang);

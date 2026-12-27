@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loanText } from "@/lib/loan-text";
 import { practiceCallText } from "@/lib/practice-call-text";
 import { practiceFor } from "@/lib/practices";
@@ -14,7 +14,7 @@ import { journeyText } from "./journey-text";
 
 type Example = ReturnType<typeof walkthrough>;
 
-export function Journey({ examples }: { examples: Record<SummaryLang, Example> }) {
+export function Journey({ examples, children }: { examples: Record<SummaryLang, Example>; children: ReactNode }) {
   const [lang, choose] = useState<SummaryLang>("en");
   const [run, reset] = useState(0);
   useEffect(() => choose(savedLang()), []);
@@ -22,7 +22,9 @@ export function Journey({ examples }: { examples: Record<SummaryLang, Example> }
   return (
     <div className="tool journey" lang={lang}>
       <ToolHeader lang={lang} label={loanText[lang].language} disabled={false} onChoose={next => { saveLang(next); choose(next); }} />
-      <Tour key={run} lang={lang} demo={examples[lang]} run={run} restart={() => reset(run + 1)} />
+      <Tour key={run} lang={lang} demo={examples[lang]} run={run} restart={() => reset(run + 1)}>
+        {children}
+      </Tour>
     </div>
   );
 }
@@ -57,7 +59,9 @@ function Recording({ lang, text }: { lang: SummaryLang; text: ReturnType<typeof 
   );
 }
 
-function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; run: number; restart: () => void }) {
+function Tour({ lang, demo, run, restart, children }: {
+  lang: SummaryLang; demo: Example; run: number; restart: () => void; children: ReactNode;
+}) {
   const [step, go] = useState(0);
   const [solved, solve] = useState(false);
   const [pick, select] = useState("");
@@ -220,6 +224,13 @@ function Tour({ lang, demo, run, restart }: { lang: SummaryLang; demo: Example; 
             <button className="link" onClick={restart}>{t.restart}</button>
           </div>
         </div>
+        <details className="tour-clips" key={step} onToggle={event => {
+          const panel = event.currentTarget;
+          if (!panel.open) panel.querySelectorAll("video").forEach(video => video.pause());
+        }}>
+          <summary>{t.clips}</summary>
+          {children}
+        </details>
         <p>{call.made} {t.help}</p>
       </footer>
     </main>

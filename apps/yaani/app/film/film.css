@@ -3,9 +3,6 @@
 .screening .reel { position: relative; width: min(100%, 114svh); margin: 16px auto; }
 .screening video { margin: 0; outline: 1px solid var(--line); outline-offset: -1px; }
 .screening video:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
-.screening .play-film { position: absolute; inset: 0; display: grid; place-items: end; width: 100%; height: 100%; padding: 2%; border: 0; background: transparent; color: var(--pen); border-radius: 16px; }
-.screening .play-film:hover { color: var(--pen-deep); }
-.screening .play-film svg { width: clamp(40px, 6vw, 70px); height: auto; }
 .screening .chapters { display: flex; flex-wrap: wrap; gap: 6px; }
 .screening .chapters button { font-weight: 600; min-height: 44px; padding: 6px 12px; color: var(--pen); border: 0; background: var(--desk); border-radius: 9px; }
 .screening .chapters span { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--soft); margin-right: 3px; }

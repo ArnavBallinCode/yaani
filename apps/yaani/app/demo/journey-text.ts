@@ -70,6 +70,11 @@ export function journeyText(lang: SummaryLang, demo: ReturnType<typeof walkthrou
     download: tr("Download the comparison", "तुलना डाउनलोड करें", "तुलना डाउनलोड करा"),
     negotiate: tr("Practise asking for a better offer", "बेहतर ऑफ़र माँगने का अभ्यास करें", "चांगली ऑफर मागण्याचा सराव करा"),
     film: tr("Watch the film", "फ़िल्म देखें", "चित्रफीत पाहा"),
+    clips: tr(
+      "Watch the fee and the retry in two 15-second clips",
+      "फ़ीस और दोबारा पूछे गए सवाल की दो 15 सेकंड की क्लिप देखें (अंग्रेज़ी)",
+      "फी आणि पुन्हा विचारलेला प्रश्न पाहा. 15 सेकंदांच्या दोन क्लिप (इंग्रजी)",
+    ),
     evidence: tr("See test results", "जाँच के नतीजे देखें (अंग्रेज़ी)", "चाचणीचे निकाल पाहा (इंग्रजी)"),
     back: tr("Back", "पीछे जाएँ", "मागे जा"),
     restart: tr("Start again", "फिर से शुरू करें", "पुन्हा सुरू करा"),

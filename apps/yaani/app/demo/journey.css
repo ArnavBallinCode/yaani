@@ -142,6 +142,8 @@
 .tour-actions, .tour-actions > div, .tour-practice { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .tour-actions { justify-content: space-between; }
 .tour footer p { font-size: 16px; color: var(--soft); margin-top: 6px; }
+.tour-clips > summary { width: fit-content; padding-block: 10px; min-height: 44px; cursor: pointer; color: var(--pen); font-weight: 550; }
+.tour-clips[open] > summary { margin-bottom: 14px; }
 
 @media (min-width: 900px) {
   .journey main.tour { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 6%; }
