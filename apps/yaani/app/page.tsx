@@ -110,24 +110,22 @@ export default async function Home() {
       <main>
         <div className="site">
           <section className={`hero ${styles.hero}`}>
-            <div className={styles.intro}>
-              {!more && <p className={styles.languageCount}>
-                <svg aria-hidden="true" viewBox="0 0 30 24" width="30" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                  <path d="M3 10v4m5-9v14M13 2v20M18 7v10m5-13v16m5-10v4" />
-                </svg>
-                {t.languages.replace("{read}", String(READ_LANGS.length)).replace("{spoken}", String(READ_LANGS.filter(hasVoice).length))}
-              </p>}
-              <Headline title={first.title} emphasis={more ? undefined : t.emphasis} />
-              <p className="lead">{first.lead}</p>
-              <div className={styles.actions}>
-                <a className="button" href="/read">{more ? menu.tools.read[0] : t.check} <Arrow /></a>
-                <a href="/film" lang={below} dir="ltr">
-                  <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path fill="currentColor" d="M10 7.5v9l7-4.5z" /></svg>
-                  {t.watch} <span>(1:54)</span>
-                </a>
-              </div>
-              <Welcome lang={lang} isChosen={picked !== null} place="home" />
+            {!more && <p className={styles.languageCount}>
+              <svg aria-hidden="true" viewBox="0 0 30 24" width="30" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                <path d="M3 10v4m5-9v14M13 2v20M18 7v10m5-13v16m5-10v4" />
+              </svg>
+              {t.languages.replace("{read}", String(READ_LANGS.length)).replace("{spoken}", String(READ_LANGS.filter(hasVoice).length))}
+            </p>}
+            <Headline title={first.title} emphasis={more ? undefined : t.emphasis} />
+            <p className="lead">{first.lead}</p>
+            <div className={styles.actions}>
+              <a className="button" href="/read">{more ? menu.tools.read[0] : t.check} <Arrow /></a>
+              <a href="/film" lang={below} dir="ltr">
+                <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path fill="currentColor" d="M10 7.5v9l7-4.5z" /></svg>
+                {t.watch} <span>(1:54)</span>
+              </a>
             </div>
+            <Welcome lang={lang} isChosen={picked !== null} place="home" />
             <div className={styles.sheet}>
               <div className={styles.caption}>
                 <strong>{more ? first.opening.clause : t.sampleLoan}</strong>
