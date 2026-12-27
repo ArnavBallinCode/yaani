@@ -2,24 +2,23 @@ import { Screening } from "./screening";
 
 export const metadata = {
   title: "What happens before you agree? | Yaani",
-  description: "Watch Yaani explain a fictional loan, compare offers, rehearse a lender conversation and challenge the grading rules.",
-  openGraph: { images: ["/yaani-walkthrough.png"] },
+  description: "See how a fee changes a loan, why saying yes leaves Agree locked and what a first-time user asked us in Hindi.",
+  openGraph: { images: ["/yaani-story.png"] },
 };
 
 export default function Film() {
   return (
-    <Screening title="What happens before you agree?"
-      intro="Fictional loan · 1 min 54 sec · Hindi opening with English captions">
+    <Screening film="story" title="What happens before you agree?"
+      intro="Follow a fictional loan from the first guess to the final choice. Then hear the Hindi question that changed our policy reader.">
       <div className="actions">
         <a className="button" href="/demo/loan">Try the loan by voice or text</a>
-        <a className="button second" href="/offers?sample=1">Compare both offers</a>
+        <a className="button second" href="/benchmarks#field">Try the policy question</a>
       </div>
       <p className="fine">
-        Compare the <a href="/guide-en.mp4">English original</a> with the <a href="/guide-hi.mp4">Hindi dub</a> in the first 40 seconds.
-        Sarvam Content Studio dubbed the guide. We recorded one Hindi line again with Bulbul.{" "}
-        <a href="https://github.com/ArnavBallinCode/yaani/tree/main/dubbing">See the subtitles and how we checked the amounts</a>.
+        The loan uses scripted replies. The <a href="/film/field">first-time user’s question</a> was recorded with permission.
+        We tested the new follow-up separately on a fictional policy.{" "}
+        <a href="/offers?sample=1">Compare the two offers</a>.
       </p>
-      <p className="fine">Recorded on 27 December 2026. The agent follows a typed script. The grading figures show saved tests at recording time. <a href="/benchmarks">See current results</a>.</p>
     </Screening>
   );
 }

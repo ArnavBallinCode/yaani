@@ -1,6 +1,6 @@
 # Yaani · Save More Money
 
-[Watch the loan film (1:54)](https://yaani.angarkar.tech/film) · [Hear the six replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
+[Watch the film (1:30)](https://yaani.angarkar.tech/film) · [Hear the six replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
 
 ## Try it in one sitting
 
@@ -16,7 +16,7 @@
 
 ## What we changed after watching someone use it
 
-In one recorded session, a first-time user asked questions in Hindi without coaching. After hearing scheduled payment dates he asked when he could cash out, paraphrased here in English. The clip ends as the reply starts. The team had permission to record and share the session.
+In [a recorded session (0:59)](https://yaani.angarkar.tech/film/field), a first-time user asked questions in Hindi without coaching. After hearing scheduled payment dates he asked when he could cash out, paraphrased here in English. The clip ends as the reply starts. The team had permission to record and share the session.
 
 [Try both choices on a fictional policy](https://yaani.angarkar.tech/benchmarks#field). Yaani now checks the original wording, asks which event the person means and keeps the start year for scheduled payments. An example for one year alone cannot establish the earliest exit date. The example uses the same schedule code as the reader and contains no personal material. We have not observed the participant repeat this task.
 

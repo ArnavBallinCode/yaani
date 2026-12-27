@@ -1,29 +1,43 @@
 .screening .film { padding-top: 12px; }
 .screening h1 { font-size: clamp(34px, 4vw, 52px); line-height: 1.12; letter-spacing: -.03em; margin-bottom: 8px; }
-.screening video { max-height: 64vh; margin-top: 16px; }
+.screening .reel { position: relative; width: min(100%, 114svh); margin: 16px auto; }
+.screening video { margin: 0; outline: 1px solid var(--line); outline-offset: -1px; }
+.screening video:focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
+.screening .play-film { position: absolute; inset: 0; display: grid; place-items: end; width: 100%; height: 100%; padding: 2%; border: 0; background: transparent; color: var(--pen); border-radius: 16px; }
+.screening .play-film:hover { color: var(--pen-deep); }
+.screening .play-film svg { width: clamp(40px, 6vw, 70px); height: auto; }
 .screening .chapters { display: flex; flex-wrap: wrap; gap: 6px; }
-.screening .chapters button { font-weight: 600; min-height: 44px; padding: 6px 14px; color: var(--pen); border: 0; background: var(--desk); border-radius: 9px; }
+.screening .chapters button { font-weight: 600; min-height: 44px; padding: 6px 12px; color: var(--pen); border: 0; background: var(--desk); border-radius: 9px; }
+.screening .chapters span { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--soft); margin-right: 3px; }
 .screening .chapters button:hover { text-decoration: underline; }
 .screening .fine { margin: 18px 0 24px; max-width: 65ch; }
+.screening .transcripts { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 12px; }
+.screening .transcripts details[open] { flex-basis: 100%; }
+.screening .transcripts details a { display: inline-block; padding-block: 12px; }
+.screening .transcripts summary { min-height: 44px; width: fit-content; text-underline-offset: 4px; }
 
-.screening .films { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 18px; font-size: 16px; font-weight: 600; }
+.screening .films { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 18px; font-size: 17px; font-weight: 600; }
 .screening .films a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; border-bottom: 3px solid transparent; }
 .site.screening .films a[aria-current] { color: var(--ink); border-color: var(--ink); }
 .screening .films a:hover { border-color: var(--pen); }
 .screening .films span::before { content: "·"; margin-inline: 5px; }
+@media (max-width: 940px) {
+  .screening .films { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 4px 8px; line-height: 1.3; }
+}
 @media (max-width: 520px) {
-  .screening .films { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; font-size: 15px; line-height: 1.3; }
+  .screening .films { font-size: 15px; }
   .screening .films a { flex-direction: column; align-items: flex-start; justify-content: center; }
   .screening .films span { font-size: 14px; font-weight: 500; }
   .screening .films span::before { content: none; }
 }
 
-.screening video[data-portrait] { width: min(100%, 34svh); height: auto; margin-inline: auto; }
+.screening .reel[data-portrait] { width: min(100%, 34svh); }
 @media (max-width: 640px) and (orientation: portrait) {
-  .screening[data-phone-cut] .nav { min-height: 56px; }
-  .screening[data-phone-cut] .film { padding-top: 0; }
-  .screening[data-phone-cut] .films { margin-bottom: 10px; }
-  .screening[data-phone-cut] h1 { font-size: 30px; }
-  .screening[data-phone-cut] h1 + p { font-size: 16px; line-height: 1.4; }
-  .screening[data-phone-cut] video { max-height: 61svh; margin-block: 12px; }
+  .screening .nav { min-height: 56px; }
+  .screening .film { padding-top: 0; }
+  .screening .films { margin-bottom: 14px; }
+  .screening h1 { font-size: 30px; }
+  .screening h1 + p { font-size: 17px; line-height: 1.4; }
+  .screening .chapters button { font-size: 16px; padding-inline: 9px; }
+  .screening[data-phone-cut] .reel { margin-block: 12px; }
 }

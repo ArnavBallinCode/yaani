@@ -12,6 +12,7 @@ import { moreText } from "@/lib/summary-text-more";
 import { dirOf, hasVoice, htmlLang, isMore, READ_LANGS } from "@/lib/summary-view";
 import { AskTab } from "./ask-tab";
 import { Counted } from "./counted";
+import { films } from "./film/catalog";
 import { LangPick } from "./langs";
 import { LiveWidget } from "./live-widget";
 import { Menu } from "./menu";
@@ -126,9 +127,9 @@ export default async function Home() {
             <p className="lead">{first.lead}</p>
             <div className={styles.actions}>
               <a className="button" href="/read">{more ? menu.tools.read[0] : t.check} <Arrow /></a>
-              <a href="/film" lang={below} dir="ltr">
+              <a href={films.story.href} lang={below} dir="ltr">
                 <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path fill="currentColor" d="M10 7.5v9l7-4.5z" /></svg>
-                {t.watch} <span>(1:54)</span>
+                {t.watch} <span>({films.story.duration})</span>
               </a>
             </div>
             <Welcome lang={lang} isChosen={picked !== null} place="home" />
