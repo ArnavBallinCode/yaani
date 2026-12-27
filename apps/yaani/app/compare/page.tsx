@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Compare } from "./compare";
 import "../tool.css";
+import "./compare.css";
 
 export const metadata: Metadata = {
   title: "Yaani: what they said, what the paper says",

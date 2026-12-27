@@ -3,7 +3,8 @@
 // and Prism has to agree that the explanation and each translation say the same as the line.
 import { readAmounts } from "@yaani/core";
 import { spendOnSummaries } from "./limits";
-import { SarvamError, type Sarvam } from "./sarvam";
+import { asInIndia } from "./plain-money";
+import { SarvamError, type Sarvam, type SECOND_READER } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { sign, signed } from "./signature";
 import { sameDigits } from "./summary-digits";
@@ -123,8 +124,8 @@ export const listOf = (reply: Record<string, unknown>, key: string): unknown[] =
  * A second try at an explanation that failed its checks. The first one saw the whole page and often borrows from the next
  * sentence. This one sees only its own line. It has to pass the same checks.
  */
-export async function restate(sarvam: Sarvam, source: string): Promise<{ title: string; text: string } | null> {
-  const { title, text } = await sarvam.chat(RESTATE, source).catch((): Record<string, unknown> => ({}));
+export async function restate(sarvam: Sarvam, source: string, model?: typeof SECOND_READER): Promise<{ title: string; text: string } | null> {
+  const { title, text } = await sarvam.chat(RESTATE, source, model).catch((): Record<string, unknown> => ({}));
   if (!isText(title, 80) || !isText(text, 400)) return null;
   const rendering = spoken({ title, text });
   if (!numbersHold(rendering, "en", source) || addsInterest(source, rendering, "en")) return null;
@@ -189,7 +190,7 @@ export async function sameMeaning(sarvam: Sarvam, english: string, translation: 
 }
 
 export function line(lang: ReadLang, title: string, text: string): SummaryLine {
-  const clean = { title: title.trim().replace(/[.।]$/, ""), text: text.trim() };
+  const clean = { title: asInIndia(title).trim().replace(/[.।]$/, ""), text: asInIndia(text).trim() };
   return { ...clean, signature: sign(lang, spoken(clean)) };
 }
 export const spoken = ({ title, text }: { title: string; text: string }) => `${title}. ${text}`;

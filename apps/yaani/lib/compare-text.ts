@@ -8,8 +8,8 @@ const en = {
   lead: "Tell Yaani what the seller promised, then show it the paper. It puts each promise beside the line that settles it.",
   sample: "Try a made-up example",
   sampleNote: "This example uses a made-up company.",
-  told: "What were you told?",
-  toldHint: "In your own words, such as “He said it's like an FD and I can take the money out any time.”",
+  told: "What were you told, or what do you want to know?",
+  toldHint: "In your own words, such as “He said it's like an FD and I can take the money out any time.” You can ask too: “How many years do I pay, and what do I get?”",
   speak: "Say it",
   more: "Say more",
   listening: "Listening… tap when you're done",
@@ -25,7 +25,7 @@ const en = {
   /** Shown instead when some promises are not in the paper at all. */
   unsettled: "The paper doesn't back up everything you were told",
   noneSub: "That covers only the promises below. Read the paper yourself too, because it may hold costs that nobody mentioned.",
-  empty: "I couldn't find a promise in what you told me.",
+  empty: "I couldn't find a promise or a question in what you told me.",
   emptySub: "Say what they told you about the money: how much you pay, for how long, what you get back and when you can leave.",
   youWereTold: "You were told",
   verdict: { different: "The paper says something else", same: "The paper says so too", missing: "The paper doesn't settle this" },
@@ -62,8 +62,8 @@ const hi: CompareText = {
   lead: "बेचने वाले ने क्या वादा किया, वो बताइए और फिर काग़ज़ दिखाइए। Yaani हर वादे के सामने काग़ज़ की वही लाइन रख देगी।",
   sample: "एक बनाया हुआ उदाहरण देखिए",
   sampleNote: "इस उदाहरण की कंपनी असली नहीं है।",
-  told: "आपको क्या बताया गया?",
-  toldHint: "अपने शब्दों में, जैसे “उन्होंने कहा ये एफडी जैसा है और पैसा जब चाहो निकाल सकते हो।”",
+  told: "आपको क्या बताया गया, या क्या जानना है?",
+  toldHint: "अपने शब्दों में, जैसे “उन्होंने कहा ये एफडी जैसा है और पैसा जब चाहो निकाल सकते हो।” सवाल भी पूछ सकते हैं: “कितने साल भरना है और कितना मिलेगा?”",
   speak: "बोलकर बताइए",
   more: "और बताइए",
   listening: "सुन रही हूँ… हो जाए तो दबाइए",
@@ -78,7 +78,7 @@ const hi: CompareText = {
   different: { none: "आपने जो बताया, उसमें काग़ज़ से उलट कुछ नहीं मिला", one: "1 वादा काग़ज़ से अलग है", many: "{n} वादे काग़ज़ से अलग हैं" },
   unsettled: "जो बताया गया, वो सब काग़ज़ पर नहीं है",
   noneSub: "ये सिर्फ़ नीचे के वादों के बारे में है। काग़ज़ ख़ुद भी पढ़िए, हो सकता है उसमें ऐसे ख़र्चे हों जो किसी ने बताए नहीं।",
-  empty: "आपने जो बताया, उसमें मुझे कोई वादा नहीं मिला।",
+  empty: "आपने जो बताया, उसमें मुझे कोई वादा या सवाल नहीं मिला।",
   emptySub: "पैसों के बारे में क्या कहा, वो बताइए: कितना देना है, कब तक, वापस क्या मिलेगा और कब छोड़ सकते हैं।",
   youWereTold: "आपको बताया गया",
   verdict: { different: "काग़ज़ पर कुछ और लिखा है", same: "काग़ज़ पर भी यही लिखा है", missing: "काग़ज़ से ये साफ़ नहीं होता" },
@@ -114,8 +114,8 @@ const mr: CompareText = {
   lead: "विकणाऱ्याने काय वचन दिलं ते सांगा आणि मग कागद दाखवा. Yaani प्रत्येक वचनासमोर कागदावरची तीच ओळ ठेवेल.",
   sample: "एक बनवलेलं उदाहरण पाहा",
   sampleNote: "या उदाहरणातली कंपनी खरी नाही.",
-  told: "तुम्हाला काय सांगितलं?",
-  toldHint: "तुमच्या शब्दांत, जसं “त्यांनी सांगितलं ही एफडीसारखी आहे आणि पैसे कधीही काढता येतात.”",
+  told: "तुम्हाला काय सांगितलं, किंवा काय जाणून घ्यायचं आहे?",
+  toldHint: "तुमच्या शब्दांत, जसं “त्यांनी सांगितलं ही एफडीसारखी आहे आणि पैसे कधीही काढता येतात.” प्रश्नही विचारू शकता: “किती वर्षं भरायचे आणि किती मिळतील?”",
   speak: "बोलून सांगा",
   more: "अजून सांगा",
   listening: "ऐकत आहे… झालं की दाबा",
@@ -130,7 +130,7 @@ const mr: CompareText = {
   different: { none: "तुम्ही सांगितलेल्यात कागदाच्या विरुद्ध काही सापडलं नाही", one: "1 वचन कागदापेक्षा वेगळं आहे", many: "{n} वचनं कागदापेक्षा वेगळी आहेत" },
   unsettled: "सांगितलेलं सगळं कागदावर नाही",
   noneSub: "हे फक्त खालच्या वचनांबद्दल आहे. कागद स्वतःही वाचा, कारण कोणी न सांगितलेले खर्च त्यात असू शकतात.",
-  empty: "तुम्ही सांगितलेल्यात मला कोणतंही वचन सापडलं नाही.",
+  empty: "तुम्ही सांगितलेल्यात मला कोणतंही वचन किंवा प्रश्न सापडला नाही.",
   emptySub: "पैशांबद्दल काय सांगितलं ते सांगा: किती भरायचे, किती काळ, परत काय मिळेल आणि कधी सोडता येईल.",
   youWereTold: "तुम्हाला सांगितलं",
   verdict: { different: "कागदावर वेगळंच लिहिलं आहे", same: "कागदावरही हेच लिहिलं आहे", missing: "कागदावरून हे स्पष्ट होत नाही" },
@@ -164,12 +164,16 @@ export const compareText: Readonly<Record<SummaryLang, CompareText>> = { en, hi,
 
 /** A made-up pitch and a made-up policy. The company says so in its own name. */
 export const SAMPLE_TOLD: Readonly<Record<SummaryLang, string>> = {
-  en: "He said it's like a fixed deposit. I pay 50,000 a year for only 5 years, the money doubles, and I can take it out any time I want. I also get a free smartwatch.",
-  hi: "एजेंट ने बोला ये एफडी जैसा ही है। बस पाँच साल तक हर साल पचास हज़ार भरने हैं, पैसा डबल हो जाएगा और जब चाहो निकाल सकते हो। साथ में एक स्मार्टवॉच फ्री है।",
-  mr: "त्यांनी सांगितलं की ही एफडी आहे. पाच वर्षं दरवर्षी पन्नास हजार भरायचे, पैसे दुप्पट होतात आणि कधीही काढता येतात. सोबत एक स्मार्टवॉच फ्री आहे.",
+  en: "He said it's like a fixed deposit. I pay 50,000 a year for only 5 years, the money doubles, and I can take it out any time I want. I also get a free smartwatch. How much will I pay in all, and how much comes back?",
+  hi: "एजेंट ने बोला ये एफडी जैसा ही है। बस पाँच साल तक हर साल पचास हज़ार भरने हैं, पैसा डबल हो जाएगा और जब चाहो निकाल सकते हो। साथ में एक स्मार्टवॉच फ्री है। मुझे कुल कितना भरना होगा और कितना वापस मिलेगा?",
+  mr: "त्यांनी सांगितलं की ही एफडी आहे. पाच वर्षं दरवर्षी पन्नास हजार भरायचे, पैसे दुप्पट होतात आणि कधीही काढता येतात. सोबत एक स्मार्टवॉच फ्री आहे. मला एकूण किती भरावे लागतील आणि किती परत मिळतील?",
 };
 export const SAMPLE_PAPER = `Kalash Sample Life Insurance (a made-up company)
 Kalash Future Plan: policy summary
+Annualised Premium: Rs. 50,000
+Premium Paying Term: 10 years
+Premium Paying Frequency: Annual
+Guaranteed Maturity Amount: Rs. 5,40,000
 Type of policy. This is a non-linked, participating life insurance policy. It is not a bank deposit.
 Premium. The policyholder must pay a premium of Rs. 50,000 every year for 10 years.
 Maturity. The policy matures at the end of 15 years. The guaranteed maturity amount is Rs. 5,40,000. Bonuses are not guaranteed.
