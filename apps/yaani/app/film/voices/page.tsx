@@ -1,4 +1,5 @@
 import { Screening } from "../screening";
+import { Screens } from "../screens";
 
 export const metadata = {
   title: "Can you hear the guess? | Yaani",
@@ -23,6 +24,7 @@ export default function Voices() {
         <a href="/benchmarks">See all the results, including missed answers</a> or{" "}
         <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/LOAN-AUDIO.md">check the original clips</a>.
       </p>
+      <Screens title="One pair of synthetic replies" items={["pair", "outcome"]} />
     </Screening>
   );
 }

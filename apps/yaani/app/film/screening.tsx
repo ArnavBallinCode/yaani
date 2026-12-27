@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { Menu } from "../menu";
 import { captionsFor, films, type Film } from "./catalog";
 import { Player } from "./player";
+import { transcript } from "./transcript";
 import "./film.css";
 
 export function Screening({ film, title, intro, children }: {
@@ -28,11 +28,11 @@ export function Screening({ film, title, intro, children }: {
         <Player key={film} id={film} />
         <div className="transcripts">
           {captionsFor(film).map(({ lang, label, read }) => {
-            const cues = readFileSync(`public/${asset}.${lang}.vtt`, "utf8").trim().split(/\n\n/).slice(1);
+            const cues = transcript(asset, lang);
             return (
               <details key={lang} name="transcript" lang={lang}>
                 <summary>{read}</summary>
-                {cues.map(cue => <p key={cue}>{cue.split("\n").slice(1).join(" ")}</p>)}
+                {cues.map((line, i) => <p key={i}>{line}</p>)}
                 <a href={`/${asset}.${lang}.vtt`} download>{label} (.vtt)</a>
               </details>
             );

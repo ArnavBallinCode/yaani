@@ -1,4 +1,7 @@
 import { Screening } from "../screening";
+import { LoanClips } from "../loan-clips";
+import { Screens } from "../screens";
+import styles from "../screens.module.css";
 
 export const metadata = {
   title: "What unlocks the agreement? | Yaani",
@@ -20,6 +23,12 @@ export default function EmbedFilm() {
         confirmation against the terms it showed. No money moves.{" "}
         <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/PHONE-QA.md#embedded-loan-and-number-entry">Reproduce the browser checks</a>.
       </p>
+      <section className={styles.clips} id="clips" aria-labelledby="clips-title">
+        <h2 id="clips-title">Two moments in the loan check</h2>
+        <p>Hear what comes out first, then see what happens when the borrower just says yes.</p>
+        <LoanClips />
+      </section>
+      <Screens title="Before and after the check" items={["locked", "choice"]} />
     </Screening>
   );
 }
