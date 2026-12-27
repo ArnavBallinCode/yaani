@@ -1,19 +1,20 @@
 # What works, and what has been tried
 
-As of 26 December 2026. The short version is in the [README](../README.md).
+As of 28 December 2026. The short version is in the [README](../README.md).
 
 | Part | State |
 |---|---|
 | Loan check: guess, reveal, explanations, two questions, agree | Live |
 | Gym check | Live |
 | Hindi, Marathi and English, speaking or typing | Live. The Hindi and Marathi still need a fluent speaker's review |
+| The loan check in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, speaking or typing | Live on the sample loan. We graded 513 new typed answers once each: no wrong one opened the button, and 65 of 163 right ones opened it at once. [See them](EVIDENCE.md#eight-more-languages). Spoken answers were tried with computer voices only. Asking your own question in these languages hasn't been tried with real Sarvam calls. Every line needs a fluent speaker's review |
 | One script tag for any site, with one-time passes checked by the site's server | Live |
 | A small helper that marks the exact words while it explains, and goes back to them after a wrong answer | Live |
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
 | “Try to trick it” in the portal: a Sarvam agent makes up 12 answers to get past a question, and Yaani grades them | Tried on our own questions with 660 real answers in four rounds, all [published with the failures](EVIDENCE.md). One trick got through before the fixes, and none after |
 | How customers did: for each published question, how many needed another try or a person. The homepage shows the same for the sample loan after 20 checks | Counts from the first finished check after this change. Tried on made-up checks only, so there are no real results yet |
-| Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in all three languages |
-| Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Live. Tried with about 175 real Sarvam questions in all three languages. The new Hindi and Marathi lines need a fluent speaker's review |
+| Ask your own question, typed or spoken, even in the answer box: answered from the terms with the exact line, then Yaani asks its question again | Live. Tried with real questions in English, Hindi and Marathi |
+| Tap the helper to interrupt it, ask follow-ups such as "why?", then carry on from the same sentence | Live. Tried with about 175 real Sarvam questions in English, Hindi and Marathi. The new Hindi and Marathi lines need a fluent speaker's review |
 | Read terms from a photo, scan or PDF, and compare what you were told with what the paper says | Screens at `/compare` and `/loan` |
 | Receipt the person can keep or delete | Live |
 | Summary of any page or selected text, in English, Hindi and Marathi | Live. The Hindi and Marathi need a fluent speaker's review |
@@ -31,7 +32,7 @@ As of 26 December 2026. The short version is in the [README](../README.md).
 | Loan cost, optional practice and a downloadable report with a draft letter | Code does the sums. The Hindi and Marathi need a fluent speaker’s review |
 | Check I understood on a page or pasted terms | Available when two distinct terms support a clear question in the chosen language |
 
-**Tested on the live site:** typed passes in all three languages, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
+**Tested on the live site:** typed passes in English, Hindi and Marathi, spoken Hindi and Marathi passes using computer voices, "yes, I understood" asked again, wrong answers sent to a person, and fake or reused passes refused.
 
 **Tested with the same code, not on the live site:** 54 saved answers, said aloud by eight computer voices and heard by Saaras. All 36 right ones open the button today, and none of the 18 mistakes and empty answers does. [What was said and what was heard](EVIDENCE.md#said-aloud).
 

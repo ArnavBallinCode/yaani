@@ -18,7 +18,7 @@
 
 You need ₹80,000 for a course. The lender approves ₹80,000. Will that cover the bill?
 
-In Yaani’s fictional example, a ₹3,600 processing fee leaves ₹76,400. Yaani asks what you expect before showing the deduction, points to the exact line and explains it aloud in English, Hindi or Marathi. Then it asks you to apply the rule. Saying “I understood” never unlocks the agreement.
+In Yaani’s fictional example, a ₹3,600 processing fee leaves ₹76,400. Yaani asks what you expect before showing the deduction, points to the exact line and explains it aloud in 11 languages. Then it asks you to apply the rule. Saying “I understood” never unlocks the agreement.
 
 A borrower can also [compare a sales promise with the document](https://yaani.angarkar.tech/compare), [check the cost of a loan](https://yaani.angarkar.tech/loan) or [paste terms](https://yaani.angarkar.tech/read). The calculator asks the borrower to confirm the actual bank credit. The downloadable report separates quoted figures from personal entries and includes a letter the borrower can edit and send themselves.
 
@@ -30,6 +30,7 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 
 - Saaras transcribes questions and spoken answers. Bulbul reads explanations aloud.
 - Sarvam 105B Conversations suggests terms and answers questions. Prism checks support against the quoted lines. Code verifies figures, calculates costs and controls grading.
+- In eight more languages, Sarvam 105B puts a borrower's answer into English. Code checks that no amount or “not” was lost and Prism that the meaning is the same, before our code grades it. [What opened the button, and what didn't](EVIDENCE.md#eight-more-languages).
 - Dictate tidies a spoken account of what the seller promised. Code keeps the raw words if a number changed.
 - Gemma 4 on Token Factory reads the paper again before Yaani says that a promise is not in it. Its findings pass the same checks.
 - Document AI reads photos and scans. [Try a fictional scan](https://yaani.angarkar.tech/read?sample=scan), then compare the extracted amounts with the original. Text PDFs use their existing text when possible. [Scan results and language gaps](READER-CHECK.md).

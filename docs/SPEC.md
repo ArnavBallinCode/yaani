@@ -15,7 +15,7 @@ One idea per screen, no login, under 90 seconds.
 | Step | What happens |
 |---|---|
 | 1. Page | "Udaan Sample Finance" offers ₹80,000 over 18 months. The Agree button is locked. |
-| 2. Language | Hindi, English or Marathi (P1). This tap also unlocks audio on phones. |
+| 2. Language | Hindi, English, Marathi or one of [eight more](#eight-more-languages). This tap also unlocks audio on phones. |
 | 3. Guess | "How much do you think will reach your bank account?" Any answer moves on. |
 | 4. Reveal | The real amount, with the fee line highlighted. |
 | 5. Explain | Three short points, each spoken with its line highlighted: total to repay, missed instalment, early closure. |
@@ -249,6 +249,18 @@ The re-explanation gives the rule and the first version's answer, never the retr
 
 **Release bar: zero wrong answers passed.** Publish the real results, including failures: [EVIDENCE.md](EVIDENCE.md), written by `npm run evidence`.
 
+### Eight more languages
+
+On the sample loan a person can also answer in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil or Telugu. The grading above understands English, Hindi and Marathi, so these answers are put into English first, in `apps/yaani/lib/in-english.ts`.
+
+1. **Code reads what it can.** An amount alone, the plainest sentences such as "৩,৬০০ টাকা কম পড়বে", "75 হাজার" as 75,000, and the words for "a thousand" and "five hundred". No model is asked.
+2. **Sarvam 105B puts any other answer into English.** It is told the person's words and amounts, and never the terms or the right answer. If it leaves out an amount, it gets one more try.
+3. **Code checks the English.** Every amount must be one the person gave in digits, none may be missing, and it must have as many "no"s as the answer. An amount in words, such as "three thousand six hundred", is refused, because only code may read an amount.
+4. **Prism checks that both say the same.** Below 0.8, the English is thrown away.
+5. **The English is graded** like any typed English answer. For a spoken one, the English that Saaras heard can still stop a pass.
+
+If any step fails, Yaani asks for the amount alone (`just_amount`) and shows a number pad. That never counts as a wrong answer. An answer in English letters, such as "3600 taka kom porbe", is read only when it is an amount alone.
+
 ## 5. Architecture
 
 ```
@@ -427,9 +439,9 @@ Checked against [docs.sarvam.ai](https://docs.sarvam.ai/llms.txt) on 22 December
 |---|---|---|
 | [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) `saaras:v4` | Hears answers | Up to 30 seconds per request. `transcribe` and `codemix` write digits; `verbatim` and `translit` write words. |
 | [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul) `bulbul:v4-flash` | Speaks | Set the model, because the default is v3. 2,500 characters per request. 11 languages. |
-| [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) `sarvam-prism` | Judges meaning | Do not send `temperature`, `max_tokens` or `stream`; they return 422. |
+| [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) `sarvam-prism` | Judges meaning, and whether an answer put into English still says the same | Do not send `temperature`, `max_tokens` or `stream`; they return 422. |
 | Translate `mayura:v1`, `sarvam-translate:v1` | Summaries of any page, in eight languages and in three more | 1,000 characters per request. Not used for grading. |
-| Sarvam 105B `sarvam-105b` | Finds terms on a page | Validate its output in code |
+| Sarvam 105B `sarvam-105b` | Finds terms on a page, and puts answers in eight languages into English | Validate its output in code |
 | Document AI | P2: reads PDFs | Runs as a background job |
 | [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) `POST /v2/dictate` | Tidies what a person says they were told | 30 seconds and 10 MB per clip. Never used for grading, because it drops the first half of a correction. |
 | [Token Factory](https://docs.sarvam.ai/api/token-factory) `gemma4` | Reads the paper again before Yaani says that it found nothing | Answers without thinking first. Not tuned for Indian languages, so it gets the English claims, and Prism checks what it finds. |
