@@ -247,6 +247,20 @@ describe("a question about any page", () => {
     expect(sent.length).toBeGreaterThan(1);
   });
 
+  test("an answer that misreads a grace period or a death is written again, or only its line is shown", async () => {
+    const LAPSE = "If any premium remains unpaid after the grace period of 30 days, the policy will lapse.";
+    const COVER = "Sum Assured on Death ₹ 500,000.00";
+    for (const [quote, text, right] of [
+      [LAPSE, "If you do not pay within 30 days after the grace period, the policy ends.", "If you do not pay within the grace period of 30 days, the policy ends."],
+      [COVER, "If they pay out because of your death, they give you ₹5,00,000.", "If the insured person dies, the family gets ₹5,00,000."],
+    ] as const) {
+      const ask = (again?: { title: string; text: string }) =>
+        askPage(setup({ says: { quotes: [quote], title: "Your policy", text }, ...(again ? { again } : {}) }).deps, { text: `Welcome.\n${quote}`, question: "What happens then?", lang: "en" });
+      expect(await ask({ title: "Your policy", text: right }), text).toMatchObject({ outcome: "answered", line: { text: right } });
+      expect(await ask({ title: "Your policy", text }), text).toMatchObject({ outcome: "line_only", quotes: [quote], line: null });
+    }
+  });
+
   test("bad input is refused, and a failure is not hidden", async () => {
     const { deps } = setup();
     for (const input of [{ question: "Any fee?", lang: "en" }, { text: LEAVE, question: "Any fee?", lang: "fr" }, { text: LEAVE, lang: "en" }]) await expect(askPage(deps, input)).rejects.toEqual(failsWith("bad_request"));

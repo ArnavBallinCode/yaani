@@ -80,11 +80,22 @@ export function policySums(paper: string): PolicySums | null {
   return [pays.total, gets.total].every((total) => total > 0 && Number.isSafeInteger(total)) ? { pays, gets } : null;
 }
 
+export interface Cover {
+  /** In paise. */
+  readonly amount: number;
+  readonly quote: string;
+}
+/** What the schedule pays if the insured person dies. */
+export function coverOnDeath(paper: string): Cover | null {
+  const cover = row(paper, "(?:Sum Assured on Death|Death Sum Assured)", RUPEES);
+  return cover && { amount: paise(cover.value), quote: cover.quote };
+}
+
 /** What each part is called, on the page and aloud. */
-export const SUM_TITLES: Readonly<Record<SummaryLang, { readonly pays: string; readonly gets: string; readonly each: string; readonly both: string }>> = {
-  en: { pays: "What you pay", gets: "What you get back", each: "What you pay and get back", both: "The full sum" },
-  hi: { pays: "कितना भरना है", gets: "कितना मिलेगा", each: "कितना भरना है, कितना मिलेगा", both: "पूरा हिसाब" },
-  mr: { pays: "किती भरायचं", gets: "किती मिळेल", each: "किती भरायचं, किती मिळेल", both: "पूर्ण हिशोब" },
+export const SUM_TITLES: Readonly<Record<SummaryLang, { readonly pays: string; readonly gets: string; readonly each: string; readonly both: string; readonly cover: string }>> = {
+  en: { pays: "What you pay", gets: "What you get back", each: "What you pay and get back", both: "The full sum", cover: "For the family" },
+  hi: { pays: "कितना भरना है", gets: "कितना मिलेगा", each: "कितना भरना है, कितना मिलेगा", both: "पूरा हिसाब", cover: "परिवार के लिए" },
+  mr: { pays: "किती भरायचं", gets: "किती मिळेल", each: "किती भरायचं, किती मिळेल", both: "पूर्ण हिशोब", cover: "कुटुंबासाठी" },
 };
 
 const rupees = (paise: number) => money(paise / 100);
@@ -108,6 +119,13 @@ export function sayGets({ gets: { each, years, total } }: PolicySums, lang: Summ
   }
   const how = years === null ? `You get ${rupees(total)} when the policy ends.` : `You get ${rupees(each)} a year for ${years} years, not all at once. That is ${rupees(total)} in all.`;
   return `${how} Bonuses are not counted.`;
+}
+
+/** What the family gets, and when. The bare row, "Sum Assured on Death", tells most people nothing. */
+export function sayCover({ amount }: Cover, lang: SummaryLang): string {
+  if (lang === "hi") return `बीमा वाले व्यक्ति की मृत्यु होने पर परिवार को ${rupees(amount)} मिलेंगे। ये तभी, जब तब तक के सारे प्रीमियम भरे गए हों। बोनस इसमें नहीं जोड़ा है।`;
+  if (lang === "mr") return `विमा असलेल्या व्यक्तीचा मृत्यू झाल्यास कुटुंबाला ${rupees(amount)} मिळतील. हे तेव्हाच, जेव्हा तोपर्यंतचे सगळे हप्ते भरलेले असतील. बोनस यात धरलेला नाही.`;
+  return `If the insured person dies, the family gets ${rupees(amount)}. This is only if all the premiums due by then were paid. Bonuses are not counted.`;
 }
 
 /** Both sides together, and the gap between them. */

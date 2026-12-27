@@ -21,7 +21,7 @@ interface Setup {
   paper?: string;
   lines?: Line[];
   /** Prism's scores for one claim, by its English sentence. */
-  scores?: Record<string, Partial<Record<"faithful" | "agrees" | "surprise" | "about" | "supported" | "asks" | "wants" | "relevant" | "pays" | "gets" | "both" | "gains" | "other", number>>>;
+  scores?: Record<string, Partial<Record<"faithful" | "agrees" | "surprise" | "about" | "supported" | "asks" | "wants" | "relevant" | "pays" | "gets" | "both" | "gains" | "death" | "other", number>>>;
   again?: { title: string; text: string };
   hindi?: { title: string; text: string }[];
   down?: boolean;
@@ -103,6 +103,17 @@ test("an explanation with a new limit, or the wrong person leaving, is written a
     expect((await run({ claims: [anyTime], lines: [{ ...leave, text }], scores })).points[0]).toMatchObject({ verdict: "different", line: null });
     expect((await run({ claims: [anyTime], lines: [{ ...leave, text }], scores, again: { title: "Leaving early", text: leave.text! } })).points[0]!.line?.text).toBe(leave.text);
   }
+});
+test("an explanation that gives more time than the grace period is written again or left out", async () => {
+  const lapse = "If any premium remains unpaid after the grace period of 30 days, the policy will lapse and no benefits would be payable.";
+  const late = { said: "50,000 a year", claim: "The customer can be late with a premium." };
+  const setUp = {
+    claims: [late], paper: `${PAPER}\n${lapse}`, scores: { [late.claim]: { surprise: 0.9 } },
+    lines: [{ quotes: [lapse], title: "Paying late", text: "You must pay within 30 days after the grace period." }],
+  };
+  expect((await run(setUp)).points[0]).toMatchObject({ verdict: "different", line: null });
+  const again = { title: "Paying late", text: "You must pay within the grace period of 30 days, or the policy ends." };
+  expect((await run({ ...setUp, again })).points[0]!.line?.text).toBe(again.text);
 });
 test("differences come first, and one call translates every point", async () => {
   const end = { said: "a year", claim: "The policy ends after 15 years." };
@@ -272,6 +283,13 @@ const eight = { said: "50,000 every year till 8 year", claim: "The customer pays
 const back = { said: "we will get 52000 something", claim: "The customer gets Rs. 52,000." };
 const SOLD = `They said ${back.said} and we give ${eight.said}`;
 
+test("what the family gets is answered from its own row, by code", async () => {
+  const cover = "Sum Assured on Death ₹ 700,000.00";
+  const asks = { said: "what will they get at home if papa dies", question: "How much does the family get if the insured person dies?" };
+  const ask = (death: number) => run({ told: `Tell me ${asks.said}?`, paper: `${SCHEDULE}\n${cover}`, questions: [asks], scores: { [asks.question]: { other: 0.9, death } } });
+  expect((await ask(0.9)).answers[0]).toMatchObject({ outcome: "answered", quotes: [cover], line: { text: expect.stringMatching(/^If the insured person dies, the family gets ₹7,00,000\./) } });
+  expect((await ask(0.2)).answers[0]).toMatchObject({ outcome: "not_found" });
+});
 test("a promise of fewer years is settled by code, even when a model would believe the line for other customers", async () => {
   const fooled: Line = { quotes: [FOR_OTHERS, "Annualised Premium ₹ 50,000.00"], title: "Years", text: "You pay Rs. 50,000 a year, for 8 years." };
   const { deps, chats } = setup({ claims: [eight, back], lines: [fooled, fooled], scores: { [eight.claim]: { agrees: 0.99 }, [back.claim]: { agrees: 0.99 } } });

@@ -184,6 +184,14 @@ describe("summary of a page", () => {
     expect((await setup({ finds: [[wrongNumber]], again: plain }).read()).points).toMatchObject([{ lines: { en: plain } }]);
   });
 
+  test("an explanation that gives more time than the grace period is written again, or its line is dropped", async () => {
+    const quote = "If any premium remains unpaid after the grace period of 30 days, the policy will lapse.";
+    const finds = () => [[{ quote, title: "Paying late", text: "Pay within 30 days after the grace period, or the policy ends.", harm: 9 }]];
+    const again = { title: "Paying late", text: "Pay within the grace period of 30 days, or the policy ends." };
+    expect((await setup({ finds: finds(), again }).read(`Welcome.\n${quote}`)).points).toMatchObject([{ quote, lines: { en: again } }]);
+    expect((await setup({ finds: finds(), again: { title: "Paying late", text: "You get 30 days after the grace period." } }).read(`Welcome.\n${quote}`)).points).toEqual([]);
+  });
+
   test("the second try has to pass the same checks, and there is no third", async () => {
     const borrowed = { ...fee, text: "You pay Rs. 999 and get nothing back." };
     expect((await setup({ finds: [[borrowed]], again: { title: "Fee", text: "You pay Rs. 9,999." }, supported: () => 0.1 }).read()).points).toEqual([]);
