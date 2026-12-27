@@ -41,6 +41,8 @@ html:has(.explainer) .ask-tab { position: absolute; }
 .explainer-said { display: grid; gap: 14px; max-height: min(42vh, 420px); overflow: auto; padding-block: 8px 14px; overflow-wrap: anywhere; }
 .explainer-said .shut { position: sticky; top: 0; z-index: 1; display: inline-flex; align-items: center; gap: 8px; justify-self: end; min-height: 44px; margin-bottom: -48px; padding: 4px 0 4px 14px; border: 0; background: var(--paper); color: var(--pen); font-size: 17px; font-weight: 600; }
 .explainer-said .shut svg { width: 18px; }
+/* The question keeps clear of the Close button beside it. */
+.explainer-said .shut ~ .found .heard { padding-inline-end: 124px; }
 .explainer-said .found { max-width: 44em; }
 .explainer-said .type { max-width: 640px; }
 .explainer-bar { display: flex; align-items: center; gap: 8px 18px; }

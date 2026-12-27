@@ -51,6 +51,13 @@ export interface LoanTiming {
   readonly first: string | null;
 }
 
+export interface BonusNote {
+  readonly line: SummaryLine;
+  readonly quotes: readonly string[];
+  /** Whether a rate is all that is missing, or could be changed, so that code can add the bonus up. */
+  readonly takesRate: boolean;
+}
+
 /** What a policy's schedule or a loan's instalments add up to. Code worked it out. Amounts are in rupees. */
 export interface Sums {
   readonly line: SummaryLine;
@@ -63,6 +70,8 @@ export interface Sums {
   readonly when: Timing | null;
   /** Null for a policy. */
   readonly loan: LoanTiming | null;
+  /** What could come on top of a policy's fixed money. Null if the paper gives no bonus. */
+  readonly bonus: BonusNote | null;
   /** Asks the person to say the total back, and what it says to a right answer and to any other. */
   readonly ask: SummaryLine;
   readonly right: SummaryLine;

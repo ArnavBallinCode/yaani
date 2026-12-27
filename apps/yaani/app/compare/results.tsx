@@ -2,12 +2,13 @@
 
 import { useEffect, type ReactNode, type RefObject } from "react";
 import { guideText } from "@/lib/compare-guide-text";
-import { asMessage, CHECK, WHEN, type Item } from "@/lib/compare-items";
+import { asMessage, BONUS, CHECK, WHEN, type Item } from "@/lib/compare-items";
 import { compareText } from "@/lib/compare-text";
 import type { Comparison } from "@/lib/compare-view";
 import type { Day } from "@/lib/day";
 import type { SummaryLang } from "@/lib/summary-view";
 import { ListenButton, Message } from "../tool";
+import { BonusBox } from "./bonus-box";
 import { Guide } from "./guide";
 import { Instalments } from "./instalments";
 import { TellBack } from "./tell-back";
@@ -74,7 +75,7 @@ export function Results({ lang, result: { points, sums, partial }, asked, whole,
         {!isEmpty && <ListenButton isOn={now !== null && !isInWhole} onClick={() => toggle(now !== null && !isInWhole, 0)} listen={t.listen} stop={t.stop} />}
         <button className="link" onClick={onEdit}>{t.edit}</button>
       </div>
-      {!isEmpty && <Entries items={asked.filter(({ key }) => key !== CHECK)} lang={lang} reading={reading} more={picture ? { [WHEN]: picture } : undefined} />}
+      {!isEmpty && <Entries items={asked.filter(({ key }) => key !== CHECK)} lang={lang} reading={reading} more={{ [WHEN]: picture, [BONUS]: sums?.bonus?.takesRate && <BonusBox lang={lang} guide={guide} /> }} />}
       {partial && <p className="note">{t.partial}</p>}
       {sums && <TellBack lang={lang} sums={sums} guide={guide} />}
 

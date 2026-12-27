@@ -18,7 +18,7 @@ export interface PolicySums {
   readonly gets: Payments & { readonly years: number | null };
 }
 
-const RUPEES = String.raw`(?:₹|Rs\.?|INR)[ \t]*(\d[\d,]*(?:\.\d{1,2})?)(?![\d%])`;
+export const RUPEES = String.raw`(?:₹|Rs\.?|INR)[ \t]*(\d[\d,]*(?:\.\d{1,2})?)(?![\d%])`;
 export const YEARS = String.raw`(?:last[ \t]+)?(\d{1,2})[ \t]*years?\b`;
 const YEARLY = String.raw`(annual(?:ly)?|yearly)\b`;
 

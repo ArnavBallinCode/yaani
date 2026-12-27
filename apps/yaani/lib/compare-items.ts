@@ -22,6 +22,8 @@ export interface Item {
 export const CHECK = "check";
 /** The part about time, which has a picture and the dates below it. */
 export const WHEN = "when";
+/** What could come on top of the fixed money, with a box for the rate. */
+export const BONUS = "bonus";
 
 const textOf = ({ line, outcome }: Asked, lang: SummaryLang) => line?.text ?? askText[lang][outcome === "answered" ? "line_only" : outcome];
 
@@ -41,6 +43,7 @@ export function askedItems({ points, answers, sums }: Comparison, lang: SummaryL
       key: `answer${i}`, label: numbered(g.question, i), head: asked.question, isTheirs: true, quotes: asked.quotes, say: asked.say, text: textOf(asked, lang),
     })),
     ...(sums ? [{ key: "sums", head: sums.line.title, text: sums.line.text, note: g.sumsNote, quotes: sums.quotes, say: sums.line }] : []),
+    ...(sums?.bonus ? [{ key: BONUS, head: sums.bonus.line.title, text: sums.bonus.line.text, quotes: sums.bonus.quotes, say: sums.bonus.line }] : []),
     ...(when ? [whenItem(when, answers)] : []),
     ...points.map(({ said, verdict, quotes, line, twice, say }, i): Item => ({
       key: `point${i}`, label: numbered(g.promise, i), head: said, isTheirs: true, verdict, quotes, say,
