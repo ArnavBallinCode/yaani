@@ -25,6 +25,8 @@ const en = {
   limits: "I answer only from these terms. This is not advice.",
 };
 export type AskText = typeof en;
+/** What the question box itself shows. "clarify" is only asked about a policy, and arrives as an answer. */
+export type AskWords = Omit<AskText, "clarify">;
 
 const hi: AskText = {
   open: "कुछ पूछिए",

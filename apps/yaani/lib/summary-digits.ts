@@ -2,7 +2,7 @@ import { readAmounts } from "@yaani/core";
 
 /** The first digit of each script, so that ৯ and 9 count as the same. */
 const ZEROS = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66];
-const plainDigits = (text: string) => text.replace(/\p{Nd}/gu, (digit) => {
+export const plainDigits = (text: string) => text.replace(/\p{Nd}/gu, (digit) => {
   const code = digit.codePointAt(0)!;
   const zero = ZEROS.find((first) => code >= first && code < first + 10);
   return zero === undefined ? digit : String(code - zero);

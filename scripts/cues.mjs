@@ -4,16 +4,16 @@ import { execFile } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { effort } from "../apps/yaani/lib/effort.mjs";
+import { recordedLines } from "./lines.mjs";
 
 const RATE = 8000;
 /** Loudness values a second. */
 const FRAMES = 12;
 const run = promisify(execFile);
 
-export async function makeCues(fixtures, common, langs, out) {
+export async function makeCues(lines, out) {
   const cues = {};
-  const jobs = [[{}, common], ...Object.values(fixtures).map(({ pointers, scripts }) => [pointers, scripts])]
-    .flatMap(([pointers, scripts]) => Object.entries(scripts).flatMap(([clip, { text }]) => langs.map((lang) => ({ clip, lang, text: text[lang], points: pointers[clip] ?? [] }))));
+  const jobs = [...lines];
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let job; (job = jobs.shift()); ) cues[`${job.lang}/${job.clip}`] = await cue(job, `${out}/${job.lang}/${job.clip}.mp3`);
   }));
@@ -26,7 +26,7 @@ function startOf(text, words) {
   return text[i - 1] === "₹" ? i - 1 : i;
 }
 
-async function cue({ text, lang, points }, file) {
+async function cue({ said: text, starts: words }, file) {
   const { stdout } = await run("ffmpeg", ["-v", "error", "-i", file, "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"], { encoding: "buffer", maxBuffer: 1 << 25 });
   const samples = new Int16Array(stdout.buffer, stdout.byteOffset, stdout.length >> 1);
   const loudness = (from, to) => {
@@ -72,15 +72,13 @@ async function cue({ text, lang, points }, file) {
     const [from, to] = [marks[i], marks[i + 1]];
     return from.after + ((to.before - from.after) * effort(text.slice(from.offset, offset))) / effort(text.slice(from.offset, to.offset));
   };
-  const starts = points.map(({ at }) => Math.round(time(startOf(text, typeof at === "string" ? at : at[lang])) * 100) / 100);
+  const starts = words.map((said) => Math.round(time(startOf(text, said)) * 100) / 100);
   return { mouth, ...(starts.length && { at: starts }) };
 }
 
 if (process.argv[1] === import.meta.filename) {
   const { createServer } = await import("vite");
   const vite = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, logLevel: "error" });
-  const { commonScripts, serverFixtures } = await vite.ssrLoadModule("/packages/core/src/server.ts");
-  const { LANGS } = await vite.ssrLoadModule("/packages/core/src/index.ts");
-  await makeCues(serverFixtures, commonScripts, LANGS, "apps/yaani/audio");
+  await makeCues(await recordedLines((path) => vite.ssrLoadModule(path)), "apps/yaani/audio");
   await vite.close();
 }

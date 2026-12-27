@@ -14,7 +14,6 @@ const en = {
   listening: "Listening. Tap when you're done.",
   notHeard: "I couldn't hear you clearly. This didn't count. Try again, type, or talk to a person.",
   checking: "Checking",
-  speaking: "Speaking",
   silent: "I can't say this aloud right now. You can read it here.",
   type: "Type instead",
   speak: "Speak instead",
@@ -44,7 +43,6 @@ const en = {
   helpBody: "This is a sample company, so nobody will pick up. On a real site, this button opens the company's helpline.",
   helpReal: "Please talk to {company} before you agree. Nothing has been agreed yet.",
   think: "Take your time. Nothing has been agreed, and nothing will be sent.",
-  back: "Go back",
   receipt: "Your receipt",
   agreed: "Sending your agreement",
   demo: "That's it. On a real site, your agreement would be sent now. This is only a demo.",
@@ -53,9 +51,9 @@ const en = {
   step: "Step {n} of {total}",
   offer: "Finding this hard? You can type just the amount, or talk to a person.",
 };
-type Text = typeof en;
+export type UiText = Readonly<typeof en>;
 
-const hi: Text = {
+const hi: UiText = {
   title: "मंज़ूरी देने से पहले, मतलब समझ लीजिए।",
   intro: "जिन बातों में पैसे लगते हैं, वो मैं समझाऊँगी। फिर दो छोटे सवाल पूछूँगी। क़रीब डेढ़ मिनट लगेगा।",
   introOne: "जिन बातों में पैसे लगते हैं, वो मैं समझाऊँगी। फिर एक छोटा सवाल पूछूँगी। क़रीब एक मिनट लगेगा।",
@@ -67,7 +65,6 @@ const hi: Text = {
   listening: "सुन रही हूँ। बोलने के बाद दबाइए।",
   notHeard: "ठीक से सुनाई नहीं दिया। ये कोशिश नहीं गिनी गई। फिर से बोलिए, लिखिए या किसी इंसान से बात कीजिए।",
   checking: "देख रही हूँ",
-  speaking: "बोल रही हूँ",
   silent: "मैं अभी इसे बोलकर नहीं सुना पा रही। आप इसे यहाँ पढ़ सकते हैं।",
   type: "लिखकर बताएँ",
   speak: "बोलकर बताएँ",
@@ -97,7 +94,6 @@ const hi: Text = {
   helpBody: "ये कंपनी सिर्फ़ नमूना है, इसलिए कोई फ़ोन नहीं उठाएगा। असली साइट पर इस बटन से कंपनी की हेल्पलाइन खुलेगी।",
   helpReal: "मंज़ूरी देने से पहले {company} से बात कर लीजिए। अभी कोई मंज़ूरी नहीं दी गई है।",
   think: "आराम से सोचिए। अभी कोई मंज़ूरी नहीं दी गई है, और कुछ भेजा नहीं जाएगा।",
-  back: "वापस",
   receipt: "आपकी रसीद",
   agreed: "आपकी मंज़ूरी भेजी जा रही है",
   demo: "बस इतना ही। असली साइट पर अब आपकी मंज़ूरी भेजी जाती। ये सिर्फ़ एक नमूना है।",
@@ -107,7 +103,7 @@ const hi: Text = {
   offer: "मुश्किल लग रहा है? सिर्फ़ रकम लिख दीजिए, या किसी इंसान से बात कीजिए।",
 };
 
-const mr: Text = {
+const mr: UiText = {
   title: "मंजुरी देण्याआधी, अर्थ समजून घ्या.",
   intro: "ज्या गोष्टींसाठी पैसे लागतात, त्या मी समजावते. मग दोन छोटे प्रश्न विचारते. साधारण दीड मिनिट लागेल.",
   introOne: "ज्या गोष्टींसाठी पैसे लागतात, त्या मी समजावते. मग एक छोटा प्रश्न विचारते. साधारण एक मिनिट लागेल.",
@@ -119,7 +115,6 @@ const mr: Text = {
   listening: "ऐकत आहे. बोलून झाल्यावर दाबा.",
   notHeard: "नीट ऐकू आलं नाही. हा प्रयत्न मोजला नाही. पुन्हा बोला, टाइप करा किंवा एखाद्या व्यक्तीशी बोला.",
   checking: "तपासत आहे",
-  speaking: "बोलत आहे",
   silent: "मला हे आत्ता बोलून सांगता येत नाही. तुम्ही ते इथे वाचू शकता.",
   type: "टाइप करून सांगा",
   speak: "बोलून सांगा",
@@ -149,7 +144,6 @@ const mr: Text = {
   helpBody: "ही कंपनी फक्त नमुना आहे, त्यामुळे फोन कोणी उचलणार नाही. खऱ्या साइटवर या बटणाने कंपनीची हेल्पलाइन उघडेल.",
   helpReal: "मंजुरी देण्याआधी {company} शी बोला. अजून कोणतीही मंजुरी दिलेली नाही.",
   think: "सावकाश विचार करा. अजून कोणतीही मंजुरी दिलेली नाही, आणि काहीही पाठवलं जाणार नाही.",
-  back: "मागे",
   receipt: "तुमची पावती",
   agreed: "तुमची मंजुरी पाठवत आहे",
   demo: "झालं. खऱ्या साइटवर आता तुमची मंजुरी पाठवली गेली असती. हा फक्त नमुना आहे.",
@@ -159,7 +153,7 @@ const mr: Text = {
   offer: "अवघड वाटतंय? फक्त रक्कम टाइप करा, किंवा एखाद्या व्यक्तीशी बोला.",
 };
 
-export const uiText: Readonly<Record<Lang, Text>> = { en, hi, mr };
+export const uiText: Readonly<Record<Lang, UiText>> = { en, hi, mr };
 
 const errorsEn: Record<ErrorCode, string> = {
   bad_request: "That didn't go through. Please try again.",
@@ -214,8 +208,9 @@ const errorsMr: Record<ErrorCode, string> = {
 };
 export const errorText: Readonly<Record<Lang, Record<ErrorCode, string>>> = { en: errorsEn, hi: errorsHi, mr: errorsMr };
 
+export type ReceiptText = Readonly<Record<"unfinished" | "guessed" | "actual" | "help" | "first" | "second" | "sample" | "proof" | "private" | "remove", string>>;
 /** The words on a saved receipt. */
-export const receiptText: Readonly<Record<Lang, Record<"unfinished" | "guessed" | "actual" | "help" | "first" | "second" | "sample" | "proof" | "private" | "remove", string>>> = {
+export const receiptText: Readonly<Record<Lang, ReceiptText>> = {
   en: {
     unfinished: "This one still needs a talk with a person.",
     guessed: "You guessed",

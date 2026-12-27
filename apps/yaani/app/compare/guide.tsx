@@ -34,8 +34,8 @@ export function Guide({ lang, guide, isSilent }: { lang: SummaryLang; guide: Gui
       {(isTyping || isBusy || ask.asked || ask.notice) && (
         <div className="explainer-said" ref={said}>
           {isFree && <button type="button" className="shut" onClick={guide.shut}>{g.close}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></button>}
-          <Answered lang={lang} busy={isBusy} asked={ask.asked} notice={ask.notice} onChoose={guide.send} />
-          {isTyping && <AskForm lang={lang} busy={isBusy} onAsk={guide.send} />}
+          <Answered t={t} busy={isBusy} asked={ask.asked} notice={ask.notice} onChoose={guide.send} />
+          {isTyping && <AskForm t={t} busy={isBusy} onAsk={guide.send} />}
         </div>
       )}
       <div className="explainer-bar">

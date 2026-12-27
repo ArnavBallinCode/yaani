@@ -1,18 +1,18 @@
 "use client";
 
-import { publicLabels, type DocId, type Lang } from "@yaani/core";
+import type { CheckLang, DocId } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { askText } from "@/lib/ask-text";
-import { errorText, uiText } from "@/lib/ui-text";
+import { checkWords, type CheckWords } from "@/lib/check-words";
+import { htmlLang, LANG_NAMES } from "@/lib/summary-view";
+import { uiText, type UiText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
 import type { ErrorCode, Failure, View } from "@/lib/view";
 import { Answered, AskForm, Mic, useAsk } from "./ask";
 import { usePen } from "./use-pen";
 import { useNarrator, useRecorder, type Track } from "./use-voice";
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
-const LANG_ORDER = ["hi", "mr", "en"] as const satisfies readonly Lang[];
-const pickedFirst = (picked: Lang | null): readonly Lang[] => LANG_ORDER.toSorted((a, b) => Number(b === picked) - Number(a === picked));
+/** Their own language comes first, then Hindi and Marathi ahead of English. */
+const inOrder = (langs: readonly CheckLang[], picked: CheckLang | null) => [...new Set([picked, "hi", "mr", "en", ...langs] as const)].filter((lang) => lang !== null);
 const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
 
 class Refused extends Error {
@@ -30,9 +30,11 @@ async function post<T>(path: string, body?: FormData | Record<string, unknown>):
   return data;
 }
 
+/** "₹500", or a number and the word for rupees in any language that a check comes in. */
+const AMOUNT = /(₹[\d,]+|\d[\d,]* (?:रुप|টাকা|રૂપિ|ರೂಪಾ|രൂപ|ଟଙ୍କା|ਰੁਪ|ரூபா|రూపా)[\p{L}\p{M}]*)/u;
 /** Amounts stand out from the sentence around them. */
 function Spoken({ text }: { text: string }) {
-  return text.split(/(₹[\d,]+|\d[\d,]* रुप[\u0900-\u097f]+)/).map((part, i) => (i % 2 ? <b className="amount" key={i}>{part}</b> : part));
+  return text.split(AMOUNT).map((part, i) => (i % 2 ? <b className="amount" key={i}>{part}</b> : part));
 }
 
 interface Props {
@@ -44,12 +46,16 @@ interface Props {
   questions: number;
   parent: string;
   isDemo: boolean;
+  /** The languages that this document can be checked in. */
+  langs: readonly CheckLang[];
   /** Picked on our own site before the check opened. Other websites never send one. */
-  picked: Lang | null;
+  picked: CheckLang | null;
+  /** The words for the first screen, in the picked language or English. */
+  opening: CheckWords;
 }
 
-export function Widget({ sitekey, docId, company, isSample, questions, parent, isDemo, picked }: Props) {
-  const [lang, setLang] = useState<Lang>(picked ?? "en");
+export function Widget({ sitekey, docId, company, isSample, questions, parent, isDemo, langs, picked, opening }: Props) {
+  const [{ lang, words }, setSpeech] = useState<{ readonly lang: CheckLang; readonly words: CheckWords }>({ lang: picked ?? "en", words: opening });
   const [view, setView] = useState<View | null>(null);
   const [busy, setBusy] = useState(false);
   const ready = useReady();
@@ -64,18 +70,18 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   const [receipt, setReceipt] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const t = uiText[lang];
+  const { ui: t, ask: askWords, labels, errors } = words;
   const helpBody = isSample ? t.helpBody : t.helpReal.replace("{company}", company);
 
   const tell = useCallback((message: Record<string, unknown>) => {
     if (window.parent !== window) window.parent.postMessage({ source: "yaani", ...message }, parent);
   }, [parent]);
   const interrupt = useRef<(isOnPage: boolean) => void>(() => {});
-  const pen = usePen(root, tell, parent, lang, useCallback((isOnPage: boolean) => interrupt.current(isOnPage), []));
+  const pen = usePen(root, tell, parent, htmlLang(lang), useCallback((isOnPage: boolean) => interrupt.current(isOnPage), []));
   const player = useNarrator(pen.beat);
   // The person's own questions, from the answer box or after an interruption. Yaani answers, then goes back to what it was doing.
   const aside = useAsk({
-    lang, path: `/api/v1/sessions/${view?.id}/ask`, sound,
+    lang, errors, path: `/api/v1/sessions/${view?.id}/ask`, sound,
     onAnswer: ({ quotes }) => tell({ type: "quotes", quotes, understood: view?.understood ?? [] }),
   });
   /** They have used the microphone for a question here, so a tap may open it again. */
@@ -113,9 +119,9 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     const { code, view: latest } = error instanceof Refused ? error : new Refused("server");
     if (latest) setView(latest);
     if (code === "voice_unavailable" || code === "voice_paused") setTyping(true);
-    if (code !== "old_turn") setNotice(code === "not_heard" ? uiText[lang].notHeard : errorText[lang][code]);
+    if (code !== "old_turn") setNotice(code === "not_heard" ? t.notHeard : errors[code]);
     if (code === "not_found" || code === "not_passed") setView(null);
-  }, [lang]);
+  }, [t, errors]);
 
   const send = useCallback(async (body: { text: string } | { action: string } | { audio: Blob }) => {
     if (!view || busy) return;
@@ -144,15 +150,15 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
 
   const blocked = useCallback(() => {
     setTyping(true);
-    setNotice(publicLabels.mic_unavailable.text[lang]);
-  }, [lang]);
+    setNotice(labels.mic_unavailable);
+  }, [labels]);
   const recorder = useRecorder(useCallback((audio: Blob) => void send({ audio }), [send]), blocked);
   function startAnswer() {
     setNotice(null);
     void recorder.start(() => setNotice(t.notHeard));
   }
   const ask = useRef<(question: string | Blob) => void>(() => {});
-  const asker = useRecorder(useCallback((audio: Blob) => ask.current(audio), []), useCallback(() => { setWantsMic(false); aside.setNotice(errorText[lang].no_mic); }, [aside.setNotice, lang]));
+  const asker = useRecorder(useCallback((audio: Blob) => ask.current(audio), []), useCallback(() => { setWantsMic(false); aside.setNotice(errors.no_mic); }, [aside.setNotice, errors]));
   const isDrafting = useRef(false);
   /** A line was cut off, so there is something to go back to. */
   const isHeld = useRef(false);
@@ -178,20 +184,22 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     if (quiet) pen.face(hears ? "listening" : busy || aside.busy ? "thinking" : aside.speaking ? "talking" : passed ? "happy" : "idle", 0.5);
   }, [quiet, hears, busy, aside.busy, aside.speaking, passed, pen.face]);
 
-  async function begin(chosen: Lang) {
+  async function begin(chosen: CheckLang) {
     player.stop();
     player.unlock();
-    setLang(chosen);
     setBusy(true);
     setNotice(null);
     setEnding("choose");
+    let own = words;
     try {
+      own = await checkWords(chosen);
+      setSpeech({ lang: chosen, words: own });
       const first = await post<View>("/sessions", { sitekey, docId, lang: chosen, parent });
       aside.forget();
       show(first);
       setReceipt(null);
     } catch (error) {
-      setNotice(errorText[chosen][error instanceof Refused ? error.code : "server"]);
+      setNotice(own.errors[error instanceof Refused ? error.code : "server"]);
     } finally {
       setBusy(false);
     }
@@ -231,17 +239,17 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   if (!view) {
     interrupt.current = () => {};
     return (
-      <main className="widget" ref={root} lang={lang}>
+      <main className="widget" ref={root} lang={htmlLang(lang)}>
         <header className="bar"><Mark /><Seat hidden={pen.hidden} /></header>
         <h1 className="ask">{t.title}{lang === "en" && <span lang="hi" className="second">{uiText.hi.title}</span>}</h1>
         <p className="body">{questions === 1 ? t.introOne : questions === 2 ? t.intro : fill(t.introMany, { n: questions })}</p>
         {notice && <p className="note" role="alert">{notice}</p>}
         <div className="langs" role="group" aria-label={t.choose}>
-          {pickedFirst(picked).map((code) => (
-            <button key={code} lang={code} className="lang" data-picked={code === picked || undefined} disabled={busy || !ready} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
+          {inOrder(langs, picked).map((code) => (
+            <button key={code} lang={htmlLang(code)} className="lang" data-picked={code === picked || undefined} disabled={busy || !ready} onClick={() => void begin(code)}>{LANG_NAMES[code]}</button>
           ))}
         </div>
-        <p className="fine">{publicLabels.audio_notice.text[lang]}</p>
+        <p className="fine">{labels.audio_notice}</p>
       </main>
     );
   }
@@ -300,33 +308,33 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     // If nothing was said aloud they are still reading, and a button carries on instead.
     if (end === "spoken" && !isDrafting.current && isHeld.current) carryOn();
   };
-  const askLink = !asking && <button onClick={openAsk}>{askText[lang].open}</button>;
+  const askLink = !asking && <button onClick={openAsk}>{askWords.open}</button>;
   const question = view.prompt;
   const isAside = aside.busy || aside.asked !== null || aside.notice !== null;
   const hasPoints = [...view.feedback, ...(question ? [question] : [])].some(({ points }) => points.length > 0);
   return (
-    <main className="widget" ref={root} lang={lang} data-step={view.step.kind}>
+    <main className="widget" ref={root} lang={htmlLang(lang)} data-step={view.step.kind}>
       <header className="bar">
-        <Mark /><Seat hidden={pen.hidden} label={askText[lang].interrupt} onTap={() => interrupt.current(false)} />
+        <Mark /><Seat hidden={pen.hidden} label={askWords.interrupt} onTap={() => interrupt.current(false)} />
         <span className="steps" role="img" aria-label={fill(t.step, { n: view.step.index + 1, total: view.step.total })}>
           {Array.from({ length: view.step.total }, (_, i) => <i key={i} data-on={i < view.step.index || view.status === "passed" || undefined} data-now={(!isOver && i === view.step.index) || undefined} />)}
         </span>
         <button className="icon" onClick={toggleSound} aria-pressed={!sound} aria-label={sound ? t.mute : t.unmute} title={sound ? t.mute : t.unmute}><Speaker on={sound} live={player.playing === "on"} /></button>
       </header>
 
-      {view.input === "continue" && !pen.hidden && !asking && !isAside && <p className="fine">{askText[lang].tap}</p>}
+      {view.input === "continue" && !pen.hidden && !asking && !isAside && <p className="fine">{askWords.tap}</p>}
       {(asking || isAside) && (
-        <section className="asking" ref={panel} aria-label={askText[lang].label}>
+        <section className="asking" ref={panel} aria-label={askWords.label}>
           {asking && (
             <AskForm
-              lang={lang} busy={aside.busy} onDraft={(isDraft) => { isDrafting.current = isDraft; }}
+              t={askWords} busy={aside.busy} onDraft={(isDraft) => { isDrafting.current = isDraft; }}
               onAsk={(question) => { aside.unlock(); ask.current(question); }}
               mic={{ on: wantsMic, meter: asker.meter, toggle: () => { if (wantsMic) asker.stop(); else listen(); } }}
             />
           )}
-          <Answered lang={lang} busy={aside.busy} asked={aside.asked} notice={aside.notice} />
-          {asking && !wantsMic && <button className="plain" onClick={carryOn}>{askText[lang].carry_on}</button>}
-          {asking && <p className="fine">{askText[lang].limits}</p>}
+          <Answered t={askWords} busy={aside.busy} asked={aside.asked} notice={aside.notice} />
+          {asking && !wantsMic && <button className="plain" onClick={carryOn}>{askWords.carry_on}</button>}
+          {asking && <p className="fine">{askWords.limits}</p>}
         </section>
       )}
 
@@ -356,7 +364,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           </>
         ) : (
           <>
-            <p className="label">{isAside && view.input === "answer" ? askText[lang].again : view.step.label}</p>
+            <p className="label">{isAside && view.input === "answer" ? askWords.again : view.step.label}</p>
             <h1 className="ask" ref={heading} tabIndex={-1}><Spoken text={question!.text} /></h1>
           </>
         )}
@@ -395,7 +403,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
             </button>
           ))}
           {view.input === "answer" && !recorder.recording && !(typing && asksAmount) &&
-            <p className="fine">{view.step.kind === "guess" && `${t.guessHint} `}{askText[lang].hint}</p>}
+            <p className="fine">{view.step.kind === "guess" && `${t.guessHint} `}{askWords.hint}</p>}
           <div className="links">
             {view.input === "answer" && <button onClick={() => { recorder.stop(false); setNotice(null); setTyping(!typing); }}>{typing ? t.speak : t.type}</button>}
             {asking ? null : player.playing === "off"
@@ -411,7 +419,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
               : <button onClick={() => player.pause(player.playing === "on")}>{player.playing === "on" ? t.pause : t.resume}</button>}
             {view.input === "continue" && askLink}
             <button onClick={() => pen.hide(!pen.hidden)}>{pen.hidden ? t.showPen : t.hidePen}</button>
-            {(view.step.kind === "check" || view.step.kind === "guess") && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{publicLabels.talk_to_person.text[lang]}</button>}
+            {(view.step.kind === "check" || view.step.kind === "guess") && <button onClick={() => setEnding(ending === "help" ? "choose" : "help")}>{labels.talk_to_person}</button>}
           </div>
           {ending === "help" && <p className="note">{helpBody}</p>}
         </footer>
@@ -421,9 +429,9 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
         <footer className="dock">
           {ending === "agreed" ? <p className="note" role="status">{isDemo ? t.demo : `${t.agreed}…`}</p> : (
             <div className="choices">
-              {view.status === "passed" && <button className="plain" disabled={busy} onClick={() => void agree()}>{publicLabels.agree.text[lang]}</button>}
-              <button className="plain" onClick={() => { setEnding("think"); tell({ type: "think" }); }}>{publicLabels.think.text[lang]}</button>
-              <button className="plain" onClick={() => setEnding("help")}>{publicLabels.talk_to_person.text[lang]}</button>
+              {view.status === "passed" && <button className="plain" disabled={busy} onClick={() => void agree()}>{labels.agree}</button>}
+              <button className="plain" onClick={() => { setEnding("think"); tell({ type: "think" }); }}>{labels.think}</button>
+              <button className="plain" onClick={() => setEnding("help")}>{labels.talk_to_person}</button>
             </div>
           )}
           {ending === "think" && <p className="note" role="status">{t.think}</p>}
@@ -435,12 +443,12 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
           </div>
         </footer>
       )}
-      <p className="fine">{company}{isSample && `. ${publicLabels.fictional.text[lang]}`}</p>
+      <p className="fine">{company}{isSample && `. ${labels.fictional}`}</p>
     </main>
   );
 }
 
-function Ending({ view, t, heading, children }: { children: ReactNode; view: View; t: (typeof uiText)[Lang]; heading: React.RefObject<HTMLHeadingElement | null> }) {
+function Ending({ view, t, heading, children }: { children: ReactNode; view: View; t: UiText; heading: React.RefObject<HTMLHeadingElement | null> }) {
   const passed = view.status === "passed";
   return (
     <>
@@ -455,7 +463,7 @@ function Ending({ view, t, heading, children }: { children: ReactNode; view: Vie
 }
 
 function TypeBox({ t, busy, value, asksAmount, onChange, onSend }: {
-  t: (typeof uiText)[Lang]; busy: boolean; value: string; asksAmount: boolean;
+  t: UiText; busy: boolean; value: string; asksAmount: boolean;
   onChange: (value: string) => void; onSend: () => void;
 }): ReactNode {
   const [words, setWords] = useState(false);

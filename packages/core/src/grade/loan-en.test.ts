@@ -113,6 +113,8 @@ test("understands ordinary descriptions of the bill, the credit and the combined
   expect(verdict(late, "500 three times works out to 1500 extra for us.", "retry")).toBe("correct");
   expect(verdict(late, "750 two times works out to 1500 extra.", "retry")).not.toBe("correct");
   expect(verdict(late, "I owe another 1000 on top of my usual dues.")).toBe("correct");
+  expect(verdict(late, "As a penalty, 1000 must be paid.")).toBe("correct");
+  expect(verdict(late, "As a penalty, 1500 must be paid.")).not.toBe("correct");
   expect(verdict(late, "I might owe another 1000 on top of my usual dues.")).not.toBe("correct");
 });
 

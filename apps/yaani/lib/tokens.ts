@@ -3,6 +3,7 @@ import type { DocId } from "@yaani/core";
 import type { Session } from "./engine";
 import { isPortalKey, siteKeyPath, sites, type PortalSite } from "./sites";
 import type { Store } from "./store";
+import { htmlLang } from "./summary-view";
 
 export const TOKEN_LIFE_MS = 5 * 60_000;
 /** How long after passing a person can still press Agree. */
@@ -43,7 +44,7 @@ export async function mint(db: Store, session: Session, terms: string, now: numb
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hash(token);
   const stored: StoredToken = {
-    siteKey: session.siteKey, docId: session.docId, docHash: termsHash(terms), language: `${session.lang}-IN`,
+    siteKey: session.siteKey, docId: session.docId, docHash: termsHash(terms), language: `${htmlLang(session.lang)}-IN`,
     checksPassed: Object.values(session.counts).filter(({ status }) => status === "passed").length,
     completedAt: session.completedAt!, expiresAt: now + TOKEN_LIFE_MS, used: false,
   };

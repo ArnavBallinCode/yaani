@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import { PAGE, type Topic } from "@/lib/help-topics";
 import { helpText } from "@/lib/help-text";
 import { homeText } from "@/lib/home-text";
-import { homeTextMore } from "@/lib/home-text-more";
+import { homeTextMore, tryCheckText } from "@/lib/home-text-more";
+import { isMoreCheck } from "@/lib/lines";
 import { menuText, type ToolName } from "@/lib/menu-text";
 import { loanExample, readText } from "@/lib/read-text";
 import { MORE_LANGS, READ_LANGS, SCRIPTS } from "@/lib/summary-view";
@@ -45,6 +46,9 @@ describe.each(MORE_LANGS)("the site in %s", (lang) => {
 
   test("it says which pages aren't in this language yet", () => {
     for (const part of ["{read}", "English", "हिन्दी", "मराठी"]) expect(homeTextMore[lang].rest).toContain(part);
+    // Only a language that the spoken check comes in may promise it.
+    expect(homeTextMore[lang].rest.includes("{check}")).toBe(isMoreCheck(lang));
+    if (isMoreCheck(lang)) expect(tryCheckText[lang]).toMatch(SCRIPTS[lang]);
   });
 });
 

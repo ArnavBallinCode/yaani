@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { guideText } from "@/lib/guide";
 import { homeText } from "@/lib/home-text";
-import { homeTextMore } from "@/lib/home-text-more";
+import { homeTextMore, tryCheckText } from "@/lib/home-text-more";
+import { isMoreCheck } from "@/lib/lines";
 import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
 import { agreements } from "@/lib/agreement-examples";
 import { AgreementArt } from "./agreement-art";
@@ -56,7 +57,12 @@ export default async function Home() {
   const { lang: below, picked } = await siteLang();
   const lang = picked ?? "en";
   const more = isMore(lang) ? lang : null;
+  const tryCheck = isMoreCheck(lang) ? tryCheckText[lang] : null;
   const t = homeText[below];
+  /** Where the first screen leads, in the reader's language. */
+  const next = more && !tryCheck
+    ? { href: "/read?sample=1", label: readText[more].go }
+    : { href: "/demo/loan", label: tryCheck ?? t.voice };
   const first = more ? homeTextMore[more] : t;
   const guide = guideText[below];
   const menu = menuText[lang];
@@ -129,11 +135,9 @@ export default async function Home() {
             <div className={styles.sheet}>
               <div className={styles.caption}>
                 <strong>{more ? first.opening.clause : t.sampleLoan}</strong>
-                <a href="/demo" lang={below}>{t.demo} <Arrow /></a>
+                {more ? <a href={next.href}>{next.label} <Arrow /></a> : <a href="/demo">{t.demo} <Arrow /></a>}
               </div>
-              <OpeningCheck lang={lang} next={more
-                ? { href: "/read?sample=1", label: readText[more].go }
-                : { href: "/demo/loan", label: t.voice }} />
+              <OpeningCheck lang={lang} next={next} />
             </div>
           </section>
         </div>
@@ -159,7 +163,7 @@ export default async function Home() {
             <div><h3>{menu.before}</h3>{tools(BEFORE)}</div>
             <div><h3>{menu.after}</h3>{tools(AFTER, !more)}</div>
           </div>
-          {more && <p className="rest">{homeTextMore[more].rest.replace("{read}", menu.tools.read[0])}</p>}
+          {more && <p className="rest">{homeTextMore[more].rest.replace("{read}", menu.tools.read[0]).replace("{check}", tryCheck ?? "")}</p>}
         </section>
 
         <div lang={below} dir="ltr">

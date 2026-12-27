@@ -315,7 +315,7 @@ describe("readGuess", () => {
 });
 
 test("the browser entry exports no truths and no grading", () => {
-  expect(Object.keys(browser).sort()).toEqual(["LANGS", "publicDocs", "publicLabels", "readAmounts"]);
+  expect(Object.keys(browser).sort()).toEqual(["LANGS", "MORE_CHECK_LANGS", "publicDocs", "publicLabels", "readAmounts"]);
 });
 
 describe("qualifiers that change a correct figure", () => {

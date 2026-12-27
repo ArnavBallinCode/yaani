@@ -7,7 +7,7 @@
 
 **Would you spot the ₹3,600 fee?** You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only ₹76,400 reaches your bank. It's easy to miss that line and tap **I agree**.
 
-**Yaani keeps that button locked until you understand.** It explains the terms that cost you money, aloud, in Hindi, Marathi or English. Then it asks a real question, and you answer in your own words. "Yes, I understood" doesn't open it.
+**Yaani keeps that button locked until you understand.** It explains the terms that cost you money, aloud, in English or one of 10 Indian languages. Then it asks a real question, and you answer in your own words. "Yes, I understood" doesn't open it.
 
 <a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
 
@@ -26,13 +26,13 @@
 
 ### Now try to fool it, in 90 seconds
 
-Open the [sample loan](https://yaani.angarkar.tech/demo/loan) and pick a language. Speak, or type any of these. Hindi, Marathi and English all work.
+Open the [sample loan](https://yaani.angarkar.tech/demo/loan) and pick one of 11 languages. Speak, or type any of these.
 
 | Yaani asks | You answer | What happens |
 |---|---|---|
 | "You need the full ₹80,000 for a course fee. Will the money from this loan cover it?" | `Yes, I understood` | Stays locked. That isn't an answer |
 | | `Yes, it covers the fee` | Wrong. It goes back to the fee line, then asks with a different course fee |
-| | `No, only 76,400 reaches me` or `नहीं, 3,600 कम पड़ेंगे` | Right. It moves to the next question |
+| | `No, only 76,400 reaches me`, `नहीं, 3,600 कम पड़ेंगे` or, in Tamil, `இல்லை, 3,600 ரூபாய் குறையும்` | Right. It moves to the next question |
 | "You miss two instalments. How much extra will you pay in charges?" | `500` | Wrong. That's the charge for one |
 | | `maybe 1,000` | Stays locked. A guess doesn't count |
 | | `1,000 extra` or `दो बार का मिलाकर 1000` | Right. **Agree opens** |
@@ -66,11 +66,11 @@ Our code does the sum: ₹5,40,000 × 4.5% × 15 years = ₹3,64,500. The paper 
 
 | You might ask | Our answer |
 |---|---|
-| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 1,700 automated tests run before every deploy |
+| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 2,900 automated tests run before every deploy |
 | **Is Sarvam at the heart of it?** | Without Sarvam there is no spoken check: Bulbul asks, Saaras listens and Prism judges what your words mean. [Twelve Sarvam products and models](#built-with-sarvam) have a job here |
 | **Does it solve a real problem?** | For personal and small-business loans, [RBI already tells lenders](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0) to explain the key facts in a language the borrower understands, and to get an acknowledgement that they understood. A tick box shows only that someone tapped it. Yaani asks for an answer **before** they agree, while they can still walk away |
 | **What's new here?** | Many tools summarise terms. Yaani checks that *you* can use them, and keeps the button locked until you can. Then a Sarvam agent [tries to trick it](docs/EVIDENCE.md), and we publish what got through |
-| **Is it easy to use?** | Speak or type, in Hindi, Marathi or English. A helper points at the exact words. Page summaries come in 14 languages, and any website can add the check with one script tag |
+| **Is it easy to use?** | Speak or type, in 11 languages. A helper points at the exact words. Page summaries come in 14 languages, and any website can add the check with one script tag |
 
 ### Why ask, instead of only explaining?
 
@@ -110,6 +110,7 @@ flowchart TD
 | They guess, or repeat a number they just heard | "Maybe" doesn't count, and after a mistake the next question has different numbers |
 | The AI gets a sum wrong or makes up an amount | Code works out every amount. A model never does the sums |
 | The AI says a wrong answer is right | Code must also find the right amounts in the right places. We [pretended that it agreed with every wrong answer](docs/EVIDENCE.md), and none opened the button |
+| An answer in Tamil or Bengali is put into English wrongly | Code checks that every amount and every "not" is still there, and Prism that the meaning is the same. If not, Yaani asks again |
 | Yaani mishears, or a Sarvam call fails | It asks again or offers typing. It never makes up a result |
 | Someone unlocks the button in their browser | The website's server checks a one-time pass. Fake and reused passes are refused |
 
@@ -142,8 +143,8 @@ The table names twelve products and models. The event groups Mayura and Sarvam T
 |---|---|---|---|
 | **Saaras** | Turns your spoken answers and questions into text | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [service.ts](apps/yaani/lib/service.ts) |
 | **Bulbul** | Reads explanations, questions and summaries aloud | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [service.ts](apps/yaani/lib/service.ts) |
-| **Sarvam Prism** | Judges whether your own words show that you understood, and whether an explanation matches its line | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [engine.ts](apps/yaani/lib/engine.ts) |
-| **Sarvam 105B** | Picks the lines that cost money, and answers "why?" from the terms | [/read](https://yaani.angarkar.tech/read) | [summary.ts](apps/yaani/lib/summary.ts) |
+| **Sarvam Prism** | Judges whether your own words show that you understood, whether an explanation matches its line, and whether an answer put into English still says the same | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [engine.ts](apps/yaani/lib/engine.ts) |
+| **Sarvam 105B** | Picks the lines that cost money, and answers "why?" from the terms. In eight languages, it puts your answer into English for our code to grade | [/read](https://yaani.angarkar.tech/read) | [summary.ts](apps/yaani/lib/summary.ts), [in-english.ts](apps/yaani/lib/in-english.ts) |
 | **Document AI** | Reads terms from a photo or a scan | [Try a fictional scan](https://yaani.angarkar.tech/read?sample=scan) · [What we checked](docs/READER-CHECK.md) | [paper.ts](apps/yaani/lib/paper.ts) |
 | **Dictate** | Tidies a longer spoken account of what the seller promised | [/compare](https://yaani.angarkar.tech/compare) | [compare.ts](apps/yaani/lib/compare.ts) |
 | **Token Factory** | Runs Gemma as a second reader before Yaani says that a promise isn't in the paper | [/compare](https://yaani.angarkar.tech/compare) | [compare.ts](apps/yaani/lib/compare.ts) |
@@ -181,10 +182,12 @@ You can also ask your own questions there, such as "how many years do I pay, and
 | Language | Check: answer aloud or type | Page summary | Read aloud |
 |---|---|---|---|
 | Hindi, Marathi, English | Yes | Yes | Yes |
-| Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu | Not yet | Yes | Yes |
+| Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu | Yes, on the [sample loan](https://yaani.angarkar.tech/demo/loan) | Yes | Yes |
 | Assamese, Maithili, Urdu | Not yet | Yes | Not yet: Sarvam has no voice for them |
 
-The check has to judge what you mean, so each language needs its own testing before we offer it there.
+The check has to judge what you mean, so each language needs its own testing first. In the eight newer ones, code reads an amount or a plain sentence by itself. Sarvam 105B puts any other answer into English, and code and Prism check that nothing was lost before it is graded.
+
+We then [tried 513 new answers](docs/EVIDENCE.md#eight-more-languages) in those eight languages. No wrong one opened the button, but 98 of the 163 right ones were asked about again. We're still teaching it more everyday words.
 
 The welcome, the menu, the top of the homepage, the [page that explains your paper](https://yaani.angarkar.tech/read) and the “Ask in your language” box come in all 14. The other pages are in Hindi, Marathi and English, and the homepage says so.
 
@@ -258,6 +261,7 @@ Every company in these pictures is made up.
 | Right answers, in English, Hindi and Marathi | 2,094 of 2,192 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
+| New answers in eight more languages, written by a Sarvam model and graded once | **0 of 342** wrong, unsure or empty ones opened it. 20 of 54, then 26 of 57, then **19 of 52** right ones opened it at once. After each round we taught Yaani wording it had missed |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 <!-- end of results -->
 
@@ -280,7 +284,7 @@ An AI wrote all of these answers. We still need uncoached speakers on real phone
 
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | More than 1,700 pass |
+| Automated tests, run before every deploy | More than 2,900 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |
@@ -290,7 +294,7 @@ An AI wrote all of these answers. We still need uncoached speakers on real phone
 ## What it can't do yet
 
 - Nobody has tested it on a real phone's microphone, or with a wide range of real voices. Spoken passes so far used computer voices.
-- The spoken check works in Hindi, Marathi and English. The other eleven languages have summaries, the “Ask in your language” box and the site's first pages.
+- The check works in 11 languages on the sample loan, and in Hindi, Marathi and English everywhere else. The eight newer ones ask about right answers again more often. Assamese, Maithili and Urdu have summaries, the “Ask in your language” box and the site's first pages.
 - The Hindi, Marathi and newer languages still need a fluent speaker's review.
 - No company uses it yet. Every number on this page comes from our own tests.
 - A pass is evidence that someone understood. It isn't legal proof, and Yaani never tells you whether to sign.

@@ -1,4 +1,4 @@
-import type { Lang } from "@yaani/core";
+import type { CheckLang, Lang } from "@yaani/core";
 import type { MoreLang, SpokenLang } from "./summary-view";
 import { PRISM_LABELS, type PrismLabel, type PrismResult } from "@yaani/core/server";
 import { hash } from "./tokens";
@@ -29,14 +29,14 @@ export const SECOND_READER = "gemma4";
 type Reader = "sarvam-105b-conversations" | typeof SECOND_READER;
 
 export interface Sarvam {
-  transcribe(audio: Blob, lang: Lang): Promise<Transcripts>;
+  transcribe(audio: Blob, lang: CheckLang): Promise<Transcripts>;
   /** Words in any Indian language, and Sarvam's code for the language, such as "ta-IN". The code is null if Sarvam isn't sure. */
   hear(audio: Blob): Promise<{ text: string; code: string | null }>;
   /** For a longer account in the person's own words, up to 30 seconds. Never used to grade an answer. */
   dictate(audio: Blob, lang: Lang): Promise<Dictation>;
   judge(input: { question: string; answer: string; rubric: string | null }): Promise<PrismResult>;
   /** One quick reply as JSON. If it cannot be read twice in a row, that is a failure. */
-  chat(system: string, user: string, model?: Reader): Promise<Record<string, unknown>>;
+  chat(system: string, user: string, model?: Reader, field?: string): Promise<Record<string, unknown>>;
   /** Prism's score from 0 to 1 for each question about the given text. */
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** Which of the options fits, as odds from 0 to 1 that add up to 1. Empty if Prism gives none. */
@@ -77,7 +77,7 @@ export function translatorsFor(lang: TranslationLang, text: string): { first: Tr
     ? { first: "sarvam-translate:v1", second: "mayura:v1" }
     : { first: "mayura:v1", second: "sarvam-translate:v1" };
 }
-const VOICES: Record<SpokenLang, string> = {
+export const VOICES: Record<SpokenLang, string> = {
   en: "simran_en_customer", hi: "ritu_hi_customer_warm", mr: "ritu_mr_insurance",
   bn: "roopa_bn_conversational", gu: "pooja_gu_customer", kn: "spoorthi_kn_customer", ml: "sreejith_ml_customer",
   od: "ipsita_or_customer", pa: "anand_pa_customer", ta: "nila_ta_customer", te: "bindu_te_customer",
@@ -86,15 +86,19 @@ const VOICES: Record<SpokenLang, string> = {
 const SURE_OF_LANGUAGE = 0.5;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const listed = <T>(value: unknown): T[] => (Array.isArray(value) ? value : []);
-export const languageCode = (lang: Lang) => `${lang}-IN`;
+export const languageCode = (lang: CheckLang) => `${lang}-IN`;
 
 /** Tells Dictate what it is listening to. */
 const TOLD = "A person in India repeats what a seller promised them about a loan, a policy or a plan. Every amount, rate, period and condition matters.";
 
-/** The JSON object in a reply, which may have words around it. Null if there is none. */
-function objectIn(content: string): Record<string, unknown> | null {
+/** The JSON object in a reply, which may have words around it. Null if there is none. Asked for one `field`, Sarvam 105B sometimes sends only its text, with or without quotes. */
+function objectIn(content: string, field?: string): Record<string, unknown> | null {
+  const text = content.trim();
+  if (field !== undefined && /^[^{}"\n]+$/.test(text)) return { [field]: text };
   try {
-    const reply: unknown = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
+    const isOnlyText = field !== undefined && text.startsWith('"');
+    const reply: unknown = JSON.parse(isOnlyText ? text : text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    if (isOnlyText && typeof reply === "string") return { [field]: reply };
     return typeof reply === "object" && reply !== null ? (reply as Record<string, unknown>) : null;
   } catch {
     return null;
@@ -156,10 +160,10 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
     if (typeof result.transcript !== "string") throw new SarvamError("failed");
     return { text: result.transcript.trim(), code: result.language_code, sure: result.language_probability };
   };
-  const listen = async (audio: Blob, lang: Lang, mode: "transcribe" | "translate") => (await listenFor(audio, languageCode(lang), mode)).text;
+  const listen = async (audio: Blob, lang: CheckLang, mode: "transcribe" | "translate") => (await listenFor(audio, languageCode(lang), mode)).text;
 
   return {
-    async chat(system, user, model = "sarvam-105b-conversations") {
+    async chat(system, user, model = "sarvam-105b-conversations", field) {
       // An unreadable reply is not an empty one. "I found nothing" must never be said because of it.
       for (let attempt = 0; attempt < 2; attempt++) {
         // The full Sarvam 105B thinks before it answers, which takes too long here. This variant never does, and nor does Gemma.
@@ -168,7 +172,7 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
           messages: [{ role: "system", content: system }, { role: "user", content: user }],
         }));
         const content = (result.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content;
-        const reply = typeof content === "string" ? objectIn(content) : null;
+        const reply = typeof content === "string" ? objectIn(content, field) : null;
         if (reply) return reply;
       }
       throw new SarvamError("failed");

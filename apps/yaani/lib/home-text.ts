@@ -58,7 +58,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       pressed: "Everyone says yes. Tell me the amount, and it opens.", locked: "Locked until you know what reaches your bank.", clause: "Part of a sample loan agreement",
     },
     yesTitle: "“Yes, I understood” doesn't count.",
-    yesSub: "Could you cover a course fee with this loan? Speak or type in Hindi, Marathi or English. If you miss a fee, Yaani shows you the line and asks again with a different amount.",
+    yesSub: "Could you cover a course fee with this loan? Speak or type in any of 11 languages. If you miss a fee, Yaani shows you the line and asks again with a different amount.",
     answers: [
       ["Yes, I understood.", "Asks again, kindly, for your own words."],
       ["₹3,600 will be short.", "That's right, and Yaani moves on."],
@@ -113,7 +113,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       pressed: "हाँ तो सब कह देते हैं। रकम बताइए, तब यह खुलेगा।", locked: "जब तक आप नहीं जानते कि खाते में कितना आएगा, यह बंद रहेगा।", clause: "लोन के एक नमूना समझौते का हिस्सा",
     },
     yesTitle: "“हाँ, समझ आ गया” काफ़ी नहीं है।",
-    yesSub: "क्या लोन से कोर्स की पूरी फ़ीस भर पाएँगे? हिंदी, मराठी या अंग्रेज़ी में बोलकर या लिखकर जवाब दीजिए। कोई फ़ीस छूट गई तो Yaani उसकी पंक्ति दिखाकर दूसरी रकम के साथ फिर पूछती है।",
+    yesSub: "क्या लोन से कोर्स की पूरी फ़ीस भर पाएँगे? 11 भाषाओं में से किसी में भी बोलकर या लिखकर जवाब दीजिए। कोई फ़ीस छूट गई तो Yaani उसकी पंक्ति दिखाकर दूसरी रकम के साथ फिर पूछती है।",
     answers: [
       ["हाँ, समझ आ गया।", "Yaani प्यार से फिर पूछती है, ताकि आप अपने शब्दों में बताएँ।"],
       ["₹3,600 कम पड़ेंगे।", "सही जवाब, और Yaani आगे बढ़ती है।"],
@@ -168,7 +168,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
       pressed: "हो तर सगळेच म्हणतात. रक्कम सांगा, मग हे उघडेल.", locked: "खात्यात किती येईल हे कळेपर्यंत हे बंद राहील.", clause: "कर्जाच्या नमुना कराराचा भाग",
     },
     yesTitle: "“हो, समजलं” पुरेसं नाही.",
-    yesSub: "कर्जातून कोर्सची पूर्ण फी भरता येईल का? हिंदी, मराठी किंवा इंग्रजीत बोलून किंवा लिहून उत्तर द्या. एखादी फी नजरेतून सुटली तर Yaani ती ओळ दाखवते आणि वेगळी रक्कम घेऊन पुन्हा विचारते.",
+    yesSub: "कर्जातून कोर्सची पूर्ण फी भरता येईल का? 11 भाषांपैकी कोणत्याही भाषेत बोलून किंवा लिहून उत्तर द्या. एखादी फी नजरेतून सुटली तर Yaani ती ओळ दाखवते आणि वेगळी रक्कम घेऊन पुन्हा विचारते.",
     answers: [
       ["हो, समजलं.", "Yaani प्रेमाने पुन्हा विचारते, म्हणजे तुम्ही तुमच्या शब्दांत सांगाल."],
       ["₹3,600 कमी पडतील.", "बरोबर, आणि Yaani पुढे जाते."],

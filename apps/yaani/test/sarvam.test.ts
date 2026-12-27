@@ -136,6 +136,18 @@ test("an unreadable reply is asked for once more, then it is a failure and never
   expect(bad.sent).toHaveLength(2);
 });
 
+test("a reply that is only the text of its one field is used, and never for a reply with more fields", async () => {
+  const says = (content: string): [number, string] => [200, JSON.stringify({ choices: [{ message: { content } }] })];
+  const text = '"3,600 rupees will be cut as the fee."';
+  expect(await fake(says(text)).sarvam.chat("s", "u", undefined, "english")).toEqual({ english: "3,600 rupees will be cut as the fee." });
+  expect(await fake(says("76,400 rupees will come, because 3,600 is cut. ")).sarvam.chat("s", "u", undefined, "english")).toEqual({ english: "76,400 rupees will come, because 3,600 is cut." });
+  expect(await fake(says('{"english":"Yes."}')).sarvam.chat("s", "u", undefined, "english")).toEqual({ english: "Yes." });
+  await expect(fake(says(text), says(text)).sarvam.chat("s", "u")).rejects.toMatchObject({ code: "failed" });
+  await expect(fake(says('"cut short'), says('"one" "two"')).sarvam.chat("s", "u", undefined, "english")).rejects.toMatchObject({ code: "failed" });
+  await expect(fake(says('{"english": "cut sh'), says("Here it is:\nYes.")).sarvam.chat("s", "u", undefined, "english")).rejects.toMatchObject({ code: "failed" });
+  await expect(fake(says(" "), says("")).sarvam.chat("s", "u", undefined, "english")).rejects.toMatchObject({ code: "failed" });
+});
+
 test("no key fails without a call", async () => {
   await expect(createSarvam({}).judge(input)).rejects.toMatchObject({ code: "no_key" });
 });

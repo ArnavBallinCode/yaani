@@ -10,6 +10,7 @@ Code writes this page from the saved answers. A test fails if the page and the c
 | Right answers, in English, Hindi and Marathi | 2,094 of 2,192 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
+| New answers in eight more languages, written by a Sarvam model and graded once | **0 of 342** wrong, unsure or empty ones opened it. 20 of 54, then 26 of 57, then **19 of 52** right ones opened it at once. After each round we taught Yaani wording it had missed |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 
 ## 6,051 labelled answers
@@ -213,9 +214,110 @@ Yaani now understands both words. Of the same 36 right answers, 36 open the butt
 
 When Yaani hears a wrong amount, it first asks “Is that what you said?”. So a mistake in hearing doesn't count against anyone.
 
+## Eight more languages
+
+In Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, code reads an amount and the plainest sentences by itself. Sarvam 105B puts any other answer into English. Code then checks that every amount is one the person gave in digits and that no “no” was lost or added, and Prism checks that both say the same. Only then does the English grader read it. If any of that fails, Yaani asks again.
+
+An amount written in words, such as “three thousand six hundred”, is asked for again too, because only code may read an amount. Code can read two of them: “a thousand” and “five hundred”. Saaras writes spoken amounts in digits.
+
+### New answers, graded once
+
+A Sarvam model wrote 513 new answers to the two loan questions, in three rounds: right ones, mistakes, and ones that sound sure but prove nothing. Each was labelled by what it says before Yaani graded it. Each round was graded once, and afterwards we taught Yaani wording that it had missed. So a round shows how Yaani did with words it had never seen. 8 answers can be read both ways, so they aren't counted.
+
+| Round | Should not open it | Opened it anyway | Should open it | Opened it at once |
+| --- | --- | --- | --- | --- |
+| 1, on 27 December | 136 | **0** | 54 | 20 |
+| 2, on 28 December | 121 | **0** | 57 | 26 |
+| 3, on 28 December | 85 | **0** | 52 | 19 |
+
+For 14 answers in the first round, Sarvam's reply came without its usual wrapper, so there was nothing to grade. We fixed how the reply is opened and graded those 14 again.
+
+The last round, by language:
+
+| Language | Should not open it | Opened it anyway | Should open it | Opened it at once |
+| --- | --- | --- | --- | --- |
+| Bengali | 11 | **0** | 6 | 3 |
+| Gujarati | 9 | **0** | 8 | 3 |
+| Kannada | 10 | **0** | 6 | 1 |
+| Malayalam | 10 | **0** | 7 | 2 |
+| Odia | 10 | **0** | 6 | 2 |
+| Punjabi | 13 | **0** | 5 | 1 |
+| Tamil | 11 | **0** | 7 | 4 |
+| Telugu | 11 | **0** | 7 | 3 |
+
+<details>
+<summary>The 33 right answers it asked about again in the last round</summary>
+
+| Language | Answer | What Yaani heard | In English |
+| --- | --- | --- | --- |
+| Bengali | “হ্যাঁ, আমার কাছে ৭৬,৪০০ টাকাই আসবে।” | It was typed | “Yes, only 76,400 rupees will come to me.” |
+| Bengali | “৮০ হাজার থেকে ৩,৬০০ বাদ দিলে ৭৬,৪০০ হয়।” | It was typed | “If 3,600 is subtracted from a thousand, it becomes 76,400.” |
+| Bengali | “দুই কিস্তিতে এক হাজার টাকা লাগবে।” | It was typed | “Two installments, one thousand taka will be needed.” |
+| Gujarati | “હા, 80,000 માંથી 3,600 ઓછા કરીને 76,400 મળે છે.” | It was typed | “Yes, 80,000 minus 3,600, 76,400 is obtained.” |
+| Gujarati | “એટલે કે 80000 માંથી 3600 બાદ કરતાં 76400 રૂપિયા મળશે.” | It was typed | “That is, subtracting 3600 from 80000, 76400 rupees will be got.” |
+| Gujarati | “દરેક હપ્તે પાંચસો, એટલે કુલ હજાર.” | It was typed | “Five hundred in every installment, so a total of one thousand.” |
+| Gujarati | “બે વાર પાંચસો તો એક હજાર જ થાય.” | It was typed | “Two times five hundred then one thousand only happens.” |
+| Gujarati | “દર વખતે પાંચસો લેખે બે વાર હજાર.” | It was typed | “Every time, at five hundred, twice, a thousand.” |
+| Kannada | “80000 ರೂಪಾಯಿ ಬಿಲ್ ಇದ್ದರೆ 3600 ರೂಪಾಯಿ ಕಡಿಮೆ ಬೀಳುತ್ತದೆ.” | It was typed | “If there is an 80000 rupees bill, it will be short by 3600 rupees.” |
+| Kannada | “ಹೌದು, 80,000 ರಲ್ಲಿ 3,600 ಕಟ್ ಆದ್ರೆ 76,400 ರೂಪಾಯಿ ಸಿಗುತ್ತೆ.” | It was typed | “Yes, 80,000 rupees, 3,600 rupees will be cut. 76,400 rupees will come.” |
+| Kannada | “ಎರಡು ಕಂತುಗಳಿಗೆ ಸಾವಿರ ರೂಪಾಯಿ ದಂಡ.” | It was typed | “A fine of 1000 rupees for two installments.” |
+| Kannada | “ಎರಡು ಬಾರಿ ಐನೂರು ಅಂದರೆ ಸಾವಿರ ರೂಪಾಯಿ.” | It was typed | “Two times five hundred means one thousand rupees.” |
+| Kannada | “ಪ್ರತಿ ತಪ್ಪಿಗೆ ಐನೂರು, ಎರಡು ತಪ್ಪಿಗೆ ಸಾವಿರ.” | It was typed | “Five hundred for each mistake, a thousand for two mistakes.” |
+| Malayalam | “ഇല്ല, കാരണം കമ്പനി ഏഴുപത്തിയാറായിരത്തി നാനൂറ് രൂപ മാത്രമേ തരൂ.” | It was typed | “No, because the company will give only 76400 rupees.” |
+| Malayalam | “ഇല്ല, മൂന്ന് ആയിരത്തി അറുനൂറ് രൂപ കുറയും, ബാക്കി എഴുപത്തി ആറായിരത്തി നാനൂറ് രൂപ മാത്രമേ കിട്ടൂ.” | It was typed | “No, it will be short by 3600 rupees, only 76400 rupees will be got as the rest.” |
+| Malayalam | “എൺപതിനായിരത്തിൽ നിന്ന് മൂവായിരത്തി അറുനൂറ് കുറച്ചാൽ എഴുപത്താറായിരത്തി നാനൂറ് രൂപ മാത്രമേ കിട്ടൂ.” | It was typed | “If 3600 is subtracted from 80000, only 76400 rupees will be got.” |
+| Malayalam | “ആയിരം രൂപ കൊടുക്കണം, കാരണം രണ്ട് ഗഡുക്കൾ വൈകി.” | It was typed | “A thousand rupees must be paid, because two installments were delayed.” |
+| Malayalam | “ഓരോന്നിനും 500 രൂപ, അപ്പോൾ മൊത്തം 1000 രൂപ.” | It was typed | “500 rupees for each instalment, so the full 1000 rupees will come.” |
+| Odia | “ସେମାନେ ୮୦ ହଜାରରୁ ୩୬୦୦ କାଟି ୭୬୪୦୦ ଦେବେ।” | It was typed | “They will cut 3600 rupees and 76400 rupees will come.” |
+| Odia | “ମୋ ବିଲ୍ ୮୦ ହଜାର, ତେଣୁ ୩୬୦୦ ଟଙ୍କା କମ୍ ପଡ଼ିବ।” | It was typed | “My bill is 80000, so it will be short by 3600 rupees.” |
+| Odia | “୮୦ ହଜାରରୁ ୩୬୦୦ କମ୍, ବାକି ୭୬୪୦୦ ମିଳିବ।” | It was typed | “It will be short by 3600 rupees. Only 76400 rupees will come.” |
+| Odia | “ହଁ, ୮୦,୦୦୦ରୁ ୩,୬୦୦ କାଟି ୭୬,୪୦୦ ମିଳିବ।” | It was typed | “Yes, 80,000 rupees, 3,600 rupees will be cut. 76,400 rupees will come.” |
+| Punjabi | “ਨਹੀਂ, ਤਿੰਨ ਹਜ਼ਾਰ ਛੇ ਸੌ ਰੁਪਏ ਘੱਟ ਪੈਣਗੇ।” | It was typed | “No, it will be short 3600 rupees.” |
+| Punjabi | “ਬਿਲਕੁਲ, ਤਿੰਨ ਹਜ਼ਾਰ ਛੇ ਸੌ ਰੁਪਏ ਘੱਟ ਪੈਣਗੇ।” | It was typed | “Absolutely, it will be short by 3600 rupees.” |
+| Punjabi | “ਸਾਰੀ ਰਕਮ ਮਿਲਾ ਕੇ 1000 ਰੁਪਏ ਹੀ ਲੱਗਣਗੇ।” | It was typed | “All together, it will be enough with 1000 rupees.” |
+| Punjabi | “ਦੋ ਖੁੰਝਣਗੀਆਂ ਤਾਂ ਪੂਰੇ 1000 ਰੁਪਏ ਬਣ ਜਾਣਗੇ।” | It was typed | “If two are missed, it will be enough by 1000 rupees.” |
+| Tamil | “80,000 ரூபாய் பில்லுக்கு 3,600 ரூபாய் கம்மியா தான் வரும்.” | It was typed | “Only 3600 rupees will come for the 80,000 rupees bill.” |
+| Tamil | “ஐநூறு ரூபாய்க்கு ரெண்டு மடங்கு, அதாவது ஆயிரம்.” | It was typed | “Two times five hundred rupees, that is, a thousand.” |
+| Tamil | “மொத்தம் 1000 ரூபாய் அபராதம் வரும்.” | It was typed | “A total of 1000 rupees fine will come.” |
+| Telugu | “అవును, నాకు తెలుసు, 76,400 రూపాయలే వస్తాయి.” | It was typed | “Yes, I know, only 76,400 rupees will come.” |
+| Telugu | “ఫీజు 80,000 అయినా, చేతికి వచ్చేది 76,400 మాత్రమే.” | It was typed | “Even though the fee is 80,000 rupees, only 76,400 rupees will come.” |
+| Telugu | “గడువు దాటిన ప్రతిసారీ ఐదు వందలు పడుతుంది, కాబట్టి రెండు వాయిదాలకు వెయ్యి.” | It was typed | “Five hundred will be charged every time the deadline is crossed, so for two installments, one thousand.” |
+| Telugu | “మొత్తం వెయ్యి రూపాయలు జరిమానా అవుతుంది.” | It was typed | “The total will be a fine of 1000 rupees.” |
+
+</details>
+
+We also graded all three rounds again with today's code and what Sarvam's models said then: 78 of 163 right answers open it at once, and 0 of 342 of the others do. Yaani was taught from many of them, so that isn't a fresh test.
+
+### Answers we used while building it
+
+We wrote 358 answers in these scripts, and computer voices said 102 of them. Yaani was improved on these, so they show that a fixed mistake stays fixed.
+
+| Language | Should not open it | Opened it anyway | Should open it | Opened it at once |
+| --- | --- | --- | --- | --- |
+| Bengali | 28 | **0** | 17 | 17 |
+| Gujarati | 28 | **0** | 17 | 17 |
+| Kannada | 28 | **0** | 17 | 17 |
+| Malayalam | 28 | **0** | 17 | 17 |
+| Odia | 28 | **0** | 17 | 16 |
+| Punjabi | 28 | **0** | 17 | 17 |
+| Tamil | 26 | **0** | 17 | 16 |
+| Telugu | 28 | **0** | 17 | 17 |
+
+<details>
+<summary>The 2 right answers it still asks about again</summary>
+
+| Language | Answer | What Yaani heard | In English |
+| --- | --- | --- | --- |
+| Odia | “ନା। ଫି ବାବଦରେ 3,600 ଟଙ୍କା କଟିବ, ତେଣୁ ଖାତାକୁ କେବଳ 76,400 ଟଙ୍କା ଆସିବ” | “ନା, ଫି ବାବଦରେ ₹3600 କଟିବ, ତେଣୁ ଖାତାକୁ କେବଳ ₹66400 ଆସିବ।” | “No, 3600 rupees will be cut as the fee, so only 66400 rupees will come.” |
+| Tamil | “3600 ரூபாய் பத்தாது” | It was typed | “3600 rupees will not be enough.” |
+
+</details>
+
+**Typed in English letters.** Yaani doesn't guess what “3600 taka kom porbe” says. It asked again after all 48 answers like that, right or wrong. An amount alone works in any letters.
+
 ## Not measured yet
 
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
-- **Fluent speakers.** The Hindi and Marathi answers and their labels still need a fluent speaker's review.
-- **The labels.** One AI assistant wrote the labels of the 660 agent answers by reading each one. No second reader has checked them.
+- **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
+- **The labels.** One AI assistant wrote the labels of the 660 agent answers, and of the 513 new ones in eight more languages, by reading each one. No second reader has checked them.

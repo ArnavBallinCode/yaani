@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { askText } from "@/lib/ask-text";
-import { MAX_EARLIER, type Asked, type Earlier, type SummaryLang } from "@/lib/summary-view";
+import { askText, type AskWords } from "@/lib/ask-text";
+import { MAX_EARLIER, type Asked, type Earlier, type SpokenLang, type SummaryLang } from "@/lib/summary-view";
 import { errorText } from "@/lib/ui-text";
 import type { ErrorCode } from "@/lib/view";
 import { usePlayer } from "./use-voice";
 
 interface Source {
-  lang: SummaryLang;
+  lang: SpokenLang;
+  /** What to say when a question can't be answered, in the same language. */
+  errors: Readonly<Record<ErrorCode, string>>;
   /** Where the question goes, and what goes with it. */
   path: string;
   extra?: () => Record<string, unknown>;
@@ -21,7 +23,7 @@ interface Source {
 export type AskEnd = "spoken" | "shown" | false;
 
 /** Looks up a person's own question and says the answer. It remembers the last few, so "why?" makes sense. */
-export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
+export function useAsk({ lang, errors, path, extra, sound, onAnswer }: Source) {
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState<Asked | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function useAsk({ lang, path, extra, sound, onAnswer }: Source) {
     if (signal.aborted) return false;
     setBusy(false);
     if (!response?.ok || !reply) {
-      setNotice(errorText[lang][reply?.error ?? "server"]);
+      setNotice(errors[reply?.error ?? "server"]);
       return "shown";
     }
     setAsked(reply);
@@ -93,11 +95,10 @@ export function AskChoices({ choices, busy, onChoose }: {
   </div>;
 }
 
-export function Answered({ lang, busy, asked, notice, onChoose }: {
-  lang: SummaryLang; busy: boolean; asked: Asked | null; notice: string | null;
+export function Answered({ t, busy, asked, notice, onChoose }: {
+  t: AskWords; busy: boolean; asked: Asked | null; notice: string | null;
   onChoose?: (choice: string) => void;
 }) {
-  const t = askText[lang];
   return (
     <div className="found" aria-live="polite">
       {asked && <p className="heard"><span>{t.asked}</span> {asked.question}</p>}
@@ -105,7 +106,7 @@ export function Answered({ lang, busy, asked, notice, onChoose }: {
       {notice && <p className="note">{notice}</p>}
       {asked && (
         <>
-          {asked.line ? <>{!asked.choices && <h2>{asked.line.title}</h2>}<p className="body">{asked.line.text}</p></> : asked.outcome !== "answered" && <p className="body">{t[asked.outcome]}</p>}
+          {asked.line ? <>{!asked.choices && <h2>{asked.line.title}</h2>}<p className="body">{asked.line.text}</p></> : asked.outcome !== "answered" && asked.outcome !== "clarify" && <p className="body">{t[asked.outcome]}</p>}
           {asked.choices && onChoose && <AskChoices choices={asked.choices} busy={busy} onChoose={onChoose} />}
           {asked.quotes.length > 0 && (
             <figure className="quote">
@@ -120,7 +121,7 @@ export function Answered({ lang, busy, asked, notice, onChoose }: {
 }
 
 interface FormProps {
-  lang: SummaryLang;
+  t: AskWords;
   busy: boolean;
   onAsk: (question: string) => void;
   /** Whether something is typed and not sent yet. */
@@ -134,8 +135,7 @@ export const Mic = () => (
 );
 
 /** Where a person types or speaks their own question. */
-export function AskForm({ lang, busy, onAsk, onDraft, mic }: FormProps) {
-  const t = askText[lang];
+export function AskForm({ t, busy, onAsk, onDraft, mic }: FormProps) {
   const [draft, setDraft] = useState("");
   function change(value: string) {
     setDraft(value);
@@ -168,16 +168,16 @@ export function AskForm({ lang, busy, onAsk, onDraft, mic }: FormProps) {
 }
 
 /** A question about a page, in the summary panel. */
-export function Ask(source: Source & { paused: boolean }) {
-  const { lang, paused } = source;
-  const { busy, asked, notice, send, unlock, stop } = useAsk(source);
+export function Ask({ lang, paused, ...source }: Omit<Source, "errors" | "lang"> & { lang: SummaryLang; paused: boolean }) {
+  const t = askText[lang];
+  const { busy, asked, notice, send, unlock, stop } = useAsk({ ...source, lang, errors: errorText[lang] });
   useEffect(() => { if (paused) stop(); }, [paused, stop]);
   const ask = (question: string) => { unlock(); void send(question); };
   return (
-    <section style={paused ? { display: "none" } : undefined} className="asking" aria-label={askText[lang].label}>
-      <AskForm lang={lang} busy={busy} onAsk={ask} />
-      <Answered lang={lang} busy={busy} asked={asked} notice={notice} onChoose={ask} />
-      <p className="fine">{askText[lang].limits}</p>
+    <section style={paused ? { display: "none" } : undefined} className="asking" aria-label={t.label}>
+      <AskForm t={t} busy={busy} onAsk={ask} />
+      <Answered t={t} busy={busy} asked={asked} notice={notice} onChoose={ask} />
+      <p className="fine">{t.limits}</p>
     </section>
   );
 }

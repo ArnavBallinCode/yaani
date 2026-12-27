@@ -51,7 +51,7 @@ export function useGuide({ lang, paper, items, sums, voice, start, onStart }: So
   const recordingFor = useRef<"question" | "answer">("question");
   /** The lines being read when it was stopped, so that "why?" makes sense. */
   const leaning = useRef<readonly string[]>([]);
-  const ask = useAsk({ lang, path: ASK, extra: () => ({ text: paper, explaining: leaning.current, ...(start ? { start } : {}) }), sound: true, onAnswer: ({ start: said }) => { if (said) onStart(said); } });
+  const ask = useAsk({ lang, errors: errorText[lang], path: ASK, extra: () => ({ text: paper, explaining: leaning.current, ...(start ? { start } : {}) }), sound: true, onAnswer: ({ start: said }) => { if (said) onStart(said); } });
   const { setNotice } = ask;
 
   /** It has asked, and waits for the person. */

@@ -1,6 +1,10 @@
 /** Languages with scripts today. Adding "mr" here makes the compiler list every script that still needs it. */
 export const LANGS = ["en", "hi", "mr"] as const;
 export type Lang = (typeof LANGS)[number];
+/** The sample loan's check also comes in these. Code grades English, Hindi and Marathi, so an answer in one of these is put into English first. */
+export const MORE_CHECK_LANGS = ["bn", "gu", "kn", "ml", "od", "pa", "ta", "te"] as const;
+export type MoreCheckLang = (typeof MORE_CHECK_LANGS)[number];
+export type CheckLang = Lang | MoreCheckLang;
 export type Localized = Readonly<Record<Lang, string>>;
 
 /** The two samples that ship with Yaani. Documents built in the portal have ids of their own. */
