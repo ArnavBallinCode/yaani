@@ -6,9 +6,10 @@ import { askText } from "./ask-text";
 import { stepOf } from "./engine";
 import { isSample } from "./docs";
 import { spend, spendOnPortal } from "./limits";
+import { misreads, READ_RIGHT } from "./misreads";
 import { withRupees } from "./plain-money";
 import { forThisCustomer } from "./policy-promise";
-import { howItIsPaid, policySums, sayGets, sayPays, saySums, SUM_TITLES } from "./policy-sums";
+import { coverOnDeath, howItIsPaid, policySums, sayCover, sayGets, sayPays, saySums, SUM_TITLES } from "./policy-sums";
 import { answerQuestion } from "./questions";
 import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
 import { load, MAX_AUDIO_BYTES, ServiceError, type Deps } from "./service";
@@ -38,6 +39,7 @@ The user message is JSON with the "question", in English, Hindi or Marathi, and 
 - "title": 2 to 5 plain words.
 - "text": the answer in one or two short sentences of simple everyday English, at most 30 words. Answer first, and leave out anything they did not ask about. Use "you". The company is "they", never "we", because you are not the company. Say only what the quotes say: never mention a rule without quoting its sentence too. Keep limits such as "at least" or "up to". Use a number only if it is in the quotes, in digits. Never calculate, advise, guess or add general knowledge. If the person asks for a sum, give the rule from the document instead. Never make up a reason, and never say "because" unless the quote gives the reason.
 - Keep who pays whom. "The borrower may cancel by returning the principal" means that you must give the money back to them. It does not mean that you get money back. "An instalment not received by its due date" means that they did not get your payment in time.
+- ${READ_RIGHT}
 - If they ask about a time after a limit in the quotes, say that the limit is over by then, and what the limit is. Example: "No. You can cancel only within 5 days of receiving the money."
 
 Reply with JSON only: {"asked":"...","quotes":["..."],"title":"...","text":"..."}`;
@@ -104,9 +106,9 @@ async function look(sarvam: Sarvam, part: string, question: string, context: Con
   return { quotes, said: null, refused: said, source, relevant, noReason };
 }
 
-/** What code can tell for itself: no number, limit, refund or reason that the lines do not give. */
+/** What code can tell for itself: no number, limit, refund or reason that the lines do not give, and no known misreading. */
 const isTrue = ({ title, text }: { title: string; text: string }, source: string, noReason: boolean) =>
-  numbersHold(`${title}. ${text}`, "en", source) && !addsLimit(text, source) && !promisesMoneyBack(text, source) && !(noReason && GIVES_REASON.test(text));
+  numbersHold(`${title}. ${text}`, "en", source) && !addsLimit(text, source) && !promisesMoneyBack(text, source) && !misreads(text, source) && !(noReason && GIVES_REASON.test(text));
 
 /** "And after 10 days?" may be answered with "10 days". Only times count, never money, and only a number that the person gave. */
 function timesIn(asked: string, question: string): string[] {
@@ -232,17 +234,20 @@ export async function askInSession(deps: Deps, id: string, input: ({ question: u
 async function fromSchedule(sarvam: Sarvam, text: string, question: string, lang: SummaryLang): Promise<Asked | null> {
   const sums = policySums(text);
   if (!sums) return null;
-  const { pays = 0, gets = 0, both = 0, gains = 0, other = 1 } = await sarvam.score({ question, payment: sayPays(sums, "en"), payout: sayGets(sums, "en"), comparison: saySums(sums, "en") }, {
+  const { pays = 0, gets = 0, both = 0, gains = 0, death = 0, other = 1 } = await sarvam.score({ question, payment: sayPays(sums, "en"), payout: sayGets(sums, "en"), comparison: saySums(sums, "en") }, {
     pays: "Does the payment answer the question?",
     gets: "Does the payout answer the question?",
     both: "Does the question ask both how much the customer pays and how much they get back?",
     gains: "Does the question ask whether the customer gains or loses money overall?",
+    death: "Does the question ask how much money is paid if the insured person dies?",
     other: "Does the question ask about something else, such as how long the policy lasts, tax, a loan, a late payment, leaving early, bonuses or what happens on death?",
   });
-  if (other >= YES) return null;
   const titles = SUM_TITLES[lang];
   const rows = [...sums.pays.quotes, ...sums.gets.quotes];
   const say = (title: string, text: string, quotes: readonly string[]): Asked => ({ question, quotes, line: line(lang, title, text), outcome: "answered" });
+  const cover = death >= GAINS ? coverOnDeath(text) : null;
+  if (cover) return say(titles.cover, sayCover(cover, lang), [cover.quote]);
+  if (other >= YES) return null;
   if (gains >= GAINS) return say(titles.both, saySums(sums, lang), rows);
   if (both >= BOTH) return say(titles.each, `${sayPays(sums, lang)} ${sayGets(sums, lang)}`, rows);
   if (pays >= FITS) return say(titles.pays, sayPays(sums, lang), sums.pays.quotes);

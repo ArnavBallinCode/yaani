@@ -5,6 +5,7 @@ import { askText } from "./ask-text";
 import { guideText, numbered } from "./compare-guide-text";
 import { compareText } from "./compare-text";
 import { MAX_TOLD, type Answer, type Compared, type Comparison, type Sums } from "./compare-view";
+import { misreads, READ_RIGHT } from "./misreads";
 import { spendOnSummaries } from "./limits";
 import { money } from "./own-offer";
 import { withRupees } from "./plain-money";
@@ -56,7 +57,7 @@ For each claim, find the sentences of the paper about the same thing, whether th
 - "id": the claim's id.
 - "quotes": one or two sentences copied word for word from the paper, up to 60 words each. Choose the ones that best show whether the claim is true: the kind of product for what it is, the payment sentence for how much or how long they pay, the sentence with the final amount for how much the money grows, the leaving or surrender sentence for taking money out. If one line gives a range or choices for every customer and another gives this customer's own figure, such as a row of their schedule, choose only their own figure. Never quote a definition that only says who a word refers to. If the paper never mentions it, such as a gift or a loan, return an empty list.
 - "title": 2 to 5 plain words.
-- "text": the quotes alone in one or two short sentences of simple everyday English, at most 25 words, for somebody who never heard the claim. Never answer the claim, so no "so", "not as told" or "does not match". Start with the fact, never "They say" or "The paper says". Use "you". The company is "they" or "them". A policy "surrendered" is one that you gave up early. A number only if it is in the quotes, in digits. Do not calculate or advise.
+- "text": the quotes alone in one or two short sentences of simple everyday English, at most 25 words, for somebody who never heard the claim. Never answer the claim, so no "so", "not as told" or "does not match". Start with the fact, never "They say" or "The paper says". Use "you". The company is "they" or "them". A policy "surrendered" is one that you gave up early. ${READ_RIGHT} A number only if it is in the quotes, in digits. Do not calculate or advise.
 Reply with JSON only: {"lines":[{"id":0,"quotes":["..."],"title":"...","text":"..."}]}`;
 
 interface Claim {
@@ -197,7 +198,7 @@ function whole(part: string, quote: string | null): string | null {
   return at >= 0 && around.length <= 600 ? around : quote;
 }
 const THEY_LEAVE = /\bthey (?:surrender|give up)/i;
-const isTrue = ({ title, text }: Said, lines: string) => numbersHold(`${title}. ${text}`, "en", lines) && !THEY_LEAVE.test(text) && !addsLimit(text, lines) && !promisesMoneyBack(text, lines);
+const isTrue = ({ title, text }: Said, lines: string) => numbersHold(`${title}. ${text}`, "en", lines) && !THEY_LEAVE.test(text) && !addsLimit(text, lines) && !promisesMoneyBack(text, lines) && !misreads(text, lines);
 
 /** The best answer for each claim, from every part of the paper. */
 async function readPaper(sarvam: Sarvam, parts: readonly string[], claims: readonly Claim[], model?: typeof SECOND_READER): Promise<Judged[]> {

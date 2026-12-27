@@ -5,7 +5,7 @@ import { askText } from "./ask-text";
 import { guideText } from "./compare-guide-text";
 import type { Answer, Whole } from "./compare-view";
 import { forThisCustomer } from "./policy-promise";
-import { policySums } from "./policy-sums";
+import { coverOnDeath, policySums, sayCover, SUM_TITLES } from "./policy-sums";
 import { SarvamError } from "./sarvam";
 import { ServiceError, type Deps } from "./service";
 import { chunks, isText, line, summarise } from "./summary";
@@ -18,7 +18,7 @@ const BASICS = {
   pay: "How much do I have to pay, and how often?",
   late: "What happens if I pay late or stop paying?",
   leave: "What do I get back or lose if I leave early or cancel?",
-  family: "What does the family get if the insured person dies? Say \"the insured person\", not \"you\".",
+  family: "What does the family get if the insured person dies?",
 } as const;
 export type Basic = keyof typeof BASICS;
 const IS_INSURANCE = /\b(?:sum assured|life assured|life insured|death benefit|nominee)\b/i;
@@ -27,6 +27,12 @@ const IS_INSURANCE = /\b(?:sum assured|life assured|life insured|death benefit|n
 const basicsFor = (paper: string): Basic[] => [
   "what", ...(policySums(paper) ? [] : ["pay" as const]), "late", "leave", ...(IS_INSURANCE.test(paper) ? ["family" as const] : []),
 ];
+
+/** The schedule has the family's amount as a row of its own, so code says it and no model is asked. */
+function fromCover(paper: string, lang: SummaryLang): Asked | null {
+  const cover = coverOnDeath(paper);
+  return cover && { question: guideText[lang].basics.family, quotes: [cover.quote], line: line(lang, SUM_TITLES[lang].cover, sayCover(cover, lang)), outcome: "answered" };
+}
 
 /** Where an answer could not be put in simple words, the summary may have done it for the same line, and its words have passed the same checks. */
 function explained(found: Asked, points: readonly SummaryPoint[], lang: SummaryLang): Asked {
@@ -42,7 +48,7 @@ export async function explainWhole(deps: Deps, input: Record<string, unknown>): 
   const paper = forThisCustomer(given.trim().slice(0, MAX_PAPER_TEXT));
   const asked = basicsFor(paper);
   const answers = withinSummaries(deps, asked.length * (2 * chunks(paper).length + 9), (sarvam) =>
-    Promise.all(asked.map((basic) => answerFrom(sarvam, paper, BASICS[basic], guideText[lang].basics[basic], lang))));
+    Promise.all(asked.map((basic) => (basic === "family" ? fromCover(paper, lang) : null) ?? answerFrom(sarvam, paper, BASICS[basic], guideText[lang].basics[basic], lang))));
   try {
     const [found, { points }] = await Promise.all([answers, summarise(deps, { text: paper, kind: "page" })]);
     const basics = found.map((next): Answer => {

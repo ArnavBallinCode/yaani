@@ -34,16 +34,22 @@ function setup(says: Record<string, Says>, { points = [] as object[], supported 
 const whole = (deps: Deps, paper = PAPER) => explainWhole(deps, { paper, lang: "en" });
 
 test("explains what anybody should know, each with its own line, and says what is not in the paper", async () => {
-  const { deps } = setup({ late: { quotes: [LAPSE], title: "Late payment", text: "If you pay more than 30 days late, the policy ends." }, family: { quotes: [DEATH], title: "Family", text: "Your family gets ₹ 500,000.00." } });
+  const { deps, asked } = setup({ late: { quotes: [LAPSE], title: "Late payment", text: "If you pay more than 30 days late, the policy ends." }, family: { quotes: [DEATH], title: "Family", text: "Your family gets nothing." } });
   const { basics } = await whole(deps);
   expect(basics.map(({ question, quotes, say }) => [question, quotes, say.text])).toEqual([
     ["What is this paper?", [], expect.stringContaining("couldn't find this")],
     ["What do I pay?", [], expect.stringContaining("couldn't find this")],
     ["What if I can't pay on time?", [LAPSE], "If you pay more than 30 days late, the policy ends."],
     ["What if I want to leave early?", [], expect.stringContaining("couldn't find this")],
-    // Written the way people in India write it.
-    ["What does the family get if the insured person dies?", [DEATH], "Your family gets ₹5,00,000."],
+    // The schedule has this as a row, so code says it and no model is asked.
+    ["What does the family get if the insured person dies?", [DEATH], "If the insured person dies, the family gets ₹5,00,000. This is only if all the premiums due by then were paid. Bonuses are not counted."],
   ]);
+  expect(asked.some((question) => question.includes("family"))).toBe(false);
+});
+test("without that row, what the family gets is explained from the paper's sentence, in the way people in India write money", async () => {
+  const clause = "If the life assured dies during the term, the nominee will be paid ₹ 500,000.00.";
+  const { deps } = setup({ family: { quotes: [clause], title: "Family", text: "Your family gets ₹ 500,000.00." } });
+  expect((await whole(deps, `Policy.\n${clause}`)).basics.at(-1)).toMatchObject({ quotes: [clause], line: { text: "Your family gets ₹5,00,000." } });
 });
 test("asks about the family only for insurance", async () => {
   const { deps, asked } = setup({});

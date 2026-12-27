@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { howItIsPaid, policySums, sayGets, sayPays, saysTotal, saySums } from "@/lib/policy-sums";
+import { coverOnDeath, howItIsPaid, policySums, sayCover, sayGets, sayPays, saysTotal, saySums } from "@/lib/policy-sums";
 
 /** A made-up policy that pays back every year, laid out the way real schedules are. */
 const SCHEDULE = `Sum Assured on Maturity ₹ 480,000.00
@@ -24,6 +24,15 @@ test("adds up what is paid and what comes back, to the paisa", () => {
     pays: { each: 50_000_00, years: 12, total: 6_00_000_00, quotes: ["Annualised Premium ₹ 50,000.00", "Premium Paying Term 12 Years"] },
     gets: { each: 48_250_50, years: 12, total: 5_79_006_00, quotes: ["Annual Survival Benefit ₹ 48,250.50", "Payout Period Last 12 years of policy term"] },
   });
+});
+test("says what the family gets on a death, and when, in every language", () => {
+  const paper = `${SCHEDULE}\nSum Assured on Death ₹ 700,000.00`;
+  const cover = coverOnDeath(paper)!;
+  expect(cover).toEqual({ amount: 7_00_000_00, quote: "Sum Assured on Death ₹ 700,000.00" });
+  expect(sayCover(cover, "en")).toBe("If the insured person dies, the family gets ₹7,00,000. This is only if all the premiums due by then were paid. Bonuses are not counted.");
+  for (const lang of LANGS) expect(sayCover(cover, lang)).toContain("₹7,00,000");
+  // Missing, not an amount, or two that disagree: nothing is said.
+  for (const unclear of [SCHEDULE, `${SCHEDULE}\nSum Assured on Death is 10 times the premium`, `${paper}\nSum Assured on Death ₹ 900,000.00`]) expect(coverOnDeath(unclear)).toBeNull();
 });
 test("a policy that pays once is not said to pay every year", () => {
   const sums = policySums(ONCE)!;
