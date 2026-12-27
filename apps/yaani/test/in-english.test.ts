@@ -180,6 +180,44 @@ describe("an answer with two amounts", () => {
     expect(sarvam.chat).toHaveBeenCalledTimes(2);
   });
 
+  test("an amount that the model leaves out gets one more try, and is named", async () => {
+    const sarvam = reader(ENGLISH);
+    sarvam.chat.mockResolvedValueOnce({ english: "Only 76,400 rupees will come into the account." });
+    expect(await inEnglish(sarvam, SAID, "bn")).toBe(ENGLISH);
+    const { draft, problem } = JSON.parse((sarvam.chat.mock.calls[1] as unknown as [string, string])[1]);
+    expect(draft).toBe("Only 76,400 rupees will come into the account.");
+    expect(problem).toContain("3,600");
+    expect(problem).not.toContain("76,400");
+  });
+
+  test("an amount that stays out is never passed on", async () => {
+    const sarvam = reader("Only 76,400 rupees will come into the account.");
+    expect(await inEnglish(sarvam, SAID, "bn")).toBeNull();
+    expect(sarvam.chat).toHaveBeenCalledTimes(2);
+    expect(sarvam.score).not.toHaveBeenCalled();
+  });
+
+  test("a second try goes through every check again", async () => {
+    const lost = reader("No, 3,600 rupees will be cut as the fee, so only 76,400 rupees will come into the account.");
+    lost.chat.mockResolvedValueOnce({ english: "Only 76,400 rupees will come into the account." });
+    expect(await inEnglish(lost, SAID, "bn")).toBeNull();
+    const doubted = reader(ENGLISH, 0.79);
+    doubted.chat.mockResolvedValueOnce({ english: "Only 76,400 rupees will come into the account." });
+    expect(await inEnglish(doubted, SAID, "bn")).toBeNull();
+  });
+
+  // A hint about the "not" could push the model into saying the opposite.
+  test("a wrong not is thrown away without another try", async () => {
+    const sarvam = reader("3,600 rupees will not be cut as the fee, so only 76,400 rupees will come into the account.");
+    expect(await inEnglish(sarvam, SAID, "bn")).toBeNull();
+    expect(sarvam.chat).toHaveBeenCalledTimes(1);
+  });
+
+  test("the x of a sum is not a word in another language", async () => {
+    const sarvam = reader("500 x 2 means 1000 rupees.");
+    expect(await inEnglish(sarvam, "500 x 2 అంటే 1000 రూపాయలు", "te")).toBe("500 x 2 means 1000 rupees.");
+  });
+
   test("the same two amounts the wrong way round do not pass", () => {
     expect(graded("76,400 rupees will be cut as the fee, so only 3,600 rupees will come into the account.")).not.toBe("correct");
     expect(graded("3,600 rupees will come into the account, because 76,400 rupees will be cut as the fee.")).not.toBe("correct");

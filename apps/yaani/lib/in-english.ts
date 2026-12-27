@@ -13,7 +13,7 @@ const FAITHFUL = 0.8;
 const IS_FAITHFUL = "Is the translation a faithful reading of the original: the same amounts, and the same claim about whether money is short, cut, paid, saved or received?";
 const MAX_ENGLISH = 600;
 /** English words that people mix into any language. Another one could be the person's own language in English letters. */
-const MIXED_IN = /^(?:rs|inr|rupees?|loan|fees?|charges?|penalty|fine|emi|processing|course|bank|account|total|extra|only|less|more|short|yes|no|not|ok|okay)$/i;
+const MIXED_IN = /^(?:rs|inr|rupees?|loan|fees?|charges?|penalty|fine|emi|processing|course|bank|account|total|extra|only|less|more|short|yes|no|not|ok|okay|x)$/i;
 
 /**
  * The same words with every number in the digits 0 to 9, and "75 হাজার" as 75000.
@@ -80,17 +80,27 @@ How to say these in English${amount === "N" ? ". N stands for the amount they sa
 Reply with one JSON object and nothing else: {"english":"..."}`;
 }
 
+const plain = (digits: string) => digits.replaceAll(",", "");
+
+/** What is worth one more try: with two or more amounts the model sometimes writes the N itself, or leaves one of them out. Never a "not", because a hint about that could turn the meaning round. */
+function problemIn(english: string, amounts: readonly string[]): string | null {
+  if (/\bN\b/.test(english)) return "The draft has the letter N where it needs an amount.";
+  const kept = (english.match(/\d[\d,]*/g) ?? []).map(plain);
+  const missing = amounts.filter((amount) => !kept.includes(plain(amount)));
+  return missing.length > 0 ? `The draft leaves out ${missing.join(" and ")}. Say it where the person said it.` : null;
+}
+
 /** The answer in English, or null if it can't be trusted. Throws only when Sarvam itself fails. */
 export async function inEnglish(sarvam: Pick<Sarvam, "chat" | "score">, said: string, lang: MoreCheckLang): Promise<string | null> {
   const text = inFigures(said, lang);
   if ((text.match(/[a-z]+/gi) ?? []).some((word) => !MIXED_IN.test(word))) return null;
   const amounts = [...new Set((text.match(/\d[\d,]*/g) ?? []).map((digits) => digits.replace(/,$/, "")))];
-  const ask = async (draft?: string) => (await sarvam.chat(promptFor(lang, amounts), JSON.stringify({
-    language: LANGUAGE[lang], said: text, ...(amounts.length > 1 && { amounts }), ...(draft && { draft, problem: "The draft has the letter N where it needs an amount." }),
+  const ask = async (draft?: string, problem?: string) => (await sarvam.chat(promptFor(lang, amounts), JSON.stringify({
+    language: LANGUAGE[lang], said: text, ...(amounts.length > 1 && { amounts }), ...(draft && { draft, problem }),
   }), undefined, "english")).english;
   let english = await ask();
-  // With two amounts it sometimes writes the N itself, so it gets one more try.
-  if (typeof english === "string" && /\bN\b/.test(english)) english = await ask(english);
+  const problem = typeof english === "string" ? problemIn(english, amounts) : null;
+  if (problem) english = await ask(english as string, problem);
   if (typeof english !== "string" || !english.trim() || english.length > MAX_ENGLISH) return null;
   if (!sameDigits(text, english) || countNo(text, lang) !== countNo(english, "en")) return null;
   // Hearing a question again can't pass anyone or count against them, so it doesn't need a second opinion.

@@ -38,8 +38,28 @@ const FOR_TWO = /(?<![\p{L}\p{M}])दोनच[ेीा](?![\p{L}\p{M}])/gu;
 const EACH_HUNDRED = /(?<![\p{L}\p{M}\p{N}])((?:दोनों|तीनों) बार |(?:दोन्ही|तिन्ही) वेळचे )([\p{L}\p{M}]+) +\2(?= ?(?:सौ|शे)(?![\p{L}\p{M}\p{N}]))/gu;
 /** Speech-to-text writes "to" for "two": "500 each, so to make 1,000". Only where nothing else fits, so never "have to make". */
 const HEARD_TWO = /(^\s*|[,.;:]\s*|\b(?:so|and|then|for|if|because|miss|missed|missing|these|those)\s+)too?(?=\s+(?:makes?|missed|payments|instal?lments|emis|dates)\b)/gi;
-/** "As a fee, 3,600 is cut": the pause must not part the fee from its amount. In "3,600 is cut as a fee, 76,400 comes" it must. */
-const AS_A_FEE = /((?:^|[,.;:!?।])\s*as (?:an? |the |their )?(?:(?:processing|extra|late|late payment) )?(?:fee|charge|penalty))\s*,/gi;
+/**
+ * "As a fee, 3,600 is cut", "for each instalment, 500": the pause must not part these words from their amount.
+ * In "3,600 is cut as a fee, 76,400 comes" it must, so they have to open a clause.
+ */
+const OPENS_WITH = new RegExp(`((?:^|[,.;:!?।])\\s*(?:${[
+  "as (?:an? |the |their )?(?:(?:processing|extra|late|late payment) )?(?:fee|charge|penalty)",
+  "for (?:each|every)(?: (?:missed|late))? (?:instal?lment|emi|payment|delay|mistake|one)",
+  "from (?:the )?(?:rs\\.?\\s*|₹\\s*)?\\d[\\d,]*(?: rupees)?",
+].join("|")}))\\s*,`, "gi");
+const DIGITS = "(?:rs\\.?\\s*|₹\\s*)?\\d[\\d,]*(?:\\s+rupees)?";
+/** Words up to the next pause. The comma in "3,600" is not one. */
+const TO_PAUSE = "(?:[^,.;:!?।]|(?<=\\d)[,.](?=\\d))*";
+/** What follows is a statement with an amount, so not "will 76,400 come?" */
+const THEN_AMOUNT = `,\\s+(?:then\\s+)?(?:(?:i|we|you)\\s+(?:(?:will|would)\\s+)?(?:only\\s+)?(?:get|receive)\\s+)?(?:only\\s+)?${DIGITS}`;
+/** "If 3,600 is cut from 80,000, 76,400 will come" says the same as "after". "If 3,600 is cut" alone says nothing yet. */
+const IF_CUT = new RegExp(`\\bif(?:\\s+(?:i|we|you))?(?=\\s${TO_PAUSE}\\b(?:cut|subtract(?:ed)?|deduct(?:ed)?|taken)\\b${TO_PAUSE}${THEN_AMOUNT})`, "gi");
+/** "76,400 will come if 3,600 is cut" */
+const LAST_IF_CUT = new RegExp(`(?<=\\d(?:\\s+rupees)?\\s+(?:will|would|is)\\s[^,.;:!?।]*)\\bif(?=\\s+${DIGITS}\\s+(?:is|are)\\s+(?:cut|subtracted|deducted|taken)\\s*(?:\\.|$))`, "gi");
+/** "80,000 less 3,600 is 76,400" */
+const LESS = new RegExp(`(?<=\\d(?:\\s+rupees)?)\\s+less\\s+(?=${DIGITS}\\s+(?:is|equals|means|leaves|=)\\s)`, "gi");
+/** "A fine of thousand rupees" is a thousand. "A couple of thousand" is not. */
+const OF_THOUSAND = /\b(fines?|fees?|charges?|penalty) of (?=(?:hundred|thousand)\b)/gi;
 const BORROWER = /(?<![\p{L}\p{M}])(?:उधारकर्ता|कर्ज़दार|कर्जदार) को(?![\p{L}\p{M}])/gu;
 const PERCENT = /^(?:%|percent|percentage|per|cent|pct|प्रतिशत|फीसदी|परसेंट|पर्सेंट|pratishat)$/;
 const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*": "x", "&": "and", "−": "minus", "=": "=", "-": "|" };
@@ -91,7 +111,11 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     .replace(/\b(?:twice|double)\b/gi, "two times").replace(/\bthrice\b/gi, "three times")
     .replace(/\bmultipl(?:ied|y) by\b/gi, "x")
     .replace(/\bbecause of (?:that|this)\b/gi, "so")
-    .replace(AS_A_FEE, "$1")
+    .replace(OPENS_WITH, "$1")
+    .replace(IF_CUT, "after")
+    .replace(LAST_IF_CUT, "after")
+    .replace(OF_THOUSAND, "$1 of a ")
+    .replace(LESS, " minus ")
     .replace(/^\s*ना(?=\s*(?:जी|भई|[,।.]))/u, "नहीं")
     // The contract calls the person "the borrower".
     .replace(BORROWER, "मुझे");

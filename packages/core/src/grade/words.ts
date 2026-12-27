@@ -13,10 +13,10 @@ so: therefore hence then thus अतः इसलिए इसलिये isliy
 यानी: यानि yaani yani मतलब matlab
 less: lesser
 get: gets getting
-receive: receives received receiving
+receive: receives received receiving obtain obtained
 come: arrive arrives arrived arriving land lands landing comes coming came
 reach: reaches
-cut: कटौती cuts cutting deduct deducts deducting deducted deduction deductions
+cut: कटौती cuts cutting deduct deducts deducting deducted deduction deductions subtract subtracting
 take: takes taking keeps keep
 taken: subtracted
 leave: leaving leaves
@@ -86,7 +86,7 @@ each: apiece every
 पाएगी: पाऊंगी पाऊंगा payegi payega paegi paayegi पाएगा पाएंगे पायेगी पायेगा
 हो: ho
 कट: kat
-late: लेट देर देरी विलंब der deri
+late: लेट देर देरी विलंब der deri delay delays delayed
 per: प्रति prati
 means: mean
 कटकर: katkar काटकर kaatkar

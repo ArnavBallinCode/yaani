@@ -159,9 +159,10 @@ export function readAnswer(text: AnswerText, question: AmountQuestion): Reading 
 const isDenial = ({ role, core }: Statement): boolean =>
   role === "no" && !/(?:cover|enough|sufficient|complete|paid|short|gap|less|pay (?:for )?(?:everything|full|whole|course|fee|it all|all)|कम|भरेगी|भर |पूरे|काफी)/.test(core);
 
-/** "I will not get the full 80,000", "what is left will come". An amount alone after it is what arrives. */
+/** "I will not get the full 80,000", "what is left will come", "after the fee". An amount alone after it is what arrives. */
 const isAboutArriving = (statement: Statement | undefined): boolean =>
-  statement !== undefined && /(?:^| )(?:get|receive|come|reach|remaining|आएंगे|आ जाएंगे|मिलेंगे|पहुंचेंगे)(?: |$)/.test(statement.clause) && !/(?:fee|charge|cut|short|कट|काट)/.test(statement.clause);
+  statement !== undefined && (/^(?:after|once) /.test(statement.clause) ||
+    (/(?:^| )(?:get|receive|come|reach|remaining|आएंगे|आ जाएंगे|मिलेंगे|पहुंचेंगे)(?: |$)/.test(statement.clause) && !/(?:fee|charge|cut|short|कट|काट)/.test(statement.clause)));
 
 const ONLY_BEFORE = /(?:^|[^\p{L}\p{M}])(?:only|just|merely|barely|सिर्फ़?|केवल|मात्र|बस|फक्त|केवळ|sirf|keval|bas|fakt)(?:\s+(?:about|around|some|लगभग|करीब|साधारण|जवळपास))?\s*(?:₹|rs\.?|रु\.?)?\s*$/iu;
 const ONLY_AFTER = /^\s*(?:\/-\s*)?(?:(?:rupees?|rs\.?|रुपये|रुपए|रु\.?|rupaye|rupay)?\s*(?:only|ही|मात्र|फक्त|hi)|(?:रुपये|रुपया)?च)(?![\p{L}\p{M}])/iu;
@@ -172,7 +173,13 @@ function saysOnly({ raw, amounts }: AnswerText, index: number): boolean {
 }
 
 /** The amount that the clause takes from: "80,000 में से 3,600", "3,600 less than 80,000", "76,400 instead of 80,000". */
-const WHOLE = /(?:out of|from|than|instead of) #(\d+)|#(\d+) (?:में से|का loan (?:में )?से|का (?:bill|course|(?:course का )?fee) का लिए)/;
+const WHOLE = /(?:out of|from|than|instead of) (?:(?:full|whole) )?#(\d+)|#(\d+) (?:में से|का loan (?:में )?से|का (?:bill|course|(?:course का )?fee) का लिए)/;
+
+/** What the course needs, named after the missing money: "3,600 short for the 80,000 bill", "76,400 is not enough for 80,000". */
+const NEED_NAMED = /#\d+ .*\bfor (?:(?:full|whole|course|fee|bill|of) )*#(\d+)/;
+
+/** "It will not cover 80,000" is about what the course needs. "80,000 will not come" is about what arrives. */
+const IS_ABOUT_NEED = /cover|paid|fee|bill|enough|sufficient/;
 
 /** The amount cut before the one that is named: "after 3,600 is cut, 76,400", "3,600 कटकर 76,400". */
 const CUT_BEFORE = /after (?:(?:they|people|bank|company|lender|loan|cut|taken?|out|processing|fee|charge|of) )*#(\d+)|#(\d+) (?:का )?(?:(?:processing )?(?:fee|charge) )?(?:processing (?:में |का )?)?(?:कटकर|(?:cut|कट) होकर|(?:cut|कट|काट) (?:करके|कर|का)|घटाकर|minus करके|(?:कटने|घटाने) (?:का बाद|पर|से))/;
@@ -198,14 +205,15 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
     claims.hasReason = true;
     return;
   }
-  const wholeAt = indexIn(WHOLE, clause);
+  const isAboutNeed = role === "short" || role === "no";
+  const wholeAt = indexIn(WHOLE, clause) ?? (isAboutNeed ? indexIn(NEED_NAMED, clause) : null);
   const whole = wholeAt === null ? null : said[indexes.indexOf(wholeAt)]!;
   // "After 3,600 is cut" alone is about the cut. Beside another amount it must be the fee.
   const cutAt = role === "cut" ? null : indexIn(CUT_BEFORE, clause);
   if (cutAt !== null && !isCloseTo(said[indexes.indexOf(cutAt)]!, topic.fee)) return claims.reject();
   if (role !== "denied" && whole !== null) {
     // Money is short of what the course needs, and is cut from or paid out of the loan.
-    if (whole !== (role === "short" ? topic.needed : topic.loan)) return claims.reject();
+    if (whole !== (isAboutNeed ? topic.needed : topic.loan)) return claims.reject();
   }
   const amounts = role === "denied" ? said : said.filter((_, i) => indexes[i] !== wholeAt && indexes[i] !== cutAt);
   // Two amounts are read only when the words say which one is the whole.
@@ -236,9 +244,10 @@ function courseFee(claims: Claims, topic: Of<"course_fee">, question: AmountQues
     case "loan":
       return value === topic.loan ? undefined : claims.reject();
     case "denied":
-      if (clause.startsWith("out of") ? value !== topic.loan || value !== topic.needed : clause.includes("cover") ? value !== topic.needed : !isWhole(value)) return claims.reject();
+      if (clause.startsWith("out of") ? value !== topic.loan || value !== topic.needed : IS_ABOUT_NEED.test(clause) ? value !== topic.needed : !isWhole(value)) return claims.reject();
       // "I won't get 80,000" says that less arrives. "It won't cover 80,000" only repeats the "no".
       claims.hasReason ||= /(?:get|receive|come|reach|less than|आएंगे|मिलेंगे)/.test(clause);
+      if (IS_ABOUT_NEED.test(clause)) claims.sides.add("no");
       return;
     case "reason":
       claims.hasReason = true;
