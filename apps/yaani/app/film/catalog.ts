@@ -1,6 +1,24 @@
 export const films = {
+  story: {
+    href: "/film", name: "Main film", duration: "1:30",
+    asset: "yaani-story", phoneCut: false, label: "A loan check, two offers and a first-time user’s question",
+    chapters: [
+      [0, "The loan"], [11.09, "Upfront fee"], [30.14, "Still locked"], [45.29, "The choice"],
+      [55.47, "Two offers"], [67.4, "Field test"], [77.18, "The fix"],
+    ],
+  },
+  short: {
+    href: "/film/short", name: "Short cut", duration: "0:58",
+    asset: "yaani-short", phoneCut: false, label: "The loan and the policy question in under a minute",
+    chapters: [[0, "The loan"], [11.09, "Upfront fee"], [30.14, "Still locked"], [36, "Field test"], [45.78, "The fix"]],
+  },
+  field: {
+    href: "/film/field", name: "Field test", duration: "0:59",
+    asset: "yaani-field", phoneCut: false, label: "A first-time user asks about a policy in Hindi",
+    chapters: [[0, "First try"], [12.12, "Payouts"], [29.96, "Start year"], [37.64, "Dates"], [46.68, "Follow-up"]],
+  },
   walkthrough: {
-    href: "/film", name: "Walkthrough", duration: "1:54",
+    href: "/film/walkthrough", name: "Walkthrough", duration: "1:54",
     asset: "yaani-walkthrough", phoneCut: false, label: "Yaani loan walkthrough",
     chapters: [[0, "Fee"], [39.9, "Offers"], [61.9, "Practice"], [83.9, "Grading"], [99.3, "Integration"]],
   },
@@ -19,3 +37,14 @@ export const films = {
   },
 } as const;
 export type Film = keyof typeof films;
+
+const english = { lang: "en", label: "English", read: "Read the English transcript" };
+const translated = [
+  english,
+  { lang: "hi", label: "हिन्दी", read: "हिन्दी में पढ़ें" },
+  { lang: "mr", label: "मराठी", read: "मराठीत वाचा" },
+];
+
+export function captionsFor(id: Film) {
+  return id === "story" || id === "short" ? translated : [english];
+}

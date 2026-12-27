@@ -11,7 +11,7 @@
 
 <a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
 
-[Watch the film (1:54)](https://yaani.angarkar.tech/film) · [Watch the embedded form (1:03)](https://yaani.angarkar.tech/film/embed) · [Try the loan](https://yaani.angarkar.tech/demo/loan)
+[Watch the film (1:30)](https://yaani.angarkar.tech/film) · [See the Hindi field test (0:59)](https://yaani.angarkar.tech/film/field) · [Watch the embedded form (1:03)](https://yaani.angarkar.tech/film/embed) · [Try the loan](https://yaani.angarkar.tech/demo/loan)
 
 [Try a loan step by step](https://yaani.angarkar.tech/demo) · [Challenge the grader](https://yaani.angarkar.tech/benchmarks) · [Three money lessons](https://yaani.angarkar.tech/learn)
 
