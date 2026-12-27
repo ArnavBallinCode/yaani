@@ -49,6 +49,13 @@ async function check(browser, width) {
   const film = hero.getByRole("link", { name: "Watch the film" });
   assert.equal(await demo.getAttribute("href"), "/demo");
   assert.equal(await film.getAttribute("href"), "/film");
+  // The locked button is the idea, so it has to be seen even on a short phone.
+  const height = page.viewportSize().height;
+  for (const short of [640, height]) {
+    await page.setViewportSize({ width, height: short });
+    const end = await button("I agree").evaluate(el => el.getBoundingClientRect().bottom);
+    assert(end <= short, "The locked button ends at " + end + " on a screen " + width + " by " + short);
+  }
   for (const action of [read, demo, film, button("₹80,000"), button("₹76,400")]) {
     const reachable = await action.evaluate(el => {
       const box = el.getBoundingClientRect();
@@ -63,7 +70,8 @@ async function check(browser, width) {
   await button("Let's start").click();
   await page.locator("main h1:focus").waitFor();
   await page.keyboard.press("Tab");
-  assert.equal(await page.locator(":focus").getAttribute("href"), "/read");
+  // Focus goes where the eye goes next: into the sample on a phone, to the main button beside it on a wide screen.
+  assert.equal(await page.locator(":focus").getAttribute("href"), width < 900 ? "/demo" : "/read");
   const agree = page.locator(".opening-agree");
   assert(await agree.isDisabled());
   await button("Yes, I understood").press("Enter");
