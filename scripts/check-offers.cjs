@@ -34,7 +34,7 @@ function offerPdf(emi, months) {
         btn = (s) => p.getByRole("button", { name: s, exact: true });
       const goto = async (path) => {
         await p.goto("http://127.0.0.1:3000" + path);
-        await p.waitForTimeout(450);
+        await loc(".ask-tab:enabled").waitFor();
       };
       const fits = async () => {
         const excess = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -52,14 +52,15 @@ function offerPdf(emi, months) {
       await loc("h2 mark").first().waitFor();
       assert((await loc("h2 mark").first().innerText()).includes("6,156"));
       await fits();
-      await loc("summary").first().click();
-      const sim = loc(".scenario").first();
-      await sim.locator("input").first().fill("What if I miss three payments?");
-      await btn("Use this fee").click();
+      const sim = loc("details.scenario").filter({ has: p.getByLabel("Question", { exact: true }) }).first();
+      await sim.locator("summary").click();
+      await sim.getByLabel("Question", { exact: true }).fill("What if I miss three payments?");
+      await sim.getByRole("button", { name: "Use this fee", exact: true }).click();
       assert((await sim.innerText()).includes("19,744"));
-      await loc("summary").nth(1).click();
-      await btn("Request a waiver").first().click();
-      assert((await loc(".scenario textarea").first().inputValue()).includes("waive"));
+      const letter = loc("details.scenario").filter({ has: loc("textarea") }).first();
+      await letter.locator("summary").click();
+      await letter.getByRole("button", { name: "Request a waiver", exact: true }).click();
+      assert((await letter.locator("textarea").inputValue()).includes("waive"));
       const [dl] = await Promise.all([p.waitForEvent("download"), btn("Download evidence").click()]);
       assert(
         require("fs")
@@ -97,14 +98,14 @@ function offerPdf(emi, months) {
       await loc("input[inputmode=decimal]").fill("42.50");
       await btn("Save locally").click();
       await p.reload();
-      await p.waitForTimeout(450);
+      await loc(".ask-tab:enabled").waitFor();
       assert((await loc("main").innerText()).includes("42.5"));
       p.on("dialog", (d) => d.accept());
       await btn("Erase all").click();
       assert.equal(await p.evaluate(() => localStorage.getItem("yaani-savings-v1")), null);
       await goto("/offers");
-      for (const i of [1, 2]) {
-        await loc("header button").nth(i).click();
+      for (const lang of ["hi", "mr"]) {
+        await loc('.tongues button[lang="' + lang + '"]').click();
         await loc(".entry .tools button").first().click();
         await loc("input[type=checkbox]").check();
         await loc(".go").click();
