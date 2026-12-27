@@ -78,7 +78,7 @@ export function OpeningCheck({ lang, onSolved, next }: {
   return (
     <section className="opening" ref={root} aria-labelledby="guess-title">
       <p className="clause" lang="en" dir="ltr" aria-label={t.clause}>
-        {next && fee ? <>{prefix}<mark>{fee}</mark>{suffix}</> : opening.clause}
+        {fee ? <>{prefix}<mark>{fee}</mark>{suffix}</> : opening.clause}
       </p>
       <div className="opening-stage">
         <span data-seat aria-hidden="true" />

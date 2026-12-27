@@ -1,5 +1,9 @@
-.voice-card blockquote { font-size: clamp(21px, 2.2vw, 26px); line-height: 1.5; }
-.voice-card label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.voice-read { display: flex; align-items: center; gap: 12px; font-size: 20px; }
+.voice-read svg { color: var(--pen); flex: none; }
+.reminder .tour-source { padding-block: 14px; border-top: 1px dashed #c7c3b6; }
+.reminder .tour-source blockquote { font-size: 17px; }
+.voice-card blockquote { border-inline-start: 3px solid #818ed8; padding-inline-start: 16px; font-size: clamp(21px, 2.2vw, 26px); line-height: 1.5; }
+.voice-card label { padding: 14px; border-radius: 10px; background: #f4f5fd; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .voice-card input { flex: none; margin: 3px 0 0; width: 22px; height: 22px; accent-color: var(--pen); }
 .voice-card [role=status]:empty { display: none; }
 .voice-card [data-recording=true] { background: #9c2925; border-color: #9c2925; }
