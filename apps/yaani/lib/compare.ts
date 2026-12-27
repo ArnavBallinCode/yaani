@@ -4,7 +4,7 @@ import { addsLimit, answerFrom, IS_SUPPORTED, promisesMoneyBack, sayAgain, SUPPO
 import { askText } from "./ask-text";
 import { guideText, numbered } from "./compare-guide-text";
 import { compareText } from "./compare-text";
-import { MAX_TOLD, type Answer, type Compared, type Comparison, type Sums, type Timing } from "./compare-view";
+import { MAX_TOLD, type Answer, type BonusNote, type Compared, type Comparison, type Sums, type Timing } from "./compare-view";
 import { dayInIndia } from "./day";
 import { misreads, READ_RIGHT } from "./misreads";
 import { spendOnSummaries } from "./limits";
@@ -17,7 +17,9 @@ import { sayFirst } from "./plan-say";
 import { planText } from "./plan-text";
 import { policyPlan } from "./policy-plan";
 import { brokenPromise, forThisCustomer, isTheirMoney } from "./policy-promise";
-import { howItIsPaid, policySums, saySums, SUM_TITLES } from "./policy-sums";
+import { bonusText } from "./bonus-text";
+import { bonusOf, bonusRateTold, sayBonus } from "./policy-bonus";
+import { howItIsPaid, policySums, saySums, SUM_TITLES, type PolicySums } from "./policy-sums";
 import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
 import { MAX_AUDIO_BYTES, ServiceError, type Deps } from "./service";
 import { chunks, findQuote, isText, line, listOf, numbersHold, squash, translate } from "./summary";
@@ -164,14 +166,21 @@ function whenOf(paper: string, lang: SummaryLang, now: number): Timing | null {
 }
 
 /** The whole sum that the paper's own lines add up to. Only code works on it. */
-const sumsOf = (paper: string, lang: SummaryLang, now: number): Sums | null => sumsOfPolicy(paper, lang, now) ?? sumsOfLoan(paper, lang, now);
+const sumsOf = (paper: string, told: string, lang: SummaryLang, now: number): Sums | null => sumsOfPolicy(paper, told, lang, now) ?? sumsOfLoan(paper, lang, now);
 
 /** Asks for the total back, and answers a right one and any other. */
 function askBack(lang: SummaryLang, total: number, ask: string, again: string): Pick<Sums, "ask" | "right" | "again"> {
   const t = guideText[lang];
   return { ask: line(lang, t.check, ask), right: line(lang, t.right, t.rightText.replace("{total}", money(total))), again: line(lang, t.again, again) };
 }
-function sumsOfPolicy(paper: string, lang: SummaryLang, now: number): Sums | null {
+/** The bonus beside the fixed sum, at the paper's own rate or else the one that they were told. */
+function bonusIn(paper: string, told: string, { gets }: PolicySums, lang: SummaryLang): BonusNote | null {
+  const bonus = bonusOf(paper);
+  if (!bonus) return null;
+  const text = sayBonus(bonus, gets.total, bonusRateTold(told, lang), lang);
+  return { line: line(lang, bonusText[lang].title, text), quotes: bonus.quotes, takesRate: bonus.base !== null && bonus.rate === null };
+}
+function sumsOfPolicy(paper: string, told: string, lang: SummaryLang, now: number): Sums | null {
   const sums = policySums(paper);
   if (!sums) return null;
   const t = guideText[lang];
@@ -181,7 +190,7 @@ function sumsOfPolicy(paper: string, lang: SummaryLang, now: number): Sums | nul
     line: line(lang, SUM_TITLES[lang].both, saySums(sums, lang)),
     quotes: [...sums.pays.quotes, ...sums.gets.quotes],
     each, times: years, total,
-    when: whenOf(paper, lang, now), loan: null,
+    when: whenOf(paper, lang, now), loan: null, bonus: bonusIn(paper, told, sums, lang),
     ...askBack(lang, total, t.checkAsk, t.againText.replace("{yearly}", money(each)).replace("{years}", String(years))),
   };
 }
@@ -194,7 +203,7 @@ function sumsOfLoan(paper: string, lang: SummaryLang, now: number): Sums | null 
   return {
     line: line(lang, t.titles.sums, sayLoan(plan, lang)),
     quotes: [...new Set([...quotes.gets, ...quotes.pays])],
-    each, times: months, total, when: null,
+    each, times: months, total, when: null, bonus: null,
     loan: {
       line: line(lang, t.titles.ends, sayEnds(plan, { start: first, today: dayInIndia(now) }, lang)),
       quotes: quotes.pays, got: plan.received === null ? null : plan.received / 100, total, cost: plan.cost / 100, months, first,
@@ -336,7 +345,7 @@ async function comparePaper(sarvam: Sarvam, told: string, paper: string, parts: 
     const promised = claims.filter(({ said }) => !questions.some((asked) => overlap(said, asked.said)));
     const [points, answers] = await Promise.all([compared(promised), answered(questions)]);
     // A whole sum is worth showing beside an answer. On its own it would look as if the person had been understood.
-    return { points, answers, sums: points.length + answers.length > 0 ? sumsOf(paper, as, now) : null };
+    return { points, answers, sums: points.length + answers.length > 0 ? sumsOf(paper, told, as, now) : null };
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

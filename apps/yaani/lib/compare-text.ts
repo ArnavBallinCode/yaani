@@ -176,7 +176,8 @@ Premium Paying Frequency: Annual
 Guaranteed Maturity Amount: Rs. 5,40,000
 Type of policy. This is a non-linked, participating life insurance policy. It is not a bank deposit.
 Premium. The policyholder must pay a premium of Rs. 50,000 every year for 10 years.
-Maturity. The policy matures at the end of 15 years. The guaranteed maturity amount is Rs. 5,40,000. Bonuses are not guaranteed.
+Maturity. The policy matures at the end of 15 years. The guaranteed maturity amount is Rs. 5,40,000.
+Bonus. A simple reversionary bonus is declared every year as a percentage of the guaranteed maturity amount. Future bonus rates are not guaranteed.
 Stopping early. If premiums are not paid for the first 2 full years, the policy lapses and no money is payable.
 Surrender. A policy surrendered in the third year pays 35% of the total premiums paid.
 Free look. The policyholder may return the policy within 30 days of receiving it and get the premium back, less stamp duty and medical costs.

@@ -1,5 +1,6 @@
 import { readAmounts } from "@yaani/core";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { bonusText } from "@/lib/bonus-text";
 import { CHECK, type Item } from "@/lib/compare-items";
 import type { Sums } from "@/lib/compare-view";
 import { dayText, isBareDay, type Day } from "@/lib/day";
@@ -140,6 +141,8 @@ export function useGuide({ lang, paper, items, sums, voice, start, onStart }: So
     type: () => { hush(); setTyping(true); },
     /** Every date, counted from this day. */
     tellStart: (day: Day) => { hush(); setHeld(null); setTyping(false); onStart(day); void ask.send(dayText(day, lang)); },
+    /** The bonus at this rate, added to the fixed money. */
+    tellRate: (rate: string) => { hush(); setHeld(null); setTyping(false); void ask.send(bonusText[lang].ask(rate)); },
     send: (question: string) => { ask.unlock(); void ask.send(question); },
     tell: (words: string) => { hush(); void check(words); },
   };

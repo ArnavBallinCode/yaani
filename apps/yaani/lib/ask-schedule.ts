@@ -1,10 +1,12 @@
 // Questions about a policy's dates, time and money need sums, and a model may not do one. A policy's own rows have every figure, so code
 // works the answer out. Prism only tells what was asked. Null if it was something else, such as tax, or if the paper leaves a doubt.
+import { bonusText } from "./bonus-text";
 import { dayIn, isBareDay, yearsSince, type Day } from "./day";
 import { sayBy, sayByDay, sayDates, sayEnd, sayFirst, sayGrowth, sayLeaving, sayMonth, sayRecovered, sayUntil, type When } from "./plan-say";
 import { planText } from "./plan-text";
+import { bonusOf, bonusRateIn, sayBonus, type Bonus } from "./policy-bonus";
 import { leavingRules, policyPlan, type Plan } from "./policy-plan";
-import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, SUM_TITLES } from "./policy-sums";
+import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, SUM_TITLES, type PolicySums } from "./policy-sums";
 import type { Sarvam } from "./sarvam";
 import { yearsIn } from "./spoken-time";
 import { line } from "./summary";
@@ -71,6 +73,8 @@ export function wantedFrom(odds: Odds, question: string, lang: SummaryLang): Wan
   if (best === "by" && named === null && !isTimeNamed(question, lang)) return "both";
   return best;
 }
+const HOW_MUCH_BONUS = /(?:how much|how many|what|kitna|kitne|कितन|किती)[^.?।]*(?:bonus|बोनस)|(?:bonus|बोनस)[^.?।]*(?:how much|rate|kitna|kitne|कितन|किती|दर\b)/iu;
+const isAboutBonus = (odds: Odds, question: string) => HOW_MUCH_BONUS.test(question) && !ASKS_WHEN.test(question) && (odds.bonus ?? 0) + (odds.gets ?? 0) + (odds.growth ?? 0) >= SURE;
 const isTimeNamed = (question: string, lang: SummaryLang) => TODAY.test(question) || dayIn(question, lang) !== null;
 
 const TIMES: readonly Wanted[] = ["start", "until", "ends", "recover", "began"];
@@ -123,21 +127,32 @@ export function fromLeaving(text: string, question: string, lang: SummaryLang): 
   return found ? { question, quotes: found.quotes, line: line(lang, planText[lang].titles.leave, found.text), outcome: "answered" } : null;
 }
 
+/** What the bonus could add at the rate that they were told, beside what is fixed. */
+const fromBonus = (bonus: Bonus, { gets }: PolicySums, question: string, rate: number | null, lang: SummaryLang): Asked => ({
+  question, quotes: [...new Set([...bonus.quotes, ...gets.quotes])], line: line(lang, bonusText[lang].title, sayBonus(bonus, gets.total, rate, lang)), outcome: "answered",
+});
+
 export async function fromSchedule(sarvam: Sarvam, text: string, question: string, lang: SummaryLang, clock: Clock): Promise<Asked | null> {
   const sums = policySums(text);
   if (!sums) return null;
-  const wanted = isBareDay(question, lang) ? "began"
-    : wantedFrom(await sarvam.pick({ question }, "A customer asks this about their savings policy. What do they want to know?", OPTIONS), question, lang);
+  const bonus = bonusOf(text);
+  const told = bonus && bonusRateIn(question, lang);
+  if (bonus && told !== null) return fromBonus(bonus, sums, question, told, lang);
+  const odds = isBareDay(question, lang) ? null : await sarvam.pick({ question }, "A customer asks this about their savings policy. What do they want to know?", OPTIONS);
+  if (bonus && odds && isAboutBonus(odds, question)) return fromBonus(bonus, sums, question, null, lang);
+  const wanted = odds ? wantedFrom(odds, question, lang) : "began";
   if (!wanted) return null;
+  /** Without a rate the bonus can't be counted, so whoever asks what comes back is told how to have it added. */
+  const more = bonus?.base ? ` ${bonus.rate === null ? bonusText[lang].askRate : sayBonus(bonus, sums.gets.total, null, lang)}` : "";
   const said = startIn(question, wanted, clock.today, lang);
   const answer = ({ title, text: words, quotes }: Said): Asked => ({ question, quotes, line: line(lang, title, words), outcome: "answered", ...(said ? { start: said } : {}) });
   const titles = SUM_TITLES[lang];
   const rows = [...sums.pays.quotes, ...sums.gets.quotes];
   switch (wanted) {
     case "pays": return answer({ title: titles.pays, text: sayPays(sums, lang), quotes: sums.pays.quotes });
-    case "gets": return answer({ title: titles.gets, text: sayGets(sums, lang), quotes: sums.gets.quotes });
-    case "both": return answer({ title: titles.each, text: `${sayPays(sums, lang)} ${sayGets(sums, lang)}`, quotes: rows });
-    case "gain": return answer({ title: titles.both, text: saySums(sums, lang), quotes: rows });
+    case "gets": return answer({ title: titles.gets, text: `${sayGets(sums, lang)}${more}`, quotes: sums.gets.quotes });
+    case "both": return answer({ title: titles.each, text: `${sayPays(sums, lang)} ${sayGets(sums, lang)}${more}`, quotes: rows });
+    case "gain": return answer({ title: titles.both, text: `${saySums(sums, lang)}${more}`, quotes: rows });
     case "month": return answer({ title: planText[lang].titles.month, text: sayMonth(sums, lang), quotes: sums.pays.quotes });
     case "death": {
       const cover = coverOnDeath(text);

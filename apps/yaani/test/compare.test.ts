@@ -359,3 +359,10 @@ test("adds up a loan from its own lines, answers from them, and asks for its own
     ask: { text: "Over all the months, how much will you pay back in total?" }, again: { text: "It is ₹5,258 a month, for 18 months. Add up all the months and tell me again." },
   });
 });
+test("a policy with a bonus shows it apart from the fixed sum, at the rate they were told", async () => {
+  const rule = "Sum Assured on Maturity ₹ 400,000.00\nPolicy Term 24 Years\nA simple reversionary bonus is declared as a percentage of the Sum Assured on Maturity. Future rates of bonus are not guaranteed.";
+  const bonus = async (told: string, paper = `${SCHEDULE}\n${rule}`) => (await run({ told, paper, questions: [howLong], reply: term })).sums!.bonus;
+  expect(await bonus(ASKED)).toMatchObject({ takesRate: true, line: { title: "The bonus", text: expect.stringContaining("It is a percentage of ₹4,00,000, added every year for 24 years.") } });
+  expect((await bonus(`${ASKED} They said the bonus is 4.5% a year.`))!.line.text).toMatch(/comes to about ₹4,32,000\. Then about ₹10,11,006 comes back in all\. Only ₹5,79,006 of that is fixed\./);
+  expect(await bonus(ASKED, SCHEDULE)).toBeNull();
+});
