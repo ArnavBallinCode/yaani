@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import styles from "./playback.module.css";
 
 // Native controls work without JS. Once hydrated, keep the poster clear until the first play.
@@ -38,4 +38,19 @@ export function PlayCover({ label, play }: { label: string; play: (time: number)
       </svg>
     </button>
   );
+}
+
+export function useSoloMedia(ref: RefObject<HTMLElement | null>) {
+  // The same page may also have the full film or a spoken prompt.
+  useEffect(() => {
+    const area = ref.current?.closest("main");
+    if (!area) return;
+    function solo(event: Event) {
+      area?.querySelectorAll<HTMLMediaElement>("audio, video").forEach(other => {
+        if (other !== event.target && !other.paused) other.pause();
+      });
+    }
+    area.addEventListener("play", solo, true);
+    return () => area.removeEventListener("play", solo, true);
+  }, [ref]);
 }

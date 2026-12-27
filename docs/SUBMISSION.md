@@ -2,6 +2,8 @@
 
 [Watch the film (1:30)](https://yaani.angarkar.tech/film) · [Hear the six replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
 
+[See the short cut (0:58)](https://yaani.angarkar.tech/film/short) or [open the screenshots](https://yaani.angarkar.tech/film#screens). The main film has English, Hindi and Marathi captions. The [two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) show the upfront fee and the retry.
+
 ## Try it in one sitting
 
 1. [Start the walkthrough](https://yaani.angarkar.tech/demo) in English, Hindi or Marathi. Try “Yes, I understood”, then choose ₹80,000. Read the fee line and apply it to the next loan.
@@ -18,7 +20,7 @@
 
 In [a recorded session (0:59)](https://yaani.angarkar.tech/film/field), a first-time user asked questions in Hindi without coaching. After hearing scheduled payment dates he asked when he could cash out, paraphrased here in English. The clip ends as the reply starts. The team had permission to record and share the session.
 
-[Try both choices on a fictional policy](https://yaani.angarkar.tech/benchmarks#field). Yaani now checks the original wording, asks which event the person means and keeps the start year for scheduled payments. An example for one year alone cannot establish the earliest exit date. The example uses the same schedule code as the reader and contains no personal material. We have not observed the participant repeat this task.
+[Compare the recorded screen with the separate replay](https://yaani.angarkar.tech/film/field#screens). [Try both choices on a fictional policy](https://yaani.angarkar.tech/benchmarks#field). Yaani now checks the original wording, asks which event the person means and keeps the start year for scheduled payments. An example for one year alone cannot establish the earliest exit date. The example uses the same schedule code as the reader and contains no personal material. We have not observed the participant repeat this task.
 
 The team reports 17 people tried their own documents. Feedback was generally positive and people expressed interest in using Yaani. One developer also tested adding the widget to a loan website for a non-banking financial company. We have no independently verified completion rate or production rollout. We do not add the developer or recorded participant to the 17.
 

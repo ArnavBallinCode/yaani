@@ -14,6 +14,7 @@ export interface HomeText {
   };
   readonly yesTitle: string; readonly yesSub: string; readonly answers: readonly (readonly [said: string, then: string])[]; readonly widget: string;
   readonly counted: (counts: { readonly finished: number; readonly guessed: number; readonly understood: number }) => string;
+  readonly story: { title: string; about: string; short: string; field: string; chapters: string };
   readonly filmTitle: string; readonly filmSub: string; readonly transcript: string; readonly film: readonly string[];
   readonly toolsTitle: string;
   readonly emphasis: string;
@@ -67,6 +68,11 @@ export const homeText: Record<SummaryLang, HomeText> = {
     ],
     widget: "Try Yaani on a sample loan",
     counted: ({ finished, guessed, understood }) => `In ${finished} completed sample checks, the first guess was right in ${guessed} and both final questions were answered correctly in ${understood}. Counts may include repeat attempts and our own tests.`,
+    story: {
+      title: "What would you ask before signing?",
+      about: "Compare two fictional loans. Then hear the question a first-time user asked about his policy in Hindi.",
+      short: "Short version", field: "Watch the Hindi field test", chapters: "Chapters and transcript",
+    },
     filmTitle: "Where did ₹3,600 go?", filmSub: "Follow a fictional ₹80,000 loan from the fine print to the amount that reaches your bank.",
     transcript: "Read the film transcript",
     film: [
@@ -122,6 +128,11 @@ export const homeText: Record<SummaryLang, HomeText> = {
     ],
     widget: "नमूना लोन पर Yaani आज़माइए",
     counted: ({ finished, guessed, understood }) => `इस नमूना लोन पर ${finished} जाँचें पूरी हुई हैं। पहला अंदाज़ा ${guessed} बार सही निकला। आख़िर में ${understood} बार दोनों जवाब सही थे। इनमें दोबारा की गई कोशिशें और हमारी अपनी जाँचें भी हो सकती हैं।`,
+    story: {
+      title: "साइन करने से पहले आप क्या पूछेंगे?",
+      about: "दो काल्पनिक लोन की तुलना कीजिए। फिर सुनिए कि पहली बार Yaani इस्तेमाल करने वाले एक व्यक्ति ने अपनी पॉलिसी के बारे में क्या पूछा।",
+      short: "छोटी फ़िल्म", field: "हिन्दी में पहला अनुभव देखिए", chapters: "फ़िल्म के हिस्से और लिखित रूप",
+    },
     filmTitle: "₹3,600 कहाँ गए?", filmSub: "एक बनावटी ₹80,000 के लोन में देखिए कि बारीक अक्षरों से लेकर आपके खाते तक क्या होता है। फ़िल्म अंग्रेज़ी में है।",
     transcript: "फ़िल्म में क्या है, पढ़िए",
     film: [
@@ -177,6 +188,11 @@ export const homeText: Record<SummaryLang, HomeText> = {
     ],
     widget: "नमुना कर्जावर Yaani वापरून पाहा",
     counted: ({ finished, guessed, understood }) => `या नमुना कर्जावर ${finished} तपासण्या पूर्ण झाल्या आहेत. पहिला अंदाज ${guessed} वेळा बरोबर ठरला. शेवटी ${understood} वेळा दोन्ही उत्तरं बरोबर होती. यात पुन्हा केलेले प्रयत्न आणि आमच्या स्वतःच्या चाचण्याही असू शकतात.`,
+    story: {
+      title: "सही करण्याआधी तुम्ही काय विचाराल?",
+      about: "दोन काल्पनिक कर्जांची तुलना करा. मग पहिल्यांदा Yaani वापरणाऱ्या व्यक्तीने आपल्या पॉलिसीबद्दल हिंदीत काय विचारलं ते ऐका.",
+      short: "छोटी चित्रफीत", field: "हिंदीतील पहिला अनुभव पाहा", chapters: "भाग निवडा किंवा मजकूर वाचा",
+    },
     filmTitle: "₹3,600 कुठे गेले?", filmSub: "एका काल्पनिक ₹80,000 च्या कर्जात बारीक अक्षरांपासून तुमच्या खात्यापर्यंत काय होतं ते पाहा. फिल्म इंग्रजीत आहे.",
     transcript: "फिल्ममध्ये काय आहे ते वाचा",
     film: [

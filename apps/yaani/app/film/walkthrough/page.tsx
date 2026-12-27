@@ -1,4 +1,5 @@
 import { Screening } from "../screening";
+import { Screens } from "../screens";
 
 export const metadata = {
   title: "What happens before you agree? | Yaani",
@@ -20,6 +21,7 @@ export default function Film() {
         <a href="https://github.com/ArnavBallinCode/yaani/tree/main/dubbing">See the subtitles and how we checked the amounts</a>.
       </p>
       <p className="fine">Recorded on 27 December 2026. The agent follows a typed script. The grading figures show saved tests at recording time. <a href="/benchmarks">See current results</a>.</p>
+      <Screens title="Check the figures on screen" items={["fee", "offers"]} />
     </Screening>
   );
 }
