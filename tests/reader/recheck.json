@@ -1,0 +1,32 @@
+{
+  "version": "1587f12",
+  "utc": "2026-12-26T23:41:05.936Z",
+  "image": "56cc9f19f2d3bc1ec814f97823a44370f86a17dfdaad0ba4e1f32d48d13783f6",
+  "clauses": 7,
+  "matched": 7,
+  "points": 2,
+  "partial": false,
+  "quotes": 2,
+  "sourceLines": [
+    6,
+    2
+  ],
+  "numeric": 2,
+  "selected": 0,
+  "languages": [
+    {"lang": "en", "accepted": 2, "sha256": "13cad7e18d2c51823ada16bfa4395cf163690ad6fcb659bd9962d2edfa2bad45", "audio": "returned"},
+    {"lang": "hi", "accepted": 2, "sha256": "20444882faad6f87621cbe659b962dc39543c35ca0b99d1115618d65ba1c58e5", "audio": "returned"},
+    {"lang": "mr", "accepted": 2, "sha256": "9494ac58d1199dbe241b0c68202328e442524af30561f8376ded8960b1ec9b9f", "audio": "returned"},
+    {"lang": "bn", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "sha256": "63a4704a121d47cb5a43a1a26a919456df4b21509f68e50bcc4920690a313996", "audio": "returned"},
+    {"lang": "gu", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "sha256": "ae8e0059f8dd33bfd04393f21a415b992f001435c7cbe40094c641b4af8b1e23", "audio": "returned"},
+    {"lang": "kn", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "sha256": "db8ef5acb1d7a1d93a3364046d0cf7f857c158ff8d8f011b74fc742fd8f9407a", "audio": "returned"},
+    {"lang": "ml", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "sha256": "87b3ddc1e213c7a64933c80eec728fcb0c27e11710d0ae09049c24b5743cb392", "audio": "returned"},
+    {"lang": "od", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "sha256": "c8ec885b19c3f5bcea1333349d027f227ea251d35b3711ad09dcf96dea98da54", "audio": "returned"},
+    {"lang": "pa", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "sha256": "4ac0ecbeabe06bd4853a0f0818e4dd4e5761cd1bb0e9124983644fb27c6395b1", "audio": "returned"},
+    {"lang": "ta", "accepted": 1, "onFirst": 1, "onSecond": 0, "unverified": 1, "mayura": 0, "formal": 1, "sha256": "51bd1a742a6fd81429073ece609beffc9e969b4fee253618a6521590a20f22ac", "audio": "returned"},
+    {"lang": "te", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "sha256": "ec7a3c625ed422bf25786e809f620661a0a675bbcbb4964528c13c65344871a4", "audio": "returned"},
+    {"lang": "as", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "audio": "text-only"},
+    {"lang": "mai", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "audio": "text-only"},
+    {"lang": "ur", "accepted": 2, "onFirst": 2, "onSecond": 0, "unverified": 0, "mayura": 0, "formal": 2, "audio": "text-only"}
+  ]
+}

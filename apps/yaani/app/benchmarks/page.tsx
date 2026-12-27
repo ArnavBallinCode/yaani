@@ -8,7 +8,7 @@ import { Challenge } from "./challenge";
 import audio from "./voice.json";
 import replay from "./replay.json";
 import current from "./current.json";
-import { ScanResults } from "./scan";
+import { ReadAcrossLanguages, ScanResults } from "./scan";
 import "../docs/docs.css";
 import "./results.css";
 
@@ -107,6 +107,7 @@ export default function Benchmarks() {
           <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/LOAN-AUDIO.md">See the results by language and question →</a>
         </section>
         <ScanResults />
+        <ReadAcrossLanguages />
         <section>
           <h2>What surprised us</h2>
           <p>A Sarvam agent wrote fresh answers in each round. In {latest.name.toLowerCase()}, Yaani asked again for {latest.again} of {latest.positive} answers the agent intended to be right and marked {latest.wrong} wrong. The agent sometimes left out part of the answer.</p>

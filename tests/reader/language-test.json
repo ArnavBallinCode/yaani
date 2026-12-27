@@ -1,0 +1,72 @@
+{
+  "utc": "2026-12-26T23:42:29.268Z",
+  "example": "56cc9f19f2d3bc1ec814f97823a44370f86a17dfdaad0ba4e1f32d48d13783f6",
+  "choices": [
+    {
+      "lang": "en",
+      "start": "hi",
+      "selected": "en",
+      "script": true
+    },
+    {
+      "lang": "hi",
+      "start": "en",
+      "selected": "hi",
+      "script": true
+    },
+    {
+      "lang": "mr",
+      "start": "en",
+      "selected": "mr",
+      "script": true
+    },
+    {
+      "lang": "bn",
+      "start": "en",
+      "selected": "bn",
+      "script": true
+    },
+    {
+      "lang": "gu",
+      "start": "en",
+      "selected": "gu",
+      "script": true
+    },
+    {
+      "lang": "kn",
+      "start": "en",
+      "selected": "kn",
+      "script": true
+    },
+    {
+      "lang": "ml",
+      "start": "en",
+      "selected": "ml",
+      "script": true
+    },
+    {
+      "lang": "od",
+      "start": "en",
+      "selected": "od",
+      "script": true
+    },
+    {
+      "lang": "pa",
+      "start": "en",
+      "selected": "pa",
+      "script": true
+    },
+    {
+      "lang": "ta",
+      "start": "en",
+      "selected": "ta",
+      "script": true
+    },
+    {
+      "lang": "te",
+      "start": "en",
+      "selected": "te",
+      "script": true
+    }
+  ]
+}

@@ -52,6 +52,7 @@ export const uses = [
       "बंगाली निवडा. आकडे असलेल्या ओळींसाठी यानी आधी Sarvam Translate वापरतं. इतर ओळींसाठी आधी Mayura वापरतं. प्रत्येक मुद्दा मूळ वाक्याशी जुळतो का ते पाहा.",
     ),
     action: tr("Choose a language", "भाषा चुनिए", "भाषा निवडा"),
+    listen: tr("Hear a saved example", "एक मिसाल सुनिए", "एक उदाहरण ऐका"),
     to: "/read?sample=1", code: ["summary-more"],
   },
   {

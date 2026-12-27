@@ -85,6 +85,7 @@ export function More({ lang }: { lang: SummaryLang }) {
           <div className={s.links}>
             <a href={use.to}>{use.action[lang]} {use.to.startsWith("/") ? "→" : "↗"}</a>
             {use.scan && <a href="/read?sample=scan">{use.scan[lang]} →</a>}
+            {use.listen && <a href="/benchmarks#languages">{use.listen[lang]} →</a>}
             <span>{t.code[lang]} {use.files.map(file => <a href={file.url} key={file.name} lang="en">{file.name}.ts ↗</a>)}</span>
           </div>
         </div>
