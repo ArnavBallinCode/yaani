@@ -125,7 +125,7 @@ export function Reader({ limit }: { limit: number }) {
             <h1>{t.title}</h1>
             {!preview && <p className="lead">{t.lead}</p>}
             <div className="loan-paper">
-              {preview && privacy}
+              {privacy}
               {preview && <div className="sample-scan">
                 <a href={scan} target="_blank" rel="noopener">
                   <img src={scan} alt="" width={68} height={96} />
@@ -136,7 +136,7 @@ export function Reader({ limit }: { limit: number }) {
                 </button>}
               </div>}
               <div className="tools">
-                <label htmlFor="terms">{t.label}</label>
+                {!isExample && <FilePick label={t.add} reading={t.reading} isReading={isAdding} disabled={isAdding} onPick={(file) => void add(file)} />}
                 {isExample && label}
                 {!text && <button type="button" className="link" disabled={isAdding} onClick={() => {
                   setBadFile(null);
@@ -145,13 +145,12 @@ export function Reader({ limit }: { limit: number }) {
                   requestAnimationFrame(() => exampleLabel.current?.focus());
                 }}>{loadExample}</button>}
               </div>
-              {!preview && privacy}
               {badFile && <p className="note" role="alert">{t.errors[badFile] ?? t.errors.server}</p>}
-              <textarea id="terms" dir="auto" ref={input} rows={7} readOnly={isAdding} autoComplete="off" spellCheck={false} aria-describedby="privacy" value={text} onChange={(event) => {
+              <label htmlFor="terms">{t.label}</label>
+              <textarea id="terms" dir="auto" ref={input} rows={text ? 7 : 4} readOnly={isAdding} autoComplete="off" spellCheck={false} aria-describedby="privacy" value={text} onChange={(event) => {
                 setFromScan(false);
                 setText(event.target.value);
               }} />
-              {!isExample && <FilePick label={t.add} reading={t.reading} isReading={isAdding} disabled={isAdding} onPick={(file) => void add(file)} />}
               {tooLong && <p className="note" role="alert">{t.long}</p>}
               <div className="tools">
                 <button className="primary go" disabled={!terms || tooLong || isAdding} onClick={() => setReading(true)}>{t.go}</button>

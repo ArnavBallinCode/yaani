@@ -3,11 +3,12 @@ import { guideText } from "@/lib/guide";
 import { homeText } from "@/lib/home-text";
 import { homeTextMore } from "@/lib/home-text-more";
 import { AFTER, BEFORE, menuText, type ToolName } from "@/lib/menu-text";
-import { opening } from "@/lib/opening";
+import { agreements } from "@/lib/agreement-examples";
+import { AgreementArt } from "./agreement-art";
 import { readText } from "@/lib/read-text";
 import { siteLang } from "@/lib/site-lang";
 import { moreText } from "@/lib/summary-text-more";
-import { dirOf, htmlLang, isMore, READ_LANGS } from "@/lib/summary-view";
+import { dirOf, hasVoice, htmlLang, isMore, READ_LANGS } from "@/lib/summary-view";
 import { AskTab } from "./ask-tab";
 import { Counted } from "./counted";
 import { LangPick } from "./langs";
@@ -33,16 +34,20 @@ function Arrow() {
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>;
 }
 
-function Headline({ title }: { title: string }) {
-  const [before, after] = title.split("{fee}");
+export const metadata = {
+  title: "Yaani | Spot red flags before you agree",
+  description: "Check a loan, rental agreement, subscription or policy. Yaani explains costly terms in your language, shows the exact lines and checks what you understood.",
+};
+
+function Headline({ title, emphasis }: { title: string; emphasis?: string }) {
+  const [before, after] = emphasis ? title.split(emphasis) : [title];
   return (
     <h1 tabIndex={-1}>
-      {before}{after !== undefined && <mark>{opening.fee}
-        <svg aria-hidden="true" viewBox="0 0 220 80" preserveAspectRatio="none">
-          <path fill="var(--marker)" d="M4 18Q94 9 216 11l-4 7 5 1-3 9 3 3-6 29 2 4-3 4Q98 66 1 74l3-7-2-6 4-26-3-2z" />
-          <path fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" d="M10 76Q94 65 202 71M133 74q41-3 64-1" />
+      {before}{after !== undefined && <><span>{emphasis}
+        <svg aria-hidden="true" viewBox="0 0 240 16" preserveAspectRatio="none" fill="currentColor">
+          <path d="M2 10Q92 -5 228 5Q246 7 236 10Q117 4 4 14Q-2 14 2 10M95 14Q150 7 202 12Q207 14 194 14Q160 11 95 16Z" />
         </svg>
-      </mark>}{after}
+      </span>{after}</>}
     </h1>
   );
 }
@@ -55,8 +60,17 @@ export default async function Home() {
   const first = more ? homeTextMore[more] : t;
   const guide = guideText[below];
   const menu = menuText[lang];
-  const tools = (names: readonly ToolName[]) => (
-    <ul>{names.map(name => <li key={name}><a href={`/${name}`}>{menu.tools[name][0]} <Arrow /></a></li>)}</ul>
+  const tools = (names: readonly ToolName[], reminder = false) => (
+    <ul>
+      {names.map(name => <li key={name}>
+        <a href={`/${name}`}>{menu.tools[name][0]} <Arrow /></a>
+        {menu.tools[name][1] && <p>{menu.tools[name][1]}</p>}
+      </li>)}
+      {reminder && <li>
+        <a href="/demo/reminder">{t.reminder} <Arrow /></a>
+        <p>{t.reminderSub}</p>
+      </li>}
+    </ul>
   );
   const paths = (
     <div className={`site ${styles.paths}`} lang={below} dir="ltr">
@@ -84,6 +98,7 @@ export default async function Home() {
       <header className="site nav" dir="ltr">
         <a className="wordmark" href="/"><mark>yaani</mark></a>
         {!more && <nav className={styles.shortcuts}>
+          <a href="#examples">{t.examplesNav}</a>
           <a href="#guide">{t.how}</a>
           <a href="#tools">{t.tools}</a>
           <a href="/benchmarks">{t.evidence}</a>
@@ -94,23 +109,29 @@ export default async function Home() {
       </header>
       <main>
         <div className="site">
-          <Welcome lang={lang} isChosen={picked !== null} place="home" />
           <section className={`hero ${styles.hero}`}>
-            <div>
-              <Headline title={first.title} />
+            <div className={styles.intro}>
+              {!more && <p className={styles.languageCount}>
+                <svg aria-hidden="true" viewBox="0 0 30 24" width="30" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                  <path d="M3 10v4m5-9v14M13 2v20M18 7v10m5-13v16m5-10v4" />
+                </svg>
+                {t.languages.replace("{read}", String(READ_LANGS.length)).replace("{spoken}", String(READ_LANGS.filter(hasVoice).length))}
+              </p>}
+              <Headline title={first.title} emphasis={more ? undefined : t.emphasis} />
               <p className="lead">{first.lead}</p>
-              {more && <a className={styles.read} href="/read">{menu.tools.read[0]} <Arrow /></a>}
-              <div className={styles.actions} lang={below} dir="ltr">
-                <a className="button" href="/demo">{t.demo} <Arrow /></a>
-                <a href="/film">
+              <div className={styles.actions}>
+                <a className="button" href="/read">{more ? menu.tools.read[0] : t.check} <Arrow /></a>
+                <a href="/film" lang={below} dir="ltr">
                   <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path fill="currentColor" d="M10 7.5v9l7-4.5z" /></svg>
                   {t.watch} <span>(1:54)</span>
                 </a>
               </div>
+              <Welcome lang={lang} isChosen={picked !== null} place="home" />
             </div>
             <div className={styles.sheet}>
               <div className={styles.caption}>
-                {more ? first.opening.clause : <><strong>{t.sampleLoan}</strong> <span lang="en">Udaan Sample Finance</span></>}
+                <strong>{more ? first.opening.clause : t.sampleLoan}</strong>
+                <a href="/demo" lang={below}>{t.demo} <Arrow /></a>
               </div>
               <OpeningCheck lang={lang} next={more
                 ? { href: "/read?sample=1", label: readText[more].go }
@@ -119,16 +140,29 @@ export default async function Home() {
           </section>
         </div>
 
-        {!more && paths}
+        <section className={`site ${styles.examples}`} id="examples" lang={below} dir="ltr">
+          <div className={styles.sectionHead}>
+            <h2>{t.examplesTitle}</h2>
+            <p>{t.examplesHint}</p>
+          </div>
+          <ul>{agreements.map(({ id, name, question, href }) => (
+            <li key={id}>
+              <a href={href}>
+                <AgreementArt kind={id} />
+                <strong>{name[below]} <Arrow /></strong>
+                <span>{question[below]}</span>
+              </a>
+            </li>
+          ))}</ul>
+        </section>
         <section className={`site block ${styles.tools}`} id="tools">
           <h2>{first.toolsTitle}</h2>
           <div className="moments">
             <div><h3>{menu.before}</h3>{tools(BEFORE)}</div>
-            <div><h3>{menu.after}</h3>{tools(AFTER)}</div>
+            <div><h3>{menu.after}</h3>{tools(AFTER, !more)}</div>
           </div>
           {more && <p className="rest">{homeTextMore[more].rest.replace("{read}", menu.tools.read[0])}</p>}
         </section>
-        {more && paths}
 
         <div lang={below} dir="ltr">
           <section className="band" id="try">
@@ -147,6 +181,7 @@ export default async function Home() {
             </div>
           </section>
 
+          {paths}
           <div className={`site ${styles.movies}`}>
             <section className="film" id="guide" aria-labelledby="guide-title">
               <h2 id="guide-title">{guide.title}</h2>

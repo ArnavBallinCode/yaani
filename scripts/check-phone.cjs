@@ -41,13 +41,15 @@ async function check(browser, width) {
   await page.goto(base);
   await page.locator(".lang-pick select:enabled").waitFor();
   await fits();
-  // The language choice must leave the example and both links usable without scrolling.
+  // The language choice must leave the example and all three links usable without scrolling.
   const hero = page.locator(".hero");
+  const read = hero.getByRole("link", { name: "Check my agreement" });
+  assert.equal(await read.getAttribute("href"), "/read");
   const demo = hero.getByRole("link", { name: "Try the loan demo" });
   const film = hero.getByRole("link", { name: "Watch the film" });
   assert.equal(await demo.getAttribute("href"), "/demo");
   assert.equal(await film.getAttribute("href"), "/film");
-  for (const action of [demo, film, button("₹80,000"), button("₹76,400")]) {
+  for (const action of [read, demo, film, button("₹80,000"), button("₹76,400")]) {
     const reachable = await action.evaluate(el => {
       const box = el.getBoundingClientRect();
       return box.top >= 0 && box.bottom <= innerHeight && el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
@@ -61,7 +63,7 @@ async function check(browser, width) {
   await button("Let's start").click();
   await page.locator("main h1:focus").waitFor();
   await page.keyboard.press("Tab");
-  assert.equal(await page.locator(":focus").getAttribute("href"), "/demo");
+  assert.equal(await page.locator(":focus").getAttribute("href"), "/read");
   const agree = page.locator(".opening-agree");
   assert(await agree.isDisabled());
   await button("Yes, I understood").press("Enter");
@@ -82,6 +84,39 @@ async function check(browser, width) {
   assert(await onward.evaluate(element => getComputedStyle(element).color !== getComputedStyle(element).backgroundColor));
   await fits();
 
+  // The main action exposes both ways to add an agreement before sending anything.
+  await read.click();
+  await page.locator("#terms").waitFor();
+  await fits();
+  const upload = page.locator('input[type=file]');
+  assert(await upload.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+  assert((await upload.getAttribute("accept")).includes("application/pdf"));
+
+  // Every fictional example must open the promised question and its exact source.
+  await page.goto(base + "/#examples");
+  const cards = page.locator("#examples a");
+  assert.equal(await cards.count(), 6);
+  for (const route of ["/demo", "/demo/gym"]) assert.equal(await page.locator(`#examples a[href="${route}"]`).count(), 1);
+  for (const id of ["rent", "subscription", "insurance", "card"]) {
+    const card = page.locator(`#examples a[href="/lens?sample=${id}"]`);
+    const question = await card.locator("span").innerText();
+    await card.click();
+    await page.getByRole("heading", { name: question, exact: true }).waitFor();
+    const quote = await page.locator("blockquote mark").textContent();
+    assert((await page.locator("article details .evidence").textContent()).split("\n").includes(quote));
+    assert((await page.locator("article mark").allTextContents()).includes(quote));
+    await fits();
+    if (id === "rent") {
+      await button("Edit").click();
+      await page.locator("textarea").fill("These terms have changed.");
+      await button("Ask about these terms").click();
+      assert.equal(await page.locator("blockquote").count(), 0, "Sample explanation persisted after editing");
+      await page.goto(base + "/#examples");
+    } else {
+      await page.getByRole("link", { name: /All examples/ }).click();
+    }
+  }
+
   // Follow a bookmark on a new load, before the embedded check above it has mounted.
   await page.goto("about:blank");
   await page.goto(base + "/#guide");
@@ -91,9 +126,10 @@ async function check(browser, width) {
   assert(guideTop >= 0 && guideTop < 300, "The widget pushed the guide away from its bookmark");
 
   await page.locator('a[href="/listen"]').first().click();
-  await button("Play reply A").press("Enter");
+  await page.locator("figure button:enabled").first().waitFor();
+  await button(/^Play reply A, \d+\.\ds$/).press("Enter");
   await page.waitForFunction(() => document.querySelector("audio").currentTime > 0);
-  await button("Play reply B").press("Enter");
+  await button(/^Play reply B, \d+\.\ds$/).press("Enter");
   await page.waitForFunction(() => {
     const [a, b] = document.querySelectorAll("audio");
     return a.paused && b.currentTime > 0;
