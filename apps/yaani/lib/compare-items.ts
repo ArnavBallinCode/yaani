@@ -11,6 +11,7 @@ export interface Item {
   /** What the person said or asked, in their own words, or else a short title. */
   readonly head: string;
   readonly isTheirs?: boolean;
+  readonly choices?: readonly [string, string];
   readonly verdict?: Compared["verdict"];
   readonly text: string | null;
   readonly note?: string;
@@ -40,6 +41,7 @@ export function askedItems({ points, answers, sums }: Comparison, lang: SummaryL
   const when = sums?.when ?? sums?.loan;
   return [
     ...answers.map((asked, i): Item => ({
+      ...(asked.choices && { choices: asked.choices }),
       key: `answer${i}`, label: numbered(g.question, i), head: asked.question, isTheirs: true, quotes: asked.quotes, say: asked.say, text: textOf(asked, lang),
     })),
     ...(sums ? [{ key: "sums", head: sums.line.title, text: sums.line.text, note: g.sumsNote, quotes: sums.quotes, say: sums.line }] : []),

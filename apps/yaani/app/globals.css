@@ -106,6 +106,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .bar + .asking { padding: 0 0 18px; border: 0; border-bottom: 1px solid var(--line); }
 .found { display: grid; gap: 12px; }
 .found:empty { display: none; }
+.clarify { display: flex; flex-wrap: wrap; gap: 8px; }
+.clarify button { min-height: 48px; padding: 10px 14px; font-size: 17px; color: var(--pen); border-color: var(--pen); }
 .found h2 { font-size: 22px; line-height: 1.25; font-weight: 650; }
 
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { askText, type AskText } from "@/lib/ask-text";
+import { askText, type AskWords } from "@/lib/ask-text";
 import { MAX_EARLIER, type Asked, type Earlier, type SpokenLang, type SummaryLang } from "@/lib/summary-view";
 import { errorText } from "@/lib/ui-text";
 import type { ErrorCode } from "@/lib/view";
@@ -85,7 +85,20 @@ export function useAsk({ lang, errors, path, extra, sound, onAnswer }: Source) {
   return { busy, speaking, asked, notice, setNotice, send, stop, clear, forget, unlock };
 }
 
-export function Answered({ t, busy, asked, notice }: { t: AskText; busy: boolean; asked: Asked | null; notice: string | null }) {
+export function AskChoices({ choices, busy, onChoose }: {
+  choices: readonly string[]; busy: boolean; onChoose: (choice: string) => void;
+}) {
+  return <div className="clarify">
+    {choices.map((choice) => (
+      <button className="plain" type="button" key={choice} disabled={busy} onClick={() => onChoose(choice)}>{choice}</button>
+    ))}
+  </div>;
+}
+
+export function Answered({ t, busy, asked, notice, onChoose }: {
+  t: AskWords; busy: boolean; asked: Asked | null; notice: string | null;
+  onChoose?: (choice: string) => void;
+}) {
   return (
     <div className="found" aria-live="polite">
       {asked && <p className="heard"><span>{t.asked}</span> {asked.question}</p>}
@@ -93,7 +106,8 @@ export function Answered({ t, busy, asked, notice }: { t: AskText; busy: boolean
       {notice && <p className="note">{notice}</p>}
       {asked && (
         <>
-          {asked.line ? <><h2>{asked.line.title}</h2><p className="body">{asked.line.text}</p></> : asked.outcome !== "answered" && <p className="body">{t[asked.outcome]}</p>}
+          {asked.line ? <>{!asked.choices && <h2>{asked.line.title}</h2>}<p className="body">{asked.line.text}</p></> : asked.outcome !== "answered" && asked.outcome !== "clarify" && <p className="body">{t[asked.outcome]}</p>}
+          {asked.choices && onChoose && <AskChoices choices={asked.choices} busy={busy} onChoose={onChoose} />}
           {asked.quotes.length > 0 && (
             <figure className="quote">
               <figcaption>{t.from}</figcaption>
@@ -107,7 +121,7 @@ export function Answered({ t, busy, asked, notice }: { t: AskText; busy: boolean
 }
 
 interface FormProps {
-  t: AskText;
+  t: AskWords;
   busy: boolean;
   onAsk: (question: string) => void;
   /** Whether something is typed and not sent yet. */
@@ -158,10 +172,11 @@ export function Ask({ lang, paused, ...source }: Omit<Source, "errors" | "lang">
   const t = askText[lang];
   const { busy, asked, notice, send, unlock, stop } = useAsk({ ...source, lang, errors: errorText[lang] });
   useEffect(() => { if (paused) stop(); }, [paused, stop]);
+  const ask = (question: string) => { unlock(); void send(question); };
   return (
     <section style={paused ? { display: "none" } : undefined} className="asking" aria-label={t.label}>
-      <AskForm t={t} busy={busy} onAsk={(question) => { unlock(); void send(question); }} />
-      <Answered t={t} busy={busy} asked={asked} notice={notice} />
+      <AskForm t={t} busy={busy} onAsk={ask} />
+      <Answered t={t} busy={busy} asked={asked} notice={notice} onChoose={ask} />
       <p className="fine">{t.limits}</p>
     </section>
   );

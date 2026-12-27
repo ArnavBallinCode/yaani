@@ -13,3 +13,24 @@
 .benchmarks th, .benchmarks td { padding: 12px 4px; border-bottom: 1px solid var(--line); }
 .benchmarks th:first-child { text-align: left; }
 .benchmarks thead { background: var(--desk); }
+.benchmarks .reading { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.benchmarks .reading figure { padding: 20px; }
+.benchmarks .reading blockquote { font: 20px/1.5 Georgia, serif; }
+.benchmarks .reading figure a { display: inline-block; margin-top: 12px; color: var(--ink); }
+.benchmarks .reading mark { white-space: nowrap; }
+@media (min-width: 760px) {
+  .benchmarks .reading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .benchmarks .reading-version { align-content: start; }
+}
+.benchmarks .reading-version { display: grid; gap: 12px; padding: 20px; background: var(--desk); grid-template-columns: minmax(0, 1fr); }
+.benchmarks .reading label { padding: 0; font-size: 16px; }
+.benchmarks .reading-picker { position: relative; width: min(100%, 340px); }
+.benchmarks .reading-picker::after { content: ""; pointer-events: none; position: absolute; right: 16px; top: calc(50% - 7px); width: 9px; height: 9px; border: solid var(--pen); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.benchmarks .reading select { appearance: none; padding: 8px 38px 8px 12px; color: var(--pen); border: 1px solid var(--pen); background: white; font: inherit; font-weight: 600; border-radius: 9px; width: 100%; min-height: 48px; }
+.benchmarks .reading [lang] { font-size: 21px; line-height: 1.6; overflow-wrap: anywhere; }
+.benchmarks .reading [dir=rtl] { font-size: 24px; line-height: 1.85; }
+.benchmarks .reading audio { width: 100%; display: block; min-width: 0; }
+@media(max-width: 420px) {
+  .benchmarks .reading figure, .benchmarks .reading-version { padding: 14px; }
+  .benchmarks .reading select { font-size: 16px; padding-left: 9px; }
+}

@@ -4,6 +4,7 @@ import { bonusText } from "./bonus-text";
 import { dayIn, isBareDay, yearsSince, type Day } from "./day";
 import { sayBy, sayByDay, sayDates, sayEnd, sayFirst, sayGrowth, sayLeaving, sayMonth, sayRecovered, sayUntil, type When } from "./plan-say";
 import { planText } from "./plan-text";
+import { clarifyPayout, exitIntent, surrenderTiming } from "./policy-exit";
 import { bonusOf, bonusRateIn, sayBonus, type Bonus } from "./policy-bonus";
 import { leavingRules, policyPlan, type Plan } from "./policy-plan";
 import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, SUM_TITLES, type PolicySums } from "./policy-sums";
@@ -132,15 +133,26 @@ const fromBonus = (bonus: Bonus, { gets }: PolicySums, question: string, rate: n
   question, quotes: [...new Set([...bonus.quotes, ...gets.quotes])], line: line(lang, bonusText[lang].title, sayBonus(bonus, gets.total, rate, lang)), outcome: "answered",
 });
 
-export async function fromSchedule(sarvam: Sarvam, text: string, question: string, lang: SummaryLang, clock: Clock): Promise<Asked | null> {
+export async function fromSchedule(sarvam: Sarvam, text: string, question: string, lang: SummaryLang, clock: Clock, original = question): Promise<Asked | null> {
   const sums = policySums(text);
   if (!sums) return null;
+  const when = ASKS_WHEN.test(question);
+  // A rewrite can lose “break” and leave just “when”. Check the person's words first.
+  const intent = exitIntent(original, lang, ASKS_WHEN.test(original)) ?? (original === question ? null : exitIntent(question, lang, when));
+  if (intent === "paper") return null;
+  if (intent === "clarify") return clarifyPayout(question, lang);
+  if (intent === "timing") return surrenderTiming(text, question, lang, sums.pays.years);
   const bonus = bonusOf(text);
   const told = bonus && bonusRateIn(question, lang);
   if (bonus && told !== null) return fromBonus(bonus, sums, question, told, lang);
-  const odds = isBareDay(question, lang) ? null : await sarvam.pick({ question }, "A customer asks this about their savings policy. What do they want to know?", OPTIONS);
+  const odds = intent || isBareDay(question, lang) ? null : await sarvam.pick({ question }, "A customer asks this about their savings policy. What do they want to know?", OPTIONS);
   if (bonus && odds && isAboutBonus(odds, question)) return fromBonus(bonus, sums, question, null, lang);
-  const wanted = odds ? wantedFrom(odds, question, lang) : "began";
+  // Don't turn a split vote on leaving versus receiving into a calendar date.
+  if (odds && when && (odds.leave ?? 0) >= LIKELIEST && (odds.start ?? 0) + (odds.gets ?? 0) >= LIKELIEST) {
+    return clarifyPayout(question, lang);
+  }
+  const wanted = intent ?? (odds ? wantedFrom(odds, question, lang) : "began");
+  if (wanted === "leave" && when) return surrenderTiming(text, question, lang, sums.pays.years);
   if (!wanted) return null;
   /** Without a rate the bonus can't be counted, so whoever asks what comes back is told how to have it added. */
   const more = bonus?.base ? ` ${bonus.rate === null ? bonusText[lang].askRate : sayBonus(bonus, sums.gets.total, null, lang)}` : "";

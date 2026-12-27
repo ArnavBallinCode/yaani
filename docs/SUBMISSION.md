@@ -28,6 +28,8 @@ A borrower can also [compare a sales promise with the document](https://yaani.an
 
 [Check the dubbing](https://yaani.angarkar.tech/sarvam#more) by playing the second example and switching languages. We rejected a dub that changed the amount. The same page connects each Sarvam tool to a task, a demo or review, and the code behind it.
 
+[Hear a clause from a real scan of fictional terms](https://yaani.angarkar.tech/benchmarks#languages). The original stays in view while you change the explanation. This example has 13 written explanations and 10 recordings. The Tamil version kept the 4% figure but called the charge interest. We withheld it and added a check for that error. [See what we checked](READER-CHECK.md#checking-one-clause-across-languages).
+
 - Saaras transcribes questions and spoken answers. Bulbul reads explanations aloud.
 - Sarvam 105B Conversations suggests terms and answers questions. Prism checks support against the quoted lines. Code verifies figures, calculates costs and controls grading.
 - In eight more languages, Sarvam 105B puts a borrower's answer into English. Code checks that no amount or “not” was lost and Prism that the meaning is the same, before our code grades it. [What opened the button, and what didn't](EVIDENCE.md#eight-more-languages).

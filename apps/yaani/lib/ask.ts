@@ -237,13 +237,13 @@ export async function askInSession(deps: Deps, id: string, input: ({ question: u
 }
 
 /** What a paper says to a question. */
-async function answerIn(sarvam: Sarvam, text: string, question: string, context: Context, lang: SummaryLang, clock: Clock): Promise<Asked> {
-  return (await fromSchedule(sarvam, text, question, lang, clock)) ?? (await fromLoan(sarvam, text, question, lang, clock)) ?? explain(sarvam, question, await find(sarvam, text, question, context, lang), lang);
+async function answerIn(sarvam: Sarvam, text: string, question: string, context: Context, lang: SummaryLang, clock: Clock, original = question): Promise<Asked> {
+  return (await fromSchedule(sarvam, text, question, lang, clock, original)) ?? (await fromLoan(sarvam, text, question, lang, clock)) ?? explain(sarvam, question, await find(sarvam, text, question, context, lang), lang);
 }
 
 /** A question already put in full English. The person sees it in their own words. */
 export async function answerFrom(sarvam: Sarvam, paper: string, question: string, theirs: string, lang: SummaryLang, now: number): Promise<Asked> {
-  return { ...(await answerIn(sarvam, paper, question, { explaining: [], earlier: [] }, lang, { today: dayInIndia(now), start: null })), question: theirs };
+  return { ...(await answerIn(sarvam, paper, question, { explaining: [], earlier: [] }, lang, { today: dayInIndia(now), start: null }, theirs)), question: theirs };
 }
 
 /** The lines being explained when somebody stopped the voice to ask. They count only if they are really on the page. */

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { fromSchedule, wantedFrom, type Clock } from "@/lib/ask-schedule";
+import { SAMPLE_PAPER } from "@/lib/compare-text";
 import { yearsIn } from "@/lib/spoken-time";
 import type { Sarvam } from "@/lib/sarvam";
 import type { SummaryLang } from "@/lib/summary-view";
@@ -99,4 +100,91 @@ test("every answer can be read aloud in every language", async () => {
       expect(said!.text.length, `${lang} ${wanted}`).toBeLessThanOrEqual(600);
       expect(said!.text).not.toMatch(/undefined|null|NaN|  /);
     }
+});
+
+test("asks what cashing out means before naming a payout date, with two speakable choices", async () => {
+  for (const [lang, question] of [
+    ["hi", "मैं अपनी मैच्योरिटी को कब तोड़ सकता हूँ?"],
+    ["hi", "Meri policy kab tod sakte hain?"],
+    ["mr", "मला पॉलिसी कधी मोडता येईल?"],
+    ["en", "When can I take my money out?"],
+  ] as const) {
+    const clock = { ...TODAY, start: "2019" };
+    const reply = await ask(question, "start", { lang, clock });
+    expect(reply).toMatchObject({ outcome: "clarify", quotes: [] });
+    expect(reply!.line!.text).not.toMatch(/\d/);
+    expect(reply!.choices).toHaveLength(2);
+    const [scheduled, early] = reply!.choices!;
+    // The classifier is wrong on both replies. A deliberate choice must decide.
+    const first = await ask(scheduled, "leave", { lang, clock });
+    expect(first!.line!.text).toContain("2032");
+    expect(first!.quotes).toContain("Payout Period Last 12 years of policy term");
+    const exit = await ask(early, "start", { lang, clock });
+    expect(exit!.quotes).toEqual([PAPER.split("\n")[8]]);
+    expect(exit!.line!.text).toContain("3");
+    expect(exit!.line!.text).not.toContain("2032");
+  }
+});
+
+test("a close vote cannot turn early surrender into the first scheduled payment", async () => {
+  const unsure = { pick: async () => ({ gets: 0.44, leave: 0.41, other: 0.15 }) } as unknown as Sarvam;
+  for (const [lang, question] of [
+    ["en", "When can I cash out early?"], ["hi", "पॉलिसी बीच में कब बंद कर सकता हूँ?"], ["mr", "मी पॉलिसी मध्येच कधी बंद करू शकतो?"],
+  ] as const) {
+    const reply = await fromSchedule(unsure, PAPER, question, lang, TODAY);
+    expect(reply?.quotes).toEqual([PAPER.split("\n")[8]]);
+    expect(reply?.line?.text).not.toMatch(/₹|13/);
+    const short = PAPER.split("\n").slice(0, 8).join("\n");
+    const missing = await fromSchedule(unsure, short, question, lang, TODAY);
+    expect(missing).toMatchObject({ outcome: "not_found", quotes: [] });
+    expect(missing?.line?.text).toBeTruthy();
+  }
+});
+
+test("ambiguous payment timing never substitutes for surrender conditions", async () => {
+  const unsure = { pick: async () => ({ gets: 0.44, leave: 0.41, other: 0.15 }) } as unknown as Sarvam;
+  expect((await fromSchedule(unsure, PAPER, "When can I get it?", "en", TODAY))?.outcome).toBe("clarify");
+  const timing = "When can I surrender the policy?";
+  const short = PAPER.split("\n").slice(0, 9).join("\n");
+  const answer = await ask(timing, "start", { paper: short });
+  expect(answer?.quotes).toEqual([short.split("\n")[8]]);
+  for (const paper of [
+    short.replace("will acquire", "will not acquire"),
+    short.replace("are paid.", "are paid, but only for single premium policies."),
+    short + "\nThe policy acquires surrender value after the first two years' premiums are paid.",
+    short.replace("a Guaranteed Surrender Value", "a bonus") + "\nSurrender value is listed separately.",
+  ]) expect(await ask(timing, "start", { paper })).toMatchObject({ outcome: "not_found", quotes: [] });
+  expect(await text("How much is the surrender value after 5 years?", "gets")).toContain("₹1,00,000");
+  expect(await ask("When can I make a partial withdrawal?", "start")).toBeNull();
+  expect(await ask("When can I cancel during the free look period?", "start")).toBeNull();
+});
+
+test("keeps ordinary payouts, break-even dates and other terms separate", async () => {
+  expect((await ask("When do I break even?", "recover"))?.line?.title).toBe("When your money is back");
+  expect((await ask("पहली बार पैसा कब मिलेगा?", "gets", { lang: "hi" }))?.line?.text).toContain("13 साल");
+  expect((await ask("मी पहिल्यांदा पैसे कधी मिळवेन?", "start", { lang: "mr" }))?.quotes).toContain("Policy Term 24 Years");
+  expect(await ask("Can I get a loan without surrendering the policy?", "start")).toBeNull();
+  expect(await ask("When can I withdraw?", "start", { paper: "My bank account." })).toBeNull();
+  expect((await ask("2019", "leave"))?.start).toBe("2019");
+});
+
+test("a surrender example can be shown without promising it is the earliest date", async () => {
+  const result = await ask("When can I surrender this policy?", "start", { paper: SAMPLE_PAPER });
+  expect(result?.outcome).toBe("line_only");
+  expect(result?.quotes).toEqual(["Surrender. A policy surrendered in the third year pays 35% of the total premiums paid."]);
+  expect(result?.line?.text).not.toMatch(/\d|₹/);
+});
+
+test("protects a clear choice even with the classifier unavailable", async () => {
+  const off = { pick: async () => { throw new Error("unexpected model call"); } } as unknown as Sarvam;
+  const reply = await fromSchedule(off, PAPER, "पॉलिसी कब तोड़ूँ?", "hi", TODAY);
+  for (const choice of reply!.choices!) {
+    const result = await fromSchedule(off, PAPER, choice, "hi", TODAY);
+    expect(result?.outcome).toBe("answered");
+    expect(result?.quotes.length).toBeGreaterThan(0);
+    expect(result?.line?.signature).toBeTruthy();
+  }
+  expect((await ask("Can I surrender my policy?", "start"))?.quotes).toEqual([PAPER.split("\n")[8]]);
+  expect((await ask("When can I surrender?", "gets", { paper: PAPER.replace("three years'", "25 years'") }))?.outcome).toBe("not_found");
+  expect((await ask("Is that the first payout or the early surrender date?", "start"))?.outcome).toBe("clarify");
 });

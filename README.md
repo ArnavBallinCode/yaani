@@ -64,7 +64,7 @@ Our code does the sum: ₹5,40,000 × 4.5% × 15 years = ₹3,64,500. The paper 
 
 | You might ask | Our answer |
 |---|---|
-| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 1,700 automated tests run before every deploy |
+| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 2,900 automated tests run before every deploy |
 | **Is Sarvam at the heart of it?** | Without Sarvam there is no spoken check: Bulbul asks, Saaras listens and Prism judges what your words mean. [Twelve Sarvam products and models](#built-with-sarvam) have a job here |
 | **Does it solve a real problem?** | For personal and small-business loans, [RBI already tells lenders](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0) to explain the key facts in a language the borrower understands, and to get an acknowledgement that they understood. A tick box shows only that someone tapped it. Yaani asks for an answer **before** they agree, while they can still walk away |
 | **What's new here?** | Many tools summarise terms. Yaani checks that *you* can use them, and keeps the button locked until you can. Then a Sarvam agent [tries to trick it](docs/EVIDENCE.md), and we publish what got through |
@@ -175,6 +175,8 @@ You can also ask your own questions there, such as "how many years do I pay, and
 
 ## 14 languages, 11 of them spoken
 
+[**Hear one scanned loan clause in 10 languages →**](https://yaani.angarkar.tech/benchmarks#languages) Compare 13 saved explanations with the original early closure clause. See why the Tamil example was withheld. Listen without a microphone or a live model call. [Inspect the scan and language check](docs/READER-CHECK.md#checking-one-clause-across-languages).
+
 | Language | Check: answer aloud or type | Page summary | Read aloud |
 |---|---|---|---|
 | Hindi, Marathi, English | Yes | Yes | Yes |
@@ -280,7 +282,7 @@ An AI wrote all of these answers. We still need uncoached speakers on real phone
 
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | More than 1,700 pass |
+| Automated tests, run before every deploy | More than 2,900 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |
