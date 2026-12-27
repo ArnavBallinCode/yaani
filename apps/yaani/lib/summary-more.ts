@@ -18,6 +18,12 @@ async function translated(sarvam: Sarvam, english: SummaryLine, lang: MoreLang, 
   return (await sameMeaning(sarvam, spoken(english), spoken({ title, text }), lang)) ? line(lang, title, text) : null;
 }
 
+/** One English line of ours, with a second try by the other translator. Null if neither passes its checks. */
+export async function translateLine(sarvam: Sarvam, english: SummaryLine, lang: MoreLang): Promise<SummaryLine | null> {
+  const { first, second } = translatorsFor(lang, spoken(english));
+  return (await translated(sarvam, english, lang, first)) ?? (second ? translated(sarvam, english, lang, second) : null);
+}
+
 function readLines(given: unknown): SummaryLine[] {
   if (!Array.isArray(given) || given.length === 0 || given.length > MAX_POINTS) throw new ServiceError("bad_request", 400);
   return given.map((value: Partial<SummaryLine> | null) => {

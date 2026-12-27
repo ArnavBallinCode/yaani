@@ -85,6 +85,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .lang { padding-inline: 8px; font-size: 22px; min-height: 64px; border-color: var(--pen); color: var(--pen); }
 .lang[data-picked] { background: var(--pen); color: #fff; }
 .lang[data-picked]:hover:not(:disabled) { background: var(--pen-deep); }
+@media (max-width: 380px) { .lang { padding-inline: 2px; font-size: 20px; } }
+@media (max-width: 330px) { .lang { font-size: 18px; } }
 .choices { display: grid; gap: 10px; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .links button, .links a { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 500; color: var(--pen); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

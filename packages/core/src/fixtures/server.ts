@@ -40,7 +40,7 @@ export const commonScripts = {
  * A guess within 1% counts as right: "76 thousand" for ₹76,400, but not ₹75,000, because Yaani tells the person "that's right".
  * A document without a guess step always gets its `no_number` line.
  */
-export function resultHeadline({ steps, headlines }: Pick<ServerFixture, "steps" | "headlines">, guess: number | null): { case: HeadlineCase; text: Localized } {
+export function resultHeadline({ steps, headlines }: Pick<ServerFixture, "steps" | "headlines">, guess: number | null): { case: HeadlineCase; difference: number; text: Localized } {
   const guessStep = steps.find((step) => step.kind === "guess");
 
   let headline: HeadlineCase;
@@ -55,6 +55,7 @@ export function resultHeadline({ steps, headlines }: Pick<ServerFixture, "steps"
   const { en, hi, mr } = headlines[headline].text;
   return {
     case: headline,
+    difference,
     text: {
       en: en.replace("{difference}", () => rupees(difference)),
       hi: hi.replace("{difference}", () => `${formatNumber(difference)} रुपये`),

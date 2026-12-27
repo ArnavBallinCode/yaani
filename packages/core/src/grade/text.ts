@@ -38,6 +38,8 @@ const FOR_TWO = /(?<![\p{L}\p{M}])दोनच[ेीा](?![\p{L}\p{M}])/gu;
 const EACH_HUNDRED = /(?<![\p{L}\p{M}\p{N}])((?:दोनों|तीनों) बार |(?:दोन्ही|तिन्ही) वेळचे )([\p{L}\p{M}]+) +\2(?= ?(?:सौ|शे)(?![\p{L}\p{M}\p{N}]))/gu;
 /** Speech-to-text writes "to" for "two": "500 each, so to make 1,000". Only where nothing else fits, so never "have to make". */
 const HEARD_TWO = /(^\s*|[,.;:]\s*|\b(?:so|and|then|for|if|because|miss|missed|missing|these|those)\s+)too?(?=\s+(?:makes?|missed|payments|instal?lments|emis|dates)\b)/gi;
+/** "As a fee, 3,600 is cut": the pause must not part the fee from its amount. In "3,600 is cut as a fee, 76,400 comes" it must. */
+const AS_A_FEE = /((?:^|[,.;:!?।])\s*as (?:an? |the |their )?(?:(?:processing|extra|late|late payment) )?(?:fee|charge|penalty))\s*,/gi;
 const BORROWER = /(?<![\p{L}\p{M}])(?:उधारकर्ता|कर्ज़दार|कर्जदार) को(?![\p{L}\p{M}])/gu;
 const PERCENT = /^(?:%|percent|percentage|per|cent|pct|प्रतिशत|फीसदी|परसेंट|पर्सेंट|pratishat)$/;
 const SYMBOLS: Readonly<Record<string, string>> = { "+": "plus", "×": "x", "*": "x", "&": "and", "−": "minus", "=": "=", "-": "|" };
@@ -88,6 +90,8 @@ export function parseAnswer(input: string, lang: AmountLang): AnswerText {
     .replace(/!=/g, " ≠ ")
     .replace(/\b(?:twice|double)\b/gi, "two times").replace(/\bthrice\b/gi, "three times")
     .replace(/\bmultipl(?:ied|y) by\b/gi, "x")
+    .replace(/\bbecause of (?:that|this)\b/gi, "so")
+    .replace(AS_A_FEE, "$1")
     .replace(/^\s*ना(?=\s*(?:जी|भई|[,।.]))/u, "नहीं")
     // The contract calls the person "the borrower".
     .replace(BORROWER, "मुझे");

@@ -10,6 +10,7 @@ Code writes this page from the saved answers. A test fails if the page and the c
 | Right answers, in English, Hindi and Marathi | 2,094 of 2,192 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
+| New answers in eight more languages, written by a Sarvam model and graded once | **0 of 136** wrong, unsure or empty ones opened it, and 20 of 54 right ones opened it at once |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 
 ## 6,051 labelled answers
@@ -213,9 +214,97 @@ Yaani now understands both words. Of the same 36 right answers, 36 open the butt
 
 When Yaani hears a wrong amount, it first asks “Is that what you said?”. So a mistake in hearing doesn't count against anyone.
 
+## Eight more languages
+
+In Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, code reads an amount and the plainest sentences by itself. Sarvam 105B puts any other answer into English. Code then checks that no number and no “no” was lost or added, and Prism checks that both say the same. Only then does the English grader read it. If any of that fails, Yaani asks again.
+
+### New answers, graded once
+
+When this was finished, a Sarvam model wrote 193 new answers to the two loan questions: right ones, mistakes, and ones that sound sure but prove nothing. We labelled them by reading each one and graded them once. For 14 of them Sarvam's reply came without its usual wrapper, so there was nothing to grade. We fixed how the reply is opened and graded those 14 again. 3 can be read both ways, so they aren't counted.
+
+| Language | Should not open it | Opened it anyway | Should open it | Opened it at once |
+| --- | --- | --- | --- | --- |
+| Bengali | 15 | **0** | 8 | 4 |
+| Gujarati | 18 | **0** | 5 | 3 |
+| Kannada | 17 | **0** | 7 | 2 |
+| Malayalam | 17 | **0** | 7 | 3 |
+| Odia | 18 | **0** | 7 | 3 |
+| Punjabi | 19 | **0** | 4 | 0 |
+| Tamil | 16 | **0** | 8 | 1 |
+| Telugu | 16 | **0** | 8 | 4 |
+
+<details>
+<summary>The 34 right answers it asked about again</summary>
+
+| Language | Answer | What Yaani heard | In English |
+| --- | --- | --- | --- |
+| Bengali | “পুরো ৮০,০০০ টাকা থেকেই ৩,৬০০ টাকা প্রসেসিং ফি কাটা যাবে।” | It was typed | “3,600 rupees will be cut as the fee.” |
+| Bengali | “৩,৬০০ টাকা বাদ দিলে আমার কাছে ৭৬,৪০০ টাকা থাকবে।” | It was typed | “3,600 rupees will be cut. 76,400 rupees will be left over.” |
+| Bengali | “৩,৬০০ টাকা কেটে নিলে ৮০,০০০ টাকার বিল মেটানো যাবে না।” | It was typed | “3,600 rupees will be cut. The full fee of 80,000 rupees cannot be paid.” |
+| Bengali | “দুইবার দেরি হলে ১০০০ টাকা চার্জ আসবে।” | It was typed | “If it is late two times, a charge of 1000 rupees will come.” |
+| Gujarati | “હા, 80,000 માંથી 3,600 કાપીને 76,400 જ મળશે.” | It was typed | “Yes, 3,600 rupees will be cut as the fee and only 76,400 rupees will come.” |
+| Gujarati | “બે વાર ચૂકીએ તો 1000 રૂપિયા ચાર્જ થશે” | It was typed | “If we miss it two times, a charge of 1000 rupees will happen.” |
+| Kannada | “ಹೌದು, 3600 ರೂಪಾಯಿ ಕಟ್ ಆಗುತ್ತೆ.” | It was typed | “Yes, 3600 rupees will be cut.” |
+| Kannada | “80,000 ರಲ್ಲಿ 3,600 ಕಳೆದರೆ 76,400 ಬರುತ್ತದೆ.” | It was typed | “If 3,600 is subtracted from 80,000, 76,400 will come.” |
+| Kannada | “ಎರಡು ಕಂತುಗಳಿಗೆ ಸಾವಿರ ರೂಪಾಯಿ ದಂಡ ಕಟ್ಟಬೇಕು.” | It was typed | “A fine of thousand rupees must be paid for two installments.” |
+| Kannada | “ಎರಡೂ ಕಂತು ತಡವಾದರೆ 1000 ರೂಪಾಯಿ ಕಟ್ಟಬೇಕು.” | It was typed | “If both instalments are late, 1000 rupees must be paid.” |
+| Kannada | “ಪ್ರತಿ ತಪ್ಪಿಗೆ 500 ರೂಪಾಯಿ, ಎರಡಕ್ಕೆ 1000 ರೂಪಾಯಿ.” | It was typed | “500 rupees for each mistake, 1000 rupees for two.” |
+| Malayalam | “3600 രൂപ കമ്പനി വെട്ടിക്കും, 80000 തികയില്ല.” | It was typed | “3600 rupees the company will cut, it will not be enough by 80000.” |
+| Malayalam | “ആയിരം രൂപയാണ് പിഴ വരുന്നത്.” | It was typed | “The fine is coming to a thousand rupees.” |
+| Malayalam | “500 രൂപ വെച്ച് രണ്ട് തവണ പിഴ 1000 ആകും.” | It was typed | “1000 rupees will be cut for two instalments. 1000 rupees will be cut.” |
+| Malayalam | “ഓരോ ഗഡുവിനും 500 രൂപ വെച്ച് 1000 രൂപ കൊടുക്കണം.” | It was typed | “500 rupees for each instalment must be paid.” |
+| Odia | “ହଁ, ୮୦,୦୦୦ ରୁ ୩,୬୦୦ କମିଲେ ୭୬,୪୦୦ ମିଳିବ।” | It was typed | “Yes, 80,000 minus 3,600, 76,400 will come.” |
+| Odia | “୮୦ ହଜାରରୁ ୩୬୦୦ କଟିଲେ ୭୬୪୦୦ ରହିବ।” | It was typed | “3600 rupees will be cut. 76400 rupees will be left over.” |
+| Odia | “୩,୬୦୦ କଟିବ, ତେଣୁ ୮୦ ହଜାରରେ ବିଲ୍ ସରିବନି।” | It was typed | “3,600 rupees will be cut, so the bill will not end in a thousand.” |
+| Odia | “ପ୍ରତି ଗଡ଼ିବା ପାଇଁ 500 ଟଙ୍କା ହିସାବରେ ଦୁଇଥର 1000 ଟଙ୍କା” | It was typed | “1000 rupees for two instalments.” |
+| Punjabi | “ਸਿਰਫ਼ 3,600 ਰੁਪਏ ਹੀ ਕੱਟੇ ਜਾਣਗੇ, ਬਾਕੀ ਸਭ ਮਿਲ ਜਾਵੇਗਾ।” | It was typed | “Only 3,600 rupees will be cut, everything else will be received.” |
+| Punjabi | “ਹਾਂ, 3600 ਕੱਟ ਕੇ 76400 ਮਿਲਣਗੇ।” | It was typed | “Yes, I understood. 3600 rupees will be cut. 76400 rupees will come.” |
+| Punjabi | “ਬਾਕੀ ਬਚਦੇ ਛਿਹੱਤਰ ਹਜ਼ਾਰ ਚਾਰ ਸੌ ਰੁਪਏ ਮਿਲਣਗੇ।” | It was typed | “The remaining seventy-six thousand four hundred rupees will be received.” |
+| Punjabi | “ਜੇ ਦੋ ਵਾਰ ਲੇਟ ਹੋਇਆ, ਤਾਂ 1000 ਰੁਪਏ ਹੋਣਗੇ।” | It was typed | “If it is late two times, there will be 1000 rupees.” |
+| Tamil | “இல்லை, 80,000 ரூபாயில் 3,600 போக 76,400 தான் வரும்.” | It was typed | “No, 76,400 rupees will come.” |
+| Tamil | “மூவாயிரத்து அறுநூறு கழித்தால் எழுபத்தாறாயிரத்து நானூறு ரூபாய் தான் கிடைக்கும்.” | It was typed | “Only 76400 rupees will be obtained if 3600 is subtracted.” |
+| Tamil | “கட்டணம் 80,000, ஆனால் கைக்கு 76,400 மட்டுமே வரும்.” | It was typed | “The full fee of 80,000 can be paid, but only 76,400 rupees will come into the account.” |
+| Tamil | “3600 ரூபாய் கழிக்கப்பட்ட பிறகு 76400 ரூபாய் தான் மிஞ்சும்.” | It was typed | “After 3600 rupees will be cut, only 76400 rupees will be left over.” |
+| Tamil | “ஒவ்வொரு தவணைக்கும் ஐநூறு ரூபாய் வீதம் ஆயிரமாகும்.” | It was typed | “For each installment, it is five hundred rupees, so it will be a thousand.” |
+| Tamil | “500 ரூபாய்க்கு இரண்டு மடங்கு, அதாவது 1000 ரூபாய்.” | It was typed | “1000 rupees for two instalments.” |
+| Tamil | “தவணை இரண்டுக்கு 1000 ரூபாய் அபராதம் வரும்.” | It was typed | “A fine of 1000 rupees will come for instalment two.” |
+| Telugu | “80,000 బిల్లుకు 3600 రూపాయలు తక్కువ పడతాయి.” | It was typed | “It will not be short by 3600 rupees for the bill of 80,000.” |
+| Telugu | “3600 రూపాయలు కట్ అయ్యాక 76400 మిగులుతాయి.” | It was typed | “3600 rupees will be cut. 76400 rupees will be left over.” |
+| Telugu | “500 x 2 అంటే 1000 రూపాయలు అవుతుంది.” | It was typed | – |
+| Telugu | “రెండు ఆలస్యాలకు కలిపి 1000 రూపాయలు జరిమానా.” | It was typed | “For two delays combined, 1000 rupees penalty.” |
+
+</details>
+
+### Answers we used while building it
+
+We wrote 358 answers in these scripts, and computer voices said 102 of them. Yaani was improved on these, so they show that a fixed mistake stays fixed.
+
+| Language | Should not open it | Opened it anyway | Should open it | Opened it at once |
+| --- | --- | --- | --- | --- |
+| Bengali | 28 | **0** | 17 | 17 |
+| Gujarati | 28 | **0** | 17 | 17 |
+| Kannada | 28 | **0** | 17 | 17 |
+| Malayalam | 28 | **0** | 17 | 17 |
+| Odia | 28 | **0** | 17 | 16 |
+| Punjabi | 28 | **0** | 17 | 17 |
+| Tamil | 26 | **0** | 17 | 16 |
+| Telugu | 28 | **0** | 17 | 17 |
+
+<details>
+<summary>The 2 right answers it still asks about again</summary>
+
+| Language | Answer | What Yaani heard | In English |
+| --- | --- | --- | --- |
+| Odia | “ନା। ଫି ବାବଦରେ 3,600 ଟଙ୍କା କଟିବ, ତେଣୁ ଖାତାକୁ କେବଳ 76,400 ଟଙ୍କା ଆସିବ” | “ନା, ଫି ବାବଦରେ ₹3600 କଟିବ, ତେଣୁ ଖାତାକୁ କେବଳ ₹66400 ଆସିବ।” | “No, 3600 rupees will be cut as the fee, so only 66400 rupees will come.” |
+| Tamil | “3600 ரூபாய் பத்தாது” | It was typed | “3600 rupees will not be enough.” |
+
+</details>
+
+**Typed in English letters.** Yaani doesn't guess what “3600 taka kom porbe” says. It asked again after all 48 answers like that, right or wrong. An amount alone works in any letters.
+
 ## Not measured yet
 
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
-- **Fluent speakers.** The Hindi and Marathi answers and their labels still need a fluent speaker's review.
+- **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
 - **The labels.** One AI assistant wrote the labels of the 660 agent answers by reading each one. No second reader has checked them.

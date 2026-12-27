@@ -1,5 +1,5 @@
 // What the server tells the widget. Nothing secret here, so the browser can use this file.
-import type { DocId, Lang, StepKind, Verdict } from "@yaani/core";
+import type { CheckLang, DocId, StepKind, Verdict } from "@yaani/core";
 
 /** One line Yaani says. `clip` is the key for its recording, or null when it is text only. */
 export interface Line {
@@ -44,7 +44,7 @@ export interface Result {
 export interface View {
   readonly id: string;
   readonly docId: DocId;
-  readonly lang: Lang;
+  readonly lang: CheckLang;
   /** Goes up with every accepted answer. An answer for an older turn is refused. */
   readonly turn: number;
   readonly status: "active" | "passed" | "needs_help";

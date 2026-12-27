@@ -3,8 +3,9 @@
 import { LANGS, type CheckStep, type Lang, type Verdict } from "@yaani/core";
 import { buildDoc, ClauseError, type CheckDoc, type PrismResult } from "@yaani/core/server";
 import { agentFor, type Agents, type AgentSpec } from "./agents";
-import { gradeSaid, scriptText } from "./engine";
+import { gradeSaid } from "./engine";
 import { spendOnExams } from "./limits";
+import { scriptText } from "./lines";
 import { getProject, PortalError } from "./portal";
 import { SarvamError, type Sarvam } from "./sarvam";
 import type { Deps } from "./service";

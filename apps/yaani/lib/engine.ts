@@ -1,11 +1,12 @@
 // Runs one session. Pure apart from Sarvam: it takes a document, a session and an answer and returns the next session.
-import type { AmountQuestion, CheckStep, CheckVersion, DocId, Lang, Localized, Pointer, Step, Verdict } from "@yaani/core";
+import type { AmountQuestion, CheckLang, CheckStep, CheckVersion, DocId, Lang, Pointer, Step, Verdict } from "@yaani/core";
 import { readAmounts } from "@yaani/core";
 import {
-  commonScripts, countVerdict, grade, NEW_POINT, readAsking, readGuess, resultHeadline, type CheckDoc, type GradeInput, type GradeResult, type PointCount, type PrismResult,
+  countVerdict, grade, NEW_POINT, readAsking, readGuess, resultHeadline, type CheckDoc, type GradeInput, type GradeResult, type PointCount, type PrismResult,
 } from "@yaani/core/server";
 import cueFile from "../audio/cues.json";
 import { effort } from "./effort.mjs";
+import { isMoreCheck, linesFor, money } from "./lines";
 import type { Sarvam } from "./sarvam";
 import type { Line, Result, View } from "./view";
 
@@ -15,7 +16,7 @@ export interface Session {
   /** Set only at the start of an automated replay of the sample loan. */
   readonly sampleTest?: true;
   readonly docId: DocId;
-  readonly lang: Lang;
+  readonly lang: CheckLang;
   readonly createdAt: number;
   readonly turn: number;
   readonly stepIndex: number;
@@ -49,31 +50,42 @@ interface Shown {
 export type Answer =
   | { readonly type: "continue" }
   | { readonly type: "confirm"; readonly yes: boolean }
-  | { readonly type: "said"; readonly original: string; readonly english: string | null; readonly spoken: boolean };
+  | {
+      readonly type: "said";
+      readonly original: string;
+      readonly english: string | null;
+      readonly spoken: boolean;
+      /** The language to grade `original` in. */
+      readonly lang: Lang;
+    }
+  /** Said in a newer language, and only its digits can be read safely. That is enough for a guess, which is never graded. */
+  | { readonly type: "unsure"; readonly said: string };
 
 const NOTHING: Shown = { verdict: null, feedback: [], prompt: null, quotes: [], readBack: null };
 export const stepOf = ({ fixture }: CheckDoc, { stepIndex }: Pick<Session, "stepIndex">): Step => fixture.steps[stepIndex]!;
 
-export const scriptText = ({ fixture }: CheckDoc, key: string): Localized =>
-  (commonScripts as Record<string, { text: Localized }>)[key]?.text ?? fixture.scripts[key]!.text;
-
 /** Timings from scripts/cues.mjs, by language and script. */
 const cues: Readonly<Record<string, { readonly mouth: string; readonly at?: readonly number[] }>> = cueFile;
+/** Every line that was recorded ahead of time has been timed too. */
+export const isRecorded = (lang: CheckLang, key: string) => Object.hasOwn(cues, `${lang}/${key}`);
 
 /** Letters a second, by the measure in `effort`. Taken from our own recordings of the samples. */
 const PACE: Readonly<Record<Lang, number>> = { en: 15.2, hi: 12.7, mr: 13.3 };
+/** The newer languages have only recorded lines, which were measured. This is for a line without a recording. */
+const USUAL_PACE = 13;
 
-export function lineFor(doc: CheckDoc, key: string, lang: Lang): Line {
-  const text = scriptText(doc, key)[lang];
+export function lineFor(doc: CheckDoc, key: string, lang: CheckLang): Line {
+  const lines = linesFor(doc, lang);
+  const text = lines.script(key);
   const cue = cues[`${lang}/${key}`];
   const pointers = (doc.fixture.pointers as Partial<Record<string, readonly Pointer[]>>)[key] ?? [];
   // A line from the portal was never measured, so its pen moves at the pace that people usually hear.
-  const guess = ({ at }: Pointer) => effort(text.slice(0, text.indexOf(typeof at === "string" ? at : at[lang]))) / PACE[lang];
-  const points = pointers.map((pointer, i) => ({ at: cue?.at?.[i] ?? guess(pointer), words: pointer.words, mark: pointer.mark, note: pointer.note[lang] })).sort((a, b) => a.at - b.at);
+  const guess = ({ at }: Pointer) => effort(text.slice(0, text.indexOf(lines.pen(at)))) / (isMoreCheck(lang) ? USUAL_PACE : PACE[lang]);
+  const points = pointers.map((pointer, i) => ({ at: cue?.at?.[i] ?? guess(pointer), words: pointer.words, mark: pointer.mark, note: lines.pen(pointer.note) })).sort((a, b) => a.at - b.at);
   return { text, clip: key, mouth: cue?.mouth ?? "", points };
 }
 
-export function newSession(doc: CheckDoc, input: { id: string; receiptId: string; siteKey: string; docId: DocId; lang: Lang; amountsOnly: boolean; now: number }): Session {
+export function newSession(doc: CheckDoc, input: { id: string; receiptId: string; siteKey: string; docId: DocId; lang: CheckLang; amountsOnly: boolean; now: number }): Session {
   const { now, ...rest } = input;
   return enter(doc, {
     ...rest, createdAt: now, turn: 0, stepIndex: 0, status: "active", guess: null, version: "first", isFollowUp: false,
@@ -177,23 +189,26 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   if (answer.type === "continue") return "bad_request";
 
   if (step.kind === "guess") {
+    if (answer.type === "unsure") return advance(doc, { ...session, guess: readGuess(answer.said, "en", null, step.quotedAmounts) }, now);
     if (answer.type !== "said") return "bad_request";
     if (!/[\p{L}\p{N}]/u.test(answer.original)) return say(session, { verdict: "unclear", feedback: ["unclear"], prompt: step.question });
-    const asking = readAsking(answer.original, session.lang, answer.english);
+    const asking = readAsking(answer.original, answer.lang, answer.english);
     if (asking) return say(session, { verdict: asking === "question" ? "question" : null, prompt: step.question });
-    return advance(doc, { ...session, guess: readGuess(answer.original, session.lang, answer.english, step.quotedAmounts) }, now);
+    return advance(doc, { ...session, guess: readGuess(answer.original, answer.lang, answer.english, step.quotedAmounts) }, now);
   }
 
   if (session.pending) {
-    if (answer.type === "said") session = { ...session, pending: null };
+    if (answer.type !== "confirm") session = { ...session, pending: null };
     // "No, that's not what I said" is a problem with hearing, so it never counts as a wrong answer.
     else return answer.yes ? apply(doc, session, step, session.pending.verdict, session.pending.reply, now) : apply(doc, session, step, "unclear", "just_amount", now);
   }
+  // Code always understands a bare amount, so that is what to ask for.
+  if (answer.type === "unsure") return apply(doc, session, step, "unclear", "just_amount", now);
   if (answer.type !== "said") return "bad_request";
 
   const question = questionOf(step, session);
-  if (readAsking(answer.original, session.lang, answer.english) === "repeat") return say(session, { prompt: question.question });
-  const input = { question, version: session.version, isFollowUp: session.isFollowUp, original: answer.original, lang: session.lang };
+  if (readAsking(answer.original, answer.lang, answer.english) === "repeat") return say(session, { prompt: question.question });
+  const input = { question, version: session.version, isFollowUp: session.isFollowUp, original: answer.original, lang: answer.lang };
   const { result, prismFailed } = await gradeSaid(doc, input, answer.english, session.amountsOnly ? null : sarvam);
   if (prismFailed) session = { ...session, amountsOnly: true };
 
@@ -205,7 +220,7 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
     return apply(doc, session, step, "follow_up", null, now);
   }
 
-  const amount = readAmounts(answer.original, session.lang).filter(({ unit }) => unit === "INR" || unit === "none").at(-1)?.value ?? null;
+  const amount = readAmounts(answer.original, answer.lang).filter(({ unit }) => unit === "INR" || unit === "none").at(-1)?.value ?? null;
   if (result.verdict === "wrong" && answer.spoken && amount !== null) {
     return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount });
   }
@@ -217,7 +232,7 @@ export async function gradeSaid(doc: CheckDoc, input: Omit<GradeInput, "english"
   const { question, original, lang } = input;
   const result = gradeBoth(input, english);
   if (!sarvam || !needsPrism(question, result)) return { result, prism: null, prismFailed: false };
-  const prism = await sarvam.judge({ question: scriptText(doc, question.question)[lang as Lang], answer: original, rubric: question.rubric }).catch(() => null);
+  const prism = await sarvam.judge({ question: linesFor(doc, lang as Lang).script(question.question), answer: original, rubric: question.rubric }).catch(() => null);
   return prism ? { result: gradeBoth({ ...input, prism }, english), prism, prismFailed: false } : { result, prism: null, prismFailed: true };
 }
 
@@ -239,37 +254,23 @@ function needsPrism(question: AmountQuestion | CheckVersion, { verdict }: GradeR
   return verdict === "correct" || verdict === "follow_up" || verdict === "unclear";
 }
 
-const rupees = new Intl.NumberFormat("en-IN");
-const money = (value: number) => `₹${rupees.format(value)}`;
-
-const READ_BACK: Readonly<Record<Lang, (amount: number) => string>> = {
-  en: (amount) => `I heard ${money(amount)}. Is that what you said?`,
-  hi: (amount) => `मैंने ${rupees.format(amount)} रुपये सुना। क्या आपने यही कहा?`,
-  mr: (amount) => `मी ${rupees.format(amount)} रुपये ऐकलं. तुम्ही हेच म्हणालात का?`,
-};
-const UNITS: Readonly<Record<Lang, Record<"months" | "days", string>>> = {
-  en: { months: "months", days: "days" },
-  hi: { months: "महीने", days: "दिन" },
-  mr: { months: "महिने", days: "दिवस" },
-};
-
 export function viewOf(doc: CheckDoc, session: Session, heard: string | null = null): View {
   const { docId, lang, shown } = session;
   const { steps } = doc.fixture;
   const step = stepOf(doc, session);
-  const labelOf = (id: string) => doc.pub.steps.find((s) => s.id === id)!.label.text[lang];
+  const lines = linesFor(doc, lang);
   const guessStep = steps.find((s) => s.kind === "guess");
   const guess = session.guess === null ? null : money(session.guess);
   const truth = guessStep ? money(guessStep.truth) : null;
   const line = (key: string) => lineFor(doc, key, lang);
   const readBack = shown.readBack === null ? null : {
-    text: READ_BACK[lang](shown.readBack),
+    text: lines.readBack(shown.readBack),
     clip: null, mouth: "", points: [],
   };
   const isOver = session.status !== "active";
   return {
     id: session.id, docId, lang, turn: session.turn, status: session.status,
-    step: { id: step.id, kind: step.kind, label: labelOf(step.id), index: session.stepIndex, total: steps.length },
+    step: { id: step.id, kind: step.kind, label: lines.step(step.id), index: session.stepIndex, total: steps.length },
     verdict: shown.verdict, heard,
     feedback: shown.feedback.map(line),
     prompt: readBack ?? (shown.prompt ? line(shown.prompt) : null),
@@ -280,19 +281,20 @@ export function viewOf(doc: CheckDoc, session: Session, heard: string | null = n
     reveal: step.kind === "reveal" && truth !== null ? { guess, truth, right: isRightGuess(doc, session) } : null,
     points: steps.filter((s) => s.kind === "check").map((s) => {
       const count = session.counts[s.id] ?? NEW_POINT;
-      return { id: s.id, label: labelOf(s.id), status: count.status, tries: count.misses + (count.status === "passed" ? 1 : 0) };
+      return { id: s.id, label: lines.step(s.id), status: count.status, tries: count.misses + (count.status === "passed" ? 1 : 0) };
     }),
     result: isOver ? resultOf(doc, session, guess, truth) : null,
   };
 }
 
-export function resultOf({ fixture, shown }: CheckDoc, { lang, guess: guessed }: Pick<Session, "lang" | "guess">, guess: string | null, truth: string | null): Result {
+export function resultOf(doc: CheckDoc, { lang, guess: guessed }: Pick<Session, "lang" | "guess">, guess: string | null, truth: string | null): Result {
+  const lines = linesFor(doc, lang);
   return {
-    headline: resultHeadline(fixture, guessed).text[lang], guess, truth,
-    facts: shown.map((id) => {
-      const { label, value, unit, quotes } = fixture.facts[id]!;
-      const text = unit === "rupees" ? money(value) : unit.startsWith("percent") ? `${value}%` : `${value} ${UNITS[lang][unit === "months" ? "months" : "days"]}`;
-      return { id, label: label.text[lang], value: text, quote: quotes[0]!.text };
+    headline: lines.headline(guessed), guess, truth,
+    facts: doc.shown.map((id) => {
+      const { value, unit, quotes } = doc.fixture.facts[id]!;
+      const text = unit === "rupees" ? money(value) : unit.startsWith("percent") ? `${value}%` : `${value} ${lines.unit(unit === "months" ? "months" : "days")}`;
+      return { id, label: lines.fact(id), value: text, quote: quotes[0]!.text };
     }),
   };
 }

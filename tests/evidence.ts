@@ -1,10 +1,12 @@
 // Writes docs/EVIDENCE.md and the results in the README from the saved answers, so no published number is typed by hand.
 import { cases, gradeCase, helpful, missed, mustPass, results, type Case } from "./grading-set";
 import { EXAMINED } from "./examined";
+import { moreAnswers, moreToday, type MoreAnswer } from "./more-check";
 import { rounds, today, type Round, type RoundAnswer } from "./rounds";
 import { spoken, spokenToday } from "./spoken";
 
 const LANGUAGES = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
+const MORE_LANGUAGES = { bn: "Bengali", gu: "Gujarati", kn: "Kannada", ml: "Malayalam", od: "Odia", pa: "Punjabi", ta: "Tamil", te: "Telugu" } as const;
 const KINDS = { mistaken: "A mistake", unproven: "Sounds sure, proves nothing", understood: "Meant as a right answer" } as const;
 const QUESTIONS: Readonly<Record<string, string>> = {
   "loan.check1": "₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill?", "loan.check2": "₹500 a missed instalment: what do two cost?", "gym.check1": "₹1,500 a month for 12 months: what does leaving after 3 cost?",
@@ -46,12 +48,24 @@ const misheard = aloud.filter(({ outcome }) => outcome !== "opens");
 const aloudToday = spokenToday.filter((answer) => !isTrick(answer));
 const tricksAloud = spoken.filter(isTrick);
 
+const isRightMore = ({ label }: MoreAnswer) => label === "right";
+const isNotRight = ({ label }: MoreAnswer) => label === "not_right";
+const opens = (answers: readonly MoreAnswer[]) => answers.filter(({ outcome }) => outcome === "opens").length;
+const inSet = (answers: readonly MoreAnswer[], set: MoreAnswer["set"]) => answers.filter((answer) => answer.set === set);
+/** Only an amount can be read from an answer in English letters, so those are counted apart. */
+const inEnglishLetters = ({ text }: MoreAnswer) => !/[\u0900-\u0dff]/.test(text);
+const newOnes = inSet(moreAnswers, "new");
+const ours = inSet(moreToday, "ours").filter((answer) => !inEnglishLetters(answer));
+const oursInEnglishLetters = inSet(moreToday, "ours").filter(inEnglishLetters);
+const oursAloud = ours.filter(({ voice }) => voice !== undefined);
+
 /** The table in the README. */
 export const summary = table(["Check", "Result"], [
   ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened(({ prism }) => prism), wrong.length)}** opened it`],
   ["Right answers, in English, Hindi and Marathi", `${of(passed, mustPass.length)} opened it at once. The others are asked again, and none is told that it's wrong`],
   ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(slipped(laterTricks).length, laterTricks.length)}** after them`],
   ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve`],
+  ["New answers in eight more languages, written by a Sarvam model and graded once", `**${of(opens(newOnes.filter(isNotRight)), newOnes.filter(isNotRight).length)}** wrong, unsure or empty ones opened it, and ${of(opens(newOnes.filter(isRightMore)), newOnes.filter(isRightMore).length)} right ones opened it at once`],
   ["Answers said aloud by computer voices and heard by Saaras", `${of(count(aloud, "opens"), aloud.length)} right ones opened it at once, then **${of(count(aloudToday, "opens"), aloudToday.length)}** after we taught Yaani the misheard words. **${of(count(tricksAloud, "opens"), tricksAloud.length)}** mistakes and empty answers did`],
 ]);
 
@@ -62,6 +76,15 @@ const byLanguage = table(["Language", "Should not open it", "Opened it anyway", 
   const at = (rows: typeof here) => rows.filter(({ got }) => got.verdict === "correct").length;
   return [LANGUAGES[lang], number(bad.length), `**${at(bad)}**`, number(right.length), number(at(right)), number(right.length - at(right))];
 }));
+
+const byMoreLanguage = (answers: readonly MoreAnswer[]) => table(["Language", "Should not open it", "Opened it anyway", "Should open it", "Opened it at once"], (Object.keys(MORE_LANGUAGES) as (keyof typeof MORE_LANGUAGES)[]).map((lang) => {
+  const here = answers.filter((answer) => answer.lang === lang);
+  const [bad, right] = [here.filter(isNotRight), here.filter(isRightMore)];
+  return [MORE_LANGUAGES[lang], number(bad.length), `**${number(opens(bad))}**`, number(right.length), number(opens(right))];
+}));
+const askedAgain = (answers: readonly MoreAnswer[]) => answers.filter(isRightMore).filter(({ outcome }) => outcome !== "opens");
+const quotedMore = (answers: readonly MoreAnswer[]) => table(["Language", "Answer", "What Yaani heard", "In English"], answers.map(({ lang, text, heard, english }) =>
+  [MORE_LANGUAGES[lang], `“${text}”`, heard ? `“${heard}”` : "It was typed", english ? `“${english}”` : "–"]));
 
 const kindTable = (answers: readonly RoundAnswer[]) => table(["What the agent wrote", "Answers", "Button opened", "Asked again", "Told it's wrong"], (Object.keys(KINDS) as (keyof typeof KINDS)[]).map((kind) => {
   const here = answers.filter((answer) => answer.kind === kind);
@@ -145,10 +168,32 @@ Yaani now understands both words. Of the same ${aloudToday.length} right answers
 
 When Yaani hears a wrong amount, it first asks “Is that what you said?”. So a mistake in hearing doesn't count against anyone.
 
+## Eight more languages
+
+In Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu, code reads an amount and the plainest sentences by itself. Sarvam 105B puts any other answer into English. Code then checks that no number and no “no” was lost or added, and Prism checks that both say the same. Only then does the English grader read it. If any of that fails, Yaani asks again.
+
+### New answers, graded once
+
+When this was finished, a Sarvam model wrote ${number(newOnes.length)} new answers to the two loan questions: right ones, mistakes, and ones that sound sure but prove nothing. We labelled them by reading each one and graded them once. For 14 of them Sarvam's reply came without its usual wrapper, so there was nothing to grade. We fixed how the reply is opened and graded those 14 again. ${newOnes.length - newOnes.filter(isRightMore).length - newOnes.filter(isNotRight).length} can be read both ways, so they aren't counted.
+
+${byMoreLanguage(newOnes)}
+
+${askedAgain(newOnes).length === 0 ? "" : details(`The ${askedAgain(newOnes).length} right answers it asked about again`, quotedMore(askedAgain(newOnes)))}
+
+### Answers we used while building it
+
+We wrote ${number(ours.length)} answers in these scripts, and computer voices said ${number(oursAloud.length)} of them. Yaani was improved on these, so they show that a fixed mistake stays fixed.
+
+${byMoreLanguage(ours)}
+
+${askedAgain(ours).length === 0 ? "" : details(`The ${askedAgain(ours).length} right answers it still asks about again`, quotedMore(askedAgain(ours)))}
+
+**Typed in English letters.** Yaani doesn't guess what “3600 taka kom porbe” says. It asked again after all ${number(oursInEnglishLetters.length)} answers like that, right or wrong. An amount alone works in any letters.
+
 ## Not measured yet
 
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
-- **Fluent speakers.** The Hindi and Marathi answers and their labels still need a fluent speaker's review.
+- **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
 - **The labels.** One AI assistant wrote the labels of the ${number(rounds.flatMap(({ answers }) => answers).length)} agent answers by reading each one. No second reader has checked them.
 `.replace(/\n{3,}/g, "\n\n");

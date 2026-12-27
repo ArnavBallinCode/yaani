@@ -20,6 +20,7 @@ export function Conversation({ lang, text, suggestion }: { lang: SummaryLang; te
     epoch = useRef(0);
   const a = useAsk({
     lang,
+    errors: errorText[lang],
     path: "/api/v1/summary/ask",
     extra: () => ({ text }),
     sound: true,
@@ -167,7 +168,7 @@ export function Conversation({ lang, text, suggestion }: { lang: SummaryLang; te
           )}
         </div>
       </form>
-      <Answered lang={lang} busy={a.busy} asked={a.asked} notice={a.notice} />
+      <Answered t={t} busy={a.busy} asked={a.asked} notice={a.notice} />
       <p>{t.limits}</p>
     </section>
   );
