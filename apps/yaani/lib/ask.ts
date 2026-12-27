@@ -19,6 +19,7 @@ import { load, MAX_AUDIO_BYTES, ServiceError, type Deps } from "./service";
 import { chunks, findQuote, isText, line, listOf, MAX_PAGE, numbersHold, restate, squash, translate } from "./summary";
 import { withinSummaries } from "./summary-budget";
 import { MAX_EARLIER, SUMMARY_LANGS, type Asked, type Earlier, type SummaryLang } from "./summary-view";
+import { replyToTime } from "./tell-time";
 
 export const MAX_QUESTION = 300;
 const MAX_QUOTES = 3;
@@ -252,6 +253,12 @@ export async function askPage(deps: Deps, input: Record<string, unknown>): Promi
   if (input.start !== undefined && !isDay(input.start)) throw new ServiceError("bad_request", 400);
   const clock: Clock = { today: dayInIndia(deps.now()), start: input.start ?? null };
   const page = forThisCustomer(text.trim().slice(0, MAX_PAGE));
+  // Somebody was asked for the total and gave a time. Code checks it, so no model is needed.
+  if (input.telling === true) {
+    const reply = replyToTime(page, question, lang as SummaryLang, clock);
+    if (!reply) throw new ServiceError("bad_request", 400);
+    return reply;
+  }
   const context: Context = { explaining: readExplaining(input.explaining, page), earlier: readEarlier(input.earlier, page) };
   try {
     return await withinSummaries(deps, chunks(page).length * 2 + 8, (sarvam) => answerIn(sarvam, page, question, context, lang as SummaryLang, clock));

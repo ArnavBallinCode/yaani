@@ -1,6 +1,7 @@
 import { publicDocs } from "@yaani/core";
 import { expect, test } from "vitest";
-import { fromLoan, monthsIn, wantedOfLoan } from "@/lib/ask-loan";
+import { fromLoan, wantedOfLoan } from "@/lib/ask-loan";
+import { monthsIn } from "@/lib/spoken-time";
 import type { Clock } from "@/lib/ask-schedule";
 import type { Sarvam } from "@/lib/sarvam";
 import type { SummaryLang } from "@/lib/summary-view";

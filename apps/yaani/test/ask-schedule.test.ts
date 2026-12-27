@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { fromSchedule, wantedFrom, yearsIn, type Clock } from "@/lib/ask-schedule";
+import { fromSchedule, wantedFrom, type Clock } from "@/lib/ask-schedule";
+import { yearsIn } from "@/lib/spoken-time";
 import type { Sarvam } from "@/lib/sarvam";
 import type { SummaryLang } from "@/lib/summary-view";
 
