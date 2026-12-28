@@ -71,7 +71,7 @@ async function check(browser, width) {
   await page.locator("main h1:focus").waitFor();
   await page.keyboard.press("Tab");
   // Focus goes where the eye goes next: into the sample on a phone, to the main button beside it on a wide screen.
-  assert.equal(await page.locator(":focus").getAttribute("href"), width < 900 ? "/demo" : "/read");
+  assert.equal(await page.locator(":focus").getAttribute("href"), width < 900 ? "/demo/agreement" : "/read");
   const agree = page.locator(".opening-agree");
   assert(await agree.isDisabled());
   await page.locator("#agree-hint").filter({ hasText: /Try “Yes, I understood” first/ }).waitFor();
@@ -109,6 +109,17 @@ async function check(browser, width) {
   await preview.getByText("You picked the relevant term.").waitFor();
   await preview.locator("main ol mark").filter({ hasText: "non-refundable" }).waitFor();
   await preview.close();
+
+  // Neither reading the terms nor ticking the familiar box can sign the loan.
+  const contract = await context.newPage();
+  await contract.goto(base + await hero.getByRole("link", { name: "Full agreement" }).getAttribute("href"));
+  await contract.locator(".seal button:enabled").waitFor();
+  assert.equal(await contract.locator("a[download]").getAttribute("href"), "/udaan-agreement.pdf");
+  assert(await contract.locator("button[type=submit]").isDisabled());
+  await contract.getByRole("checkbox").press("Space");
+  await contract.getByText(/Still locked/).waitFor();
+  assert(await contract.locator("button[type=submit]").isDisabled());
+  await contract.close();
 
   // The main action exposes both ways to add an agreement before sending anything.
   await read.click();

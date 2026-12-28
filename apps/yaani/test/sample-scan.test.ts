@@ -53,3 +53,14 @@ test.each(READ_LANGS)("the scan button names the provider in %s", lang => {
   expect(scanAction[lang]).toMatch(SCRIPTS[lang]);
   expect(scanAction[lang]).toContain("Sarvam");
 });
+
+test("the full demo PDF keeps the complete loan schedule in order", async () => {
+  const bytes = readFileSync(new URL("../public/udaan-agreement.pdf", import.meta.url));
+  const pdf = await getDocumentProxy(new Uint8Array(bytes));
+  const { totalPages, text } = await extractText(pdf, { mergePages: true });
+  expect(totalPages).toBeGreaterThan(1);
+  expect(text).toMatch(/fictional sample/i);
+  expect(text).toContain("End of agreement");
+  expect(text.replace(/UDAAN SAMPLE FINANCE[^/]+\/\s*\d+ of \d+/g, "").replace(/\s+/g, ""))
+    .toContain(publicDocs["udaan-loan-v1"].terms.replace(/\s+/g, ""));
+});

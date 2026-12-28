@@ -17,8 +17,8 @@
 .contract .seal:has([aria-expanded=true]) { width: min(100%, 460px); }
 .contract .seal [aria-live] { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; min-height: 68px; gap: 10px; }
 .contract .seal button { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 0; flex: 1; min-height: 64px; font-weight: 600; border: none; background: transparent; }
-.contract .seal button span { flex: none; width: 26px; height: 26px; border: 2px solid currentColor; border-radius: 4px; background: white; text-align: center; line-height: 22px; }
-.contract .seal button:hover span { border-color: var(--pen); }
+.contract .seal button span { flex: none; width: 26px; height: 26px; font-size: 24px; text-align: center; line-height: 22px; }
+.contract .seal button:hover { text-decoration: underline; }
 .contract .verified { color: var(--good); }
 .contract form > button { width: min(100%, 380px); padding: 14px; background: #0a5c55; color: white; border: none; border-radius: 8px; font-weight: 600; }
 .contract form > button:disabled { background: #e7eceb; color: #56635f; cursor: not-allowed; }
@@ -52,4 +52,17 @@
   .contract-page > header { display: none; }
   .contract article { height: auto; overflow: visible; }
   .contract form, .contract nav { display: none; }
+}
+
+.contract-files { display: flex; flex-wrap: wrap; gap: 0 24px; font-weight: 600; font-size: 16px; }
+.contract-files a, .contract .acknowledge { display: flex; align-items: center; min-height: 44px; }
+.contract .acknowledge { text-align: left; gap: 12px; font-weight: 600; cursor: pointer; }
+.contract .acknowledge input { flex: none; width: 23px; height: 23px; accent-color: #075d51; }
+@media print {
+  .contract-files, .contract header p { display: none; }
+  .contract, .contract .paper { display: block; position: static; margin: 0; padding: 0; border: none; overflow: visible; }
+  .contract article { padding: 0; font: 12pt/1.45 Georgia, serif; }
+  .contract article p, .contract article li { break-inside: avoid; }
+  .contract h2 { break-after: avoid; }
+  .contract header::before { content: "FICTIONAL SAMPLE   /   FOR DEMONSTRATION ONLY"; display: block; margin-bottom: 12px; }
 }

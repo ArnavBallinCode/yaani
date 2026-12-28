@@ -80,3 +80,6 @@
 @media (min-width: 360px) and (min-height: 721px), (min-width: 900px) {
   .demo .terms-link .short { display: none; }
 }
+
+.demo .loan-files { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
+.demo .loan-files a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 4px; }
