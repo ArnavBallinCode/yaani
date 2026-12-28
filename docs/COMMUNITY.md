@@ -25,15 +25,15 @@ Other feedback described trying to get through with a simple “yes”, seeing t
 
 These are paraphrases from X and Discord. The [community discussion](https://discord.com/channels/1273898584864985098/1534487423289921598/1587105096355938304) may require membership. One reviewer appeared on both platforms. We keep this feedback separate from the people in the film.
 
-## What to test next
+## What changed in the [embedded loan demo](https://yaani.angarkar.tech/demo/loan)
 
-| Reported difficulty | Proposed change | How to check it |
+| Reported difficulty | Change | How to check it |
 | --- | --- | --- |
-| The amounts disappeared when the follow-up asked about a shortfall. | Keep the bill and the deposit in view. | Try the question on a narrow phone with the keyboard open. Check that both figures stay visible without revealing the answer. |
-| A rough range in Hinglish led to repeated requests for an exact number. | Acknowledge the estimate and explain why one amount is needed. | Try a range, then one exact amount. Verify that the range alone keeps Agree locked. |
-| Starting over kept the previous typing mode. | Offer a clear way back to voice alongside typing. | Restart after typing. Check that both options are visible and recording starts only on request. |
+| The amounts disappeared when the follow-up asked about a shortfall. | The course fee and deposit now sit directly above the answer controls. Both come from the current question. | Try the question on a narrow phone with the keyboard open. Check that both figures stay visible without revealing the answer. |
+| A rough range in Hinglish led to repeated requests for an exact number. | A written hint acknowledges the estimate and explains why the check needs one amount. The spoken prompt still asks for the amount. | Try a range, then one exact amount. Verify that the range alone keeps Agree locked. |
+| Starting over kept the previous typing mode. | Starting a fresh session restores the microphone button and clears the previous draft. Typing is still available. | Restart after typing. Check that both options are visible and recording starts only on request. |
 
-These are proposed usability checks. We haven’t measured the effects of these changes.
+The [widget test](../scripts/check-widget.cjs) exercises the embedded loan in English, Hindi and Marathi. In English it also restarts, checks that the microphone is idle, and verifies that a retry shows the new course fee. [Service tests](../apps/yaani/test/service.test.ts) cover typed ranges and simulated speech transcripts, including “maybe shayad 4–5 hazaar”. We checked the interface in Chrome and WebKit with phone-sized viewports. Physical keyboard behaviour and a repeat test with the original reviewers remain unverified.
 
 ## Other field evidence
 

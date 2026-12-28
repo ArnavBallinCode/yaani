@@ -5,7 +5,7 @@ const { chromium, webkit } = require("playwright-core");
 const base = "http://127.0.0.1:3000";
 const viewport = process.argv.includes("--narrow") ? { width: 320, height: 650 } : { width: 360, height: 800 };
 const replies = [
-  ["en", "Maybe 76400", "Maybe 1000"],
+  ["en", "maybe shayad 4–5 hazaar", "Maybe 1000"],
   ["hi", "शायद ७६४००", "शायद 1000"],
   ["mr", "बहुतेक ७६४००", "बहुतेक 1000"],
 ];
@@ -67,6 +67,10 @@ async function check(browser, lang, uncertain, guess) {
   }
   assert.equal((await type(uncertain)).verdict, "unclear");
   await toggle.waitFor();
+  await widget.locator(".estimate").waitFor();
+  const figures = widget.locator("#shortfall");
+  assert.deepEqual(await figures.locator("dd").allTextContents(), ["₹80,000", "₹76,400"]);
+  assert.equal(await input.getAttribute("aria-describedby"), "shortfall");
   assert(await host.isDisabled());
   assert.equal(await input.getAttribute("inputmode"), "decimal");
   assert.equal(await input.inputValue(), "");
@@ -83,9 +87,29 @@ async function check(browser, lang, uncertain, guess) {
   assert(await host.isDisabled());
   assert.equal((await type("3600")).step.id, "check2");
   await widget.locator("input[inputmode=text]").waitFor();
+  assert.equal(await figures.count(), 0);
   assert.notEqual((await type(guess)).verdict, "correct");
   assert(await host.isDisabled());
   assert.equal((await type("1000")).status, "passed");
+  if (lang === "en") {
+    await widget.getByRole("button", { name: "Start again" }).click();
+    await choice.click();
+    const mic = widget.locator(".dock .mic");
+    await mic.waitFor();
+    assert.equal(await mic.getAttribute("data-live"), null);
+    assert.equal(await input.count(), 0);
+    await widget.getByRole("button", { name: "Type instead" }).click();
+    assert.equal(await input.inputValue(), "");
+    await type("80000");
+    for (let i = 0; i < 4; i++) await send(widget.locator("footer.dock > button.primary"));
+    assert.equal((await type("Yes")).verdict, "wrong");
+    assert.equal((await type("maybe 1–2 hazaar")).verdict, "unclear");
+    await figures.waitFor();
+    assert.deepEqual(await figures.locator("dd").allTextContents(), ["₹78,000", "₹76,400"]);
+    assert(await host.isDisabled());
+    assert.equal((await type("1600")).step.id, "check2");
+    assert.equal((await type("1000")).status, "passed");
+  }
   await widget.locator(".choices button").first().click();
   await page.getByRole("heading", { name: "Loan agreed" }).waitFor();
   assert.equal(errors, 0);

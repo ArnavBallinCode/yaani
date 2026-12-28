@@ -5,6 +5,7 @@ import {
   countVerdict, grade, NEW_POINT, readAsking, readGuess, resultHeadline, type CheckDoc, type GradeInput, type GradeResult, type PointCount, type PrismResult,
 } from "@yaani/core/server";
 import cueFile from "../audio/cues.json";
+import { loanHints, soundsApproximate } from "./loan-hints";
 import { effort } from "./effort.mjs";
 import { isMoreCheck, linesFor, money } from "./lines";
 import type { Sarvam } from "./sarvam";
@@ -268,10 +269,19 @@ export function viewOf(doc: CheckDoc, session: Session, heard: string | null = n
     clip: null, mouth: "", points: [],
   };
   const isOver = session.status !== "active";
+  const topic = !isOver && !session.pending && step.kind === "check" ? questionOf(step, session).topic : null;
+  const hints = loanHints[lang];
+  const shortfall = topic?.kind === "course_fee" && (session.isFollowUp || session.amountsOnly);
+  const estimate = (topic?.kind === "course_fee" || topic?.kind === "late_charge") &&
+    shown.feedback.includes("just_amount") && heard && soundsApproximate(heard);
   return {
     id: session.id, docId, lang, turn: session.turn, status: session.status,
     step: { id: step.id, kind: step.kind, label: lines.step(step.id), index: session.stepIndex, total: steps.length },
     verdict: shown.verdict, heard,
+    ...(shortfall && { shortfall: {
+      course: hints.course, needed: money(topic.needed), deposit: hints.deposit, arrives: money(topic.arrives),
+    } }),
+    ...(estimate && { estimateHint: hints.estimate }),
     feedback: shown.feedback.map(line),
     prompt: readBack ?? (shown.prompt ? line(shown.prompt) : null),
     quotes: shown.quotes,
