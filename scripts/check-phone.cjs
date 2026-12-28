@@ -174,6 +174,30 @@ async function check(browser, width) {
     }
   }
 
+  // Reviews stay still for reduced motion. Keep the controls and film in place as copy changes.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(base + "/#reviews");
+  const reviews = page.locator("#reviews");
+  const review = reviews.locator('[aria-hidden="false"] p');
+  await button("Play reviews").waitFor();
+  await fits();
+  const heightBefore = (await reviews.boundingBox()).height;
+  const summaries = new Set();
+  for (let i = 0; i < 4; i++) {
+    summaries.add(await review.innerText());
+    await button("Next review").press("Enter");
+    assert.equal((await reviews.boundingBox()).height, heightBefore);
+  }
+  assert.equal(summaries.size, 4);
+  assert.equal(await review.innerText(), [...summaries][0]);
+  await button("Previous review").press("Enter");
+  assert.equal(await review.innerText(), [...summaries].at(-1));
+  await button("Play reviews").press("Enter");
+  await button("Pause reviews").waitFor();
+  await button("Pause reviews").press("Enter");
+  await button("Play reviews").waitFor();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
   // Follow a bookmark on a new load, before the embedded check above it has mounted.
   await page.goto("about:blank");
   await page.goto(base + "/#guide");

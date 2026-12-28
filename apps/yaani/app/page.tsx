@@ -13,6 +13,7 @@ import { moreText } from "@/lib/summary-text-more";
 import { dirOf, hasVoice, htmlLang, isMore, READ_LANGS } from "@/lib/summary-view";
 import { AskTab } from "./ask-tab";
 import { Counted } from "./counted";
+import { CommunityReviews } from "./community-reviews";
 import { films } from "./film/catalog";
 import { InlineFilm } from "./film/inline-film";
 import { LangPick } from "./langs";
@@ -188,6 +189,7 @@ export default async function Home() {
           ))}</ul>
         </section>
         <div className="site" lang={below} dir="ltr">
+          <CommunityReviews lang={below} />
           <a className={styles.community} href={films.community.href}>
             <img src="/community-preview.jpg" alt="" width="96" height="96" loading="lazy" />
             <div>

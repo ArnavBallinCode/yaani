@@ -1,0 +1,58 @@
+.reviews {
+  display: grid;
+  grid-template-columns: 180px 1fr auto;
+  align-items: center;
+  gap: 24px;
+  margin-top: 24px;
+  background: #eff2ff;
+  border: 1px solid #c8d0f3;
+  border-radius: 14px;
+  padding: 24px 30px;
+}
+.heading { display: grid; justify-items: start; gap: 8px; }
+.heading h2 { font-size: 22px; line-height: 1.15; letter-spacing: -.015em; }
+.slides {
+  display: grid;
+  align-items: center;
+  padding-left: 28px;
+  border-left: 1px solid #bbc4e5;
+}
+.slides > div { grid-area: 1 / 1; }
+.controls[aria-hidden="true"], .slides > [aria-hidden="true"] { visibility: hidden; }
+.slides p { font-size: clamp(21px, 2vw, 26px); font-weight: 550; line-height: 1.32; text-wrap: pretty; }
+.source { color: var(--soft); font-size: 16px; margin-top: 10px; }
+.controls { display: flex; align-items: center; gap: 6px; }
+.controls span { color: var(--soft); font-variant-numeric: tabular-nums; margin-right: 8px; }
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--pen);
+  background: var(--paper);
+  border: 1px solid #bbc4e5;
+}
+.controls button:is(:hover, :focus-visible) { background: var(--pen); color: white; }
+.controls svg { width: 20px; height: 20px; }
+.controls svg:not([fill]) { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .slides > [aria-hidden="false"] { animation: appear .22s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
+}
+@media (max-width: 1050px) {
+  .reviews { grid-template-columns: 1fr auto; gap: 16px; }
+  .heading { display: flex; align-items: center; gap: 12px; }
+  .heading svg { width: 52px; height: auto; }
+  .controls { grid-area: 1 / 2; }
+  .slides { grid-column: 1 / -1; border: 0; padding: 0; }
+}
+@media (max-width: 620px) {
+  .reviews { grid-template-columns: 1fr; padding: 18px; }
+  .heading h2 { font-size: 20px; }
+  .heading svg { width: 44px; }
+  .slides { align-items: start; }
+  .slides p { font-size: 20px; }
+  .controls { grid-area: auto; }
+  .controls span { margin-right: auto; }
+}
