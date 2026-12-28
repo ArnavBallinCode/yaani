@@ -72,15 +72,17 @@ export function useAsk({ lang, errors, path, extra, sound, onAnswer }: Source) {
     setAsked(reply);
     memory.current = [...memory.current, { question: reply.question, quotes: reply.quotes }].slice(-MAX_EARLIER);
     onAnswer(reply);
-    if (!reply.line || !isLoud.current) return "shown";
-    const speech = await fetch("/api/v1/summary/speech", { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, ...reply.line }) }).catch(() => null);
+    const said = reply.line ?? reply.say;
+    if (!said || !isLoud.current) return "shown";
+    const speech = await fetch("/api/v1/summary/speech", { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, ...said }) }).catch(() => null);
     const clip = speech?.ok ? await speech.blob().catch(() => null) : null;
     const url = clip && URL.createObjectURL(clip);
     // The answer is on screen either way.
     const isSaid = url !== null && !signal.aborted && isLoud.current && (await play([url]));
     if (url) URL.revokeObjectURL(url);
     if (signal.aborted) return false;
-    return isSaid ? "spoken" : "shown";
+    // They were asked to read the line themselves, so nothing carries on by itself.
+    return isSaid && reply.outcome !== "line_only" ? "spoken" : "shown";
   };
   return { busy, speaking, asked, notice, setNotice, send, stop, clear, forget, unlock };
 }
