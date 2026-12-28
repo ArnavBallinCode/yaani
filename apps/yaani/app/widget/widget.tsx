@@ -196,6 +196,9 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
       setSpeech({ lang: chosen, words: own });
       const first = await post<View>("/sessions", { sitekey, docId, lang: chosen, parent });
       aside.forget();
+      setTyping(false);
+      hasSpoken.current = false;
+      setAskingAt(null);
       show(first);
       setReceipt(null);
     } catch (error) {
@@ -343,7 +346,10 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
         {!isOver && view.feedback.length > 0 && (
           <div className="reply" data-verdict={view.verdict}>
             {view.verdict === "correct" && <Tick />}
-            <p>{view.feedback.map((line, i) => <span key={i}><Spoken text={line.text} /> </span>)}</p>
+            <p>
+              {view.estimateHint && <span className="estimate">{view.estimateHint} </span>}
+              {view.feedback.map((line, i) => <span key={i}><Spoken text={line.text} /> </span>)}
+            </p>
           </div>
         )}
 
@@ -390,12 +396,18 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
               <button className="plain" disabled={busy} onClick={() => void send({ action: "no" })}>{t.no}</button>
             </div>
           )}
+          {view.shortfall && (
+            <dl className="shortfall" id="shortfall">
+              <div><dt>{view.shortfall.course}</dt><dd>{view.shortfall.needed}</dd></div>
+              <div><dt>{view.shortfall.deposit}</dt><dd>{view.shortfall.arrives}</dd></div>
+            </dl>
+          )}
           {view.input === "answer" && (typing ? (
-            <TypeBox key={asksAmount ? "amount" : "reply"} asksAmount={asksAmount} t={t} busy={busy} value={draft}
+            <TypeBox describedBy={view.shortfall ? "shortfall" : undefined} key={asksAmount ? "amount" : "reply"} asksAmount={asksAmount} t={t} busy={busy} value={draft}
               onChange={setDraft} onSend={() => { player.unlock(); aside.unlock(); void send({ text: draft }); }} />
           ) : (
             <button
-              className="mic" ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
+              className="mic" aria-describedby={view.shortfall ? "shortfall" : undefined} ref={recorder.meter} disabled={busy} data-live={recorder.recording || undefined}
               onClick={() => { hush(); aside.unlock(); hasSpoken.current = true; if (recorder.recording) recorder.stop(); else startAnswer(); }}
             >
               <span className="disc"><Mic /></span>
@@ -462,7 +474,8 @@ function Ending({ view, t, heading, children }: { children: ReactNode; view: Vie
   );
 }
 
-function TypeBox({ t, busy, value, asksAmount, onChange, onSend }: {
+function TypeBox({ t, busy, value, asksAmount, describedBy, onChange, onSend }: {
+  describedBy: string | undefined;
   t: UiText; busy: boolean; value: string; asksAmount: boolean;
   onChange: (value: string) => void; onSend: () => void;
 }): ReactNode {
@@ -475,7 +488,7 @@ function TypeBox({ t, busy, value, asksAmount, onChange, onSend }: {
   return (
     <>
       <form className="type" onSubmit={submit}>
-        <input key={digits ? "digits" : "words"} inputMode={digits ? "decimal" : "text"}
+        <input aria-describedby={describedBy} key={digits ? "digits" : "words"} inputMode={digits ? "decimal" : "text"}
           aria-label={digits ? t.amountHint : t.placeholder} placeholder={digits ? t.amountHint : t.typeHint}
           value={value} onChange={event => onChange(event.target.value)} maxLength={300} autoComplete="off" autoFocus enterKeyHint="send" />
         <button className="primary" disabled={busy || !value.trim()}>{busy ? `${t.checking}…` : t.send}</button>

@@ -283,6 +283,7 @@ describe("voice", () => {
   test("when Prism is down the question asks for an amount", async () => {
     const { deps } = setup({ prismDown: true });
     const view = await play(deps, await begin(deps), ...toCheck1, "because of the fee somehow");
+    expect(view.shortfall).toMatchObject({ needed: "₹80,000", arrives: "₹76,400" });
     expect(view.prompt!.text).toContain("How much will be short?");
     expect(await play(deps, view, "3600", "1000")).toMatchObject({ status: "passed" });
   });
@@ -464,6 +465,7 @@ test("a rounded deposit must be backed up by the actual shortfall before the loa
     const { deps } = setup({ hears: [rounded] });
     const open = await play(deps, await begin(deps), ...toCheck1);
     const asked = await play(deps, open, spoken ? { audio: true } : rounded);
+    expect(asked.shortfall).toMatchObject({ needed: "₹80,000", arrives: "₹76,400" });
     expect(asked).toMatchObject({ step: { id: "check1" }, verdict: "follow_up", prompt: { text: "How much will be short?" } });
     await expect(agree(deps, asked.id)).rejects.toEqual(failsWith("not_passed"));
     const stillOpen = await play(deps, asked, "3550");
@@ -497,7 +499,30 @@ test("the shortfall prompt names the new course price after a wrong answer", asy
     verdict: "unclear", feedback: [{ clip: "just_amount" }], prompt: { clip: "loan.check1_retry_outage" },
     points: [{ tries: 1 }, {}],
   });
+  expect(held.shortfall).toMatchObject({ needed: "₹78,000", arrives: "₹76,400" });
   expect(held.prompt?.text).toContain("78,000");
   expect(held.prompt?.text).not.toContain("1,600");
   expect(await play(deps, held, "1600")).toMatchObject({ step: { id: "check2" }, verdict: "correct" });
+});
+
+test.each(["maybe shayad 4–5 hazaar", "maybe shayad chaar se paanch hazaar", "four to five thousand", "3,600-4,000", "₹3,600 to ₹4,000", "3 se 4 hazar", "३ से ४ हज़ार"])("a range gets a gentle clarification without a miss or pass (%#)", async (range) => {
+  for (const spoken of [false, true]) {
+    const { deps } = setup({ hears: [range], prism: { no: 1, reason_match: 1 } });
+    const check = await play(deps, await begin(deps), ...toCheck1);
+    const held = await play(deps, check, spoken ? { audio: true } : range);
+    expect(held).toMatchObject({ verdict: "unclear", input: "answer", points: [{ tries: 0 }, {}] });
+    expect(held).toMatchObject({
+      shortfall: { needed: "₹80,000", arrives: "₹76,400" },
+      estimateHint: expect.stringContaining("estimate"),
+    });
+    await expect(agree(deps, held.id)).rejects.toEqual(failsWith("not_passed"));
+    const next = await play(deps, held, "3600");
+    expect(next.step.id).toBe("check2");
+    expect(next).not.toHaveProperty("shortfall");
+    expect(next).not.toHaveProperty("estimateHint");
+    const late = await play(deps, next, "500–1000");
+    expect(late).toMatchObject({ verdict: "unclear", estimateHint: expect.any(String) });
+    expect(late).not.toHaveProperty("shortfall");
+    expect(await play(deps, late, "1000")).toMatchObject({ status: "passed" });
+  }
 });

@@ -43,12 +43,13 @@ export default function CommunityFilm() {
       <aside className="bring">
         <h2>Where people got stuck</h2>
         <p>One person lost sight of the amounts when asked how much they’d be short. Another gave a rough range in Hinglish and kept hearing the same request for an exact number. Restarting also left them in typing mode.</p>
-        <p><strong>What we want to test next</strong></p>
+        <p><strong>What changed in the loan demo</strong></p>
         <ul>
-          <li>Keep the bill and deposit visible while the person works out the shortfall.</li>
-          <li>Acknowledge a range and explain why the check needs one amount.</li>
-          <li>Make it easy to switch back to voice after a restart.</li>
+          <li>The course fee and deposit stay beside the shortfall question, even when the fee changes.</li>
+          <li>For estimates like “maybe shayad 4–5 hazaar”, the screen explains why the check needs one amount. The range alone keeps Agree locked.</li>
+          <li>Start again brings back the microphone button. You can still type. Recording waits for your tap.</li>
         </ul>
+        <p><a href="/demo/loan">Try the revised loan check →</a></p>
         <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/COMMUNITY.md">Read the field notes →</a>
       </aside>
       <p className="fine">These examples show how people asked questions. We didn’t measure completion rates, response speed or savings in these clips.</p>

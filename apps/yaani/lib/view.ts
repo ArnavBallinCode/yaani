@@ -60,6 +60,9 @@ export interface View {
   readonly understood: readonly string[];
   readonly input: "answer" | "continue" | "confirm" | "none";
   readonly offerHelp: boolean;
+  /** The two inputs to a shortfall question, never its answer. */
+  readonly shortfall?: { course: string; needed: string; deposit: string; arrives: string };
+  readonly estimateHint?: string;
   /** Only on the reveal step. */
   readonly reveal: { readonly guess: string | null; readonly truth: string; readonly right: boolean } | null;
   readonly points: readonly Point[];

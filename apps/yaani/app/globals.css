@@ -74,6 +74,11 @@ button.seat { padding: 0; border: 0; background: none; }
 .quote[data-note] mark { background-image: linear-gradient(#fff3a8, #fff3a8); }
 
 .dock { display: grid; gap: 14px; }
+.shortfall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 0; background: var(--desk); border-radius: 10px; }
+.shortfall div { padding: 0 10px; display: flex; flex-direction: column; justify-content: space-between; }
+.shortfall div + div { border-left: 1px solid var(--line); }
+.shortfall dt { font-size: 16px; line-height: 1.3; color: var(--soft); overflow-wrap: anywhere; }
+.shortfall dd { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .primary, .plain, .lang { min-height: 56px; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 19px; border: 1.5px solid var(--ink); background: var(--paper); transition: background 0.15s, transform 0.1s; }
 .primary { border-color: var(--pen); background: var(--pen); color: #fff; }
 .primary:hover:not(:disabled) { background: var(--pen-deep); }
@@ -86,7 +91,11 @@ button:disabled { opacity: 0.55; cursor: default; }
 .lang[data-picked] { background: var(--pen); color: #fff; }
 .lang[data-picked]:hover:not(:disabled) { background: var(--pen-deep); }
 @media (max-width: 380px) { .lang { padding-inline: 2px; font-size: 20px; } }
-@media (max-width: 330px) { .lang { font-size: 18px; } }
+@media (max-width: 330px) {
+  .lang { font-size: 18px; }
+  .widget:has(> .langs) { gap: 10px; padding: 12px 16px; }
+  .widget:has(> .langs) .body { font-size: 18px; }
+}
 .choices { display: grid; gap: 10px; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .links button, .links a { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 500; color: var(--pen); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
