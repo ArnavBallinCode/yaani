@@ -170,6 +170,21 @@ test("an unreadable reply is asked for once more, then it is a failure and never
   expect(bad.sent).toHaveLength(2);
 });
 
+/** What Sarvam 105B sent on 29 December for the made-up example on the Compare page, shortened. The list closes before "question". */
+const ONE_BRACKET_TOO_MANY = '{"questions":[{"said":"How much will I pay in all?"],"question":"How much will I pay in all?"}]}';
+
+test("Sarvam is told to send JSON, by either model, so that no bracket is out of place", async () => {
+  const says = (content: string): [number, string] => [200, JSON.stringify({ choices: [{ message: { content } }] })];
+  const { sent, sarvam } = fake(says("{}"), says("{}"));
+  await sarvam.chat("s", "u");
+  await sarvam.chat("s", "u", "gemma4");
+  expect(sent.map(({ body }) => JSON.parse(String(body)).response_format)).toEqual([{ type: "json_object" }, { type: "json_object" }]);
+  // We don't guess what a broken reply meant. It is asked for again.
+  const broken = fake(says(ONE_BRACKET_TOO_MANY), says('{"questions":[]}'));
+  expect(await broken.sarvam.chat("s", "u")).toEqual({ questions: [] });
+  expect(broken.sent).toHaveLength(2);
+});
+
 test("a reply that is only the text of its one field is used, and never for a reply with more fields", async () => {
   const says = (content: string): [number, string] => [200, JSON.stringify({ choices: [{ message: { content } }] })];
   const text = '"3,600 rupees will be cut as the fee."';
