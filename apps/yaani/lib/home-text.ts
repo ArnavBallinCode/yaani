@@ -35,9 +35,9 @@ export interface HomeText {
 export const homeText: Record<SummaryLang, HomeText> = {
   en: {
     language: "Language",
-    title: "Spot red flags in agreements.",
-    emphasis: "red flags",
-    lead: "Before you sign a loan, lease or subscription, hear the costly clauses in your language. Yaani points to the exact words and checks what they mean for your money.",
+    title: "Find hidden costs in agreements.",
+    emphasis: "hidden costs",
+    lead: "Upload a PDF or photo. Yaani shows the exact line behind a fee, reads it aloud in your language and asks a question to check you understood.",
     check: "Check my agreement",
     examplesNav: "Examples",
     examplesTitle: "What are you agreeing to?",

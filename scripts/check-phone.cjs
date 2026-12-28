@@ -43,6 +43,8 @@ async function check(browser, width) {
   await fits();
   // The language choice must leave the example and all three links usable without scrolling.
   const hero = page.locator(".hero");
+  await hero.getByRole("heading", { name: "Find hidden costs in agreements." }).waitFor();
+  await hero.getByText("Loans · Rent · Insurance · Subscriptions").waitFor();
   const read = hero.getByRole("link", { name: "Check my agreement" });
   assert.equal(await read.getAttribute("href"), "/read");
   const demo = hero.getByRole("link", { name: "Try the loan demo" });
