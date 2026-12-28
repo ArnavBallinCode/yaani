@@ -74,9 +74,10 @@ async function check(browser, width) {
   assert.equal(await page.locator(":focus").getAttribute("href"), width < 900 ? "/demo" : "/read");
   const agree = page.locator(".opening-agree");
   assert(await agree.isDisabled());
+  await page.locator("#agree-hint").filter({ hasText: /Try “Yes, I understood” first/ }).waitFor();
   await button("Yes, I understood").press("Enter");
   assert.equal(await page.locator("a.opening-agree").count(), 0);
-  await page.locator("#agree-hint").filter({ hasText: /Everyone says yes/ }).waitFor();
+  await page.locator("#agree-hint").filter({ hasText: /Still locked. Choose what reaches your bank/ }).waitFor();
   assert(await agree.isDisabled());
   await button("₹80,000").click();
   await page.locator(".opening-answer strong").filter({ hasText: "₹76,400" }).waitFor();
@@ -91,6 +92,23 @@ async function check(browser, width) {
   assert(await onward.evaluate(element => element === document.activeElement));
   assert(await onward.evaluate(element => getComputedStyle(element).color !== getComputedStyle(element).backgroundColor));
   await fits();
+
+  // A personal self-check reuses the panel without sending a page or signing anything.
+  const preview = await context.newPage();
+  const extension = hero.locator('a[href="/extension"]');
+  await extension.waitFor();
+  await preview.goto(base + await extension.getAttribute("href"));
+  await preview.locator("button[lang=en]:enabled").waitFor();
+  await preview.getByRole("button", { name: "Check I understood" }).press("Enter");
+  await preview.locator("#page-choice").fill("yes");
+  await preview.locator("#page-choice").press("Enter");
+  await preview.locator("main [role=alert]").waitFor();
+  await preview.locator(".points li").filter({ hasText: "automatically" }).locator("button").click();
+  await preview.getByRole("button", { name: "Try another situation" }).click();
+  await preview.locator(".points li").filter({ hasText: "non-refundable" }).locator("button").click();
+  await preview.getByText("You picked the relevant term.").waitFor();
+  await preview.locator("main ol mark").filter({ hasText: "non-refundable" }).waitFor();
+  await preview.close();
 
   // The main action exposes both ways to add an agreement before sending anything.
   await read.click();

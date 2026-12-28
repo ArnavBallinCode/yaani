@@ -13,6 +13,10 @@
 
 <a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
 
+**Try saying “Yes, I understood” on the [homepage](https://yaani.angarkar.tech/).** Agree stays locked. Pick the wrong amount and the fee is explained. Try the same reasoning on a different loan.
+
+**No integration?** [Try the Chrome extension’s self-check](https://yaani.angarkar.tech/extension) without installing anything. On supported web pages, click Yaani or select text and right-click **Explain with Yaani**. The panel can ask which clause applies when it finds two distinct supported terms in English, Hindi or Marathi. This is personal practice. Only an integrated site can require a verified check before Agree. Avoid private pages. Requested text goes to Yaani and Sarvam.
+
 ## Try the checks behind the film
 
 | Try it | What to look for |

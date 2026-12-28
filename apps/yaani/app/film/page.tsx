@@ -41,6 +41,11 @@ export default function Film() {
           </article>
         </div>
       </section>
+      <aside className="bring">
+        <h2>What if the website doesn’t use Yaani?</h2>
+        <p>Bring the Chrome extension. Select a clause to hear it explained, or try a self-check on a fictional subscription right here.</p>
+        <a href="/extension">Try the extension’s check without installing →</a>
+      </aside>
       <Screens title="A closer look at the examples" items={["fee", "offers", "meanings"]} />
     </Screening>
   );

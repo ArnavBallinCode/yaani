@@ -134,6 +134,10 @@ export default async function Home() {
                 <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path fill="currentColor" d="M10 7.5v9l7-4.5z" /></svg>
                 {t.watch} <span>({films.story.duration})</span>
               </a>
+              <a className={styles.extension} href="/extension" lang={below} dir="ltr">
+                <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M15 4v16M2 9h13" /></svg>
+                {t.extension} <Arrow />
+              </a>
             </div>
             <Welcome lang={lang} isChosen={picked !== null} place="home" />
             <div className={styles.sheet}>
@@ -141,7 +145,7 @@ export default async function Home() {
                 <strong>{more ? first.opening.clause : t.sampleLoan}</strong>
                 {more ? <a href={next.href}>{next.label} <Arrow /></a> : <a href="/demo">{t.demo} <Arrow /></a>}
               </div>
-              <OpeningCheck lang={lang} next={next} />
+              <OpeningCheck lang={lang} next={next} invite={more ? undefined : t.invite} />
             </div>
           </section>
         </div>
@@ -233,13 +237,7 @@ export default async function Home() {
                   <h3>{t.explain}</h3>
                   <p>{t.explainSub} <a href="/sample">{t.sample}</a></p>
                   <pre className="snippet" tabIndex={0}><code>{SUMMARY_SNIPPET}</code></pre>
-                  <details>
-                    <summary>{t.extension}</summary>
-                    <ol>
-                      <li><a href="/yaani-extension.zip" download>{t.download}</a></li>
-                      {t.steps.map((step) => <li key={step}>{step}</li>)}
-                    </ol>
-                  </details>
+                  <a className={styles.read} href="/extension">{t.extension} <Arrow /></a>
                 </div>
               </div>
               <h3 className={styles.fictional}>{t.fictional}</h3>
