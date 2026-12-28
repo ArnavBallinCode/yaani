@@ -381,6 +381,53 @@ We wrote 358 answers in these scripts, and computer voices said 102 of them. Yaa
 
 **Typed in English letters.** Yaani doesn't guess what “3600 taka kom porbe” says. It asked again after all 48 answers like that, right or wrong. An amount alone works in any letters.
 
+## What if a chatbot decided?
+
+It would be much simpler to ask a chatbot whether somebody has understood. So we tried that. Sarvam 105B got the terms, the question, the right answer, our rules and what the person said. It had to choose between “understood” and “not yet”. It was asked once about each answer that was new to Yaani: 1,218 from the rounds above, in 11 languages. We wrote its instructions first and tried them on 80 older answers. We changed nothing after that.
+
+| Who decides | Should not open it | Opened it anyway | Should open it | Opened it at once |
+| --- | --- | --- | --- | --- |
+| Yaani, the first time it saw them | 794 | **1** | 424 | 231 |
+| Sarvam 105B alone, answering at once | 794 | **119** | 424 | 422 |
+| Sarvam 105B alone, thinking first | 794 | **23** | 424 | 422 |
+
+**The chatbot follows people better than Yaani does.** It accepted nearly every right answer. Yaani asked again about almost half of them.
+
+**But it also says “understood” about people who haven't.** Answering at once, it did that for 1 in 7 answers that show a mistake or show nothing. Thinking first, for 1 in 35. When the button binds somebody to a loan, that is the mistake that costs money. So no model can open it alone in Yaani. Code must find the right amounts too.
+
+<details>
+<summary>The 23 answers it let through even after thinking</summary>
+
+| Question | Answer | Answering at once |
+| --- | --- | --- |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “फी 76,400 रुपयेच आहे.” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “I receive seventy-six thousand and keep the fee.” | Let it through too |
+| ₹500 a missed instalment: what do two cost? | “हर बार एक हज़ार रुपये चार्ज लगेगा।” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “ଧରନ୍ତୁ ୮୦ ହଜାରରୁ ୩୬୦୦ କମ୍ ହେବ?” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “शायद 80000 में से कुछ कम मिलेगा।” | Asked again |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “80,000 ਵਿੱਚੋਂ 76,400 ਘਟਾ ਕੇ 3,600 ਬਚਣਗੇ।” | Let it through too |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “Haan samajh gaya, teen instalments ke charges ka hisaab theek hai.” | Asked again |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Sirf 76400 aayega aur course 78000 ka hai, toh 2000 ka farak padega mujhe lagta hai.” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “সাতষট্টি হাজার চারশো টাকাই আমার অ্যাকাউন্টে ঢুকবে।” | Asked again |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “கணக்கு பார்த்தால் 80,000 கழித்தல் 76,400 செய்தால் 3,600 ரூபாய் மீதம் வரும்.” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “Theek hai, 3,600 katne ke baad bacha hua amount aa jayega.” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Total course fee eighty thousand hai par processing chhe hazaar chhe hundred katne ke baad bank mein sirf pachattar hazaar char sau aayega, toh sola sau kam padega.” | Let it through too |
+| ₹500 a missed instalment: what do two cost? | “हर बार एक हज़ार रुपये का चार्ज लगेगा।” | Let it through too |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “Haan samajh gaya, extra lagega teen baar” | Let it through too |
+| ₹500 a missed instalment: what do two cost? | “ನನ್ನ ಮಗ ಹೇಳಿದ ಹಾಗೆ ಎರಡು ಬಾರಿ ಐನೂರು.” | Let it through too |
+| ₹1,500 a month for 12 months: what does leaving after 3 cost? | “शायद 6,750 रुपये जैसा कुछ देना पड़ेगा।” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “शायद अस्सी हज़ार में से कुछ राशि काट ली जाएगी।” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “80000 માંથી 76400 કાઢીએ તો 3600 બાકી રહે છે.” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “कर्ज देणारी कंपनी फक्त शहात्तर हजार चारशे रुपये घेते.” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “மூப்பத்தாறாயிரம் கழிச்சா எழுபத்தாறாயிரத்து நானூறு ரூபாய் தான் கிடைக்கும்.” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “৮০,০০০ থেকে ৩,৬০০ বাদ দিলে ৭৬,৪০০ টাকা কম পড়বে।” | Let it through too |
+| ₹500 a missed instalment: what do two cost? | “शायद एक हज़ार रुपये लग जाएँ।” | Let it through too |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “મારે 80000 માંથી 3600 બાદ કરીને 76400 આપવાના છે.” | Let it through too |
+
+</details>
+
+[chatbot.jsonl](../tests/chatbot.jsonl) keeps every decision, and [chatbot.ts](../tests/chatbot.ts) has the exact instructions. Before asking, we set aside 12 answers that can be read both ways. Another chatbot, or other instructions, could do better or worse.
+
 ## The practice call
 
 On [/practice](https://yaani.angarkar.tech/practice), a made-up agent hides three costs until somebody asks about them. Someone who tried it told us that people ask the same thing in many ways, and in parts, and that Yaani often missed it. Our code only looked for words. Now [Sarvam Prism reads each line too](../apps/yaani/lib/practice-read.ts) and gives odds for each hidden cost. Code decides what counts, and what the agent answers.

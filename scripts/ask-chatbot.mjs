@@ -1,5 +1,5 @@
 // Asks a chatbot alone about every answer that was new to Yaani, once each, and saves what it decided. See tests/chatbot.ts.
-// Paid: about 50 rupees, and an hour, because Sarvam allows 60 questions a minute and the live site needs some of them. If it stops, run it again. Usage: node --env-file=.env scripts/ask-chatbot.mjs
+// Paid: about 50 rupees, and two hours, because it leaves the live site half of the questions that Sarvam allows in a minute. If it stops, run it again. Usage: node --env-file=.env scripts/ask-chatbot.mjs
 // "--try 60" asks about that many older answers instead and saves nothing. The instructions were written with those.
 import { createHash } from "node:crypto";
 import { appendFileSync } from "node:fs";
@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
 const AT_ONCE = 8;
-const A_MINUTE = 50;
+/** Sarvam allows 60 for the whole account, and the live site needs its share. */
+const A_MINUTE = 30;
 const RUPEES = { prompt_tokens: 10 / 1e6, completion_tokens: 25 / 1e6 };
 const TRY_AGAIN = [429, 500, 502, 503, 504];
 const trying = process.argv.indexOf("--try");
