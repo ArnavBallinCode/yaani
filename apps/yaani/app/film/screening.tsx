@@ -9,6 +9,15 @@ export function Screening({ film, title, intro, children }: {
   film: Film; title: string; intro: string; children: ReactNode;
 }) {
   const { asset, phoneCut } = films[film];
+  const navigation = (
+    <nav aria-label="Films" className="films">
+      {Object.entries(films).map(([id, item]) => (
+        <a key={id} href={item.href} aria-current={film === id ? "page" : undefined}>
+          {item.name}<span>{item.duration}</span>
+        </a>
+      ))}
+    </nav>
+  );
   return (
     <div className="site screening" data-phone-cut={phoneCut || undefined}>
       <header className="nav">
@@ -16,13 +25,7 @@ export function Screening({ film, title, intro, children }: {
         <Menu lang="en" />
       </header>
       <main className="film">
-        <nav aria-label="Films" className="films">
-          {Object.entries(films).map(([id, item]) => (
-            <a key={id} href={item.href} aria-current={film === id ? "page" : undefined}>
-              {item.name}<span>{item.duration}</span>
-            </a>
-          ))}
-        </nav>
+        {film !== "agreement" && navigation}
         <h1>{title}</h1>
         <p>{intro}</p>
         <Player key={film} id={film} />
@@ -39,6 +42,7 @@ export function Screening({ film, title, intro, children }: {
           })}
         </div>
         {children}
+        {film === "agreement" && navigation}
       </main>
     </div>
   );

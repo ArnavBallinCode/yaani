@@ -23,14 +23,14 @@ const json = (body) => ({ method: "POST", headers: { "content-type": "applicatio
 const samples = [["loan", "udaan-loan-v1"], ["gym", "dumroo-gym-v1"]];
 
 await Promise.all([
-  ...["yaani-film", "yaani-story", "yaani-community", "yaani-community-phone", "yaani-short", "yaani-field", "yaani-walkthrough", "guide-en", "guide-hi", "guide-mr"].map((film) => check(`${film} playback`, `/${film}.mp4`, { headers: { Range: "bytes=0-31" } }, async (r) => {
+  ...["yaani-film", "yaani-story", "yaani-agreement", "yaani-community", "yaani-community-phone", "yaani-short", "yaani-field", "yaani-walkthrough", "guide-en", "guide-hi", "guide-mr"].map((film) => check(`${film} playback`, `/${film}.mp4`, { headers: { Range: "bytes=0-31" } }, async (r) => {
     if (r.status !== 206 || !r.headers.get("content-type")?.startsWith("video/mp4")) {
       await r.body?.cancel();
       return false;
     }
     return Buffer.from(await r.arrayBuffer()).toString("ascii", 4, 8) === "ftyp";
   })),
-  ...["/", "/film", "/film/field", "/film/community", "/yaani-community.en.vtt", "/film/short", "/film/walkthrough", "/yaani-story.en.vtt", "/yaani-walkthrough.en.vtt",
+  ...["/", "/film", "/film/agreement", "/yaani-agreement.en.vtt", "/film/field", "/film/community", "/yaani-community.en.vtt", "/film/short", "/film/walkthrough", "/yaani-story.en.vtt", "/yaani-walkthrough.en.vtt",
     "/docs", "/sample", "/compare", "/loan", "/offers", "/savings", "/cancel", "/practice", "/lens", "/read", "/privacy", "/v1.js", "/pen.js", "/summary.js", "/yaani-extension.zip"].map((path) => check(path, path, {}, (r) => r.ok)),
   ...["/demo", "/learn", "/benchmarks", "/impact"].map(path => check(path, path, {}, r => r.ok)),
   ...["en", "hi", "mr"].map(lang => check(`walkthrough audio in ${lang}`, `/demo/hear/${lang}`, {}, async r =>
