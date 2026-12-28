@@ -1,30 +1,14 @@
 // The labelled answers, and what our code makes of each. The tests and the published results both start here.
-import { readFileSync } from "node:fs";
 import { vi } from "vitest";
 import { askMeaning, gymFixture, loanFixture, grade, type MeaningAsked, type Meant, type PrismResult } from "../packages/core/src/server";
-import type { CheckStep, Step, Verdict } from "../packages/core/src/types";
+import type { CheckStep, Step } from "../packages/core/src/types";
+import { cases, type Case } from "./cases";
 import { EXAMINED } from "./examined";
+
+export { cases, type Case };
 
 // Each of these tests grades more than a thousand answers, which takes a slow computer a while.
 vi.setConfig({ testTimeout: 60_000 });
-
-export interface Case {
-  step: string;
-  version?: "first" | "retry";
-  ask?: "check" | "followUp" | "outage";
-  original: string;
-  lang: "en" | "hi" | "mr";
-  english?: string;
-  prism?: PrismResult;
-  /** `not_correct` when any verdict but a pass will do. */
-  expect: Verdict | "not_correct";
-  note?: string;
-}
-
-export const cases = readFileSync(new URL("./grading.jsonl", import.meta.url), "utf8")
-  .split("\n")
-  .filter((line) => line.trim())
-  .map((line) => JSON.parse(line) as Case);
 
 function stepOf(name: string): CheckStep | undefined {
   const [doc, id] = name.split(".");

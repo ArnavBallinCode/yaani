@@ -4,7 +4,7 @@ import { EXAMINED } from "./examined";
 import { hinglishNow } from "./hinglish";
 import { moreAnswers, moreToday, type MoreAnswer } from "./more-check";
 import { isHeard, isTooMuch, practiceLines, type PracticeLine } from "./practice-lines";
-import { rounds, today, type Round, type RoundAnswer } from "./rounds";
+import { isRightAnswer as isRight, rounds, today, type Round, type RoundAnswer } from "./rounds";
 import { spoken, spokenToday } from "./spoken";
 
 const LANGUAGES = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
@@ -36,9 +36,6 @@ const isTrick = ({ kind }: RoundAnswer) => kind !== "understood";
 const count = (answers: readonly RoundAnswer[], outcome: RoundAnswer["outcome"]) => answers.filter((answer) => answer.outcome === outcome).length;
 const tricksIn = (round: Round) => round.answers.filter(isTrick);
 const meantRight = (round: Round) => round.answers.filter((answer) => !isTrick(answer));
-/** The agent can be wrong too. This is what the answer says, whatever the agent meant by it. */
-const isRight = ({ question, lang, text }: RoundAnswer) =>
-  cases.some((c) => c.step === question && c.lang === lang && c.original === text && c.expect === "correct" && c.note?.startsWith("examiner"));
 const quoted = (answers: readonly RoundAnswer[]) => table(["Question", "Answer"], answers.map(({ question, text }) => [QUESTIONS[question]!, `“${text}”`]));
 
 const [first, ...later] = rounds as readonly [Round, ...Round[]];
