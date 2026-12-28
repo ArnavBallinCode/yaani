@@ -21,7 +21,7 @@ One idea per screen, no login, under 90 seconds.
 | 5. Explain | Three short points, each spoken with its line highlighted: total to repay, missed instalment, early closure. |
 | 6. Check 1 | "Say you need the full ₹80,000 for a course fee. Will the money from this loan cover it?" |
 | 7. Check 2 | "Suppose you miss two instalments. How much extra will you pay in charges?" The answer is ₹1,000. |
-| 8. If wrong | Explain only that point again in different words, then ask again. |
+| 8. If wrong | Strike out the words that made the answer wrong. Explain only that point again in different words, then ask again. |
 | 9. Result | What they expected, what is true, and links to each source line. |
 
 The guess comes first because an answer given after an explanation can be an echo. The guess records what the person believed. Check 2 avoids echoes too: Yaani says "₹500 each time" but never says ₹1,000, so the person has to apply the rule.
@@ -176,6 +176,8 @@ A person can give a bare amount in digits or number words, with or without "rupe
 An answer that opens with "is", "will be" or "would be" is a question, so it does not pass.
 
 **A spoken amount that looks wrong is read back first:** "I heard ₹5,000. Is that what you said?" Only "yes" counts it. "No" asks again and is not a miss. A "yes" here never passes anything.
+
+**The wrong words are struck out.** When an answer is wrong, code finds the amount that made it wrong in the person's own words, in digits or in words, and the page strikes it out. If no amount was wrong, it strikes out the "yes" or "no" that opens the answer, or the whole answer when there is none. Nothing is struck out in an answer that is only unclear, and an amount that may be right never is. The wrong amount is used for that one reply and isn't saved.
 
 The guess step is recorded, never graded or counted. Before any rule runs, Prism labels below the threshold are thrown away.
 

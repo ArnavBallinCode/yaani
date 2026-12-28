@@ -1,12 +1,12 @@
 "use client";
 
 import type { CheckLang, DocId } from "@yaani/core";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { checkWords, type CheckWords } from "@/lib/check-words";
 import { htmlLang, LANG_NAMES } from "@/lib/summary-view";
 import { uiText, type UiText } from "@/lib/ui-text";
 import { useReady } from "@/lib/use-ready";
-import type { ErrorCode, Failure, View } from "@/lib/view";
+import type { ErrorCode, Failure, Slip, View } from "@/lib/view";
 import { Answered, AskForm, Mic, useAsk } from "./ask";
 import { usePen } from "./use-pen";
 import { useNarrator, useRecorder, type Track } from "./use-voice";
@@ -39,6 +39,14 @@ const AMOUNT = /(₹[\d,]+|\d[\d,]* (?:रुप|টাকা|રૂપિ|ರ�
 /** Amounts stand out from the sentence around them. */
 function Spoken({ text }: { text: string }) {
   return text.split(AMOUNT).map((part, i) => (i % 2 ? <b className="amount" key={i}>{part}</b> : part));
+}
+
+/** What they said, with the words that don't match the terms struck out. */
+function Struck({ text, slips }: { text: string; slips: readonly Slip[] }) {
+  return [0, ...slips.map(({ end }) => end)].map((from, i) => {
+    const slip = slips[i];
+    return <Fragment key={from}>{text.slice(from, slip?.start)}{slip && <s>{text.slice(slip.start, slip.end)}</s>}</Fragment>;
+  });
 }
 
 interface Props {
@@ -141,9 +149,11 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
         payload.append("audio", body.audio);
       }
       const next = await post<View>(`/sessions/${view.id}/answers`, payload);
-      setByVoice("audio" in body);
+      // "Yes, that's what I said" is about the answer on the screen, so it stays there.
+      const isSame = "action" in body && body.action === "yes";
+      setByVoice((was) => "audio" in body || (isSame && was));
       setEnding("choose");
-      show(next);
+      show(isSame ? { ...next, heard: view.heard, slips: view.slips } : next);
       heading.current?.focus({ preventScroll: true });
     } catch (error) {
       refused(error);
@@ -346,7 +356,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
       )}
 
       <div className="stage" key={view.turn} aria-live="polite">
-        {view.heard && !aside.asked && <p className="heard"><span>{byVoice ? t.heard : t.typed}</span> {view.heard}</p>}
+        {view.heard && !aside.asked && <p className="heard"><span>{byVoice ? t.heard : t.typed}</span> <Struck text={view.heard} slips={view.verdict === "wrong" ? view.slips : []} /></p>}
         {!isOver && view.feedback.length > 0 && (
           <div className="reply" data-verdict={view.verdict}>
             {view.verdict === "correct" && <Tick />}

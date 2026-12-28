@@ -153,11 +153,24 @@ describe("the loan flow", () => {
   test("a wrong answer is explained and asked again with other numbers, and a second one ends with a person", async () => {
     const { deps } = setup();
     let view = await play(deps, await begin(deps), ...toCheck1, "yes, it covers it");
-    expect(view).toMatchObject({ verdict: "wrong", quotes: [expect.stringContaining("Rs. 3,600")] });
+    expect(view).toMatchObject({ verdict: "wrong", quotes: [expect.stringContaining("Rs. 3,600")], heard: "yes, it covers it", slips: [{ start: 0, end: 3 }] });
     expect(view.prompt!.text).toContain("₹78,000");
     view = await play(deps, view, "yes");
     expect(view).toMatchObject({ status: "needs_help", input: "none", points: [{ status: "needs_help" }, { status: "open" }] });
     await expect(agree(deps, view.id)).rejects.toEqual(failsWith("not_passed"));
+  });
+
+  test("only the words that were wrong are marked, and only in a wrong answer", async () => {
+    const { deps } = setup();
+    const start = await play(deps, await begin(deps), ...toCheck1);
+    expect(start.slips).toEqual([]);
+    const right = await play(deps, start, "No, 3,600 will be short");
+    expect(right).toMatchObject({ verdict: "correct", slips: [] });
+    const wrong = await play(deps, right, "It will be 700 extra");
+    expect(wrong).toMatchObject({ verdict: "wrong", heard: "It will be 700 extra" });
+    expect(wrong.slips.map(({ start: from, end }) => wrong.heard!.slice(from, end))).toEqual(["700"]);
+    // The privacy page says that a check doesn't keep what somebody typed.
+    expect(JSON.stringify(await deps.db.get(`sessions/${start.id}`))).not.toContain("700");
   });
 
   test("six answers that can't be read end with a person, and help is offered after three", async () => {
@@ -264,7 +277,7 @@ describe("voice", () => {
   test("a spoken amount that looks wrong is read back before it counts", async () => {
     const { deps } = setup({ hears: ["5,000", "5,000", "1,000"] });
     let view = await play(deps, await begin(deps), ...toCheck1, "3600 short", { audio: true });
-    expect(view).toMatchObject({ input: "confirm", prompt: { text: "I heard ₹5,000. Is that what you said?" }, verdict: null, heard: "5,000" });
+    expect(view).toMatchObject({ input: "confirm", prompt: { text: "I heard ₹5,000. Is that what you said?" }, verdict: null, heard: "5,000", slips: [{ start: 0, end: 5 }] });
     view = await play(deps, view, { action: "no" });
     expect(view).toMatchObject({ input: "answer", points: [{}, { tries: 0 }] });
     view = await play(deps, view, { audio: true }, { action: "yes" });

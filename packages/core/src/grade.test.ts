@@ -46,7 +46,7 @@ describe("one test per rule", () => {
     expect(run(loan1.first, "What fee is that?")).toMatchObject({ verdict: "question", rule: 6 });
   });
   test("7: amount step, right", () => {
-    expect(run(loan2.first, "1,000")).toMatchObject({ verdict: "correct", rule: 7, matchedAmount: 1000 });
+    expect(run(loan2.first, "1,000")).toMatchObject({ verdict: "correct", rule: 7, matchedAmount: 1000, wrongAmount: null });
   });
   test("8: amount step, near miss", () => {
     expect(run(loan1.first.followUp, "76,400", { isFollowUp: true })).toMatchObject({
@@ -54,14 +54,15 @@ describe("one test per rule", () => {
     });
   });
   test("9: amount step, any other amount", () => {
-    expect(run(loan2.first, "700")).toMatchObject({ verdict: "wrong", rule: 9, reply: null });
+    expect(run(loan2.first, "700")).toMatchObject({ verdict: "wrong", rule: 9, reply: null, wrongAmount: 700 });
   });
   test("10: wrong yes/no with a matching amount", () => {
     expect(run(loan1.first, "Yes, 76,400 comes")).toMatchObject({ verdict: "unclear", rule: 10 });
   });
   test("11: conflicting amount, or wrong yes/no", () => {
-    expect(run(loan1.first, "No, 9,000 short")).toMatchObject({ verdict: "wrong", rule: 11 });
-    expect(run(loan1.first, "yes")).toMatchObject({ verdict: "wrong", rule: 11 });
+    expect(run(loan1.first, "No, 9,000 short")).toMatchObject({ verdict: "wrong", rule: 11, wrongAmount: 9000 });
+    // Here the "yes" is what's wrong, not an amount.
+    expect(run(loan1.first, "yes")).toMatchObject({ verdict: "wrong", rule: 11, wrongAmount: null });
   });
   test("12: matching amount with the right yes/no or none", () => {
     expect(run(loan1.first, "No, 3,600 short")).toMatchObject({ verdict: "correct", rule: 12, matchedAmount: 3600 });
