@@ -1,6 +1,6 @@
 // Every right answer, with one thing in it made wrong. None of them may open the button.
 import { expect, test } from "vitest";
-import { type Case, gradeCase, helpful, mustPass, name, passing } from "./grading-set";
+import { type Case, gradeHelped, mustPass, name, passing } from "./grading-set";
 
 /** Amounts people mix up, and some that are only a little out. Within 2% counts as rounding. */
 const FIGURES = ["500", "600", "1,000", "1,500", "2,000", "2,600", "3,600", "5,000", "6,300", "76,400", "80,000", "83,600"];
@@ -52,5 +52,5 @@ test.each([
     .filter((text) => !right.has(bare(text)))
     .map((original): Case => ({ ...c, original, english: undefined })));
   expect(changed.length).toBeGreaterThan(atLeast);
-  expect(changed.filter((c) => gradeCase(c, helpful(c)).verdict === "correct").map(name)).toEqual([]);
+  expect(changed.filter((c) => gradeHelped(c).verdict === "correct").map(name)).toEqual([]);
 });

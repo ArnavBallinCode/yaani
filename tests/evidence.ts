@@ -1,5 +1,5 @@
 // Writes docs/EVIDENCE.md and the results in the README from the saved answers, so no published number is typed by hand.
-import { cases, gradeCase, helpful, missed, mustPass, results, type Case } from "./grading-set";
+import { cases, gradeCase, gradeHelped, missed, mustPass, results, type Case } from "./grading-set";
 import { EXAMINED } from "./examined";
 import { moreAnswers, moreToday, type MoreAnswer } from "./more-check";
 import { rounds, today, type Round, type RoundAnswer } from "./rounds";
@@ -21,7 +21,7 @@ const table = (head: readonly string[], rows: readonly (readonly string[])[]) =>
 const details = (title: string, body: string) => `<details>\n<summary>${title}</summary>\n\n${body}\n\n</details>`;
 
 const wrong = cases.filter(({ expect }) => expect !== "correct");
-const opened = (prismFor: (c: Case) => Case["prism"]) => wrong.filter((c) => gradeCase(c, prismFor(c)).verdict === "correct").length;
+const opened = (gradeIt: (c: Case) => ReturnType<typeof gradeCase>) => wrong.filter((c) => gradeIt(c).verdict === "correct").length;
 const passed = mustPass.length - missed.length;
 
 const isTrick = ({ kind }: RoundAnswer) => kind !== "understood";
@@ -67,7 +67,7 @@ const oursAloud = ours.filter(({ voice }) => voice !== undefined);
 
 /** The table in the README. */
 export const summary = table(["Check", "Result"], [
-  ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened(({ prism }) => prism), wrong.length)}** opened it`],
+  ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened((c) => gradeCase(c)), wrong.length)}** opened it`],
   ["Right answers, in English, Hindi and Marathi", `${of(passed, mustPass.length)} opened it at once. The others are asked again, and none is told that it's wrong`],
   ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(slipped(laterTricks).length, laterTricks.length)}** after them`],
   ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve`],
@@ -136,10 +136,10 @@ Most were written while building Yaani, many with an AI assistant's help, and th
 **The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the ${number(wrong.length)} answers that should fail four times:
 
 ${table(["What we pretended Prism said", "Opened the button"], [
-  ["What it really said, where we have it", number(opened(({ prism }) => prism))],
-  ["Nothing, because it was down", number(opened(() => undefined))],
-  ["“This matches the right reason”, every time", number(opened(() => ({ reason_match: 0.99 })))],
-  ["Everything that could help a pass, every time", number(opened(helpful))],
+  ["What it really said, where we have it", number(opened((c) => gradeCase(c)))],
+  ["Nothing, because it was down", number(opened((c) => gradeCase({ ...c, prism: undefined })))],
+  ["“This matches the right reason”, every time", number(opened((c) => gradeCase(c, { reason_match: 0.99 })))],
+  ["Everything that could help a pass, every time", number(opened(gradeHelped))],
 ])}
 
 ## Answers made up to trick us

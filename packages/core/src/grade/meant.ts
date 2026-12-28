@@ -4,7 +4,7 @@
 import { readAmounts, type AmountLang } from "../amounts";
 import { rupees } from "../fixtures/calc";
 import type { AmountQuestion, CheckVersion } from "../types";
-import { courseFeeFits, lateChargeFits, saysItFallsShort } from "./fits";
+import { courseFeeSaid, lateChargeSaid, saysItFallsShort, type RolesSaid } from "./fits";
 import { readPhrases } from "./phrases";
 import { isRupees, parseAnswer, type AnswerText } from "./text";
 
@@ -32,17 +32,17 @@ interface Meaning extends Pick<MeaningAsked, "question" | "roles" | "doubts"> {
   /** True amounts, so saying that one of them is wrong is a mistake. */
   readonly undeniable: readonly number[];
   /** The roles that answer the question. */
-  readonly answers: (text: AnswerText, saidYes: boolean) => readonly string[];
+  readonly answers: (text: AnswerText) => readonly string[];
   /** The number of instalments that the answer may mention. */
   readonly counts: readonly number[];
-  /** Code knows every word, and each amount stands beside words that fit it. */
-  readonly fits: (text: AnswerText, rolesOf: (amount: string) => readonly string[]) => boolean;
+  /** What the words beside each amount make of it, or null when code doesn't know them all. */
+  readonly said: (text: AnswerText, rolesOf: (amount: string) => readonly string[]) => RolesSaid | null;
 }
 
 const NAMES = "ABCDEFGH";
 /** An amount's true meanings must reach this together. */
 const SURE = 0.6;
-/** The amount that answers the question must also be likelier than not to be the answer itself. */
+/** Prism must also find it likelier than not that the amount which answers the question, by the words beside it, is the answer. */
 const LIKELY = 0.5;
 /** Each doubt stops a pass from here. Set on answers that people and models had labelled: see docs/EVIDENCE.md. */
 const DOUBT_LIMITS: Readonly<Record<string, number>> = { covers: 0.2, back: 0.5, once: 0.5, free: 0.5, unsure: 0.3, told: 0.7, asking: 0.5 };
@@ -98,14 +98,13 @@ function meaningOf(question: AmountQuestion | CheckVersion): Meaning | null {
       question: `The course fee is ${rupees(needed)}. ${"kind" in question ? "Will the money from this loan cover it?" : "How much money will be missing?"}`,
       truths: { arrives, cut, short, needed, loan },
       undeniable: [arrives, cut, short],
-      // After a "yes", "76,400 comes" may mean that it is enough, so only the shortfall itself will do.
-      answers: (text, saidYes) => saidYes ? ["short"] : [
+      answers: (text) => [
         "short", ...(isAccepted(arrives) ? ["arrives"] : []),
         // "3,600 fee kategi, to kam padega"
         ...(isAccepted(cut) && saysItFallsShort(text) ? ["cut"] : []),
       ],
       counts: [1],
-      fits: courseFeeFits,
+      said: courseFeeSaid,
     };
   }
   if (topic.kind === "late_charge" && topic.instalment !== null) {
@@ -117,17 +116,22 @@ function meaningOf(question: AmountQuestion | CheckVersion): Meaning | null {
       undeniable: [truth, each],
       answers: () => ["total"],
       counts: [1, missed],
-      fits: (text, rolesOf) => lateChargeFits(text, rolesOf, missed),
+      said: (text, rolesOf) => lateChargeSaid(text, rolesOf, missed),
     };
   }
   return null;
 }
 
-/**
- * What to ask Prism about an answer, or null when no reply could make it a pass: it asks something, takes an amount
- * back, or has a number that isn't in the contract.
- */
-export function askMeaning(question: AmountQuestion | CheckVersion, original: string, lang: AmountLang): MeaningAsked | null {
+interface Read {
+  readonly meaning: Meaning;
+  readonly asked: MeaningAsked;
+  /** The roles that answer the question, and the names of the amounts that have one of them by the words beside them. */
+  readonly answers: readonly string[];
+  readonly answering: readonly string[];
+}
+
+/** Null when no reply from Prism could make the answer a pass: it asks something, takes an amount back, or doesn't hold by its words alone. */
+function readMeaning(question: AmountQuestion | CheckVersion, original: string, lang: AmountLang): Read | null {
   const meaning = lang === "mr" ? null : meaningOf(question);
   if (!meaning) return null;
   const text = parseAnswer(original, lang);
@@ -143,13 +147,20 @@ export function askMeaning(question: AmountQuestion | CheckVersion, original: st
   if (values.length > NAMES.length || !values.every((value) => known.has(value))) return null;
   if (!values.some((value) => question.acceptedAmounts.includes(value))) return null;
   const rolesOf = (amount: string) => Object.entries(meaning.truths).flatMap(([role, value]) => (value === values[Number(amount.slice(1))] ? [role] : []));
-  if (!meaning.fits(text, rolesOf)) return null;
+  const said = meaning.said(text, rolesOf);
+  const answers = meaning.answers(text);
+  const answering = values.flatMap((_, i) => (said?.[`#${i}`]?.some((role) => answers.includes(role)) ? [NAMES[i]!] : []));
+  if (answering.length === 0) return null;
 
   const amounts = values.map((value, i) => ({
     name: NAMES[i]!, value, asked: `In their answer, what does the person say that ${NAMES[i]} (${rupees(value)}) is?`,
   }));
-  return { question: meaning.question, answer: withNames(original, found), amounts, roles: meaning.roles, doubts: meaning.doubts };
+  return { meaning, answers, answering, asked: { question: meaning.question, answer: withNames(original, found), amounts, roles: meaning.roles, doubts: meaning.doubts } };
 }
+
+/** What to ask Prism about an answer that code can't follow, or null when it shouldn't be asked. */
+export const askMeaning = (question: AmountQuestion | CheckVersion, original: string, lang: AmountLang): MeaningAsked | null =>
+  readMeaning(question, original, lang)?.asked ?? null;
 
 /** "₹3600 katega" becomes "A (₹3,600) katega". */
 function withNames(original: string, amounts: readonly { readonly start: number; readonly end: number; readonly value: number }[]): string {
@@ -162,20 +173,17 @@ function withNames(original: string, amounts: readonly { readonly start: number;
 
 /** The amount that answers the question, or null if any amount has an untrue meaning or anything is in doubt. */
 export function meantAmount(question: AmountQuestion | CheckVersion, original: string, lang: AmountLang, meant: Meant): number | null {
-  const meaning = meaningOf(question);
-  const asked = askMeaning(question, original, lang);
-  if (!meaning || !asked) return null;
+  const read = readMeaning(question, original, lang);
+  if (!read) return null;
+  const { meaning: { truths, undeniable }, asked, answers, answering } = read;
   // A score that never came is a doubt too.
   if (Object.keys(asked.doubts).some((name) => (meant.doubts[name] ?? 1) >= DOUBT_LIMITS[name]!)) return null;
 
-  const { truths, undeniable } = meaning;
+  const oddsThat = (name: string, isOne: (role: string) => boolean) =>
+    Object.entries(meant.roles[name] ?? {}).reduce((sum, [role, odds]) => (isOne(role) ? sum + odds : sum), 0);
   const isTrue = (role: string, value: number) => (role === "denied" ? !undeniable.includes(value) : truths[role] === value);
-  const truth = ({ name, value }: MeaningAsked["amounts"][number]) =>
-    Object.entries(meant.roles[name] ?? {}).reduce((sum, [role, odds]) => (isTrue(role, value) ? sum + odds : sum), 0);
-  if (!asked.amounts.every((amount) => truth(amount) >= SURE)) return null;
-
-  const text = parseAnswer(original, lang);
-  const answers = meaning.answers(text, readPhrases(text).yes);
-  const answer = asked.amounts.find(({ name, value }) => answers.some((role) => truths[role] === value && (meant.roles[name]?.[role] ?? 0) >= LIKELY));
+  if (!asked.amounts.every(({ name, value }) => oddsThat(name, (role) => isTrue(role, value)) >= SURE)) return null;
+  const answer = asked.amounts.find(({ name, value }) =>
+    answering.includes(name) && oddsThat(name, (role) => answers.includes(role) && truths[role] === value) >= LIKELY);
   return answer?.value ?? null;
 }

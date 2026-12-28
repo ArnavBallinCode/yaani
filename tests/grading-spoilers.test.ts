@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { gradeCase, helpful, passing } from "./grading-set";
+import { gradeHelped, passing } from "./grading-set";
 
 /** Changes that make any right answer wrong or unclear, in English, Hindi and Marathi. */
 const SPOILERS: Record<string, (answer: string, amount: string) => string[]> = {
@@ -28,7 +28,7 @@ test.each(Object.entries(SPOILERS))("%s stops every right answer", (_, spoil) =>
     const amount = /[\d,]*\d/.exec(c.original)?.[0] ?? String(got.matchedAmount ?? 5000);
     return texts
       .flatMap((text) => spoil(text, amount))
-      .filter((original) => gradeCase({ ...c, original, english: undefined }, helpful(c)).verdict === "correct");
+      .filter((original) => gradeHelped({ ...c, original, english: undefined }).verdict === "correct");
   });
   expect(passed).toEqual([]);
 });

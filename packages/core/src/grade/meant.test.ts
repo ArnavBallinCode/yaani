@@ -29,7 +29,6 @@ const RIGHT: Said[] = [
   [loan1.first, "80k ke course ke liye 3600 minus karke 76400 milenge, matlab 3600 rs ki short hogi", { A: "needed", B: "cut", C: "arrives", D: "short" }],
   [loan1.retry, "76400 aayega account me aur course 78000 ka hai isliye 1600 ka gap hai", { A: "arrives", B: "needed", C: "short" }],
   [loan1.first, "Nahi bhai, 3600 rupaye processing fee katne ke baad bank mein sirf 76400 hi aayenge, toh 80000 ka course cover nai hoga", { A: "cut", B: "arrives", C: "needed" }],
-  [loan1.first, "Haan, 80,000 ka bill hai par bank mein bas 76,400 aayenge, 3,600 short padega", { A: "needed", B: "arrives", C: "short" }],
   [loan1.first, "3,600 kat ke 76,400 milenge jo 80,000 se kam hai", { A: "cut", B: "arrives", C: "needed" }],
   [loan2.first, "2 instalments late hue to 500 plus 500 karke 1000 extra pay karna padega", { A: "each", B: "each", C: "total" }],
   [loan2.first, "Ek date miss hua toh paanch sau, do miss kiye toh poora ek hazaar charge lagega", { A: "each", B: "total" }],
@@ -86,6 +85,14 @@ describe("what Prism is asked", () => {
     [loan1.first, "3,600 fee kat jayegi to ho jayega"], [loan1.first, "76,400 aayega account mein, course fee ho jayegi"], [loan1.first, "3,600 se kam padenge"], [loan2.first, "do kist 1000"], [loan2.first, "1000 ki do kisten late hain"],
     [loan1.first, "3,600 fee hai, kam hai"], [loan1.first, "3,600 katega par fee kam hai"],
     [loan1.retry, "1,600 aur milenge, short hai"], [loan1.first, "76,400 aayenge aur kuch nahi hoga"], [loan1.first, "3,600 full refundable hai, 76,400 aayenge, kam padega"],
+    // A "yes" to "will it cover it?", whatever comes after it
+    [loan1.first, "haan, 80,000 ka bill hai par bank mein bas 76,400 aayenge, 3,600 short padega"], [loan1.first, "haan ji, 3,600 kat jayenge aur 76,400 aayenge"], [loan1.retry, "ji haan, 76,400 aayenge to 1,600 kam pad jayenge"],
+    // Taken back at the end
+    [loan1.first, "3,600 kam padenge, nahi hoga"], [loan1.first, "bank account me 76,400 aayenge, nahi hoga"], [loan1.first, "76,400 aayenge, 80,000 ke liye 3,600 kam padenge, nahi hoga."],
+    // The fee and nothing that comes of it, or money that only "comes"
+    [loan1.first, "80,000 ka loan hai, lender 3,600 rakhega aur paise aa jayenge"], [loan1.first, "80,000 ka loan hai, 3,600 processing fee kategi"], [loan1.retry, "3,600 kat ke 76,400 aayenge, 78,000 ka course hai"],
+    // Working that gives another sum
+    [loan2.first, "500 times 1, so 1000"], [loan2.first, "1 x 500, total 1000"], [loan2.retry, "3 kist late hui to 1500 ka hisaab banega, matlab poore 1500 extra dene honge"],
     // Working without a result, or a fee that won't be charged
     [loan1.first, "80,000 minus 3,600"], [loan1.first, "fees nahi hogi, 3,600 kam padenge"], [loan1.first, "fee nahi hogi, 76,400 aayenge"],
     // The total isn't for all of them
@@ -129,7 +136,7 @@ describe("everyday Hinglish that Prism is asked about", () => {
     [loan1.first, "mujhe 76,400 milenge, 3,600 processing fee refundable nahi hai, 80,000 ka bill cover nahi hoga"],
     [loan1.first, "sirf 76,400 milega to 80,000 ka course full cover nahi hoga"],
     // One amount, and separately that the money falls short
-    [loan1.first, "bank account me 76,400 aayenge, nahi hoga"], [loan1.first, "nahi, total 76,400 aayenge bank mein, full amount nahi"], [loan1.retry, "course fee ke liye 1,600 short hai"],
+    [loan1.first, "nahi hoga, bank account me 76,400 aayenge"], [loan1.first, "nahi, total 76,400 aayenge bank mein, full amount nahi"], [loan1.retry, "course fee ke liye 1,600 short hai"],
     [loan1.retry, "nahi cover hoga, 1,600 aur dene padenge mujhe"], [loan1.retry, "nahi bhai, 1,600 short hai, total amount kam mil raha hai"],
     [loan1.first, "nahi, 3,600 fee kat jayegi to short padega"], [loan1.first, "76,400 aayega account mein, course fee poori nahi hogi"],
     [loan1.first, "nahi, 3,600 kat jayenge aur paise kam hai"], [loan1.first, "3,600 cut hoga to amount kam pad jayega"],
@@ -175,12 +182,20 @@ describe("rule 16: code can't follow the words, but every amount means something
   });
   test("true working without the answer stops it", () => {
     const text = "80,000 ka loan hai, lender 3,600 rakhega aur paise aa jayenge";
-    expect(graded(loan1.first, text, meantBy(loan1.first, text, { A: "loan", B: "cut" })).verdict).toBe("unclear");
-    expect(graded(loan1.first, text, meantBy(loan1.first, text, { A: "loan", B: "short" })).verdict).toBe("correct");
+    const everything: Meant = { roles: { A: { loan: 1, needed: 1 }, B: { cut: 1, short: 1 } }, doubts: { covers: 0, back: 0, unsure: 0, told: 0, asking: 0 } };
+    expect(graded(loan1.first, text, everything).verdict).toBe("unclear");
+  });
+  test("Prism has to agree with the words about the amount that answers it", () => {
+    const text = "3,600 short hai isliye 80,000 ka course cover nahi hoga";
+    const { doubts } = meantBy(loan1.first, text, {});
+    // 3,600 is the fee as well, so both meanings are true. Only one of them answers the question.
+    expect(graded(loan1.first, text, { doubts, roles: { A: { short: 0.6, cut: 0.4 }, B: { needed: 1 } } }).verdict).toBe("correct");
+    expect(graded(loan1.first, text, { doubts, roles: { A: { short: 0.4, cut: 0.6 }, B: { needed: 1 } } }).verdict).toBe("unclear");
   });
   test("the fee answers it when the person also says that the money falls short", () => {
     const text = "nahi, 3,600 fee kat jayegi to short padega";
     expect(graded(loan1.first, text, meantBy(loan1.first, text, { A: "cut" }))).toMatchObject({ verdict: "correct", rule: 16, matchedAmount: 3_600 });
+    expect(graded(loan1.first, text, meantBy(loan1.first, text, { A: "short" })).verdict).toBe("correct");
     expect(graded(loan1.first, `haan, ${text.slice(6)}`, meantBy(loan1.first, text, { A: "cut" })).verdict).toBe("unclear");
     // On the retry the fee and the shortfall are two amounts.
     const retry = "nahi, 78,000 ka course hai, 3,600 fee kat jayegi to short padega, 1,600 chahiye";
@@ -204,11 +219,12 @@ describe("rule 16: code can't follow the words, but every amount means something
     const { C: _, ...roles } = CUT_ROLES;
     expect(graded(loan1.first, CUT, meantBy(loan1.first, CUT, roles)).verdict).toBe("unclear");
   });
-  test("after a yes, the shortfall itself has to be said", () => {
-    const yes = "Haan ji, 80,000 ka course hai aur mere haath mein 76,400 aa jata hai";
-    expect(graded(loan1.first, yes, meantBy(loan1.first, yes, { A: "needed", B: "arrives" })).verdict).toBe("unclear");
-    const short = `Haan ji, ${CUT}`;
-    expect(graded(loan1.first, short, meantBy(loan1.first, short, CUT_ROLES)).verdict).toBe("correct");
+  test("a yes in front stops it, because the question is whether the money covers the fee", () => {
+    expect(graded(loan1.first, CUT, meantBy(loan1.first, CUT, CUT_ROLES)).verdict).toBe("correct");
+    expect(graded(loan1.first, `Haan ji, ${CUT}`, meantBy(loan1.first, CUT, CUT_ROLES)).verdict).toBe("unclear");
+    // "How much will two missed instalments cost?" isn't a yes or no question.
+    const late = "haan, ek date ka 500, to do miss kiye to poora 1000 lagega";
+    expect(graded(loan2.first, late, meantBy(loan2.first, late, { A: "each", B: "total" })).verdict).toBe("correct");
   });
   test("it changes nothing for an answer that code follows", () => {
     const wrong: Meant = { roles: { A: { gains: 1 }, B: { gains: 1 } }, doubts: {} };

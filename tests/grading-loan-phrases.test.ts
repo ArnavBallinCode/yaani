@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
-import { gradeCase, helpful, type Case } from "./grading-set";
+import { gradeHelped, type Case } from "./grading-set";
 
 const passes = (step: string, original: string, version: Case["version"] = "first") => {
   const c: Case = { step, original, lang: step === "loan.check1" ? "mr" : "hi", version, expect: "correct" };
-  return gradeCase(c, helpful(c)).verdict === "correct";
+  return gradeHelped(c).verdict === "correct";
 };
 
 test("the lender keeps the fee and sends the rest, never the other way round", () => {
@@ -46,7 +46,7 @@ test.each([
 ] as const)("Marathi late charges still need a definite total for %s %s", (step, version, total) => {
   const accepts = (original: string) => {
     const c: Case = { step, version, original, lang: "mr", expect: "correct" };
-    return gradeCase(c, helpful(c)).verdict === "correct";
+    return gradeHelped(c).verdict === "correct";
   };
   for (const reply of [
     (amount: number) => `${amount} रुपये दंड बसेल.`,
