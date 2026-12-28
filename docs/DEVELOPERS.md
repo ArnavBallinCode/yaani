@@ -41,6 +41,8 @@ Optionally set `SARVAM_API_KEY_SECONDARY` on the server. If Sarvam reports an em
 
 When Sarvam says that it's busy (HTTP 429 or 503), Yaani waits and tries again, a little longer each time, for up to about 15 seconds in one visit. Somebody who has just answered waits about 3 seconds, and somebody who is practising waits less than 2, because code can carry on without Sarvam there. On the pay-as-you-go plan, Sarvam 105B takes [60 requests a minute](https://docs.sarvam.ai/api/getting-started/rate-limits). One comparison of the sample policy sends 11, so about five a minute fill it.
 
+Yaani asks for every written reply in Sarvam's JSON mode (`response_format`). Without it, Sarvam 105B sometimes put one bracket too many in its reply, and the page had to say that it couldn't help. A reply that still can't be read is asked for once more. Yaani never guesses what a broken one meant.
+
 Use a second organisation with its own credits and permission to process the same audio, text and documents. [Sarvam shares credits across an organisation](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting). Document jobs stay with the account that accepted them. [Practice calls](PRACTICE-CALL.md) always use the agent's workspace key.
 
 ```bash

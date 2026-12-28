@@ -193,6 +193,8 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
         // The full Sarvam 105B thinks before it answers, which takes too long here. This variant never does, and nor does Gemma.
         const result = await call("/v2/chat/completions", () => JSON.stringify({
           model, temperature: 0.1, max_tokens: 2_000,
+          // Without this, Sarvam 105B sometimes closes a list too early, as in {"questions":[{"said":"..."],"question":"..."}]}, and the reply can't be read.
+          response_format: { type: "json_object" },
           messages: [{ role: "system", content: system }, { role: "user", content: user }],
         }));
         const content = (result.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content;
