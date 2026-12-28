@@ -24,6 +24,8 @@ interface Props {
   whole: readonly Item[];
   /** Whether the rest of the paper is still being read, or could not be. */
   wholeIs: "busy" | "failed" | "ready";
+  /** What they first wrote or said. */
+  told: string;
   paper: string;
   voice: Voice;
   /** It goes on explaining aloud by itself until somebody presses Stop. */
@@ -36,11 +38,11 @@ interface Props {
   onStart: (day: Day) => void;
 }
 
-export function Results({ lang, result: { points, sums, partial }, asked, whole, wholeIs, paper, voice, onLoud, heading, onEdit, onRetry, isSample, start, onStart }: Props) {
+export function Results({ lang, result: { points, sums, partial }, asked, whole, wholeIs, told, paper, voice, onLoud, heading, onEdit, onRetry, isSample, start, onStart }: Props) {
   const t = compareText[lang];
   const g = guideText[lang];
   const items = [...asked, ...whole];
-  const guide = useGuide({ lang, paper, items, sums, voice, start, onStart });
+  const guide = useGuide({ lang, told, paper, items, sums, voice, start, onStart });
   const { now } = voice;
   const reading = now === null ? null : (items[now]?.key ?? null);
   const isInWhole = now !== null && now >= asked.length;

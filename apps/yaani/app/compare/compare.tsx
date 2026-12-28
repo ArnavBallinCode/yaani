@@ -161,7 +161,7 @@ export function Compare() {
       <main className="site">
         {result ? (
           <>
-            <Results lang={lang} result={result} asked={asked} whole={rest} wholeIs={typeof whole === "string" ? whole : "ready"} paper={paper} voice={{ ...reader, read: (from) => void read(from), goOn: () => { if (isLoud) setNext(asked.length); } }} onLoud={setLoud} heading={heading} onEdit={edit} onRetry={() => void explainWhole(lang, paper, false)} isSample={isSample} start={start} onStart={setStart} />
+            <Results lang={lang} result={result} asked={asked} whole={rest} wholeIs={typeof whole === "string" ? whole : "ready"} told={told} paper={paper} voice={{ ...reader, read: (from) => void read(from), goOn: () => { if (isLoud) setNext(asked.length); } }} onLoud={setLoud} heading={heading} onEdit={edit} onRetry={() => void explainWhole(lang, paper, false)} isSample={isSample} start={start} onStart={setStart} />
             {openLoan}
           </>
         ) : busy === "comparing" ? (

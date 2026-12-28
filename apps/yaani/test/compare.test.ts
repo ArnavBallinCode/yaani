@@ -219,12 +219,18 @@ test("code answers how much is paid and how much comes back, from the schedule's
   const { answers, sums } = await compare(deps, { told, paper: SCHEDULE, lang: "hi" });
   expect(answers.map(({ question, quotes, line }) => [question, quotes, line?.title, line?.text])).toEqual([
     [howLong.said, ["Annualised Premium ₹ 50,000.00", "Premium Paying Term 12 Years"], "कितना भरना है", "आपको हर साल ₹50,000 भरने हैं, 12 साल तक। कुल मिलाकर ₹6,00,000।"],
-    [getBack.said, ["Annual Survival Benefit ₹ 48,250.50", "Payout Period Last 12 years of policy term"], "कितना मिलेगा", "आपको हर साल ₹48,250.50 मिलेंगे, 12 साल तक। ये एक साथ नहीं मिलेंगे। कुल मिलाकर ₹5,79,006। बोनस इसमें नहीं जोड़ा है।"],
+    [getBack.said, ["Annual Survival Benefit ₹ 48,250.50", "Payout Period Last 12 years of policy term"], "कितना मिलेगा", "अगर सारे पैसे समय पर भरे जाएँ, तो: आपको हर साल ₹48,250.50 मिलेंगे, 12 साल तक। ये एक साथ नहीं मिलेंगे। कुल मिलाकर ₹5,79,006। बोनस इसमें नहीं जोड़ा है।"],
   ]);
   // No model wrote or translated any of it.
   expect(chats).toEqual(["questions", "claims"]);
   expect(sums).toMatchObject({ ask: { title: "अब आप बताइए" }, right: { text: "आप कुल ₹6,00,000 भरेंगे।" }, again: { text: expect.stringContaining("₹50,000") } });
   expect(sums!.again.text).not.toContain("₹6,00,000");
+});
+test("somebody who has stopped paying isn't asked for the full total", async () => {
+  const back = { said: "क्या पैसा वापस मिलेगा", question: "Will I get my money back?" };
+  const { answers, sums } = await run({ told: `2021 से पैसे नहीं भरे। ${back.said}?`, paper: SCHEDULE, questions: [back], reply: { quotes: [] }, picks: { [back.question]: { gets: 0.9 } } });
+  expect(answers[0]!.line!.text).not.toContain("₹5,79,006");
+  expect(sums).toBeNull();
 });
 test("one question about both sides gets both, and one about gaining gets the whole sum", async () => {
   const [inAll, gain] = [{ said: "कुल कितना भरना है और कितना मिलेगा", question: "How much do I pay in all, and what comes back?" }, { said: "क्या फ़ायदा होगा", question: "Will I gain from this?" }];

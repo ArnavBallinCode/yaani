@@ -108,10 +108,10 @@ export interface LeavingRules {
   /** Whether the paper calls it a guaranteed amount, so that more may come. */
   readonly isLeast: boolean;
 }
-const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+export const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
 const COUNT = `(\\d{1,2}|${NUMBERS.join("|")})`;
-const numberOf = (word: string, words: readonly string[]) => Number.parseInt(word, 10) || words.indexOf(word.toLowerCase()) + 1;
+export const numberOf = (word: string, words: readonly string[]) => Number.parseInt(word, 10) || words.indexOf(word.toLowerCase()) + 1;
 
 const LEAST = [
   String.raw`\bfirst\s+${COUNT}\s+(?:full\s+)?(?:policy\s+)?years?['’]?\s+premiums?\b`,
@@ -126,7 +126,7 @@ function lineAt(paper: string, index: number): string {
   return tidy(/:\s*$/.test(above) ? `${above} ${own}` : own);
 }
 /** How many yearly payments it takes before anything is due. Null if the paper does not say, or says two things. */
-function leastYears(paper: string): { readonly least: number; readonly quote: string } | null {
+export function leastYears(paper: string): { readonly least: number; readonly quote: string } | null {
   const found = LEAST.flatMap((rule) => [...paper.matchAll(rule)])
     .filter(({ index, 0: { length } }) => /surrender|\blapse|no (?:money|benefit)/i.test(paper.slice(Math.max(0, index - 250), index + length + 120)))
     .map((match) => ({ least: numberOf(match[1]!, NUMBERS), quote: lineAt(paper, match.index) }));

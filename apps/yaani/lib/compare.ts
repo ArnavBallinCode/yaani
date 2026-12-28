@@ -20,6 +20,7 @@ import { brokenPromise, forThisCustomer, isTheirMoney } from "./policy-promise";
 import { bonusText } from "./bonus-text";
 import { bonusOf, bonusRateTold, sayBonus } from "./policy-bonus";
 import { howItIsPaid, policySums, saySums, SUM_TITLES, type PolicySums } from "./policy-sums";
+import { hasStopped } from "./policy-stopped";
 import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
 import { MAX_AUDIO_BYTES, ServiceError, type Deps } from "./service";
 import { chunks, findQuote, isText, line, listOf, numbersHold, squash, translate } from "./summary";
@@ -326,7 +327,7 @@ async function compareLines(sarvam: Sarvam, parts: readonly string[], claims: re
 
 async function comparePaper(sarvam: Sarvam, told: string, paper: string, parts: readonly string[], as: SummaryLang, now: number): Promise<Omit<Comparison, "partial">> {
   const answered = async (questions: readonly Question[]) =>
-    (await Promise.all(questions.map(({ said, question }) => answerFrom(sarvam, paper, question, said, as, now)))).map((asked, i) => sayAnswer(asked, i, as));
+    (await Promise.all(questions.map(({ said, question }) => answerFrom(sarvam, paper, question, said, as, now, told)))).map((asked, i) => sayAnswer(asked, i, as));
   const compared = async (claims: readonly Claim[]): Promise<Compared[]> => {
     // Code settles what the schedule's own figures can settle. Only the rest needs reading.
     const sums = policySums(paper);
@@ -345,7 +346,9 @@ async function comparePaper(sarvam: Sarvam, told: string, paper: string, parts: 
     const promised = claims.filter(({ said }) => !questions.some((asked) => overlap(said, asked.said)));
     const [points, answers] = await Promise.all([compared(promised), answered(questions)]);
     // A whole sum is worth showing beside an answer. On its own it would look as if the person had been understood.
-    return { points, answers, sums: points.length + answers.length > 0 ? sumsOf(paper, told, as, now) : null };
+    // The full sum is also wrong for somebody who has stopped paying for their policy.
+    const isOver = policySums(paper) !== null && hasStopped(told);
+    return { points, answers, sums: points.length + answers.length > 0 && !isOver ? sumsOf(paper, told, as, now) : null };
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

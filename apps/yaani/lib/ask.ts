@@ -6,6 +6,7 @@ import { fromLoan } from "./ask-loan";
 import { fromSchedule, type Clock } from "./ask-schedule";
 import { dayInIndia, isDay } from "./day";
 import { checkWords } from "./check-words";
+import { MAX_TOLD } from "./compare-view";
 import { isSample } from "./docs";
 import { stepOf } from "./engine";
 import { LANGUAGE } from "./in-english-words";
@@ -14,6 +15,7 @@ import { isMoreCheck } from "./lines";
 import { misreads, READ_RIGHT } from "./misreads";
 import { withRupees } from "./plain-money";
 import { forThisCustomer } from "./policy-promise";
+import { fromStopped } from "./policy-stopped";
 import { howItIsPaid } from "./policy-sums";
 import { answerQuestion } from "./questions";
 import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
@@ -237,13 +239,17 @@ export async function askInSession(deps: Deps, id: string, input: ({ question: u
 }
 
 /** What a paper says to a question. */
-async function answerIn(sarvam: Sarvam, text: string, question: string, context: Context, lang: SummaryLang, clock: Clock, original = question): Promise<Asked> {
-  return (await fromSchedule(sarvam, text, question, lang, clock, original)) ?? (await fromLoan(sarvam, text, question, lang, clock)) ?? explain(sarvam, question, await find(sarvam, text, question, context, lang), lang);
+async function answerIn(sarvam: Sarvam, text: string, question: string, context: Context, lang: SummaryLang, clock: Clock, original = question, before = context.earlier.map((next) => next.question)): Promise<Asked> {
+  // The sums below hold only if every payment is made, so they are not for somebody who has stopped.
+  const stopped = fromStopped(text, original, before, lang, clock.today);
+  if (stopped && stopped !== "paper") return stopped;
+  const known = stopped ? null : (await fromSchedule(sarvam, text, question, lang, clock, original)) ?? (await fromLoan(sarvam, text, question, lang, clock));
+  return known ?? explain(sarvam, question, await find(sarvam, text, question, context, lang), lang);
 }
 
-/** A question already put in full English. The person sees it in their own words. */
-export async function answerFrom(sarvam: Sarvam, paper: string, question: string, theirs: string, lang: SummaryLang, now: number): Promise<Asked> {
-  return { ...(await answerIn(sarvam, paper, question, { explaining: [], earlier: [] }, lang, { today: dayInIndia(now), start: null }, theirs)), question: theirs };
+/** A question already put in full English. The person sees it in their own words. `told` is all that they said, if this was only a part. */
+export async function answerFrom(sarvam: Sarvam, paper: string, question: string, theirs: string, lang: SummaryLang, now: number, told?: string): Promise<Asked> {
+  return { ...(await answerIn(sarvam, paper, question, { explaining: [], earlier: [] }, lang, { today: dayInIndia(now), start: null }, theirs, told ? [told] : [])), question: theirs };
 }
 
 /** The lines being explained when somebody stopped the voice to ask. They count only if they are really on the page. */
@@ -261,6 +267,9 @@ export async function askPage(deps: Deps, input: Record<string, unknown>): Promi
   if (!isText(text, 2_000_000) || !SUMMARY_LANGS.includes(lang as SummaryLang)) throw new ServiceError("bad_request", 400);
   if (input.start !== undefined && !isDay(input.start)) throw new ServiceError("bad_request", 400);
   const clock: Clock = { today: dayInIndia(deps.now()), start: input.start ?? null };
+  // What they first said on the page. It is read only for whether payments have stopped, so no model sees it here.
+  if (input.told !== undefined && (typeof input.told !== "string" || input.told.length > MAX_TOLD)) throw new ServiceError("bad_request", 400);
+  const told = input.told ? [input.told as string] : [];
   const page = forThisCustomer(text.trim().slice(0, MAX_PAGE));
   // Somebody was asked for the total and gave a time. Code checks it, so no model is needed.
   if (input.telling === true) {
@@ -270,7 +279,7 @@ export async function askPage(deps: Deps, input: Record<string, unknown>): Promi
   }
   const context: Context = { explaining: readExplaining(input.explaining, page), earlier: readEarlier(input.earlier, page) };
   try {
-    return await withinSummaries(deps, chunks(page).length * 2 + 8, (sarvam) => answerIn(sarvam, page, question, context, lang as SummaryLang, clock));
+    return await withinSummaries(deps, chunks(page).length * 2 + 8, (sarvam) => answerIn(sarvam, page, question, context, lang as SummaryLang, clock, question, [...told, ...context.earlier.map((next) => next.question)]));
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);
