@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Anek_Latin } from "next/font/google";
 import type { ReactNode } from "react";
-import { origin } from "@/lib/discovery";
+import { origin, preview } from "@/lib/discovery";
 import "./globals.css";
 
 // One family drawn for both scripts, so a Hindi line and an English line look like the same voice.
@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: "Yaani: the Agree button that opens only when you understand",
   description: "Yaani explains the terms that cost you money, aloud and in your language, then checks you understood before you agree.",
+  openGraph: preview,
 };
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
