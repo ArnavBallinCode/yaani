@@ -19,13 +19,20 @@ These clips document the questions and spoken replies. They don’t establish th
 
 ## What the community noticed
 
-In a [public post on X](https://x.com/_darsshh_/status/2137550647243469186), a builder described how guessing the deposit first made the deduction easier to remember. The moving highlighter tied the change to a specific clause. Expressing a percentage as rupees per hundred helped explain the cost of early repayment.
+The team shared screenshots from four reviewers on X and Discord. One person wrote on both platforms. Two screenshots captured the same Discord comment. Each person is represented once on the [homepage](https://yaani.angarkar.tech/#reviews).
 
-Other feedback described trying to get through with a simple “yes”, seeing the relevant line after a mistake, and getting a new amount on the retry. One person singled out how easy it was to ask follow-up questions.
+- In his [public post on X](https://x.com/_darsshh_/status/2137550647243469186), Darsh Yadav picked out the initial guess, the highlighter and the explanation of the early repayment charge in rupees per hundred. [Open the original screenshot](../apps/yaani/public/community-post.png).
+- One Discord reviewer tried a simple acknowledgement and made a mistake. “When I got a question wrong, it showed me the exact line in the terms, then asked again with a new amount.”
+- Another highlighted follow-ups. “The interactivity is nice and it’s very easy to ask follow ups and clear doubts”
+- A fourth liked being able to explain the fee aloud in their own language and seeing the amounts change on retry.
 
-These are paraphrases from X and Discord. The [community discussion](https://discord.com/channels/1273898584864985098/1534487423289921598/1587105096355938304) may require membership. One reviewer appeared on both platforms. We keep this feedback separate from the people in the film.
+The [community discussion](https://discord.com/channels/1273898584864985098/1534487423289921598/1587105096355938304) may require membership. The homepage summarises the comments. The [review excerpts and responses](https://yaani.angarkar.tech/film/community#changes) omit private names and handles.
+
+These comments concern the loan demo. They tell us nothing about how many people completed the [separate XY/YX exercise](STUDY.md). Its links only set the order. A score stays in the volunteer’s tab unless they choose to export and share it. We have no returned pairs to report as of 29 December. We do not add commenters to the earlier document tester count.
 
 ## What changed in the [embedded loan demo](https://yaani.angarkar.tech/demo/loan)
+
+Two reviewers raised three issues. [See the revised screen](../apps/yaani/public/community-shortfall.png) from our scripted replay of the fictional loan. It shows the estimate prompt, the two amounts and the empty answer box. [PR #201](https://github.com/ArnavBallinCode/yaani/pull/201) contains the changes.
 
 | Reported difficulty | Change | How to check it |
 | --- | --- | --- |
