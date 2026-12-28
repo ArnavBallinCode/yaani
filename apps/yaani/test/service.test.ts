@@ -106,6 +106,20 @@ describe("loan demo replays", () => {
 });
 
 describe("the loan flow", () => {
+  test("the agreement follows the current loan question without giving away the guess or the total", async () => {
+    const { deps } = setup();
+    const start = await begin(deps);
+    expect(start).not.toHaveProperty("checkClause");
+    const first = await play(deps, start, ...toCheck1);
+    expect(first.checkClause).toContain("Rs. 76,400");
+    const held = await play(deps, first, "Yes, I understood", "no");
+    expect(held).toMatchObject({ checkClause: first.checkClause, quotes: [], verdict: "follow_up" });
+    const second = await play(deps, held, "3600");
+    expect(second.checkClause).toContain("Rs. 500");
+    expect(second.checkClause).not.toContain("1,000");
+    expect(await play(deps, second, "1000")).not.toHaveProperty("checkClause");
+  });
+
   test("a person who learns the fee passes both checks", async () => {
     const { deps } = setup();
     let view = await begin(deps);

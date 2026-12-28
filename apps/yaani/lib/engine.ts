@@ -285,6 +285,8 @@ export function viewOf(doc: CheckDoc, session: Session, heard: string | null = n
     feedback: shown.feedback.map(line),
     prompt: readBack ?? (shown.prompt ? line(shown.prompt) : null),
     quotes: shown.quotes,
+    ...(docId === "udaan-loan-v1" && topic && step.kind === "check" &&
+      { checkClause: step.quotes[0]?.text }),
     understood: steps.flatMap((s) => (s.kind === "check" && session.counts[s.id]?.status === "passed" ? s.quotes.map(({ text }) => text) : [])),
     input: isOver ? "none" : session.pending ? "confirm" : step.kind === "guess" || step.kind === "check" ? "answer" : "continue",
     offerHelp: session.counts[step.id]?.offerHelp ?? false,

@@ -35,12 +35,18 @@
         tellTerms(true);
       }
       if (type === "quotes") {
-        highlight(strings(quotes));
+        // During a question, return the document pane to the rule being tested.
+        // An explanation or an answer to the reader's own question takes priority.
+        const lines = strings(quotes);
+        if (!lines.length && terms() && isPane() && typeof event.data.checkClause === "string") {
+          lines.push(event.data.checkClause);
+        }
+        highlight(lines);
         pen?.clear();
         const understood = strings(event.data.understood);
         const tick = understood.length > ticked && termsVisible() ? rangesOf([understood.at(-1)])[0] : null;
         ticked = understood.length;
-        if (tick) scrollTo(tick);
+        if (tick && !marked.length) scrollTo(tick);
         pen?.ticks(understood);
         clearTimeout(settle);
         settle = setTimeout(uncover, 350, event.data.step === true);
@@ -196,7 +202,11 @@
     if (isPane()) {
       // Move only the document pane. Keep the question and controls in place.
       const box = root.getBoundingClientRect();
-      if (line.top < box.top + 12 || line.bottom > box.bottom - 110) root.scrollBy({ top: line.top - box.top - root.clientHeight / 4, behavior });
+      if (line.top < box.top + 12 || line.bottom > box.bottom - 110) {
+        // A long fee clause can fill almost the entire pane on a small phone.
+        const inset = Math.max(0, Math.min(root.clientHeight / 4, (root.clientHeight - line.height) / 2));
+        root.scrollBy({ top: line.top - box.top - inset, behavior });
+      }
     } else if (innerWidth >= 900 && (line.top < 0 || line.bottom > innerHeight - 110)) {
       scrollBy({ top: line.top - innerHeight / 3, behavior });
     }

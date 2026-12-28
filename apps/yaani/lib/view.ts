@@ -58,6 +58,8 @@ export interface View {
   readonly quotes: readonly string[];
   /** Lines behind the questions answered correctly so far. */
   readonly understood: readonly string[];
+  /** A previously explained clause for a separate agreement pane. Never the worked answer. */
+  readonly checkClause?: string;
   readonly input: "answer" | "continue" | "confirm" | "none";
   readonly offerHelp: boolean;
   /** The two inputs to a shortfall question, never its answer. */
