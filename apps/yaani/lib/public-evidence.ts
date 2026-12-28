@@ -42,5 +42,11 @@ export const evidence = {
     reproduction: "npm test -- apps/yaani/test/loan-replay.test.ts tests/new-wording.test.ts",
     reproductionScope: "Offline typed checks only. Audio figures are historical observations.",
   },
+  community: {
+    url: origin + "/film/community",
+    captions: origin + "/yaani-community.en.vtt",
+    observation: "Two people asked four questions across different loan examples. Yaani could not find a date for returning documents. Pauses were trimmed.",
+    limits: "Community comments came from a separate exchange. No measured comprehension gains or savings.",
+  },
   field: { url: origin + "/film/field", observation: "A first-time user asked about a policy in Hindi. The clip ends during the reply. The later clarification test used a fictional policy." },
 };

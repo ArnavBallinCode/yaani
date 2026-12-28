@@ -50,6 +50,7 @@ export default function Benchmarks() {
         <h1>Can a guess get through?</h1>
         <p>Of {n(all.negative)} wrong or unproven answers we tested, Yaani accepted <strong>{n(all.unsafe)}</strong>. What happens if you try your own?</p>
         <p><a href="/listen">Hear two replies and decide which should pass →</a></p>
+        <p><a href="/film/community">Hear four loan questions and read what people found difficult →</a></p>
         <p><a href="#field">Try the fix inspired by a first-time user →</a></p>
         <section>
           <h2>Try to fool Yaani</h2>

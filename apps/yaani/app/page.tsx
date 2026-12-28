@@ -187,6 +187,24 @@ export default async function Home() {
             </li>
           ))}</ul>
         </section>
+        <div className="site" lang={below} dir="ltr">
+          <a className={styles.community} href={films.community.href}>
+            <img src="/community-preview.jpg" alt="" width="96" height="96" loading="lazy" />
+            <div>
+              <strong>{{
+                en: "Two people, four loan questions",
+                hi: "दो लोगों ने लोन के बारे में चार सवाल पूछे",
+                mr: "दोघांनी कर्जाबद्दल चार प्रश्न विचारले",
+              }[below]}</strong>
+              <span>{{
+                en: "Watch the recording and read community feedback",
+                hi: "रिकॉर्डिंग देखिए और लोगों की राय पढ़िए",
+                mr: "रेकॉर्डिंग पाहा आणि लोकांच्या प्रतिक्रिया वाचा",
+              }[below]} · {films.community.duration}</span>
+            </div>
+            <Arrow />
+          </a>
+        </div>
         <section className={`site block ${styles.tools}`} id="tools">
           <h2>{first.toolsTitle}</h2>
           <div className="moments">

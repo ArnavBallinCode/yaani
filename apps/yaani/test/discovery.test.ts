@@ -30,3 +30,11 @@ test("public figures match the agreement and saved typed regression totals", asy
     });
   }
 });
+
+test("community recordings and captions are discoverable separately from the policy test", async () => {
+  const { community, field } = await report().json();
+  expect(community.url).toBe(origin + "/film/community");
+  expect(community.captions).toBe(origin + "/yaani-community.en.vtt");
+  expect(community.url).not.toBe(field.url);
+  expect(sitemap().map(row => row.url)).toContain(community.url);
+});

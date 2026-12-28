@@ -2,6 +2,8 @@
 
 [Watch the film (1:30)](https://yaani.angarkar.tech/film) · [Hear the six replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
 
+[Watch two people ask four loan questions (0:43)](https://yaani.angarkar.tech/film/community). At 0:32, listen for how Yaani handles a missing date for returning the original papers. [Community feedback and follow-up checks](COMMUNITY.md).
+
 [See the short cut (0:58)](https://yaani.angarkar.tech/film/short) or [open the screenshots](https://yaani.angarkar.tech/film#screens). The main film has English, Hindi and Marathi captions. The [two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) show the upfront fee and the retry.
 
 [Open the full fictional agreement](https://yaani.angarkar.tech/demo/agreement) and tick the box. Signing stays locked until the two loan questions pass. The borrower can still decline.

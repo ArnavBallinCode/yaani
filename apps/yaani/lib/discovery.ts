@@ -7,6 +7,7 @@ export const pages = [
   ["/", "Try the fee question"],
   ["/demo", "Guided loan walkthrough"],
   ["/film", "Watch the product demonstration"],
+  ["/film/community", "Four recorded loan questions and community feedback"],
   ["/film/field", "First use in Hindi and what changed"],
   ["/read", "Ask about a document"],
   ["/compare", "Compare a promise with the written terms"],

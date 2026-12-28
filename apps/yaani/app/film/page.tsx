@@ -19,6 +19,7 @@ export default function Film() {
         The loan uses scripted replies. The <a href="/film/field">first-time user’s question</a> was recorded with permission.
         The recording ends during the reply. We tested the new follow-up separately on a fictional policy.
       </p>
+      <a href="/film/community">Watch two people ask four loan questions and read community feedback →</a>
       <section className="follow" id="explore" aria-labelledby="explore-title">
         <h2 id="explore-title">Put the demo to the test</h2>
         <div>
