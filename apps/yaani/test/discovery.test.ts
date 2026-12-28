@@ -1,0 +1,32 @@
+import { expect, test } from "vitest";
+import { publicDocs } from "@yaani/core";
+import { GET as report } from "../app/evidence.json/route";
+import { GET as guide } from "../app/llms.txt/route";
+import sitemap from "../app/sitemap";
+import robots from "../app/robots";
+import { origin } from "@/lib/discovery";
+import current from "../app/benchmarks/current.json";
+
+test("the plain text index covers every public sitemap URL and omits personal routes", async () => {
+  const text = await guide().text();
+  const urls = sitemap().map(row => row.url);
+  expect(robots().sitemap).toBe(origin + "/sitemap.xml");
+  expect(new Set(urls).size).toBe(urls.length);
+  expect(urls).toContain(origin + "/benchmarks");
+  for (const url of urls) {
+    expect(url).not.toMatch(/\/(?:api|r|try|portal|widget|summary|demo\/agreement)(?:\/|$)|[?#]/);
+    expect(text).toContain("](" + url + ")");
+  }
+});
+
+test("public figures match the agreement and saved typed regression totals", async () => {
+  const { sample, results } = await report().json();
+  expect(publicDocs["udaan-loan-v1"].terms).toContain(sample.quote);
+  expect(sample.approved - sample.deducted).toBe(sample.deposited);
+  for (const [row, published] of [[current.combined, results.offlineTyped], [current.wording, results.revisedWording]]) {
+    expect(published).toEqual({
+      correctReplies: row.positive, acceptedImmediately: row.passed,
+      wrongOrUncertainReplies: row.negative, falsePasses: row.unsafe,
+    });
+  }
+});

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { description, origin, repo } from "@/lib/discovery";
 import { guideText } from "@/lib/guide";
 import { homeText } from "@/lib/home-text";
 import { homeTextMore, tryCheckText } from "@/lib/home-text-more";
@@ -37,10 +38,20 @@ function Arrow() {
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>;
 }
 
+const title = "Yaani | Find hidden costs in agreements";
 export const metadata = {
-  title: "Yaani | Find hidden costs in agreements",
-  openGraph: { images: ["/yaani-story.png"] },
-  description: "Check a loan, rental agreement, subscription or policy. Yaani explains costly terms in your language, shows the exact lines and checks what you understood.",
+  title, description,
+  alternates: { canonical: "/", types: { "application/json": "/evidence.json", "text/plain": "/llms.txt" } },
+  openGraph: { title, description, type: "website", siteName: "Yaani", url: "/", images: ["/yaani-story.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/yaani-story.png"] },
+};
+
+const application = {
+  "@context": "https://schema.org", "@type": "WebApplication",
+  name: "Yaani", url: origin, description, applicationCategory: "FinanceApplication",
+  operatingSystem: "Web", image: origin + "/yaani-story.png",
+  inLanguage: READ_LANGS.map(htmlLang),
+  subjectOf: [origin + "/film", origin + "/benchmarks", repo],
 };
 
 function Headline({ title, emphasis }: { title: string; emphasis?: string }) {
@@ -105,6 +116,7 @@ export default async function Home() {
   );
   return (
     <div className={styles.home} lang={htmlLang(lang)} dir={dirOf(lang)}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(application).replace(/</g, "\\u003c") }} />
       <header className="site nav" dir="ltr">
         <a className="wordmark" href="/"><mark>yaani</mark></a>
         {!more && <nav className={styles.shortcuts}>

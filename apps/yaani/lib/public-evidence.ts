@@ -1,0 +1,46 @@
+import { loanFixture } from "@yaani/core/server";
+import typed from "../app/benchmarks/current.json";
+import audio from "../app/benchmarks/voice.json";
+import { origin, description, repo } from "./discovery";
+import { opening } from "./opening";
+import { hasVoice, htmlLang, READ_LANGS } from "./summary-view";
+
+const { amount, fee, received } = loanFixture.facts;
+if (amount.value - fee.value !== received.value) throw new Error("Inconsistent sample loan");
+
+function counts(row: typeof typed.combined) {
+  return {
+    correctReplies: row.positive, acceptedImmediately: row.passed,
+    wrongOrUncertainReplies: row.negative, falsePasses: row.unsafe,
+  };
+}
+
+// Only aggregate public fixtures. This module never reads sessions or user documents.
+export const evidence = {
+  schemaVersion: 1, name: "Yaani", description, repository: repo, website: origin,
+  readerLanguages: READ_LANGS.map(htmlLang),
+  spokenReaderLanguages: READ_LANGS.filter(hasVoice).map(htmlLang),
+  sample: {
+    fictional: true, url: origin + "/demo/agreement", pdf: origin + "/udaan-agreement.pdf",
+    section: "B. Loan schedule", quote: opening.line, currency: "INR",
+    approved: amount.value, deducted: fee.value, deposited: received.value,
+    check: "Tick the box. Signing stays locked. Apply the terms to a course bill and missed payments. Passing leaves signing optional.",
+  },
+  scope: "Only an integrated site can require a verified check. The browser extension offers personal practice. A pass covers specific questions, not complete comprehension.",
+  sarvam: {
+    walkthrough: origin + "/sarvam",
+    voice: "Saaras transcribes speech, Bulbul reads aloud and Prism can assess reasoning. Code checks the amounts.",
+    documents: "Document AI reads scans. Sarvam 105B helps identify clauses. Features use different services.",
+  },
+  results: {
+    source: origin + "/benchmarks",
+    limits: "Scripted regression cases, not participant outcomes. Sets can overlap. Do not pool them or infer savings.",
+    offlineTyped: counts(typed.combined),
+    revisedWording: counts(typed.wording),
+    originalAudio: audio.rows.filter(row => row.name !== "Typed").map(row => ({ condition: row.name, ...counts(row) })),
+    amountOnlyAudio: counts(audio.short),
+    reproduction: "npm test -- apps/yaani/test/loan-replay.test.ts tests/new-wording.test.ts",
+    reproductionScope: "Offline typed checks only. Audio figures are historical observations.",
+  },
+  field: { url: origin + "/film/field", observation: "A first-time user asked about a policy in Hindi. The clip ends during the reply. The later clarification test used a fictional policy." },
+};

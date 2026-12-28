@@ -7,7 +7,7 @@
 
 **Spot costly terms before you agree.** Yaani reads a loan, rental agreement, subscription or policy aloud in your language. Ask a question in your own words and check the exact lines behind the answer. If a date or amount depends on missing information, Yaani asks for it or tells you what it cannot verify.
 
-[**Watch the 90-second demo**](https://yaani.angarkar.tech/film) · [Check an agreement](https://yaani.angarkar.tech/read) · [Compare what you heard with the document](https://yaani.angarkar.tech/compare)
+[**Open the full fictional loan agreement**](https://yaani.angarkar.tech/demo/agreement) · [**Watch the 90-second demo**](https://yaani.angarkar.tech/film) · [Check an agreement](https://yaani.angarkar.tech/read) · [Compare what you heard with the document](https://yaani.angarkar.tech/compare)
 
 **Would an ₹80,000 loan cover an ₹80,000 course?** In our fictional example, a ₹3,600 fee comes out first. Only ₹76,400 reaches the bank. A website can [embed Yaani](https://yaani.angarkar.tech/docs) to ask the borrower to apply those terms before signing. A bare “yes” leaves Agree locked. Passing the questions still leaves the decision to the borrower.
 
@@ -16,6 +16,12 @@
 **Try saying “Yes, I understood” on the [homepage](https://yaani.angarkar.tech/).** Agree stays locked. Pick the wrong amount and the fee is explained. Try the same reasoning on a different loan.
 
 **No integration?** [Try the Chrome extension’s self-check](https://yaani.angarkar.tech/extension) without installing anything. On supported web pages, click Yaani or select text and right-click **Explain with Yaani**. The panel can ask which clause applies when it finds two distinct supported terms in English, Hindi or Marathi. This is personal practice. Only an integrated site can require a verified check before Agree. Avoid private pages. Requested text goes to Yaani and Sarvam.
+
+## Verify the demo
+
+[Public evidence (JSON)](https://yaani.angarkar.tech/evidence.json) · [Plain-text guide](https://yaani.angarkar.tech/llms.txt) · [Results and limitations](https://yaani.angarkar.tech/benchmarks) · [Sarvam walkthrough](https://yaani.angarkar.tech/sarvam)
+
+Run `python3 scripts/check-discovery.py` to check the public links, loan arithmetic and evidence without JavaScript, API keys or a personal document. After installing dependencies, run `npm test -- apps/yaani/test/loan-replay.test.ts tests/new-wording.test.ts` to replay the typed checks. The audio results are saved experiments. Neither test measures how much money people saved.
 
 ## Try the checks behind the film
 
