@@ -40,23 +40,12 @@
 .strip p { font-size: clamp(19px, 1.85vw, 23px); font-weight: 500; letter-spacing: -.01em; line-height: 1.36; text-wrap: pretty; }
 .source { display: flex; align-items: center; gap: 12px; padding-top: 18px; margin-top: auto; color: var(--soft); font-size: 15px; line-height: 1.35; }
 .source strong { display: block; font-size: 17px; font-weight: 600; color: var(--ink); }
-.source span {
-  display: grid;
-  place-items: center;
+.source img {
   flex: none;
-  width: 42px;
-  height: 42px;
   border: 1.5px solid var(--ink);
   border-radius: 50%;
-  background: #ffdc52;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 26px;
-  rotate: -6deg;
+  background: var(--desk);
 }
-.strip li:nth-child(2) span { background: #b7ccff; }
-.strip li:nth-child(3) span { background: #ffae97; rotate: 6deg; }
-.strip li:nth-child(4) span { background: #99d6bf; }
 .change { display: flex; align-items: center; gap: 18px; border-top: 1px solid var(--line); padding-block: 20px; }
 .change svg { width: 56px; height: auto; flex: none; color: var(--ink); }
 .change p { line-height: 1.4; }
