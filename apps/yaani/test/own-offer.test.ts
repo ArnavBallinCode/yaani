@@ -2,14 +2,16 @@ import { publicDocs } from "@yaani/core";
 import { expect, test } from "vitest";
 import { ownGreeting, ownReplies, readOffer } from "@/lib/own-offer";
 import { ownOfferText } from "@/lib/own-offer-text";
-import { ASKS, lenderReply } from "@/lib/practice-call";
+import { agentText } from "@/lib/practice-agent-text";
+import { ASKS } from "@/lib/practice-call";
+import { practiceFor } from "@/lib/practices";
 
 const PAPER = ["Loan amount: Rs. 50,000", "Amount credited: Rs. 46,900", "EMI: Rs. 4,890.50 for 12 months"];
 const offerIn = (...lines: string[]) => readOffer(lines.join("\n"));
 
 test("takes each figure from the paper and keeps the lines that prove it", () => {
   expect(offerIn(...PAPER)).toEqual({
-    borrowed: 50_000,
+    borrowed: 50_000, instalment: 4_890.5, months: 12,
     facts: {
       fee: { amount: 3_100, sum: "₹50,000 − ₹46,900", lines: [PAPER[0], PAPER[1]] },
       received: { amount: 46_900, lines: [PAPER[1]] },
@@ -46,16 +48,16 @@ test("there is nothing to practise on without one clear cost", () => {
 });
 
 test.each(["en", "hi", "mr"] as const)("in %s, the agent gives a figure only when asked, and dodges what the paper leaves out", (lang) => {
-  const full = ownReplies(lang, offerIn(...PAPER)!);
-  const partial = ownReplies(lang, offerIn(PAPER[0]!, PAPER[2]!)!);
-  const ask = (text: string, replies = full) => lenderReply(lang, text, 0, replies);
+  const full = offerIn(...PAPER)!;
+  const partial = offerIn(PAPER[0]!, PAPER[2]!)!;
+  const ask = (text: string, offer = full) => practiceFor(lang, { kind: "own", offer }).reply(text, []);
   expect(ask("Is any fee cut?")).toContain("₹3,100");
   expect(ask("How much will I receive?")).toContain("₹46,900");
   expect(ask("How much do I repay in total?")).toMatch(/₹58,686.*12|12.*₹58,686/);
   expect(ask("ok")).not.toMatch(/\d/);
-  expect(ask("How much will I receive?", partial)).toBe(ownOfferText[lang].dodge);
-  expect(ask("Is any fee cut, and how much will I receive?", partial)).toBe(ownOfferText[lang].dodge);
-  for (const id of ASKS) expect(full[id]).not.toMatch(/[{}]/);
+  expect(ownReplies(lang, partial)).toMatchObject({ fee: null, received: null });
+  for (const line of ["How much will I receive?", "Is any fee cut, and how much will I receive?"]) expect(agentText[lang].moods.other).toContain(ask(line, partial));
+  for (const id of ASKS) expect(ownReplies(lang, full)[id]).not.toMatch(/[{}]/);
 });
 
 test.each(["en", "hi", "mr"] as const)("in %s, the greeting names only the amount of the loan", (lang) => {

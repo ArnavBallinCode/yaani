@@ -29,6 +29,7 @@
 .say > div { display: flex; gap: 10px; }
 .say input { flex: 1; min-width: 0; min-height: 60px; padding: 10px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: inherit; font: inherit; font-size: 19px; }
 .practice-call > .link { justify-self: start; text-align: left; }
+.practice-call > .over { justify-self: start; }
 .found-out { display: grid; gap: 16px; justify-items: start; padding-top: 32px; border-top: 2px solid var(--ink); }
 .found-out ul { list-style: none; margin: 0; padding: 0; width: 100%; }
 .found-out li { display: grid; gap: 10px; padding-block: 24px; border-top: 1px solid var(--line); }

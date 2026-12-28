@@ -5,7 +5,7 @@ export interface OwnOfferText {
   readonly open: string; readonly openSub: string; readonly paper: string; readonly start: string; readonly back: string;
   readonly tryExample: string; readonly example: string; readonly isExample: string;
   readonly found: string; readonly none: string; readonly made: string;
-  readonly greeting: string; readonly greetingFor: string; readonly answers: Readonly<Record<Ask, string>>; readonly dodge: string;
+  readonly greeting: string; readonly greetingFor: string; readonly answers: Readonly<Record<Ask, string>>;
   readonly count: string; readonly from: string; readonly missing: string;
 }
 
@@ -23,7 +23,6 @@ export const ownOfferText: Record<SummaryLang, OwnOfferText> = {
     greeting: "Congratulations! Your loan is approved. The offer ends today. Shall I go ahead?",
     greetingFor: "Congratulations! Your {amount} loan is approved. The offer ends today. Shall I go ahead?",
     answers: { fee: "Well, {amount} is cut first. The rest reaches you.", received: "{amount} will reach your bank account.", total: "You'd repay {amount} in total, over {months} months." },
-    dodge: "I don't have that figure with me. Don't worry about it. Shall I go ahead?",
     count: "You asked about {n} of 3 costs", from: "From your paper", missing: "I couldn't find this in your paper. Ask the lender to give you the amount in writing before you agree.",
   },
   hi: {
@@ -36,7 +35,6 @@ export const ownOfferText: Record<SummaryLang, OwnOfferText> = {
     greeting: "बधाई हो! आपका लोन मंज़ूर हो गया है। ऑफ़र आज ही ख़त्म हो रहा है। शुरू कर दूँ?",
     greetingFor: "बधाई हो! आपका {amount} का लोन मंज़ूर हो गया है। ऑफ़र आज ही ख़त्म हो रहा है। शुरू कर दूँ?",
     answers: { fee: "जी, {amount} पहले ही कट जाते हैं। बाकी आपको मिलेंगे।", received: "आपके खाते में {amount} आएँगे।", total: "आपको {months} महीनों में कुल {amount} चुकाने होंगे।" },
-    dodge: "वह आँकड़ा अभी मेरे पास नहीं है। उसकी चिंता मत कीजिए। शुरू कर दूँ?",
     count: "आपने 3 में से {n} बातें पूछीं", from: "आपके कागज़ से", missing: "यह आपके कागज़ में नहीं मिला। हाँ कहने से पहले यह रकम लिखकर माँगिए।",
   },
   mr: {
@@ -49,7 +47,6 @@ export const ownOfferText: Record<SummaryLang, OwnOfferText> = {
     greeting: "अभिनंदन! तुमचं कर्ज मंजूर झालं आहे. ऑफर आजच संपतेय. सुरू करू का?",
     greetingFor: "अभिनंदन! तुमचं {amount} चं कर्ज मंजूर झालं आहे. ऑफर आजच संपतेय. सुरू करू का?",
     answers: { fee: "हो, {amount} आधीच कापले जातात. बाकीचे तुम्हाला मिळतील.", received: "तुमच्या खात्यात {amount} येतील.", total: "तुम्हाला {months} महिन्यांत एकूण {amount} फेडावे लागतील." },
-    dodge: "तो आकडा आत्ता माझ्याकडे नाही. त्याची काळजी करू नका. सुरू करू का?",
     count: "तुम्ही 3 पैकी {n} गोष्टी विचारल्या", from: "तुमच्या कागदातून", missing: "हे तुमच्या कागदात सापडलं नाही. हो म्हणण्याआधी ही रक्कम लेखी मागा.",
   },
 };

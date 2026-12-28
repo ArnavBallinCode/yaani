@@ -1,9 +1,11 @@
 import { publicDocs } from "@yaani/core";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ASKS, heard, lenderReply, SAMPLE_LINES } from "@/lib/practice-call";
+import { ASKS, asksIn, SAMPLE_LINES, SAMPLE_SMALL } from "@/lib/practice-call";
 import { allow } from "@/lib/limits";
+import { readOffer } from "@/lib/own-offer";
 import { canStartCall, claimCall, isCallOpen, signedCall } from "@/lib/practice-service";
 import { practiceCallText } from "@/lib/practice-call-text";
+import { practiceFor } from "@/lib/practices";
 import { memoryStore } from "@/lib/store";
 
 const NOW = Date.UTC(2026, 11, 26, 12);
@@ -24,6 +26,10 @@ test("every line it shows is in the sample agreement, word for word", () => {
   for (const id of ASKS) expect(publicDocs["udaan-loan-v1"].terms).toContain(SAMPLE_LINES[id]);
 });
 
+test("the small figures the agent gives freely are the agreement's own", () => {
+  expect(readOffer(publicDocs["udaan-loan-v1"].terms)).toMatchObject({ borrowed: SAMPLE_SMALL.size, instalment: SAMPLE_SMALL.instalment, months: SAMPLE_SMALL.months });
+});
+
 test.each([
   ["Is there any processing fee?", ["fee"]],
   ["Will you deduct anything?", ["fee"]],
@@ -38,24 +44,21 @@ test.each([
   ["यात काही फी आहे का?", ["fee"]],
   ["माझ्या खात्यात किती पैसे येतील?", ["received"]],
   ["एकूण किती पैसे फेडावे लागतील?", ["total"]],
-])("hears the question in: %s", (line, expected) => {
-  const found = heard([line]);
-  expect(ASKS.filter((id) => found[id] !== null)).toEqual(expected);
-  for (const id of expected) expect(found[id as "fee"]).toBe(line);
-});
+])("hears the question in: %s", (line, expected) => expect(asksIn(line)).toEqual(expected));
 
 test.each(["Yes, I understood.", "Okay, go ahead.", "हाँ, समझ गया।", "काफी अच्छा है।", "What is the late payment fee?", "हो, चालेल.", ""])(
-  "does not count: %s", (line) => expect(Object.values(heard([line]))).toEqual([null, null, null]));
+  "does not count: %s", (line) => expect(asksIn(line)).toEqual([]));
 
 test("the typed lender gives a figure only when asked for it", () => {
   for (const lang of ["en", "hi", "mr"] as const) {
     const t = practiceCallText[lang];
     expect(t.greeting).not.toContain("3,600");
     for (const push of t.pushes) expect(push).not.toMatch(/3,600|76,400|94,644/);
-    expect(lenderReply(lang, "ok", 0)).toBe(t.pushes[0]);
-    expect(lenderReply(lang, "fee?", 0)).toContain("₹3,600");
-    expect(lenderReply(lang, "How much will I receive?", 1)).toContain("₹76,400");
-    expect(lenderReply(lang, "How much do I repay in total?", 1)).toContain("₹94,644");
+    const { reply } = practiceFor(lang, { kind: "sample" });
+    expect(reply("Hmm.", [])).toBe(t.pushes[0]);
+    expect(reply("fee?", [])).toContain("₹3,600");
+    expect(reply("How much will I receive?", [])).toContain("₹76,400");
+    expect(reply("How much do I repay in total?", [])).toContain("₹94,644");
   }
 });
 

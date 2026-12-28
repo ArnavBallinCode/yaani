@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { ownOfferText } from "@/lib/own-offer-text";
+import type { Heard } from "@/lib/practice-asked";
 import { practiceCallText, type PracticeCallText } from "@/lib/practice-call-text";
 import { practiceFor, type Choice, type Practice } from "@/lib/practices";
 import { savedLang, saveLang } from "@/lib/saved-lang";
@@ -69,8 +70,8 @@ export function PracticeCall() {
     void call.start(lang);
   }
   function answer(text: string) {
-    const turn = said.filter(({ who }) => who === "you").length;
-    setSaid([...said, { who: "you", text }, { who: "lender", text: practice.reply(text, turn) }]);
+    const before = said.filter(({ who }) => who === "lender").map((line) => line.text);
+    setSaid([...said, { who: "you", text }, { who: "lender", text: practice.reply(text, before) }]);
   }
 
   return (
@@ -114,7 +115,7 @@ export function PracticeCall() {
           {/* Sarvam sends no text for the greeting, so the page would stay blank until somebody spoke. */}
           {mode === "voice" && call.stage === "on" && said.length === 0 && <p className="cut-in">{t.cutIn}</p>}
           {(mode === "voice" || mode === "typing") && <Talk said={said} t={t} />}
-          {mode === "typing" && <Reply t={t} onSend={answer} onFinish={() => setMode("result")} />}
+          {mode === "typing" && <Reply t={t} isOver={said.at(-1)?.text === practice.bye} onSend={answer} onFinish={() => setMode("result")} />}
           {mode === "result" && <Result said={said} lang={lang} practice={practice} onAgain={() => { call.reset(); setSaid([]); setMode(choice.kind === "own" ? "offer" : "choose"); }} />}
         </div>
         <footer className="small">{(mode === "offer" ? [own.made] : mode === "typing" || mode === "result" ? practice.made : [t.made]).map((line) => <p key={line}>{line}</p>)}</footer>
@@ -133,7 +134,7 @@ function Talk({ said, t }: { said: readonly Said[]; t: PracticeCallText }) {
   );
 }
 
-function Reply({ t, onSend, onFinish }: { t: PracticeCallText; onSend: (text: string) => void; onFinish: () => void }) {
+function Reply({ t, isOver, onSend, onFinish }: { t: PracticeCallText; isOver: boolean; onSend: (text: string) => void; onFinish: () => void }) {
   const [text, setText] = useState("");
   function send(event: FormEvent) {
     event.preventDefault();
@@ -141,6 +142,8 @@ function Reply({ t, onSend, onFinish }: { t: PracticeCallText; onSend: (text: st
     onSend(text.trim());
     setText("");
   }
+  // The agent has hung up, so there's nobody to answer.
+  if (isOver) return <button className="primary over" autoFocus onClick={onFinish}>{t.finish}</button>;
   return (
     <>
       <form className="say" onSubmit={send}>
@@ -155,19 +158,27 @@ function Reply({ t, onSend, onFinish }: { t: PracticeCallText; onSend: (text: st
   );
 }
 
+/** What the person said about one cost, in their own words, and how to ask outright when they didn't. */
+function Yours({ heard: { asked, near }, example, t }: { heard: Heard; example: string; t: PracticeCallText }) {
+  const quotes = (lines: readonly string[]) => lines.map((line) => <Fragment key={line}> <q>{line}</q></Fragment>);
+  if (asked.length > 0) return <p>{asked.length > 1 ? t.parts : t.asked}{quotes(asked)}</p>;
+  if (near.length === 0) return <p>{t.missed} “{example}”</p>;
+  return <><p className="near"><strong>{t.near}</strong>{quotes(near)}</p><p>{t.straight} “{example}”</p></>;
+}
+
 function Result({ said, lang, practice, onAgain }: { said: readonly Said[]; lang: SummaryLang; practice: Practice; onAgain: () => void }) {
   const t = practiceCallText[lang];
   const yours = said.filter(({ who }) => who === "you").map(({ text }) => text);
-  const asks = practice.asks.map((ask) => ({ ...ask, asked: ask.find(yours) }));
+  const asks = practice.asks.map((ask) => ({ ...ask, heard: ask.hear(yours) }));
   return (
     <section className="found-out">
       <h2>{t.result}</h2>
-      <p className="lead">{practice.count.replace("{n}", String(asks.filter(({ asked }) => asked !== null).length))}</p>
+      <p className="lead">{practice.count.replace("{n}", String(asks.filter(({ heard }) => heard.asked.length > 0).length))}</p>
       <ul>
-        {asks.map(({ id, name, example, asked, paper }) => (
-          <li key={id} data-asked={asked !== null || undefined}>
+        {asks.map(({ id, name, example, heard, paper }) => (
+          <li key={id} data-asked={heard.asked.length > 0 || undefined}>
             <h3>{name}</h3>
-            <p>{asked === null ? `${t.missed} “${example}”` : <>{t.asked} <q>{asked}</q></>}</p>
+            <Yours heard={heard} example={example} t={t} />
             {paper ? (
               <blockquote>
                 <span>{paper.from}</span>

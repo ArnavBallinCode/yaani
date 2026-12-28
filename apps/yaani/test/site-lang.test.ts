@@ -4,6 +4,8 @@ import { homeText } from "@/lib/home-text";
 import { menuText } from "@/lib/menu-text";
 import { ownOfferText } from "@/lib/own-offer-text";
 import { portalText } from "@/lib/portal-text";
+import { agentText } from "@/lib/practice-agent-text";
+import { practiceCallText } from "@/lib/practice-call-text";
 import { situationText } from "@/lib/situation-text";
 import { langOf } from "@/lib/site-lang";
 import { MORE_LANGS } from "@/lib/summary-view";
@@ -28,7 +30,7 @@ test("a page that comes in three languages stays in English for the others, and 
   for (const lang of MORE_LANGS) expect(langOf(lang)).toEqual({ lang: "en", isChosen: false, picked: lang });
 });
 
-test.each([["guide", guideText], ["home", homeText], ["menu", menuText], ["own offer", ownOfferText], ["portal", portalText], ["situations", situationText], ["welcome", welcomeText]] as const)("the %s text is complete in every language", (_, text) => {
+test.each([["guide", guideText], ["home", homeText], ["menu", menuText], ["own offer", ownOfferText], ["portal", portalText], ["practice", practiceCallText], ["practice agent", agentText], ["situations", situationText], ["welcome", welcomeText]] as const)("the %s text is complete in every language", (_, text) => {
   const english = linesOf(text.en);
   for (const lang of ["hi", "mr"] as const) {
     const lines = linesOf(text[lang]);
@@ -38,7 +40,7 @@ test.each([["guide", guideText], ["home", homeText], ["menu", menuText], ["own o
 });
 
 test("a translation never changes a figure", () => {
-  for (const text of [guideText, homeText, menuText, ownOfferText, situationText]) {
+  for (const text of [guideText, homeText, menuText, ownOfferText, practiceCallText, agentText, situationText]) {
     const english = linesOf(text.en);
     for (const lang of ["hi", "mr"] as const) linesOf(text[lang]).forEach(([path, line], i) => expect(figures(line), `${lang}${path}`).toEqual(figures(english[i]![1])));
   }
