@@ -1,10 +1,11 @@
+import { statSync } from "node:fs";
 import { expect, test } from "vitest";
 import { publicDocs } from "@yaani/core";
 import { GET as report } from "../app/evidence.json/route";
 import { GET as guide } from "../app/llms.txt/route";
 import sitemap from "../app/sitemap";
 import robots from "../app/robots";
-import { origin } from "@/lib/discovery";
+import { origin, preview } from "@/lib/discovery";
 import current from "../app/benchmarks/current.json";
 
 test("the plain text index covers every public sitemap URL and omits personal routes", async () => {
@@ -37,4 +38,10 @@ test("community recordings and captions are discoverable separately from the pol
   expect(community.captions).toBe(origin + "/yaani-community.en.vtt");
   expect(community.url).not.toBe(field.url);
   expect(sitemap().map(row => row.url)).toContain(community.url);
+});
+
+test("the picture a chat shows for a shared link is there, and light enough for WhatsApp", () => {
+  const pictures = [preview.images].flat();
+  expect(pictures).toHaveLength(1);
+  expect(statSync(new URL("../public" + String(pictures[0]), import.meta.url)).size).toBeLessThan(600_000);
 });

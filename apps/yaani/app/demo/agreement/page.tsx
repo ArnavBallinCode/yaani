@@ -3,12 +3,16 @@ import { loanFixture } from "@yaani/core/server";
 import { money } from "@/lib/loan-text";
 import Script from "next/script";
 import { clauses } from "@/lib/demo";
+import { preview } from "@/lib/discovery";
 import { DemoBar } from "../demo-bar";
 import { Signature } from "./signature";
 import { TOKEN_LIFE_MS } from "@/lib/tokens";
 import "./agreement.css";
 
-export const metadata: Metadata = { title: "Review and sign | Udaan Sample Finance", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Review and sign | Udaan Sample Finance", robots: { index: false },
+  openGraph: { ...preview, title: "Would you sign this? A made-up loan agreement, checked by Yaani", description: "Read it, ask about it, then show that you know what reaches your bank. Not a real lender." },
+};
 
 const opening = [
   ["Parties and scope", "This agreement is between Udaan Sample Finance and the borrower named in the application. In this document, “we” means Udaan and “you” means the borrower. The loan schedule below forms part of the agreement. Please keep a copy of both the schedule and these general conditions with your application records."],
