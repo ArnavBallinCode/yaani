@@ -71,9 +71,17 @@ async function check(browser, width) {
   await button("More languages").press("Enter");
   assert.equal(await page.locator("dialog button[lang]:visible").count(), 14);
   await fits();
+  // Choosing the language already on screen must not race the next navigation.
+  let refreshes = 0;
+  const countRefresh = request => {
+    if (new URL(request.url()).pathname === "/" && request.headers().rsc === "1") refreshes++;
+  };
+  page.on("request", countRefresh);
   await page.locator("dialog button[lang=en]").click();
   await button("Let's start").click();
   await page.locator("main h1:focus").waitFor();
+  page.off("request", countRefresh);
+  assert.equal(refreshes, 0, "Selecting English on the English homepage must not refresh it");
   await page.keyboard.press("Tab");
   // Focus goes where the eye goes next: into the sample on a phone, to the main button beside it on a wide screen.
   assert.equal(await page.locator(":focus").getAttribute("href"), width < 900 ? "/demo" : "/demo/agreement");
