@@ -124,7 +124,10 @@ function Tour({ lang, demo, run, restart, children }: {
           {current.title.split(/(₹[\d,]+)/).map((part, i) => i % 2 ? <span className="tour-amount" key={i}>{part}</span> : part)}
         </h1>
         <p className="lead">{current.lead}</p>
-        {step === 0 && <CourseArt />}
+        {step === 0 && <>
+          <CourseArt />
+          <a href="/demo/agreement">{{ en: "Open the full loan agreement", hi: "लोन का पूरा समझौता खोलें", mr: "संपूर्ण कर्ज करार उघडा" }[lang]} →</a>
+        </>}
         {step === 1 && <Recording key={lang} lang={lang} text={t} />}
         {step === 1 && <a href="/demo/reminder" target="_blank" rel="noopener">{t.reminder} ↗</a>}
         {step === 3 && <p className="fine">{call.typeSub}</p>}

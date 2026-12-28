@@ -60,7 +60,11 @@ export function Offer({ kind, font }: { kind: "gym" | "loan"; font: string }) {
             {gym ? <>{plan.termMonths.value}-month minimum · {money(plan.joiningFee.value)} joining fee</>
               : <>{money(loan.instalment.value)} a month · {loan.months.value} months</>}
           </p>
-          <a className="terms-link" href="#terms"><span className="long">{terms}</span><span aria-hidden="true" className="short">Terms</span> <span aria-hidden="true">↓</span></a>
+          <a className="terms-link" href="#terms"><span className="long">{gym ? terms : "Jump to loan schedule"}</span><span aria-hidden="true" className="short">Terms</span> <span aria-hidden="true">↓</span></a>
+          {!gym && <div className="loan-files">
+            <a href="/demo/agreement">Full agreement →</a>
+            <a href="/udaan-agreement.pdf" download>Download PDF</a>
+          </div>}
         </section>
         <form className="agree" id="check" action={`/demo/${kind}/apply`} method="post" tabIndex={-1}>
           <div className="yaani" data-sitekey={gym ? "demo_gym" : "demo_loan"} />

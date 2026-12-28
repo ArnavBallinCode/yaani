@@ -35,9 +35,9 @@ export interface HomeText {
 export const homeText: Record<SummaryLang, HomeText> = {
   en: {
     language: "Language",
-    title: "Spot red flags before you agree.",
+    title: "Spot red flags in agreements.",
     emphasis: "red flags",
-    lead: "Hear the fine print in your language. Then show what it means for your money. Try the loan here or check a photo, PDF or pasted agreement.",
+    lead: "Before you sign a loan, lease or subscription, hear the costly clauses in your language. Yaani points to the exact words and checks what they mean for your money.",
     check: "Check my agreement",
     examplesNav: "Examples",
     examplesTitle: "What are you agreeing to?",
@@ -96,7 +96,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
   },
   hi: {
     language: "भाषा",
-    title: "हाँ कहने से पहले महँगी शर्तें पहचानिए।",
+    title: "समझौते में महँगी शर्तें पहचानिए।",
     emphasis: "महँगी शर्तें",
     lead: "फ़ोटो या PDF जोड़िए या शर्तें पेस्ट कीजिए। अपनी भाषा में फ़ीस और जुर्माने के बारे में सुनिए, असली पंक्तियाँ देखिए और जाँचिए कि आपने क्या समझा।",
     check: "अपना समझौता जाँचिए",
@@ -157,7 +157,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
   },
   mr: {
     language: "भाषा",
-    title: "हो म्हणण्याआधी खर्चाच्या अटी ओळखा.",
+    title: "करारातल्या खर्चाच्या अटी ओळखा.",
     emphasis: "खर्चाच्या अटी",
     lead: "फोटो किंवा PDF जोडा किंवा अटी पेस्ट करा. तुमच्या भाषेत फी आणि दंडाबद्दल ऐका, मूळ ओळी पाहा आणि काय समजलं ते तपासा.",
     check: "माझा करार तपासा",

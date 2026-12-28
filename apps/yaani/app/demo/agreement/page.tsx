@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { loanFixture } from "@yaani/core/server";
+import { money } from "@/lib/loan-text";
 import Script from "next/script";
 import { clauses } from "@/lib/demo";
 import { DemoBar } from "../demo-bar";
@@ -41,7 +43,11 @@ export default function AgreementPage() {
         <header>
           <strong>Udaan Sample Finance</strong>
           <h1>Personal loan agreement</h1>
-          <p>Review the terms, then check your understanding. Signing here is only a simulation.</p>
+          <p>Will this loan cover a {money(loanFixture.facts.amount.value)} course bill? Check Section B or ask Yaani to read it aloud.</p>
+          <div className="contract-files">
+            <a href="/udaan-agreement.pdf" download>↓ Download agreement (PDF)</a>
+            <a href="/demo">Try the guided demo →</a>
+          </div>
         </header>
         <div className="paper">
           <nav aria-label="Agreement sections">
@@ -54,7 +60,7 @@ export default function AgreementPage() {
             <ol>{schedule.map(({ heading, text }) => <li key={heading}><strong>{heading}.</strong> <span>{text}</span></li>)}</ol>
             <h2 id="closing">C. Repayment and support</h2>
             {paragraphs(closing)}
-            <hr />End of agreement
+            <hr />End of agreement · Fictional sample only
           </article>
         </div>
         <Signature lifetime={TOKEN_LIFE_MS} />
