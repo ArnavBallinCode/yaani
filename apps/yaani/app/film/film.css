@@ -28,6 +28,7 @@
   .screening .films span::before { content: none; }
 }
 
+.screening .reel[data-portrait] button { place-items: center end; }
 .screening .reel[data-portrait] { width: min(100%, 34svh); }
 @media (max-width: 640px) and (orientation: portrait) {
   .screening .nav { min-height: 56px; }
@@ -41,6 +42,7 @@
 
 .screening .follow { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 32px; }
 .screening .follow h2 { font-size: clamp(28px, 3vw, 38px); margin-bottom: 20px; }
+.screening .follow > p { margin: -8px 0 20px; }
 .screening .follow > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .screening .follow article { background: var(--desk); border-radius: 12px; padding: 22px; }
 .screening .follow h3 { font-size: 24px; line-height: 1.14; }

@@ -360,3 +360,21 @@
   .home .actions :global(.button) { padding-inline: 7px; font-size: 16px; }
 }
 .home .actions .extension { flex-basis: 100%; width: fit-content; text-decoration: underline; text-underline-offset: 4px; }
+
+.home .community {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 12px clamp(12px, 2vw, 24px) 12px 12px;
+  text-decoration: none;
+}
+.community img { width: clamp(66px, 12vw, 96px); height: auto; border-radius: 8px; }
+.community strong { display: block; color: var(--ink); font-size: clamp(20px, 2.4vw, 28px); line-height: 1.2; }
+.community span { display: block; font-size: 17px; line-height: 1.3; margin-top: 6px; }
+.community svg { flex: none; margin-inline-start: auto; }
+.home .community:is(:hover, :focus-visible) { border-color: var(--pen); }
+.community:hover span { text-decoration: underline; }

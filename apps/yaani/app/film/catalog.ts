@@ -12,6 +12,11 @@ export const films = {
     asset: "yaani-short", phoneCut: false, label: "The loan and the policy question in under a minute",
     chapters: [[0, "The loan"], [11.09, "Upfront fee"], [30.14, "Still locked"], [36, "Field test"], [45.78, "The fix"]],
   },
+  community: {
+    href: "/film/community", name: "Community", duration: "0:43",
+    asset: "yaani-community", phoneCut: true, label: "Two people ask four loan questions in English",
+    chapters: [[0, "Instalments"], [8.8, "Early closure"], [20, "Late EMI"], [31.7, "Original papers"]],
+  },
   field: {
     href: "/film/field", name: "Field test", duration: "0:59",
     asset: "yaani-field", phoneCut: false, label: "A first-time user asks about a policy in Hindi",

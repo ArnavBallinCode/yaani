@@ -9,6 +9,8 @@
 
 [**Open the full fictional loan agreement**](https://yaani.angarkar.tech/demo/agreement) · [**Watch the 90-second demo**](https://yaani.angarkar.tech/film) · [Check an agreement](https://yaani.angarkar.tech/read) · [Compare what you heard with the document](https://yaani.angarkar.tech/compare)
 
+[**Watch two people ask four loan questions (0:43)**](https://yaani.angarkar.tech/film/community) · [Community feedback and what to test next](docs/COMMUNITY.md)
+
 **Would an ₹80,000 loan cover an ₹80,000 course?** In our fictional example, a ₹3,600 fee comes out first. Only ₹76,400 reaches the bank. A website can [embed Yaani](https://yaani.angarkar.tech/docs) to ask the borrower to apply those terms before signing. A bare “yes” leaves Agree locked. Passing the questions still leaves the decision to the borrower.
 
 <a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
