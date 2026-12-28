@@ -38,7 +38,7 @@ function Arrow() {
 }
 
 export const metadata = {
-  title: "Yaani | Spot red flags in agreements",
+  title: "Yaani | Find hidden costs in agreements",
   openGraph: { images: ["/yaani-story.png"] },
   description: "Check a loan, rental agreement, subscription or policy. Yaani explains costly terms in your language, shows the exact lines and checks what you understood.",
 };
@@ -126,7 +126,14 @@ export default async function Home() {
               </svg>
               {t.languages.replace("{read}", String(READ_LANGS.length)).replace("{spoken}", String(READ_LANGS.filter(hasVoice).length))}
             </p>}
-            <Headline title={first.title} emphasis={more ? undefined : t.emphasis} />
+            <div className={styles.headline}>
+              {!more && <p className={styles.kinds}>{{
+                en: "Loans · Rent · Insurance · Subscriptions",
+                hi: "लोन · किराया · बीमा · सब्सक्रिप्शन",
+                mr: "कर्ज · भाडे · विमा · सदस्यत्व",
+              }[below]}</p>}
+              <Headline title={first.title} emphasis={more ? undefined : t.emphasis} />
+            </div>
             <p className="lead">{first.lead}</p>
             <div className={styles.actions}>
               <a className="button" href="/read">{more ? menu.tools.read[0] : t.check} <Arrow /></a>
