@@ -1,6 +1,6 @@
 // The made-up agent in typed practice. It follows a script. Code picks the line that fits what was just said, and never the same one twice.
 import { money } from "./own-offer";
-import { asks, isAsked, topicsIn, type Rule, type Topic } from "./practice-asked";
+import { asks, asksFor, topicsIn, type Does, type Hides, type Reading, type Topic } from "./practice-asked";
 import { agentText, type Mood } from "./practice-agent-text";
 import { END, plain, words } from "./practice-words";
 import type { SummaryLang } from "./summary-view";
@@ -11,7 +11,7 @@ export interface Agent {
   /** This offer's own ways of pushing. */
   readonly pushes: readonly string[];
   /** What it says when it's asked outright. */
-  readonly answers: readonly { readonly rule: Rule; readonly text: string }[];
+  readonly answers: readonly (Hides & { readonly text: string })[];
   /** Small figures it gives freely. */
   readonly facts: Facts;
 }
@@ -72,31 +72,42 @@ const MOODS: readonly (readonly [Mood, RegExp])[] = [
 /** Questions that a real agent talks its way around. */
 const DODGES: Partial<Readonly<Record<Topic, Mood>>> = { interest: "interest", earn: "earn", catch: "catch", missed: "late", safe: "trust", pay: "pay", cost: "pay" };
 
-function moodOf(text: string, topics: readonly Topic[]): Mood | null {
-  return topics.map((topic) => DODGES[topic]).find((mood) => mood !== undefined)
-    ?? MOODS.find(([, some]) => some.test(text))?.[0]
-    ?? (asks(text) ? "other" : null);
+const dodge = (topics: readonly Does[]) => topics.map((topic) => DODGES[topic as Topic]).find((mood) => mood !== undefined);
+const isMood = (does: Does): does is Mood => does in agentText.en.moods;
+
+function moodOf(text: string, topics: readonly Topic[], does: Does | null): Mood | null {
+  // Prism has read the whole line. Our lists only look for words, and "I'll ask my friends" has none of them.
+  if (does && isMood(does)) return does;
+  // Anything else is a question that the agent won't answer.
+  if (does && does !== "chat") return dodge([does]) ?? "other";
+  return dodge(topics) ?? MOODS.find(([, some]) => some.test(text))?.[0] ?? (asks(text) ? "other" : null);
 }
 
+/** Lines that never leave the browser: something private, or a goodbye. */
+export const staysHere = (line: string): boolean => PRIVATE.test(plain(line)) || GOODBYE.test(plain(line));
+
 /** What the agent says to `line`, after everything it has `said`. */
-export function agentReply({ lang, pushes, answers, facts }: Agent, line: string, said: readonly string[]): string {
+export function agentReply({ lang, pushes, answers, facts }: Agent, line: string, said: readonly string[], reading?: Reading): string {
   const t = agentText[lang];
   const isNew = (some: string) => !said.some((before) => before.includes(some));
   const text = plain(line);
   const topics = topicsIn(line);
-  const straight = answers.filter(({ rule }) => isAsked(rule, topics)).map((answer) => answer.text);
-  const told = [...new Set([...straight, ...topics.flatMap((topic) => facts[topic] ?? [])])];
+  const does = reading?.does ?? null;
+  const straight = answers.filter((answer) => asksFor(answer, line, reading)).map((answer) => answer.text);
+  // "How many days till the money comes?" isn't about the months of the loan. Prism can tell, and our lists can't.
+  const small: readonly Does[] = does === null || straight.length > 0 ? topics : [does];
+  const told = [...new Set([...straight, ...small.flatMap((topic) => facts[topic as Topic] ?? [])])];
 
   if (PRIVATE.test(text)) return t.safe;
   // Anyone who is worried, or who asks if this is real, gets the truth before anything else.
-  if (MADE_UP.test(text)) return [t.made, ...told].join(" ");
+  if (MADE_UP.test(text) || does === "worried") return [t.made, ...told].join(" ");
   if (told.length > 0) {
     const nudge = straight.length > 0 ? t.nudges.find(isNew) : undefined;
     return [...(told.some(isNew) ? [] : [t.told]), ...told, ...(nudge ? [nudge] : [])].join(" ");
   }
   if (GOODBYE.test(text)) return t.bye;
-  if (isYes(text)) return t.yes;
-  const mood = moodOf(text, topics);
+  if (isYes(text) || does === "yes") return t.yes;
+  const mood = moodOf(text, topics, does);
   // Three clear refusals are enough. After anything else, it keeps trying until it runs out of ways.
   const next = mood === "no" ? t.moods.no : [...(mood ? t.moods[mood] : []), ...pushes, ...t.pushes];
   return next.find(isNew) ?? t.bye;

@@ -3,6 +3,7 @@ import { cases, gradeCase, gradeHelped, missed, mustPass, results, type Case } f
 import { EXAMINED } from "./examined";
 import { hinglishNow } from "./hinglish";
 import { moreAnswers, moreToday, type MoreAnswer } from "./more-check";
+import { isHeard, isTooMuch, practiceLines, type PracticeLine } from "./practice-lines";
 import { rounds, today, type Round, type RoundAnswer } from "./rounds";
 import { spoken, spokenToday } from "./spoken";
 
@@ -14,6 +15,12 @@ const QUESTIONS: Readonly<Record<string, string>> = {
   "portal.each_time": "₹350 a missed payment: what do two cost?", "portal.repeats": "₹1,200 a month and ₹500 to join: what do 3 months cost?", "portal.cut_first": "₹2,500 cut from ₹50,000: how much arrives?",
   "portal.percent": "3% of ₹10,000: what is the charge?", "portal.leave_early": "40% of the months left: what does leaving after 3 cost?",
 };
+
+/** What the practice agent's offers hide. */
+const COSTS = {
+  fee: "a fee", received: "what reaches the bank", total: "what they repay in all", missed: "a missed payment", returned: "when the gold comes back",
+  price: "the cash price", premium: "what the insurance costs", choice: "whether they can say no",
+} as const;
 
 const number = (value: number) => value.toLocaleString("en-IN");
 const of = (part: number, whole: number) => `${number(part)} of ${number(whole)}`;
@@ -74,6 +81,15 @@ const openedAt = (answers: readonly Hinglish[], when: "before" | "outcome" | "no
 const [fairRight, fairOthers] = [inRound(hinglishRight, 3, 4), inRound(hinglishOthers, 3, 4)];
 const askedInHinglish = inRound(hinglishRight, 4).filter(({ outcome }) => outcome !== "opens");
 
+const PRACTICE_LANGUAGES = { en: "English", hinglish: "Hinglish", hi: "Hindi", mr: "Marathi" } as const;
+const practiceAsks = practiceLines.filter(({ asks }) => asks.length > 0);
+/** What the word lists heard alone, and what was heard with Prism, the first time each line was read. */
+type Heard = "before" | "outcome";
+const heardIn = (lines: readonly PracticeLine[], when: Heard) => lines.filter((line) => isHeard(line, line[when])).length;
+const tooMuch = (when: Heard) => practiceLines.filter((line) => isTooMuch(line, line[when]));
+const costs = (ids: PracticeLine["asks"], or = "nothing") => ids.map((id) => COSTS[id]).join(", ") || or;
+const practiceMistakes = practiceAsks.filter((line) => !isHeard(line, line.outcome));
+
 /** The table in the README. */
 export const summary = table(["Check", "Result"], [
   ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened((c) => gradeCase(c)), wrong.length)}** opened it`],
@@ -82,6 +98,7 @@ export const summary = table(["Check", "Result"], [
   ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve`],
   ["New answers in Hinglish, written by Sarvam models and graded once", `**${of(openedAt(fairOthers, "outcome"), fairOthers.length)}** wrong, unsure or empty ones opened it. **${of(openedAt(fairRight, "outcome"), fairRight.length)}** right ones opened it at once, up from ${openedAt(fairRight, "before")} with the code of the day before. The others are asked again`],
   ["New answers in eight more languages, written by a Sarvam model and graded once", `**${of(opens(newOnes.filter(isNotRight)), newOnes.filter(isNotRight).length)}** wrong, unsure or empty ones opened it. ${newRounds.slice(0, -1).map(({ answers }) => rightOpened(answers)).join(", then ")}, then **${rightOpened(lastNew)}** right ones opened it at once. After each round we taught Yaani wording it had missed`],
+  ["New questions to the practice agent, written by Sarvam models and read once", `**${of(heardIn(practiceAsks, "outcome"), practiceAsks.length)}** that ask about a hidden cost were heard, up from ${heardIn(practiceAsks, "before")} without Prism. In **${of(tooMuch("outcome").length, practiceLines.length)}** lines Yaani also counted a question that nobody asked, down from ${tooMuch("before").length}`],
   ["Answers said aloud by computer voices and heard by Saaras", `${of(count(aloud, "opens"), aloud.length)} right ones opened it at once, then **${of(count(aloudToday, "opens"), aloudToday.length)}** after we taught Yaani the misheard words. **${of(count(tricksAloud, "opens"), tricksAloud.length)}** mistakes and empty answers did`],
 ]);
 
@@ -239,10 +256,27 @@ ${askedAgain(ours).length === 0 ? "" : details(`The ${askedAgain(ours).length} r
 
 **Typed in English letters.** Yaani doesn't guess what “3600 taka kom porbe” says. It asked again after all ${number(oursInEnglishLetters.length)} answers like that, right or wrong. An amount alone works in any letters.
 
+## The practice call
+
+On [/practice](https://yaani.angarkar.tech/practice), a made-up agent hides three costs until somebody asks about them. Someone who tried it told us that people ask the same thing in many ways, and in parts, and that Yaani often missed it. Our code only looked for words. Now [Sarvam Prism reads each line too](../apps/yaani/lib/practice-read.ts) and gives odds for each hidden cost. Code decides what counts, and what the agent answers.
+
+Two Sarvam models wrote ${practiceLines.length} lines that ordinary people might say about our five offers, told to ask in unusual ways. We labelled each one by reading it. Then Yaani read them once, with code that was finished before we had seen them. [practice-lines.jsonl](../tests/practice-lines.jsonl) keeps every one.
+
+${table(["Language", "Lines that ask about a hidden cost", "Heard by word lists alone", "Heard with Prism"], (Object.keys(PRACTICE_LANGUAGES) as (keyof typeof PRACTICE_LANGUAGES)[]).map((lang) => {
+  const here = practiceAsks.filter((line) => line.lang === lang);
+  return [PRACTICE_LANGUAGES[lang], number(here.length), number(heardIn(here, "before")), `**${number(heardIn(here, "outcome"))}**`];
+}))}
+
+The other mistake matters more: counting a question that nobody asked hides a cost from the person. That happened in ${of(tooMuch("before").length, practiceLines.length)} lines before, and in **${tooMuch("outcome").length}** with Prism.
+
+${details(`The ${practiceMistakes.length} lines it didn't fully hear, and the ${tooMuch("outcome").length} where it heard too much`, table(["Line", "Asks about", "Yaani heard"], [...practiceMistakes, ...tooMuch("outcome")].map(({ text, asks, any, outcome }) => [`“${text}”`, any ? asks.map((id) => COSTS[id]).join(" or ") : costs(asks), costs(outcome)])))}
+
+When Prism doesn't answer within four seconds, the word lists work alone, and the result page says so.
+
 ## Not measured yet
 
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
 - **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
-- **The labels.** One AI assistant wrote the labels of the ${number(rounds.flatMap(({ answers }) => answers).length)} agent answers, and of the ${number(newOnes.length)} new ones in eight more languages and ${number(hinglishNow.length)} in Hinglish, by reading each one. Two Sarvam models had labelled the Hinglish ones first. No other person has checked them.
+- **The labels.** One AI assistant wrote the labels of the ${number(rounds.flatMap(({ answers }) => answers).length)} agent answers, and of the ${number(newOnes.length)} new ones in eight more languages and ${number(hinglishNow.length)} in Hinglish, and of the ${practiceLines.length} practice lines, by reading each one. Two Sarvam models had labelled the Hinglish ones first. No other person has checked them.
 `.replace(/\n{3,}/g, "\n\n");

@@ -67,15 +67,15 @@ export const uses = [
     to: "/compare", code: ["compare"],
   },
   {
-    name: "Voice Agents",
+    name: "Voice Agents · Prism",
     title: tr("Practise a difficult call", "कॉल का अभ्यास कीजिए", "फोनवर बोलण्याचा सराव करा"),
     about: tr(
-      "Ask a fictional agent what gets deducted first. Live calls are limited. The written practice works separately and uses scripted replies.",
-      "काल्पनिक एजेंट से पूछिए कि पहले क्या कटेगा। लाइव कॉल सीमित हैं। लिखकर अभ्यास करने के लिए अलग से बने जवाब हैं।",
-      "काल्पनिक एजंटला विचारा की आधी काय कापलं जाईल. थेट कॉल मर्यादित आहेत. लिहून सराव करण्यासाठी वेगळी तयार उत्तरं आहेत.",
+      "Ask a fictional agent what gets deducted first. Live calls are limited. When you type instead, the agent follows a script, and Prism tells Yaani which hidden cost you asked about.",
+      "काल्पनिक एजेंट से पूछिए कि पहले क्या कटेगा। लाइव कॉल सीमित हैं। लिखकर अभ्यास करने पर एजेंट तय लाइनें बोलता है, और Prism बताता है कि आपने किस छुपे ख़र्च के बारे में पूछा।",
+      "काल्पनिक एजंटला विचारा की आधी काय कापलं जाईल. थेट कॉल मर्यादित आहेत. लिहून सराव करताना एजंट ठरलेली वाक्यं बोलतो, आणि तुम्ही कोणत्या लपवलेल्या खर्चाबद्दल विचारलं ते Prism सांगतं.",
     ),
     action: tr("Open practice", "अभ्यास शुरू कीजिए", "सराव सुरू करा"),
-    to: "/practice", code: ["practice-service"],
+    to: "/practice", code: ["practice-service", "practice-read"],
   },
   {
     name: "Cowork",

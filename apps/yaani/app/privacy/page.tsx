@@ -32,8 +32,9 @@ const SECTIONS: readonly (readonly [string, readonly string[]])[] = [
     "The numbers you type go to Yaani's server, which works out the cost and doesn't keep them. If you press Listen, the sentences with those numbers go to Sarvam AI to be spoken. The letter is written on your own screen, and your name and loan number are yours to add after copying it.",
   ]],
   ["The practice call", [
-    "In a voice practice call, your voice goes straight from your browser to Sarvam AI, which plays the made-up loan agent. Sarvam may keep a recording and a transcript. Don't say your name, phone number or bank details. Yaani's server doesn't receive or keep either one.",
-    "When you practise by typing, what you type stays in your browser. So do loan terms you paste to practise with. If you add a photo or PDF of them instead, it goes to Yaani and may go to Sarvam AI to be read. Yaani doesn't keep it.",
+    "In a voice practice call, your voice goes straight from your browser to Sarvam AI, which plays the made-up loan agent. Sarvam may keep a recording and a transcript. Don't say your name, phone number or bank details. Yaani's server never gets the recording.",
+    "To work out what you asked, each line you type, and each line heard on a voice call, goes to Yaani's server and from there to Sarvam AI. Yaani doesn't keep it or write it to its logs. A line with a word like OTP, PIN or password, or with a long number, isn't sent.",
+    "Loan terms you paste to practise with stay in your browser. If you add a photo or PDF of them instead, it goes to Yaani and may go to Sarvam AI to be read. Yaani doesn't keep it.",
   ]],
   ["The “Ask in your language” box", [
     "What you say or type there goes to Yaani's server and from there to Sarvam AI, which writes down your voice and finds which of our answers fits. Yaani doesn't keep the recording or your words, and doesn't write them to its logs. Don't say your name, account number, OTP or PIN.",

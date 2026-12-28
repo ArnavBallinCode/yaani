@@ -1,4 +1,4 @@
-// The practice call with a made-up loan agent. Code, not a model, decides which questions a person asked.
+// The practice call with a made-up loan agent. Code decides which questions a person asked. On /practice it hears from Sarvam Prism first.
 import { isAsked, RULES, topicsIn } from "./practice-asked";
 
 /** What someone should ask before they agree to a loan. */
@@ -13,6 +13,9 @@ export const SAMPLE_LINES: Readonly<Record<Ask, string>> = {
 };
 /** The same loan's small figures, which hide the big ones. */
 export const SAMPLE_SMALL = { size: 80_000, instalment: 5_258, months: 18 } as const;
+
+/** The longest line that anybody can type. */
+export const MAX_LINE = 300;
 
 /** The page hangs up a little before a minute, because Sarvam bills each minute that has started. */
 export const CALL_SECONDS = 55;

@@ -42,6 +42,19 @@ Two reviewers raised three issues. [See the revised screen](../apps/yaani/public
 
 The [widget test](../scripts/check-widget.cjs) exercises the embedded loan in English, Hindi and Marathi. In English it also restarts, checks that the microphone is idle, and verifies that a retry shows the new course fee. [Service tests](../apps/yaani/test/service.test.ts) cover typed ranges and simulated speech transcripts, including “maybe shayad 4–5 hazaar”. We checked the interface in Chrome and WebKit with phone-sized viewports. Physical keyboard behaviour and a repeat test with the original reviewers remain unverified.
 
+## What changed in the [practice call](https://yaani.angarkar.tech/practice)
+
+A fifth person tried the pushy loan agent and wrote to us on Discord. They liked the idea and said that it needed work.
+
+| What they told us | Change | How to check it |
+| --- | --- | --- |
+| “your agent kept repeated the same pushy lines to which anyone will say no.” | Code picks a line that answers what was just said, and never uses the same push twice in a call. [PR #197](https://github.com/ArnavBallinCode/yaani/pull/197) | Say that you want to ask your family, then that you're busy, then no. |
+| “User can ask a similar question in multiple ways might even break the question into multiple sub questions.” | Sarvam Prism reads each line and gives odds for each hidden cost. Code decides what counts, and joins small questions that add up to a big one. | Ask “so what will I actually see in my bank?” |
+| “Need some intelligence to figure out what the user asked and how close all those questions were to your specific question.” | The result separates what was asked, what only came close, and what never came up. | Ask “what are you people keeping for yourself?” and finish. |
+| “make the user exp more intuitive by getting rid of few things or managing them better.” | The page opens straight into the talk, with one list of offers and a count of what's been found. The voice call is a link below, and only when one is available. | Open the page on a phone. |
+
+On 540 new lines written by Sarvam models, Yaani heard 311 of the 327 questions about a hidden cost, up from 243 with word lists alone. [How we tested it](EVIDENCE.md#the-practice-call). The reviewer hasn't tried it again yet.
+
 ## Other field evidence
 
 The [Hindi policy recording](https://yaani.angarkar.tech/film/field) is a separate first-use session. The team also [reported 17 people trying their own documents and a developer testing an integration](SUBMISSION.md). We don’t add the recordings, social comments or developer to that total.

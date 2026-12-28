@@ -22,6 +22,7 @@ function setup(reply: Record<string, unknown> = {}) {
   const spoken: string[] = [];
   const sarvam: Sarvam = {
     pick: async () => ({}),
+    weigh: async () => ({ options: {}, doubts: {} }),
     transcribe: async () => ({ original: "", english: "" }), judge: async () => ({}), meanings: async () => ({ roles: {}, doubts: {} }), hear: async () => ({ text: "", code: null }), read: async () => "", translate: async () => "", chat: async () => reply, score: async () => ({}),
     speak: async (text) => (spoken.push(text), new Uint8Array([1, 2, 3])),
     dictate: async () => ({ heard: "", clean: "" }),
