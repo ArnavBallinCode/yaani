@@ -11,6 +11,7 @@ const en = {
   inWriting: "Ask the company for the bonus amount in writing.",
   adds: (rate: number, years: number, bonus: string) => `If the bonus is ${rate}% every year for ${years} years, it comes to about ${bonus}.`,
   inAll: (total: string, fixed: string) => `Then about ${total} comes back in all. Only ${fixed} of that is fixed.`,
+  grows: (rate: number) => `If the bonus comes at the end, your money grows by about ${rate}% a year.`,
   unsure: "The paper says the bonus rate is not guaranteed.",
   isItSure: "Ask the company if this rate is guaranteed.",
   /** The box for somebody who would rather type the rate than say it, and what it then asks. */
@@ -29,6 +30,7 @@ const hi: BonusWords = {
   inWriting: "कंपनी से बोनस की रक़म लिखकर माँग लीजिए।",
   adds: (rate, years, bonus) => `अगर ${years} साल तक हर साल ${rate}% बोनस मिले, तो बोनस लगभग ${bonus} होगा।`,
   inAll: (total, fixed) => `तब कुल मिलाकर लगभग ${total} वापस मिलेंगे। इसमें से सिर्फ़ ${fixed} तय हैं।`,
+  grows: (rate) => `बोनस आख़िर में मिले, तो आपका पैसा साल में लगभग ${rate}% बढ़ेगा।`,
   unsure: "काग़ज़ में लिखा है कि बोनस की दर पक्की नहीं है।",
   isItSure: "कंपनी से पूछिए कि ये दर पक्की है या नहीं।",
   label: "हर साल का बोनस (%)",
@@ -45,6 +47,7 @@ const mr: BonusWords = {
   inWriting: "कंपनीकडून बोनसची रक्कम लिहून घ्या.",
   adds: (rate, years, bonus) => `${years} वर्षं दरवर्षी ${rate}% बोनस मिळाला, तर बोनस साधारण ${bonus} होईल.`,
   inAll: (total, fixed) => `मग एकूण साधारण ${total} परत मिळतील. त्यातले फक्त ${fixed} ठरलेले आहेत.`,
+  grows: (rate) => `बोनस शेवटी मिळाला, तर तुमचे पैसे वर्षाला साधारण ${rate}% वाढतील.`,
   unsure: "बोनसचा दर पक्का नाही, असं कागदात लिहिलं आहे.",
   isItSure: "हा दर पक्का आहे का, ते कंपनीला विचारा.",
   label: "दरवर्षीचा बोनस (%)",

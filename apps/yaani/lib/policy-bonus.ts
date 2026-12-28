@@ -3,15 +3,15 @@
 import { readAmounts } from "@yaani/core";
 import { bonusText } from "./bonus-text";
 import { money } from "./own-offer";
-import { policyPlan } from "./policy-plan";
+import { growth, policyPlan, type Plan } from "./policy-plan";
 import { row, RUPEES } from "./policy-sums";
 import type { SummaryLang } from "./summary-view";
 
 export interface Bonus {
   /** What the rate is a part of, in paise. Null where the paper leaves a doubt, and then no amount is given. */
   readonly base: number | null;
-  /** For how many years it is added. */
-  readonly years: number | null;
+  /** When the policy's money moves. The bonus is added every year until it ends. */
+  readonly plan: Plan | null;
   /** The yearly rate in percent, if the paper gives one. */
   readonly rate: number | null;
   /** Whether the paper itself says that the rate is not guaranteed. */
@@ -49,26 +49,28 @@ export function bonusOf(paper: string): Bonus | null {
   const rules = [...paper.matchAll(RULE)];
   const name = COMPOUND.test(paper) ? null : only(rules.map((match) => match[1]!.toLowerCase().replace(/\s+/g, " ")));
   const base = name && row(paper, name.replace(/ /g, String.raw`[ \t]+`), RUPEES);
-  const years = policyPlan(paper)?.term ?? null;
+  const plan = policyPlan(paper);
   const [printed, unsure] = [printedRate(paper), UNSURE.exec(paper)];
-  const isKnown = Boolean(base) && years !== null;
+  const isKnown = Boolean(base) && plan !== null;
   const said = unsure ?? /[^.•|\n]*\bbonus[^.•|]*\.?/i.exec(paper)!;
   return {
     base: isKnown ? Math.round(Number((base as { value: string }).value) * 100) : null,
-    years, rate: printed?.rate ?? null, isUnsure: unsure !== null,
+    plan, rate: printed?.rate ?? null, isUnsure: unsure !== null,
     quotes: [...new Set([...(isKnown ? [tidy(rules[0]![0]), (base as { quote: string }).quote] : []), ...(printed ? [printed.quote] : []), ...(unsure || !isKnown ? [tidy(said[0])] : [])])],
   };
 }
 
 const IS_BONUS = /bonus|बोनस/iu;
 const NOT_BONUS = /interest|\bFD\b|fixed deposit|returns?\b|ब्याज|व्याज|एफ़?डी/iu;
+/** "With a bonus of 4.5%, what return do I get?" The rate stands beside the word, so it is the bonus's whatever else is said. */
+const IS_ITS_RATE = /\bbonus(?:\s+rate)?\s+(?:(?:is|of|at)\s+)?\d{1,2}(?:\.\d+)?\s?%(?!\s*(?:interest|returns?\b))|\d\s?%\s*(?:का\s+)?बोनस/iu;
 /** "4.5 percent", said on its own to somebody who has just asked for the rate. */
 const BARE_WORDS = 3;
 /** The yearly bonus rate that somebody says they were told. Null unless there is exactly one. */
 export function bonusRateIn(words: string, lang: SummaryLang): number | null {
   const parts = words.split(/[।?!\n]|\.(?!\d)/u).filter((part) => part.trim());
   const isBare = parts.length === 1 && words.trim().split(/\s+/).length <= BARE_WORDS;
-  const rates = parts.filter((part) => (IS_BONUS.test(part) || isBare) && !NOT_BONUS.test(part)).flatMap((part) => {
+  const rates = parts.filter((part) => IS_ITS_RATE.test(part) || ((IS_BONUS.test(part) || isBare) && !NOT_BONUS.test(part))).flatMap((part) => {
     const counted = readAmounts(part, lang).filter(({ unit, unreadable }) => unit === "percent" && !unreadable).map(({ value }) => value);
     return [...counted, ...[...part.matchAll(/(\d{1,3}(?:\.\d+)?)\s?%/g)].map((match) => Number(match[1]))];
   });
@@ -80,21 +82,31 @@ export function bonusRateIn(words: string, lang: SummaryLang): number | null {
 /** The bonus rate in everything that somebody was told. A percentage counts only in the sentence about the bonus. */
 export const bonusRateTold = (told: string, lang: SummaryLang): number | null => (IS_BONUS.test(told) ? bonusRateIn(told, lang) : null);
 
-/** What the bonus comes to at one rate, and that with the fixed money. The same part is added every year. In paise. */
-export function withBonus({ base, years }: Bonus, rate: number, fixed: number): { readonly bonus: number; readonly total: number } | null {
-  if (base === null || years === null) return null;
-  const bonus = Math.round((base * rate * years) / 100);
-  return Number.isSafeInteger(bonus + fixed) ? { bonus, total: bonus + fixed } : null;
+/** What the bonus comes to at one rate, that with the fixed money, both in paise, and the yearly growth of it all. The same part is added every year. */
+export function withBonus({ base, plan }: Bonus, rate: number): { readonly bonus: number; readonly total: number; readonly grows: number | null } | null {
+  if (base === null || plan === null) return null;
+  const bonus = Math.round((base * rate * plan.term) / 100);
+  const total = bonus + plan.sums.gets.total;
+  return Number.isSafeInteger(total) ? { bonus, total, grows: growth(plan, bonus) } : null;
+}
+
+/** The paper's lines behind what `sayBonus` says. With a rate, it also counts what is fixed, what is paid and when. */
+export function bonusLines({ quotes, plan, rate }: Bonus, told: number | null): readonly string[] {
+  if (!plan || (rate ?? told) === null) return quotes;
+  return [...new Set([...quotes, ...plan.sums.gets.quotes, ...plan.sums.pays.quotes, ...plan.quotes])];
 }
 
 /** About the bonus, beside the fixed money and never mixed with it. */
-export function sayBonus(bonus: Bonus, fixed: number, told: number | null, lang: SummaryLang): string {
+export function sayBonus(bonus: Bonus, told: number | null, lang: SummaryLang): string {
   const t = bonusText[lang];
+  const { base, plan } = bonus;
+  if (base === null || plan === null) return [t.can, bonus.rate === null && t.unknown, t.inWriting].filter(Boolean).join(" ");
   const rupees = (paise: number) => money(paise / 100);
   // What the paper says counts before what somebody was told.
   const rate = bonus.rate ?? told;
-  const sum = rate === null ? null : withBonus(bonus, rate, fixed);
-  if (sum) return [t.adds(rate!, bonus.years!, rupees(sum.bonus)), t.inAll(rupees(sum.total), rupees(fixed)), bonus.isUnsure ? t.unsure : t.isItSure].join(" ");
-  if (bonus.base === null || bonus.years === null) return [t.can, bonus.rate === null && t.unknown, t.inWriting].filter(Boolean).join(" ");
-  return [t.can, t.unknown, t.rule(rupees(bonus.base), bonus.years), t.askRate].join(" ");
+  const sum = rate === null ? null : withBonus(bonus, rate);
+  if (rate === null || !sum) return [t.can, t.unknown, t.rule(rupees(base), plan.term), t.askRate].join(" ");
+  return [
+    t.adds(rate, plan.term, rupees(sum.bonus)), t.inAll(rupees(sum.total), rupees(plan.sums.gets.total)), sum.grows && t.grows(sum.grows), bonus.isUnsure ? t.unsure : t.isItSure,
+  ].filter(Boolean).join(" ");
 }

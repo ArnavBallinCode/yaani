@@ -2,6 +2,7 @@ import { publicDocs } from "@yaani/core";
 import { expect, test } from "vitest";
 import { addsLimit } from "@/lib/ask";
 import { compare, hearTold } from "@/lib/compare";
+import { SAMPLE_PAPER } from "@/lib/compare-text";
 import { SarvamError, type Sarvam } from "@/lib/sarvam";
 import type { Deps } from "@/lib/service";
 import { memoryStore } from "@/lib/store";
@@ -371,6 +372,15 @@ test("a policy with a bonus shows it apart from the fixed sum, at the rate they 
   expect(await bonus(ASKED)).toMatchObject({ takesRate: true, line: { title: "The bonus", text: expect.stringContaining("It is a percentage of ₹4,00,000, added every year for 24 years.") } });
   expect((await bonus(`${ASKED} They said the bonus is 4.5% a year.`))!.line.text).toMatch(/comes to about ₹4,32,000\. Then about ₹10,11,006 comes back in all\. Only ₹5,79,006 of that is fixed\./);
   expect(await bonus(ASKED, SCHEDULE)).toBeNull();
+});
+test("a policy that pays back more than goes in shows how much that is a year, with the lines it came from", async () => {
+  const growth = async (paper: string) => (await run({ told: ASKED, paper, questions: [howLong], reply: term })).sums!.growth;
+  expect(await growth(SAMPLE_PAPER)).toMatchObject({
+    line: { title: "How much it grows", text: "Without bonuses, your money grows by about 0.7% a year. It also pays for the insurance. Before you agree, ask your bank what a fixed deposit pays, and compare." },
+    quotes: expect.arrayContaining(["Annualised Premium: Rs. 50,000", "Guaranteed Maturity Amount: Rs. 5,40,000", "The policy matures at the end of 15 years."]),
+  });
+  // Less comes back than goes in, and the full sum has just said so.
+  expect(await growth(`${SCHEDULE}\nPolicy Term 24 Years`)).toBeNull();
 });
 
 test("a rewrite cannot lose the question about breaking a policy", async () => {

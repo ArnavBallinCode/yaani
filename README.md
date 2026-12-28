@@ -7,38 +7,13 @@
 
 **Spot costly terms before you agree.** Yaani reads a loan, rental agreement, subscription or policy aloud in your language. Ask a question in your own words and check the exact lines behind the answer. If a date or amount depends on missing information, Yaani asks for it or tells you what it cannot verify.
 
-[**Open the full fictional loan agreement**](https://yaani.angarkar.tech/demo/agreement) · [**Watch the agreement and two real questions (1:30)**](https://yaani.angarkar.tech/film/agreement) · [Check an agreement](https://yaani.angarkar.tech/read) · [Compare what you heard with the document](https://yaani.angarkar.tech/compare)
-
-[**Watch two people ask four loan questions (0:43)**](https://yaani.angarkar.tech/film/community) · [Community feedback and what changed](docs/COMMUNITY.md)
+<a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
 
 **Would an ₹80,000 loan cover an ₹80,000 course?** In our fictional example, a ₹3,600 fee comes out first. Only ₹76,400 reaches the bank. A website can [embed Yaani](https://yaani.angarkar.tech/docs) to ask the borrower to apply those terms before signing. A bare “yes” leaves Agree locked. Passing the questions still leaves the decision to the borrower.
 
-<a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
-
 **Try saying “Yes, I understood” on the [homepage](https://yaani.angarkar.tech/).** Agree stays locked. Pick the wrong amount and the fee is explained. Try the same reasoning on a different loan.
 
-**No integration?** [Try the Chrome extension’s self-check](https://yaani.angarkar.tech/extension) without installing anything. On supported web pages, click Yaani or select text and right-click **Explain with Yaani**. The panel can ask which clause applies when it finds two distinct supported terms in English, Hindi or Marathi. This is personal practice. Only an integrated site can require a verified check before Agree. Avoid private pages. Requested text goes to Yaani and Sarvam.
-
-## Verify the demo
-
-[Public evidence (JSON)](https://yaani.angarkar.tech/evidence.json) · [Plain-text guide](https://yaani.angarkar.tech/llms.txt) · [Results and limitations](https://yaani.angarkar.tech/benchmarks) · [Sarvam walkthrough](https://yaani.angarkar.tech/sarvam)
-
-Run `python3 scripts/check-discovery.py` to check the public links, loan arithmetic and evidence without JavaScript, API keys or a personal document. After installing dependencies, run `npm test -- apps/yaani/test/loan-replay.test.ts tests/new-wording.test.ts` to replay the typed checks. The audio results are saved experiments. Neither test measures how much money people saved.
-
-## Try the checks behind the film
-
-| Try it | What to look for |
-| --- | --- |
-| [Use the embedded loan](https://yaani.angarkar.tech/demo/loan) | Speak or type. See the fee line, then apply it to a bill. [Watch a scripted run](https://yaani.angarkar.tech/film/embed) if you prefer. |
-| [Compare two offers](https://yaani.angarkar.tech/offers?sample=1) | Check what lands in the bank and what each offer costs over its full term. |
-| [Hear two synthetic replies](https://yaani.angarkar.tech/listen) | Decide which answer is a guess. [Follow the Sarvam calls](https://yaani.angarkar.tech/sarvam) and [inspect the evaluation](https://yaani.angarkar.tech/benchmarks). |
-
-[**What did “cash out” mean?**](https://yaani.angarkar.tech/benchmarks#field) A [first-time user](https://yaani.angarkar.tech/film/field) asked in Hindi when he could break his policy. Try both interpretations on a fictional agreement and see which date the document can support.
-
-<a href="https://yaani.angarkar.tech/film/field#screens"><img src="apps/yaani/public/screens/field-payout.jpg" width="49%" alt="A close-up in the Hindi field recording shows the term and payout lines."></a>
-<a href="https://yaani.angarkar.tech/benchmarks#field"><img src="apps/yaani/public/screens/policy-choices.png" width="43%" alt="Separate fictional replay. Yaani asks about the first payout or closing early."></a>
-
-[Watch in 58 seconds](https://yaani.angarkar.tech/film/short) · [See the fee and the retry in two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) · [Open the screenshots](https://yaani.angarkar.tech/film#screens)
+**Watch:** [the agreement and two real questions (1:30)](https://yaani.angarkar.tech/film/agreement) · [two people ask four loan questions (0:43)](https://yaani.angarkar.tech/film/community)
 
 ## Try it in 30 seconds
 
@@ -64,7 +39,7 @@ Every company in the samples is made up. No money moves.
 
 ## A worked example: "the money doubles"
 
-An agent sells a savings policy. This is what [our sample](https://yaani.angarkar.tech/compare) says you were told, and what Yaani found in the policy's own words when we ran it on the live site on 27 December 2026. The company is made up. The answers are real, and shortened here.
+An agent sells a savings policy. This is what [our sample](https://yaani.angarkar.tech/compare) says you were told, and what Yaani found in the policy's own words when we ran it on the live site on 29 December 2026. The company is made up. The answers are real, and shortened here.
 
 | The agent said | Yaani found in the paper |
 |---|---|
@@ -78,18 +53,35 @@ Then we asked about the bonus: "If the bonus is 4.5% a year, how much do I get i
 
 <p><a href="https://yaani.angarkar.tech/compare"><picture>
   <source media="(max-width: 600px)" srcset="assets/readme/example-phone.webp">
-  <img src="assets/readme/example-wide.webp" width="100%" alt="Yaani's answer: if the bonus is 4.5% every year for 15 years, it comes to about ₹3,64,500. Then about ₹9,04,500 comes back in all. Only ₹5,40,000 of that is fixed. The paper says the bonus rate is not guaranteed. The three lines it used are marked in yellow.">
+  <img src="assets/readme/example-wide.webp" width="100%" alt="Yaani's answer: if the bonus is 4.5% every year for 15 years, it comes to about ₹3,64,500. Then about ₹9,04,500 comes back in all. Only ₹5,40,000 of that is fixed. If the bonus comes at the end, your money grows by about 5.7% a year. The paper says the bonus rate is not guaranteed. The six lines it used are marked in yellow.">
 </picture></a></p>
 
 Our code does the sum: ₹5,40,000 × 4.5% × 15 years = ₹3,64,500. The paper gives the rule but no rate, so Yaani asks for the rate you were told and never makes one up.
 
+**₹9,04,500 back for ₹5,00,000 sounds like a lot.** Over 15 years, it's about 5.7% a year. Without the bonus, which nobody guarantees, it's about 0.7%. Yaani shows both, so you can compare them with a fixed deposit.
+
 **Try it yourself:** open [Compare](https://yaani.angarkar.tech/compare), tap **Try a made-up example**, then **Compare**. Type `4.5` in the bonus box.
+
+## What real people changed
+
+[**What did “cash out” mean?**](https://yaani.angarkar.tech/benchmarks#field) A [first-time user](https://yaani.angarkar.tech/film/field) asked in Hindi when he could break his policy. Try both interpretations on a fictional agreement and see which date the document can support.
+
+<a href="https://yaani.angarkar.tech/film/field#screens"><img src="apps/yaani/public/screens/field-payout.jpg" width="49%" alt="A close-up in the Hindi field recording shows the term and payout lines."></a>
+<a href="https://yaani.angarkar.tech/benchmarks#field"><img src="apps/yaani/public/screens/policy-choices.png" width="43%" alt="Separate fictional replay. Yaani asks about the first payout or closing early."></a>
+
+Reviewers on X and Discord showed us more. [Every comment, and what we changed](docs/COMMUNITY.md)
+
+| What they told us | What Yaani does now |
+|---|---|
+| The amounts disappeared when the next question came | The course fee and the deposit stay above the answer box |
+| The practice agent "kept repeated the same pushy lines" | It answers what you just said, and never uses the same push twice in a call |
+| "Need some intelligence to figure out what the user asked" | Sarvam Prism reads each question. On 540 new lines, it heard 311 of the 327 questions about a hidden cost. Our word lists alone heard 243 |
 
 ## Why Yaani
 
 | You might ask | Our answer |
 |---|---|
-| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 2,900 automated tests run before every deploy |
+| **Does it work?** | Yes, from start to finish. On the [sample loan](https://yaani.angarkar.tech/demo/loan) you hear the costly line, answer, get asked again if you're wrong, and then agree. More than 4,500 automated tests run before every deploy |
 | **Is Sarvam at the heart of it?** | Without Sarvam there is no spoken check: Bulbul asks, Saaras listens and Prism judges what your words mean. [Twelve Sarvam products and models](#built-with-sarvam) have a job here |
 | **Does it solve a real problem?** | For personal and small-business loans, [RBI already tells lenders](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0) to explain the key facts in a language the borrower understands, and to get an acknowledgement that they understood. A tick box shows only that someone tapped it. Yaani asks for an answer **before** they agree, while they can still walk away |
 | **What's new here?** | Many tools summarise terms. Yaani checks that *you* can use them, and keeps the button locked until you can. Then a Sarvam agent [tries to trick it](docs/EVIDENCE.md), and we publish what got through |
@@ -108,11 +100,11 @@ Because hearing an explanation isn't the same as understanding it. Nurses and do
   <img src="assets/readme/steps-wide-light.webp" width="100%" alt="Two moments of the check in Hindi. After a wrong answer, the ₹3,600 fee is marked, the sum ₹80,000 − ₹3,600 = ₹76,400 stands beside it, and the button stays locked. Asked again about ₹50,000, the right answer is ₹46,400 and the button opens.">
 </picture></a></p>
 
-*The check in Hindi, from the [40-second guide](https://yaani.angarkar.tech/#guide).*
+*The check in Hindi, from the [40-second guide](https://yaani.angarkar.tech/#guide).* [Watch in 58 seconds](https://yaani.angarkar.tech/film/short) · [See the fee and the retry in two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) · [Open the screenshots](https://yaani.angarkar.tech/film#screens)
 
 1. **Hear it.** Yaani reads the costly line aloud, in your language.
 2. **Say it back.** It asks a real question, and you answer in your own words.
-3. **Not yet?** It goes back to the exact line, explains it another way and asks with new numbers.
+3. **Not yet?** It strikes out the words that were wrong, goes back to the exact line, explains it another way and asks with new numbers.
 4. **Agree opens.** The website's own server checks a one-time pass before it accepts anything.
 
 **The AI listens. Code decides.**
@@ -234,6 +226,14 @@ The welcome, the menu, the top of the homepage, the [page that explains your pap
 | | Try it inside a [long agreement](https://yaani.angarkar.tech/demo/agreement) or a [gym plan](https://yaani.angarkar.tech/demo/gym) | |
 | | Add a summary to any page | [Sample](https://yaani.angarkar.tech/sample), [Chrome extension](docs/DEVELOPERS.md#use-it-on-any-other-site) |
 
+### Try the checks behind the film
+
+| Try it | What to look for |
+| --- | --- |
+| [Use the embedded loan](https://yaani.angarkar.tech/demo/loan) | Speak or type. See the fee line, then apply it to a bill. [Watch a scripted run](https://yaani.angarkar.tech/film/embed) if you prefer. |
+| [Compare two offers](https://yaani.angarkar.tech/offers?sample=1) | Check what lands in the bank and what each offer costs over its full term. |
+| [Hear two synthetic replies](https://yaani.angarkar.tech/listen) | Decide which answer is a guess. [Follow the Sarvam calls](https://yaani.angarkar.tech/sarvam) and [inspect the evaluation](https://yaani.angarkar.tech/benchmarks). |
+
 <details>
 <summary><b>See more pictures</b></summary>
 
@@ -309,12 +309,18 @@ An AI wrote all of these answers. We still need uncoached speakers on real phone
 
 | Check | Result |
 |---|---|
-| Automated tests, run before every deploy | More than 2,900 pass |
+| Automated tests, run before every deploy | More than 4,500 pass |
 | Quotes from ten public pages, first run on 25 December | 38 of 39 matched the page word for word. Code drops any quote that doesn't match |
 | Questions asked by interrupting the helper | About 175 real Sarvam questions across three languages |
 | Fake or reused passes on the live site | Refused |
 
 [Try the voluntary loan study](https://yaani.angarkar.tech/impact) to compare your own answers on two fictional examples. [Study protocol](docs/STUDY.md) · [Phone test checklist](docs/PHONE-QA.md). We have no measured participant outcomes yet.
+
+### Check it yourself
+
+[Public evidence (JSON)](https://yaani.angarkar.tech/evidence.json) · [Plain-text guide](https://yaani.angarkar.tech/llms.txt) · [Results and limitations](https://yaani.angarkar.tech/benchmarks) · [Sarvam walkthrough](https://yaani.angarkar.tech/sarvam)
+
+Run `python3 scripts/check-discovery.py` to check the public links, loan arithmetic and evidence without JavaScript, API keys or a personal document. After installing dependencies, run `npm test -- apps/yaani/test/loan-replay.test.ts tests/new-wording.test.ts` to replay the typed checks. The audio results are saved experiments. Neither test measures how much money people saved.
 
 ## What it can't do yet
 
@@ -338,6 +344,8 @@ An AI wrote all of these answers. We still need uncoached speakers on real phone
 ```
 
 Get a site key in the [portal](https://yaani.angarkar.tech/portal). Your server must check the one-time pass before it accepts anything, because a locked button alone isn't protection. [The developer guide](docs/DEVELOPERS.md) shows how.
+
+**No integration?** [Try the Chrome extension’s self-check](https://yaani.angarkar.tech/extension) without installing anything. On supported web pages, click Yaani or select text and right-click **Explain with Yaani**. The panel can ask which clause applies when it finds two distinct supported terms in English, Hindi or Marathi. This is personal practice. Only an integrated site can require a verified check before Agree. Avoid private pages. Requested text goes to Yaani and Sarvam.
 
 ## Run it yourself
 

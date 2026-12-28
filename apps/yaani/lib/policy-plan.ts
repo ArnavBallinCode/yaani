@@ -85,14 +85,17 @@ export function recoveredAfter({ sums: { pays, gets }, first }: Plan): number | 
 }
 
 const TRIES = 50;
-/** The yearly growth, in percent, that turns the payments into the money that comes back. Null if less comes back than goes in. */
-export function growth({ sums: { pays, gets }, first }: Plan): number | null {
-  if (gets.total <= pays.total) return null;
+/**
+ * The yearly growth, in percent, that turns the payments into the money that comes back. A bonus, in paise, counts as paid at the end,
+ * when a policy settles its bonuses. Null if less comes back than goes in.
+ */
+export function growth({ sums: { pays, gets }, first, term }: Plan, bonus = 0): number | null {
+  if (gets.total + bonus <= pays.total) return null;
   /** What some yearly amounts are worth on the first day, at one rate. */
   const worth = (each: number, times: number, from: number, rate: number) => Array.from({ length: times }, (_, i) => each / (1 + rate) ** (from + i)).reduce((sum, next) => sum + next, 0);
   const rate = Array.from({ length: TRIES }).reduce<{ low: number; high: number }>(({ low, high }) => {
     const middle = (low + high) / 2;
-    return worth(gets.each, gets.years ?? 1, first, middle) > worth(pays.each, pays.years, 0, middle) ? { low: middle, high } : { low, high: middle };
+    return worth(gets.each, gets.years ?? 1, first, middle) + worth(bonus, 1, term, middle) > worth(pays.each, pays.years, 0, middle) ? { low: middle, high } : { low, high: middle };
   }, { low: 0, high: 1 }).low;
   return Math.round(rate * 1000) / 10;
 }

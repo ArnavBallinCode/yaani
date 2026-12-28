@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { description, origin, repo } from "@/lib/discovery";
+import { description, origin, preview, repo } from "@/lib/discovery";
 import { guideText } from "@/lib/guide";
 import { homeText } from "@/lib/home-text";
 import { homeTextMore, tryCheckText } from "@/lib/home-text-more";
@@ -43,7 +43,7 @@ const title = "Yaani | Find hidden costs in agreements";
 export const metadata = {
   title, description,
   alternates: { canonical: "/", types: { "application/json": "/evidence.json", "text/plain": "/llms.txt" } },
-  openGraph: { title, description, type: "website", siteName: "Yaani", url: "/", images: ["/yaani-story.png"] },
+  openGraph: { ...preview, title, description, url: "/" },
   twitter: { card: "summary_large_image", title, description, images: ["/yaani-story.png"] },
 };
 

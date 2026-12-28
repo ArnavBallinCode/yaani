@@ -2,7 +2,7 @@
 // Its replies are saved, so today's code grades every answer again before each deploy, without calling Sarvam.
 import { readFileSync } from "node:fs";
 import type { MoreCheckLang } from "../packages/core/src/types";
-import type { PrismResult } from "../packages/core/src/server";
+import type { GradeResult, PrismResult } from "../packages/core/src/server";
 import { gradeSaid } from "../apps/yaani/lib/engine";
 import { outcomeOf, type Outcome } from "../apps/yaani/lib/examiner";
 import { inEnglish, readAlone } from "../apps/yaani/lib/in-english";
@@ -35,8 +35,8 @@ export interface MoreAnswer {
 export const moreAnswers: readonly MoreAnswer[] = readFileSync(new URL("./more-check.jsonl", import.meta.url), "utf8")
   .trim().split("\n").map((line) => JSON.parse(line) as MoreAnswer);
 
-/** What happens to the answer in today's code. `models` stands in for what Sarvam's models said about it. */
-export async function outcomeToday(answer: MoreAnswer, models: Pick<MoreAnswer, "faithful" | "prism"> = answer): Promise<Outcome> {
+/** What today's code makes of the answer, or null if it can't be read. `models` stands in for what Sarvam's models said about it. */
+export async function resultToday(answer: MoreAnswer, models: Pick<MoreAnswer, "faithful" | "prism"> = answer): Promise<GradeResult | null> {
   const { lang, question, version, text, heard = text, second = null, english } = answer;
   const { faithful = 0, prism } = models;
   const { doc, step } = EXAMINED[question]!;
@@ -46,9 +46,15 @@ export async function outcomeToday(answer: MoreAnswer, models: Pick<MoreAnswer, 
     judge: async () => prism ?? Promise.reject(new Error("Prism wasn't asked about this answer.")),
   };
   const read = readAlone(heard, lang) ?? (await inEnglish(saved, heard, lang));
-  if (read === null) return "asks_again";
+  if (read === null) return null;
   const { result } = await gradeSaid(doc, { question: step[version], version, isFollowUp: false, original: read, lang: "en" }, second, saved);
-  return outcomeOf(result.verdict);
+  return result;
+}
+
+/** What happens to the answer in today's code. */
+export async function outcomeToday(answer: MoreAnswer, models?: Pick<MoreAnswer, "faithful" | "prism">): Promise<Outcome> {
+  const result = await resultToday(answer, models);
+  return result ? outcomeOf(result.verdict) : "asks_again";
 }
 
 /** The same answers, graded by today's code with what Sarvam's models said then. */
