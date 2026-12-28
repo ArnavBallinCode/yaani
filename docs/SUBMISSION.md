@@ -1,12 +1,20 @@
 # Yaani · Save More Money
 
-[Watch the film (1:30)](https://yaani.angarkar.tech/film) · [Hear the six replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the fictional loan](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
+**Would an ₹80,000 loan cover an ₹80,000 course?** [Open the full fictional agreement](https://yaani.angarkar.tech/demo/agreement). No account, upload or microphone is required.
+
+1. Tick **I’ve read and understood this agreement**. Signing stays locked. Select **Check my understanding** and choose a language.
+2. Guess the deposit. Follow the highlight to [Section B](https://yaani.angarkar.tech/demo/agreement#schedule). The ₹3,600 processing fee leaves ₹76,400 in the account.
+3. At the course question, try “Yes, I understood”. Then explain the shortfall using the amounts on screen. Apply the late fee to the next question. Even after both checks pass, you can leave without signing.
+
+[Watch the film (1:30)](https://yaani.angarkar.tech/film) · [Hear the six synthetic replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the compact loan form](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
+
+## What the check establishes
+
+The host can verify a one-use confirmation for the tested terms. Passing two scenarios does not establish that someone understood every clause. The [browser extension](https://yaani.angarkar.tech/extension) offers personal practice. Only a site that integrates the check can require it before signing.
 
 [Watch two people ask four loan questions (0:43)](https://yaani.angarkar.tech/film/community). At 0:32, listen for how Yaani handles a missing date for returning the original papers. [Community feedback and three fixes](COMMUNITY.md).
 
 [See the short cut (0:58)](https://yaani.angarkar.tech/film/short) or [open the screenshots](https://yaani.angarkar.tech/film#screens). The main film has English, Hindi and Marathi captions. The [two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) show the upfront fee and the retry.
-
-[Open the full fictional agreement](https://yaani.angarkar.tech/demo/agreement) and tick the box. Signing stays locked until the two loan questions pass. The borrower can still decline.
 
 [Plain-text guide](https://yaani.angarkar.tech/llms.txt) · [Machine-readable results and limitations](https://yaani.angarkar.tech/evidence.json) · [Verification script](../scripts/check-discovery.py)
 
