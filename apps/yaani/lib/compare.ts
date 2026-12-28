@@ -4,7 +4,7 @@ import { addsLimit, answerFrom, IS_SUPPORTED, promisesMoneyBack, sayAgain, SUPPO
 import { askText } from "./ask-text";
 import { guideText, numbered } from "./compare-guide-text";
 import { compareText } from "./compare-text";
-import { MAX_TOLD, type Answer, type BonusNote, type Compared, type Comparison, type Sums, type Timing } from "./compare-view";
+import { MAX_TOLD, type Answer, type BonusNote, type Compared, type Comparison, type SumNote, type Sums, type Timing } from "./compare-view";
 import { dayInIndia } from "./day";
 import { misreads, READ_RIGHT } from "./misreads";
 import { spendOnSummaries } from "./limits";
@@ -13,12 +13,12 @@ import { loanPlanText } from "./loan-plan-text";
 import { sayEnds, sayLoan } from "./loan-say";
 import { money } from "./own-offer";
 import { withRupees } from "./plain-money";
-import { sayFirst } from "./plan-say";
+import { sayFirst, sayGrowth } from "./plan-say";
 import { planText } from "./plan-text";
-import { policyPlan } from "./policy-plan";
+import { growth, policyPlan } from "./policy-plan";
 import { brokenPromise, forThisCustomer, isTheirMoney } from "./policy-promise";
 import { bonusText } from "./bonus-text";
-import { bonusOf, bonusRateTold, sayBonus } from "./policy-bonus";
+import { bonusLines, bonusOf, bonusRateTold, sayBonus } from "./policy-bonus";
 import { howItIsPaid, policySums, saySums, SUM_TITLES, type PolicySums } from "./policy-sums";
 import { hasStopped } from "./policy-stopped";
 import { SarvamError, SECOND_READER, type Sarvam } from "./sarvam";
@@ -174,12 +174,19 @@ function askBack(lang: SummaryLang, total: number, ask: string, again: string): 
   const t = guideText[lang];
   return { ask: line(lang, t.check, ask), right: line(lang, t.right, t.rightText.replace("{total}", money(total))), again: line(lang, t.again, again) };
 }
+/** How much the fixed money grows in a year. A big amount after many years can be slow growth, and only this shows it. Null where the full sum says that less comes back. */
+function growthIn(paper: string, lang: SummaryLang): SumNote | null {
+  const plan = policyPlan(paper);
+  if (!plan || growth(plan) === null) return null;
+  const { pays, gets } = plan.sums;
+  return { line: line(lang, planText[lang].titles.growth, sayGrowth(plan, lang)), quotes: [...new Set([...pays.quotes, ...gets.quotes, ...plan.quotes])] };
+}
 /** The bonus beside the fixed sum, at the paper's own rate or else the one that they were told. */
-function bonusIn(paper: string, told: string, { gets }: PolicySums, lang: SummaryLang): BonusNote | null {
+function bonusIn(paper: string, told: string, lang: SummaryLang): BonusNote | null {
   const bonus = bonusOf(paper);
   if (!bonus) return null;
-  const text = sayBonus(bonus, gets.total, bonusRateTold(told, lang), lang);
-  return { line: line(lang, bonusText[lang].title, text), quotes: bonus.quotes, takesRate: bonus.base !== null && bonus.rate === null };
+  const rate = bonusRateTold(told, lang);
+  return { line: line(lang, bonusText[lang].title, sayBonus(bonus, rate, lang)), quotes: bonusLines(bonus, rate), takesRate: bonus.base !== null && bonus.rate === null };
 }
 function sumsOfPolicy(paper: string, told: string, lang: SummaryLang, now: number): Sums | null {
   const sums = policySums(paper);
@@ -191,7 +198,7 @@ function sumsOfPolicy(paper: string, told: string, lang: SummaryLang, now: numbe
     line: line(lang, SUM_TITLES[lang].both, saySums(sums, lang)),
     quotes: [...sums.pays.quotes, ...sums.gets.quotes],
     each, times: years, total,
-    when: whenOf(paper, lang, now), loan: null, bonus: bonusIn(paper, told, sums, lang),
+    when: whenOf(paper, lang, now), loan: null, growth: growthIn(paper, lang), bonus: bonusIn(paper, told, lang),
     ...askBack(lang, total, t.checkAsk, t.againText.replace("{yearly}", money(each)).replace("{years}", String(years))),
   };
 }
@@ -204,7 +211,7 @@ function sumsOfLoan(paper: string, lang: SummaryLang, now: number): Sums | null 
   return {
     line: line(lang, t.titles.sums, sayLoan(plan, lang)),
     quotes: [...new Set([...quotes.gets, ...quotes.pays])],
-    each, times: months, total, when: null, bonus: null,
+    each, times: months, total, when: null, growth: null, bonus: null,
     loan: {
       line: line(lang, t.titles.ends, sayEnds(plan, { start: first, today: dayInIndia(now) }, lang)),
       quotes: quotes.pays, got: plan.received === null ? null : plan.received / 100, total, cost: plan.cost / 100, months, first,

@@ -5,9 +5,9 @@ import { dayIn, isBareDay, yearsSince, type Day } from "./day";
 import { sayBy, sayByDay, sayDates, sayEnd, sayFirst, sayGrowth, sayLeaving, sayMonth, sayRecovered, sayUntil, type When } from "./plan-say";
 import { planText } from "./plan-text";
 import { clarifyPayout, exitIntent, surrenderTiming } from "./policy-exit";
-import { bonusOf, bonusRateIn, sayBonus, type Bonus } from "./policy-bonus";
+import { bonusLines, bonusOf, bonusRateIn, sayBonus, type Bonus } from "./policy-bonus";
 import { leavingRules, policyPlan, type Plan } from "./policy-plan";
-import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, IF_ALL_PAID, SUM_TITLES, type PolicySums } from "./policy-sums";
+import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, IF_ALL_PAID, SUM_TITLES } from "./policy-sums";
 import type { Sarvam } from "./sarvam";
 import { yearsIn } from "./spoken-time";
 import { line } from "./summary";
@@ -129,8 +129,8 @@ export function fromLeaving(text: string, question: string, lang: SummaryLang): 
 }
 
 /** What the bonus could add at the rate that they were told, beside what is fixed. */
-const fromBonus = (bonus: Bonus, { gets }: PolicySums, question: string, rate: number | null, lang: SummaryLang): Asked => ({
-  question, quotes: [...new Set([...bonus.quotes, ...gets.quotes])], line: line(lang, bonusText[lang].title, sayBonus(bonus, gets.total, rate, lang)), outcome: "answered",
+const fromBonus = (bonus: Bonus, question: string, rate: number | null, lang: SummaryLang): Asked => ({
+  question, quotes: bonusLines(bonus, rate), line: line(lang, bonusText[lang].title, sayBonus(bonus, rate, lang)), outcome: "answered",
 });
 
 /** A static example can use the same decisions with no classifier. Only explicit choices can proceed then. */
@@ -145,10 +145,10 @@ export async function fromSchedule(sarvam: Sarvam | null, text: string, question
   if (intent === "timing") return surrenderTiming(text, question, lang, sums.pays.years);
   const bonus = bonusOf(text);
   const told = bonus && bonusRateIn(question, lang);
-  if (bonus && told !== null) return fromBonus(bonus, sums, question, told, lang);
+  if (bonus && told !== null) return fromBonus(bonus, question, told, lang);
   if (!sarvam && !intent) return null;
   const odds = !sarvam || intent || isBareDay(question, lang) ? null : await sarvam.pick({ question }, "A customer asks this about their savings policy. What do they want to know?", OPTIONS);
-  if (bonus && odds && isAboutBonus(odds, question)) return fromBonus(bonus, sums, question, null, lang);
+  if (bonus && odds && isAboutBonus(odds, question)) return fromBonus(bonus, question, null, lang);
   // Don't turn a split vote on leaving versus receiving into a calendar date.
   if (odds && when && (odds.leave ?? 0) >= LIKELIEST && (odds.start ?? 0) + (odds.gets ?? 0) >= LIKELIEST) {
     return clarifyPayout(question, lang);
@@ -157,7 +157,7 @@ export async function fromSchedule(sarvam: Sarvam | null, text: string, question
   if (wanted === "leave" && when) return surrenderTiming(text, question, lang, sums.pays.years);
   if (!wanted) return null;
   /** Without a rate the bonus can't be counted, so whoever asks what comes back is told how to have it added. */
-  const more = bonus?.base ? ` ${bonus.rate === null ? bonusText[lang].askRate : sayBonus(bonus, sums.gets.total, null, lang)}` : "";
+  const more = bonus?.base ? ` ${bonus.rate === null ? bonusText[lang].askRate : sayBonus(bonus, null, lang)}` : "";
   const said = startIn(question, wanted, clock.today, lang);
   const answer = ({ title, text: words, quotes }: Said): Asked => ({ question, quotes, line: line(lang, title, words), outcome: "answered", ...(said ? { start: said } : {}) });
   const titles = SUM_TITLES[lang];
@@ -176,7 +176,7 @@ export async function fromSchedule(sarvam: Sarvam | null, text: string, question
       const plan = policyPlan(text);
       // What the person says now counts before what they said earlier, and the paper's own date before both.
       const found = plan && fromPlan(wanted, plan, text, question, { today: clock.today, start: plan.start ?? said ?? clock.start }, lang);
-      if (found) return answer(found);
+      if (found) return answer(wanted === "growth" ? { ...found, text: `${found.text}${more}` } : found);
       // How long they pay is known even where the length of the policy is not.
       return wanted === "until" ? answer({ title: titles.pays, text: sayPays(sums, lang), quotes: sums.pays.quotes }) : null;
     }
