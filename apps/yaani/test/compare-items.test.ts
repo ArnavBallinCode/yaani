@@ -11,7 +11,7 @@ const RESULT: Comparison = {
     { said: "it doubles", verdict: "different", quotes: ["You get Rs. 5,40,000."], line: line("Money back", "You get Rs. 5,40,000."), say: line("Promise 1: Money back", "The paper says something else. You get Rs. 5,40,000.") },
     { said: "a free watch", verdict: "missing", quotes: [], line: null, twice: true, say: line("Promise 2", "The paper doesn't settle this.") },
   ],
-  sums: { line: line("The full sum", "In all, you pay ₹6,00,000."), quotes: ["Annualised Premium ₹ 50,000.00"], when: null, loan: null, bonus: null, each: 50_000, times: 12, total: 6_00_000, ask: line("Now you tell me", "How much?"), right: line("That's right", ""), again: line("Not yet", "") },
+  sums: { line: line("The full sum", "In all, you pay ₹6,00,000."), quotes: ["Annualised Premium ₹ 50,000.00"], when: null, loan: null, growth: null, bonus: null, each: 50_000, times: 12, total: 6_00_000, ask: line("Now you tell me", "How much?"), right: line("That's right", ""), again: line("Not yet", "") },
   partial: false,
 };
 
@@ -31,11 +31,13 @@ test("when the money moves comes after the sum, and is not read out twice", () =
   const told = { ...RESULT.answers[0]!, line: when.line };
   expect(askedItems({ ...RESULT, answers: [told], sums }, "en").find(({ key }) => key === "when")).toMatchObject({ say: null, text: null });
 });
-test("what the bonus could add comes straight after the fixed sum, in words of its own", () => {
+test("how much it grows comes straight after the fixed sum, then what the bonus could add, each in words of its own", () => {
+  const growth = { line: line("How much it grows", "About 0.7% a year."), quotes: ["Policy Term 15 Years"] };
   const bonus = { line: line("The bonus", "It can add more."), quotes: ["Future bonus rates are not guaranteed."], takesRate: true };
-  const items = askedItems({ ...RESULT, sums: { ...RESULT.sums!, bonus } }, "en");
-  expect(items.map(({ key }) => key)).toEqual(["answer0", "sums", "bonus", "point0", "point1", "check"]);
-  expect(items[2]).toMatchObject({ text: "It can add more.", quotes: bonus.quotes, say: bonus.line });
+  const items = askedItems({ ...RESULT, sums: { ...RESULT.sums!, growth, bonus } }, "en");
+  expect(items.map(({ key }) => key)).toEqual(["answer0", "sums", "growth", "bonus", "point0", "point1", "check"]);
+  expect(items[2]).toMatchObject({ text: "About 0.7% a year.", quotes: growth.quotes, say: growth.line });
+  expect(items[3]).toMatchObject({ text: "It can add more.", quotes: bonus.quotes, say: bonus.line });
 });
 test("a line with no safe translation is still shown, and the voice skips it", () => {
   const [item] = wholeItems({ basics: [], points: [{ quote: "Late fee Rs. 500.", lines: { en: line("Late fee", "You pay Rs. 500."), hi: null, mr: null } }] }, [], "hi");

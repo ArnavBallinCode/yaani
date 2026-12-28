@@ -51,9 +51,12 @@ export interface LoanTiming {
   readonly first: string | null;
 }
 
-export interface BonusNote {
+/** Something more about the sum, with the paper's lines that it comes from. */
+export interface SumNote {
   readonly line: SummaryLine;
   readonly quotes: readonly string[];
+}
+export interface BonusNote extends SumNote {
   /** Whether a rate is all that is missing, or could be changed, so that code can add the bonus up. */
   readonly takesRate: boolean;
 }
@@ -70,6 +73,8 @@ export interface Sums {
   readonly when: Timing | null;
   /** Null for a policy. */
   readonly loan: LoanTiming | null;
+  /** How much a policy's fixed money grows in a year. Null for a loan, or where less comes back than goes in. */
+  readonly growth: SumNote | null;
   /** What could come on top of a policy's fixed money. Null if the paper gives no bonus. */
   readonly bonus: BonusNote | null;
   /** Asks the person to say the total back, and what it says to a right answer and to any other. */
