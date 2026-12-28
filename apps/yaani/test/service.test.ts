@@ -36,6 +36,11 @@ function setup({ hears = [], english, prism = {}, prismDown, voiceDown }: Setup 
       if (prismDown) throw new SarvamError("timeout");
       return prism;
     },
+    async meanings(asked) {
+      judged.push(asked);
+      if (prismDown) throw new SarvamError("timeout");
+      return { roles: {}, doubts: {} };
+    },
     chat: async () => ({}),
     read: async () => "", translate: async () => "", score: async () => ({}),
     speak: async () => new Uint8Array(),

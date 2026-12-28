@@ -2,8 +2,8 @@
 export { commonScripts, gymFixture, loanFixture, resultHeadline, serverFixtures } from "./fixtures/server";
 export { loanIn, type CheckLines } from "./fixtures/loan-more";
 export {
-  DEFAULT_PRISM_THRESHOLD, grade, PRISM_LABELS, readAsking, readGuess,
-  type GradeInput, type GradeResult, type PrismLabel, type PrismResult, type Rule,
+  askMeaning, DEFAULT_PRISM_THRESHOLD, grade, isNotFollowed, PRISM_LABELS, readAsking, readGuess,
+  type GradeInput, type GradeResult, type Meant, type MeaningAsked, type PrismLabel, type PrismResult, type Rule,
 } from "./grade";
 export { countVerdict, NEW_POINT, type PointCount } from "./counters";
 export {

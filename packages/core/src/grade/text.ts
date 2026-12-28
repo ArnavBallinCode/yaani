@@ -84,7 +84,7 @@ const SLIPPED = /(?<=(?:किस्त|किस्तें|किश्त|�
 /** "500 और 500 मिला के", "दो बार 500 जोड़ लो": the sum comes next. "जोड़ने पड़ेंगे" is money to add. */
 const PUT_TOGETHER = /(?<![\p{L}\p{M}])(?:(?:मिला|लगा|mila|laga)\s+(?:के|कर|ke|kar)|(?:जोड़|जोड)(?:ा|ो|कर|के)|(?:जोड़|जोड)\s+(?:लो|दो|दिया|लिया|के|कर)|jod(?:a|o|kar|ke)|jod\s+(?:lo|do|diya|ke|kar))(?![\p{L}\p{M}])/giu;
 /** "एक्स्ट्रा पे करने होंगे": here "पे" is the English "pay", not "on". */
-const PAY_IN_HINDI = /(?<![\p{L}\p{M}])(?:पे|pay|pe)\s+(?:करने|करना|karne|karna)(?![\p{L}\p{M}])/giu;
+const PAY_IN_HINDI = /(?<![\p{L}\p{M}])(?:पे|pay|pe)\s+(?:करने|करना|karne|karna|krne|krna)(?![\p{L}\p{M}])/giu;
 /** "दो हैं", "दो मिस पे": after an instalment was named, two of them. */
 const TWO_OF_THEM = /(?<=(?:किस्त|किश्त|इंस्टॉलमेंट|kist|kisht|instal?lment)[^]*[,।.]\s*)(?:(?:दो|do)\s+(?:हैं|hain)(?=\s*[,।.])|(?:दो|do)\s+(?:छूटी|छुटी|chhooti|miss|मिस)(?:\s+(?:हैं|हुईं?|hain|hui))?)(?![\p{L}\p{M}])/giu;
 const DOUBLE = /(?<![\p{L}\p{M}])(?:डबल|दोगुना|दुगुना|दुगना|दुप्पट)(?![\p{L}\p{M}])/gu;
@@ -95,7 +95,7 @@ const HAVE_TO = /\b(?:have|has|need)\s+to\s+(pay|give|add|bring|arrange)\b/gi;
 const TAG_NA_MARATHI = /(?<=[\p{L}\p{M}])\s+ना(?=\s*[,।.]\s*\S)/gu;
 
 /** A small bare number is a count: "for two". A larger one, or any number beside a rupee sign, is an amount. */
-const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
+export const isRupees = ({ unit, value }: Amount): boolean => unit === "INR" || (unit === "none" && (value > 12 || value === 0));
 
 export function parseAnswer(input: string, lang: AmountLang): AnswerText {
   const read = (lang === "mr" ? splitMarathiSuffixes(input).replace(FOR_TWO, "दोन्हीचे").replace(FOR_THREE, "तिन्हीचे").replace(TAG_NA_MARATHI, "") : input)

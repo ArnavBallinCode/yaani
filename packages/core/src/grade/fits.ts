@@ -1,0 +1,216 @@
+// Whether code knows every word of a Hindi or Hinglish answer, and each amount stands beside words that fit it.
+// One small word turns an answer around ("76,400 tak", "3,600 wapas"), and a model can read over it.
+// So Prism is only asked about an answer that fits here, and then both have to agree.
+import { clean } from "./clean";
+import type { AnswerText } from "./text";
+
+type Words = ReadonlySet<string>;
+type Clause = readonly string[];
+type Rewrites = readonly (readonly [pattern: RegExp, to: string])[];
+/** What the contract calls the amount behind "#0": "arrives", "cut" and so on. */
+type RolesOf = (amount: string) => readonly string[];
+
+const words = (list: string): Words => new Set(clean(list).trim().split(/\s+/));
+/** Matches whole words in a clause that starts and ends with a space. */
+const phrase = (pattern: string): RegExp => new RegExp(`(?<= )(?:${clean(pattern)})(?= )`, "gu");
+const isAmount = (word: string): boolean => /^#\d+$/.test(word);
+
+/** "76,400 aayenge na" only asks the listener to agree. */
+const TAG = new RegExp(`(?<= (?:${clean("है|हो|हुए|होंगे|जाएंगे|पडेंगे|आएंगे|मिलेंगे|लगेंगे|कटेंगे|देंगे|लेंगे|रहेंगे")}) )(?:na|ना|न) $`, "u");
+
+/** Turns set phrases into one word, so that no part of them can be taken for something else. */
+const rewrite = (clause: Clause, rewrites: Rewrites): Clause =>
+  rewrites.reduce((text, [pattern, to]) => text.replace(pattern, to).replace(/ +/g, " "), ` ${clause.join(" ")} `.replace(TAG, "")).split(" ").filter(Boolean);
+/** "Samajh gaya" says nothing about the amounts after it. */
+const UNDERSTOOD: Rewrites = [[phrase("(?:समझ|samajh) (?:(?:आ|में) )*जाएंगे"), ""]];
+
+function upTo<T>(list: readonly T[], isEnd: (item: T) => boolean): readonly T[] {
+  const end = list.findIndex(isEnd);
+  return end < 0 ? list : list.slice(0, end);
+}
+
+const differentAmounts = ({ amounts }: AnswerText): number => new Set(amounts.map(({ value }) => value)).size;
+
+// ── Will the loan cover the course fee? ─────────────────────────────────────
+
+const LACKING = "<lacking>";
+const NOT_COMING = "<not-coming>";
+const LESS_THAN = "<less-than>";
+/** What an amount has to be, by the words beside it. */
+const COMES = words("मिलेंगे मिल mil आएंगे आ देंगे remaining पहुंचेंगे भेजेंगे credit जमा jama");
+const FALLS_SHORT = words("कम short shortage shortfall gap deficit");
+const COURSE_BESIDE: Readonly<Record<string, Words>> = {
+  arrives: new Set([...COMES, LACKING]),
+  cut: words("कटने कट cut कटकर काट काटेंगे कटेंगे minus घटाकर घटाने रख रखेगा rakhega रखेंगे rakhenge लेंगे processing fee"),
+  short: new Set([...FALLS_SHORT, ...words("फर्क चाहिए जेब इंतजाम जुटाने")]),
+  needed: new Set([...words("course bill fee लिए हिसाब चाहिए"), LACKING, NOT_COMING, LESS_THAN]),
+  loan: new Set(["loan", NOT_COMING]),
+};
+/** "80,000 minus 3,600" is only the working. */
+const OUTCOME: Words = new Set([...COURSE_BESIDE.arrives!, ...COURSE_BESIDE.short!]);
+const BESIDE_ANY: Words = new Set(Object.values(COURSE_BESIDE).flatMap((list) => [...list]));
+/** These end what is said about one amount. */
+const NEW_THOUGHT = words("है और तो पर जो जबकि jabki = equals means बराबर");
+const COURSE_WORDS: Words = new Set([
+  ...BESIDE_ANY, ...NEW_THOUGHT,
+  ...words(`का में से वो मुझे हमें मेरे आपको aapko तुम्हें tumhe bank account lender company amount पैसे total net final charge
+    हाथ पास itna itne इतना इतने वाले पड पडेंगे जाएंगे हो होंगे होने होकर होते हुए करके करने करेगा रह रहे रहेंगे simple calculation after`),
+]);
+/** "Itna hi chahiye" and "paise mil jayenge" say that all is well, so they need an amount beside them. */
+const NEEDS_AMOUNT: Words = new Set([...COMES, ...words("चाहिए जेब इंतजाम जुटाने")]);
+const COURSE_REWRITES: Rewrites = [
+  ...UNDERSTOOD,
+  [phrase("नहीं (?:(?:होंगे|हो पाएगी) cover|cover (?:होंगे|हो पाएगी|करेगा))(?! नहीं)"), LACKING],
+  [phrase("(?:(?:पूरे|course|का) )*(?:fee|bill|course) नहीं (?:भरेगी|(?:भर|हो) पाएगी)"), LACKING],
+  [phrase("(?:पूरे (?:(?:tarah|तरह) (?:से )?)?)?(?:काफी|cover) नहीं(?: (?:हो|करके) पाएगी)?"), LACKING],
+  [phrase("पूरे (?:(?:पैसे|amount|fee|course|का) )*नहीं(?: (?:भर|हो|करके|चुका|दे) पाएगी| भरेगी)?(?: (?:मिलेंगे|आएंगे|होंगे|पडेंगे))?"), LACKING],
+  [phrase("नहीं (?:मिलेंगे|आएंगे|देंगे|(?:मिल|mil|आ) (?:जाएंगे|रहे))"), NOT_COMING],
+  // "The course will be done" is a yes.
+  [phrase("(?:course|fee|bill) (?:का )?(?:हो|मिल|mil|आ) जाएंगे|(?:course|bill) (?:हो|होंगे)"), "<covered>"],
+  [phrase("(?:non|नॉन) (?:refundable|रिफंडेबल)(?= fee)"), ""],
+  [phrase("processing (?:fee|charge) का लिए"), "processing fee"],
+  [phrase("(?:देने|भरने) का लिए"), "लिए"],
+  [phrase("(?:(?:processing )?(?:fee|charge) )?का बाद(?! में)"), "after"],
+  [phrase("पहले(?= (?:#\\d+ )?(?:(?:processing|fee|charge) )*(?:कट|cut|काट|काटेंगे|कटेंगे|रख) )"), ""],
+  [phrase("(?:और|extra)(?= चाहिए)"), ""],
+  [phrase("कम (?:मिलेंगे|आएंगे)"), "कम"],
+  // "76,400, jo 80,000 se kam hai" compares. "3,600 se kam" is a limit.
+  [new RegExp(`(?<= #\\d+ )से (?:कम|short)(?= )`, "gu"), LESS_THAN],
+  [phrase("(?:sanctioned|approved) (?:loan|amount)"), "loan"],
+  [phrase("loan (?:से|में)(?! से)"), "से"],
+  [phrase("(हो|कट|cut) चुका"), "$1"],
+  [phrase("(?:it )?(?:is )?not enough"), LACKING],
+  [phrase("निकल करके"), "cut"],
+  // "3,600 minus karke 76,400 hota hai" is what remains.
+  [phrase("(minus|cut|कट) करके (#\\d+)(?= (?:है|होंगे|होते))"), "$1 है $2 remaining"],
+];
+/** "80,000 mein se 3,600 katega": what may come out of what. */
+const OUT_OF: Readonly<Record<string, readonly string[]>> = { loan: ["cut", "arrives"], needed: ["short"] };
+const MINUS: Readonly<Record<string, readonly string[]>> = { loan: ["cut"], needed: ["arrives"] };
+
+const courseClauses = ({ clauses }: AnswerText): readonly Clause[] =>
+  clauses.map((clause) => rewrite(clause, COURSE_REWRITES)).map((clause, i) => (i === 0 ? withoutYesNo(clause) : clause));
+
+/** Every amount is beside a word that fits it. One amount alone also needs "it falls short", said apart from it. */
+export function courseFeeFits(text: AnswerText, rolesOf: RolesOf): boolean {
+  const clauses = courseClauses(text);
+  if (differentAmounts(text) < 2 && !saysItFallsShort(text)) return false;
+  return clauses.some((clause) => clause.some((word) => OUTCOME.has(word))) && clauses.every((clause) => {
+    const hasAmount = clause.some(isAmount);
+    return clause.every((word, at) =>
+      isAmount(word) ? courseAmountFits(clause, at, rolesOf) : COURSE_WORDS.has(word) && (hasAmount || !NEEDS_AMOUNT.has(word)));
+  });
+}
+
+const thoughtsIn = (clause: Clause): readonly Clause[] => clause.reduce<readonly Clause[]>(
+  (thoughts, word) => (NEW_THOUGHT.has(word) ? [...thoughts, []] : [...thoughts.slice(0, -1), [...thoughts.at(-1)!, word]]), [[]]);
+/** "To kam padega", in words of its own. */
+export function saysItFallsShort(text: AnswerText): boolean {
+  const saidNo = /^(?:no|नहीं)$/.test(text.clauses[0]?.[0] ?? "");
+  return courseClauses(text).flatMap(thoughtsIn).some((thought) => fallsShort(thought, saidNo));
+}
+
+const FALLING = words("पड पडेंगे रहेंगे हो होंगे जाएंगे");
+const CHARGED = words("processing fee charge");
+/** "Fee kam hai" only says that the fee is low. */
+function fallsShort(thought: Clause, saidNo: boolean): boolean {
+  if (thought.some((word) => isAmount(word))) return false;
+  if (thought.includes(LACKING)) return true;
+  const has = (list: Words) => thought.some((word) => list.has(word));
+  return has(FALLS_SHORT) && !has(CHARGED) && (saidNo || has(FALLING));
+}
+
+/** The yes or no that opens an answer is read apart from its amounts. "No 3,600 gap" denies the gap, so it stays. */
+function withoutYesNo(clause: Clause): Clause {
+  if (clause.join(" ") === "no") return [];
+  return clause.slice(upTo(clause, (word) => word !== "yes" && word !== "नहीं").length);
+}
+
+function courseAmountFits(clause: Clause, at: number, rolesOf: RolesOf): boolean {
+  const roles = rolesOf(clause[at]!);
+  const after = upTo(clause.slice(at + 1), isAmount);
+  const next = clause[at + 1 + after.length];
+  const between = after.join(" ");
+  const pairs = !next ? null : between === "minus" ? MINUS : /^(?:का )?(?:में|से|में से)$/.test(between) ? OUT_OF : null;
+  if (pairs) return roles.some((from) => pairs[from]?.some((to) => rolesOf(next!).includes(to)));
+  const thought = (list: Clause): Clause => upTo(list, (word) => NEW_THOUGHT.has(word) || isAmount(word)).filter((word) => BESIDE_ANY.has(word));
+  // Hindi verbs come after the amount. "Fee 80,000 hai" has its word before it.
+  const told = thought(after);
+  const beside = told.length > 0 ? told : thought(clause.slice(0, at).toReversed());
+  return beside.length > 0 && roles.some((role) => beside.every((word) => COURSE_BESIDE[role]?.has(word)));
+}
+
+// ── How much extra for the missed instalments? ──────────────────────────────
+
+const EACH = "<each>";
+const TOTAL = "<total>";
+const SUM = "<sum>";
+const ONE = "<one>";
+const ALL = "<all>";
+const COUNTS: Readonly<Record<string, number>> = { ek: 1, एक: 1, do: 2, दो: 2, दोनों: 2, teen: 3, तीन: 3, teeno: 3, tino: 3, तीनों: 3 };
+/** What is said for one instalment at a time. */
+const PER_ONE = words(`${ONE} हर per अलग each doosre dusre दूसरे दूसरी पहली पहले`);
+const MISSED = words("miss late overdue slip pending skip");
+const EXTRA = words("charge extra penalty total");
+const TO_PAY = words("देने लगेंगे पडेंगे भरने");
+const CHARGE_WORDS: Words = new Set([
+  ...PER_ONE, ...MISSED, ...EXTRA, ...TO_PAY,
+  ...words(`${ALL} ${SUM} का है में से पर तो और वो सो मुझे हमें भी if अगर agar यदि itna इतना instalments payments due times cross बदले badle wajah वजह taur तौर अपनी simple calculation
+    हुए होने होकर होते हो kiya kiye किया किए करने करके करेगा जाएंगे fee final net पैसे amount bank lender company
+    लग पड होंगे रहेंगे बने बन लेंगे कटेंगे कट cut हिसाब लिए मिलाकर जोडने पूरे = equals`),
+]);
+const MAKES_TOTAL = words(`${ALL} total पूरे मिलाकर = equals`);
+/** "Ek kist 500 ki hai" is the instalment itself, and "do baar 1,000" is 2,000. */
+const ANOTHER_SUM = new RegExp([
+  "instalments (?:<each>|<total>)", "(?:<each>|<total>) का (?:(?:<one>|<all>) )?instalments",
+  "<all> (?:times |x |गुना )?<total>", "<total> (?:<all>|x|times|गुना|multiply|plus)", "<total> (?:extra|charge|penalty) <all> (?:times )?(?:लगेंगे|देने|पडेंगे)",
+].map((pattern) => ` ${pattern} `).join("|"), "u");
+
+/** The charge for one and the charge for all are told apart. One amount alone needs the number missed and that it is to pay. */
+export function lateChargeFits(text: AnswerText, rolesOf: RolesOf, missed: number): boolean {
+  const named = (word: string): string => {
+    if (isAmount(word)) return rolesOf(word).includes("each") ? EACH : rolesOf(word).includes("total") ? TOTAL : word;
+    const count = /^N\d+$/.test(word) ? text.counts[Number(word.slice(1))]?.value : COUNTS[word];
+    return count === 1 ? ONE : count === missed ? ALL : word;
+  };
+  const rewrites: Rewrites = [
+    ...UNDERSTOOD,
+    [phrase("(?:payments|instalments) नहीं (?:kiya|kiye|किया|किए|हुए|हो)"), "miss"],
+    [phrase(`${EACH}(?: (?:plus|और) ${EACH}){${missed - 1}}`), SUM],
+    [phrase(`${ALL} (?:times |x )${EACH}`), SUM],
+    [phrase(`${EACH} (?:x|times|गुना|multiply|का) ${ALL}(?: times)?`), SUM],
+  ];
+  const clauses = text.clauses.map((clause, i) => (i === 0 && clause[0] === "yes" ? clause.slice(1) : clause).map(named));
+  if (clauses.some((clause) => ANOTHER_SUM.test(` ${clause.join(" ")} `))) return false;
+  const said = clauses.map((clause) => rewrite(clause, rewrites));
+  const all = said.flat();
+  const has = (...lists: readonly Words[]) => all.some((word) => lists.some((list) => list.has(word)));
+  if (differentAmounts(text) < 2 && !(all.includes(ALL) && has(MISSED, words("payments instalments")) && has(EXTRA, TO_PAY))) return false;
+  return said.every((clause, i) => clause.every((word, at) => {
+    if (word === EACH) return isForOne(clause, at, said.slice(0, i));
+    if (word === TOTAL) return isForAll(clause, at, said.slice(0, i));
+    return CHARGE_WORDS.has(word);
+  }));
+}
+
+const isNamed = (word: string): boolean => word === EACH || word === TOTAL || word === SUM;
+const isCount = (word: string): boolean => word === ALL || PER_ONE.has(word);
+/** The words just before an amount, nearest first, back to the last amount. "Ek miss hua, to 500" has them before the pause. */
+const inClause = (clause: Clause, at: number): Clause => upTo(clause.slice(0, at).toReversed(), isNamed);
+const beforePause = (clause: Clause, at: number, earlier: readonly Clause[]): Clause =>
+  clause.slice(0, at).some(isNamed) ? [] : upTo(earlier.toReversed(), (list) => list.some(isNamed)).flatMap((list) => list.toReversed());
+
+/** "Har ek ka 500", "500 har date ka". Never "do ka 500". */
+function isForOne(clause: Clause, at: number, earlier: readonly Clause[]): boolean {
+  const after = upTo(clause.slice(at + 1), isNamed);
+  const count = [...inClause(clause, at), ...after, ...beforePause(clause, at, earlier)].find(isCount);
+  return count !== undefined && PER_ONE.has(count);
+}
+
+/** "Do ka 1,000", "total 1,000", or any 1,000 after the charge for one. Never "har baar 1,000". */
+function isForAll(clause: Clause, at: number, earlier: readonly Clause[]): boolean {
+  const before = [...inClause(clause, at), ...beforePause(clause, at, earlier)];
+  const after = upTo(clause.slice(at + 1), isNamed);
+  if (PER_ONE.has(before.find(isCount) ?? "") || after.some((word) => PER_ONE.has(word))) return false;
+  return [...before, ...after].some((word) => MAKES_TOTAL.has(word)) || [...earlier.flat(), ...clause.slice(0, at)].some((word) => word === EACH || word === SUM);
+}

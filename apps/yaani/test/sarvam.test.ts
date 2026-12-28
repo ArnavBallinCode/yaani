@@ -214,3 +214,25 @@ test("Prism's choice gives the odds of each option, and nothing that was not ask
   expect(JSON.parse(String(sent[0]!.body))).toMatchObject({ model: "sarvam-prism", state: { question: "Q" }, questions: { which: { type: "choice", instructions: "Which?", criteria: { a: "First", b: "Second" } } } });
   expect(await sarvam.pick({ question: "Q" }, "Which?", { a: "First" })).toEqual({});
 });
+
+test("one request asks Prism what each amount is and whether anything is in doubt", async () => {
+  const asked = {
+    question: "Q", answer: "A (₹3,600) kam padega", amounts: [{ name: "A", value: 3_600, asked: "What is A?" }],
+    roles: { short: "The gap", other: "None of these" }, doubts: { asking: "Is it a question?", unsure: "Is it a guess?" },
+  };
+  const reply = { A: { probabilities: { short: 0.9, other: 0.1, invented: 1 } }, asking: { noul: 0.02 }, unsure: { noul: "low" } };
+  const { sent, sarvam } = fake([200, JSON.stringify({ answers: reply })]);
+  // A score that didn't come is left out, and code treats it as a doubt.
+  expect(await sarvam.meanings(asked)).toEqual({ roles: { A: { short: 0.9, other: 0.1 } }, doubts: { asking: 0.02 } });
+  expect(sent).toHaveLength(1);
+  expect(JSON.parse(sent[0]!.body as string)).toEqual({
+    model: "sarvam-prism",
+    state: { question: "Q", answer: "A (₹3,600) kam padega" },
+    questions: {
+      A: { type: "choice", instructions: "What is A?", criteria: asked.roles },
+      asking: { type: "noul", instructions: "Is it a question?" },
+      unsure: { type: "noul", instructions: "Is it a guess?" },
+    },
+  });
+  await expect(fake([200, "{}"]).sarvam.meanings(asked)).rejects.toMatchObject({ code: "failed" });
+});

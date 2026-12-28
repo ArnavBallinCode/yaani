@@ -22,6 +22,7 @@ function setup(lang: SummaryLang, index: number, mode: "normal" | "unmarked" | "
     sarvam: {
       ...createSarvam({ fetch: async () => { throw new Error("Offline"); } }),
       judge: async () => ({}),
+      meanings: async () => ({ roles: {}, doubts: {} }),
       transcribe: async (audio, language) => {
         expect(language).toBe(lang);
         expect(wav.equals(Buffer.from(await audio.arrayBuffer()))).toBe(true);
