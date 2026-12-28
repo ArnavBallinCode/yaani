@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { gradeChoice, summaryCheck } from "@/lib/summary-check";
+import { gradeChoice, summaryCheck, type CheckPoint } from "@/lib/summary-check";
 import { summaryText } from "@/lib/summary-text";
-import type { SummaryLang, SummaryPoint } from "@/lib/summary-view";
+import type { SummaryLang } from "@/lib/summary-view";
 
 const words = {
   en: {
@@ -22,7 +22,7 @@ const words = {
 };
 
 interface Props {
-  points: readonly SummaryPoint[];
+  points: readonly CheckPoint[];
   lang: SummaryLang;
   quiet: () => void;
   highlight: (quote: string | null) => void;

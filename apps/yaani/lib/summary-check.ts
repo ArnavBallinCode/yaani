@@ -1,4 +1,10 @@
-import type { SummaryLang, SummaryPoint } from "./summary-view";
+import type { SummaryLang } from "./summary-view";
+
+// A self-check needs only text. It cannot request speech or issue a pass.
+export interface CheckPoint {
+  readonly quote: string;
+  readonly lines: Readonly<Record<SummaryLang, { readonly text: string } | null>>;
+}
 
 interface Scenario {
   topic: RegExp;
@@ -89,7 +95,7 @@ const normal = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/
 
 /** Only use a topic explicitly named in both the source and its checked explanation.
  * Reject overlapping evidence, including a second clause covering the same topic. */
-export function summaryCheck(points: readonly SummaryPoint[], lang: SummaryLang): SummaryCheck | null {
+export function summaryCheck(points: readonly CheckPoint[], lang: SummaryLang): SummaryCheck | null {
   const choices = points.flatMap(({ quote, lines }) => {
     const line = lines[lang];
     const english = lines.en;

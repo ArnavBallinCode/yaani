@@ -27,7 +27,7 @@ export interface HomeText {
   readonly reminderSub: string;
   readonly addTitle: string; readonly lock: string; readonly lockSub: string; readonly guide: string; readonly openPortal: string;
   readonly explain: string; readonly explainSub: string; readonly sample: string;
-  readonly extension: string; readonly download: string; readonly steps: readonly string[];
+  readonly invite: string; readonly extension: string; readonly download: string; readonly steps: readonly string[];
   readonly demos: Readonly<Record<"loan" | "gym" | "agreement", string>>;
   readonly foot: readonly [string, string]; readonly privacy: string;
 }
@@ -37,7 +37,7 @@ export const homeText: Record<SummaryLang, HomeText> = {
     language: "Language",
     title: "Spot red flags before you agree.",
     emphasis: "red flags",
-    lead: "Upload a photo or PDF, or paste your agreement. Hear fees and penalties explained in your language, see the exact lines and test your understanding.",
+    lead: "Hear the fine print in your language. Then show what it means for your money. Try the loan here or check a photo, PDF or pasted agreement.",
     check: "Check my agreement",
     examplesNav: "Examples",
     examplesTitle: "What are you agreeing to?",
@@ -55,8 +55,8 @@ export const homeText: Record<SummaryLang, HomeText> = {
     opening: {
       ask: (borrowed) => `You borrow ${borrowed}. How much reaches your bank?`, same: "Same fee.", yes: "Yes, I understood", right: "That's right.",
       wrong: (borrowed) => `${borrowed} is what you borrow.`, cut: (fee) => `The ${fee} fee is cut before the money is sent.`, that: "यानी", reaches: ", what reaches your bank is", again: "Ask me with a different loan",
-      agree: "I agree", agreed: "Agreed", signed: "This is a sample, so nothing was signed.", open: "It's open. You know what you're agreeing to.",
-      pressed: "Everyone says yes. Tell me the amount, and it opens.", locked: "Locked until you know what reaches your bank.", clause: "Part of a sample loan agreement",
+      agree: "I agree", agreed: "Agreed", signed: "This is a sample, so nothing was signed.", open: "You got the deposit right. The choice is yours.",
+      pressed: "Still locked. Choose what reaches your bank.", locked: "Locked until you know what reaches your bank.", clause: "Part of a sample loan agreement",
     },
     yesTitle: "“Yes, I understood” doesn't count.",
     yesSub: "Could you cover a course fee with this loan? Speak or type in any of 11 languages. If you miss a fee, Yaani shows you the line and asks again with a different amount.",
@@ -84,7 +84,8 @@ export const homeText: Record<SummaryLang, HomeText> = {
     addTitle: "Put it on your own page.",
     lock: "Lock the Agree button", lockSub: "Add your terms, approve the questions Yaani writes, and get a site key. After a pass, your server checks a one-time token.", guide: "See the setup guide", openPortal: "Open the portal",
     explain: "Or just explain the page", explainSub: "One line, no sign-up. Visitors get an “Explain this page” button.", sample: "Try it on sample terms",
-    extension: "Use it on any site, with the Chrome extension", download: "Download the extension",
+    invite: "Try “Yes, I understood” first.",
+    extension: "Try the Chrome extension", download: "Download the extension",
     steps: ["Unzip it.", "Open chrome://extensions and turn on Developer mode.", "Choose “Load unpacked” and pick the unzipped folder.", "Open any page with terms and press the Yaani button."],
     demos: { loan: "A ₹80,000 loan with a fee that's cut first", gym: "A gym plan that costs money to leave", agreement: "The same loan inside a longer contract to read and sign" },
     foot: [
@@ -115,8 +116,8 @@ export const homeText: Record<SummaryLang, HomeText> = {
     opening: {
       ask: (borrowed) => `आपने ${borrowed} का लोन लिया। आपके खाते में कितने पैसे आएँगे?`, same: "फ़ीस वही है।", yes: "हाँ, समझ आ गया", right: "सही जवाब।",
       wrong: (borrowed) => `${borrowed} तो लोन की रकम है।`, cut: (fee) => `पैसे भेजने से पहले ${fee} की फ़ीस कट जाती है।`, that: "यानी", reaches: ", आपके खाते में आएँगे", again: "दूसरे लोन के साथ पूछिए",
-      agree: "मंज़ूर है", agreed: "मंज़ूर हो गया", signed: "यह सिर्फ़ नमूना है, इसलिए कुछ साइन नहीं हुआ।", open: "बटन खुल गया। अब आप जानते हैं कि किस बात पर हाँ कह रहे हैं।",
-      pressed: "हाँ तो सब कह देते हैं। रकम बताइए, तब यह खुलेगा।", locked: "जब तक आप नहीं जानते कि खाते में कितना आएगा, यह बंद रहेगा।", clause: "लोन के एक नमूना समझौते का हिस्सा",
+      agree: "मंज़ूर है", agreed: "मंज़ूर हो गया", signed: "यह सिर्फ़ नमूना है, इसलिए कुछ साइन नहीं हुआ।", open: "रकम सही है। अब फ़ैसला आपका है।",
+      pressed: "अभी बटन बंद है। खाते में कितने पैसे आएँगे?", locked: "जब तक आप नहीं जानते कि खाते में कितना आएगा, यह बंद रहेगा।", clause: "लोन के एक नमूना समझौते का हिस्सा",
     },
     yesTitle: "“हाँ, समझ आ गया” काफ़ी नहीं है।",
     yesSub: "क्या लोन से कोर्स की पूरी फ़ीस भर पाएँगे? 11 भाषाओं में से किसी में भी बोलकर या लिखकर जवाब दीजिए। कोई फ़ीस छूट गई तो Yaani उसकी पंक्ति दिखाकर दूसरी रकम के साथ फिर पूछती है।",
@@ -144,7 +145,8 @@ export const homeText: Record<SummaryLang, HomeText> = {
     addTitle: "इसे अपनी वेबसाइट पर लगाइए।",
     lock: "“मंज़ूर है” बटन को लॉक कीजिए", lockSub: "अपनी शर्तें जोड़िए, Yaani के लिखे सवाल मंज़ूर कीजिए और साइट की (site key) पाइए। ग्राहक के समझ लेने पर आपका सर्वर एक बार चलने वाला टोकन जाँचता है।", guide: "लगाने का तरीका देखिए (अंग्रेज़ी में)", openPortal: "पोर्टल खोलिए",
     explain: "या सिर्फ़ पेज को समझाइए", explainSub: "बस एक लाइन, कोई साइन-अप नहीं। आने वालों को “यह पेज समझाइए” का बटन मिलता है।", sample: "नमूना शर्तों पर आज़माइए",
-    extension: "Chrome एक्सटेंशन से किसी भी साइट पर चलाइए", download: "एक्सटेंशन डाउनलोड कीजिए",
+    invite: "पहले “हाँ, समझ आ गया” दबाकर देखिए।",
+    extension: "Chrome एक्सटेंशन आज़माएँ", download: "एक्सटेंशन डाउनलोड कीजिए",
     steps: ["उसे अनज़िप कीजिए।", "chrome://extensions खोलिए और Developer mode चालू कीजिए।", "“Load unpacked” दबाइए और अनज़िप किया फ़ोल्डर चुनिए।", "शर्तों वाला कोई भी पेज खोलिए और Yaani का बटन दबाइए।"],
     demos: { loan: "₹80,000 का लोन, जिसमें फ़ीस पहले ही कट जाती है", gym: "जिम का प्लान, जिसे छोड़ने पर पैसे लगते हैं", agreement: "वही लोन, एक लंबे समझौते के अंदर" },
     foot: [
@@ -175,8 +177,8 @@ export const homeText: Record<SummaryLang, HomeText> = {
     opening: {
       ask: (borrowed) => `तुम्ही ${borrowed} चं कर्ज घेतलं. तुमच्या खात्यात किती पैसे येतील?`, same: "फी तीच आहे.", yes: "हो, समजलं", right: "बरोबर.",
       wrong: (borrowed) => `${borrowed} ही तर कर्जाची रक्कम आहे.`, cut: (fee) => `पैसे पाठवण्याआधी ${fee} फी कापली जाते.`, that: "म्हणजे", reaches: ", तुमच्या खात्यात येतील", again: "दुसऱ्या कर्जासह विचारा",
-      agree: "मान्य आहे", agreed: "मान्य केलं", signed: "हा फक्त नमुना आहे, त्यामुळे कशावरही सही झालेली नाही.", open: "बटण उघडलं. तुम्ही कशाला हो म्हणताय ते आता तुम्हाला माहीत आहे.",
-      pressed: "हो तर सगळेच म्हणतात. रक्कम सांगा, मग हे उघडेल.", locked: "खात्यात किती येईल हे कळेपर्यंत हे बंद राहील.", clause: "कर्जाच्या नमुना कराराचा भाग",
+      agree: "मान्य आहे", agreed: "मान्य केलं", signed: "हा फक्त नमुना आहे, त्यामुळे कशावरही सही झालेली नाही.", open: "रक्कम बरोबर आहे. आता निर्णय तुमचा.",
+      pressed: "बटण अजून बंद आहे. खात्यात किती पैसे येतील?", locked: "खात्यात किती येईल हे कळेपर्यंत हे बंद राहील.", clause: "कर्जाच्या नमुना कराराचा भाग",
     },
     yesTitle: "“हो, समजलं” पुरेसं नाही.",
     yesSub: "कर्जातून कोर्सची पूर्ण फी भरता येईल का? 11 भाषांपैकी कोणत्याही भाषेत बोलून किंवा लिहून उत्तर द्या. एखादी फी नजरेतून सुटली तर Yaani ती ओळ दाखवते आणि वेगळी रक्कम घेऊन पुन्हा विचारते.",
@@ -204,7 +206,8 @@ export const homeText: Record<SummaryLang, HomeText> = {
     addTitle: "तुमच्या वेबसाइटवर लावा.",
     lock: "“मान्य आहे” बटण लॉक करा", lockSub: "तुमच्या अटी जोडा, Yaani ने लिहिलेले प्रश्न मंजूर करा आणि साइट की (site key) मिळवा. ग्राहकाला समजल्यावर तुमचा सर्व्हर एकदाच चालणारं टोकन तपासतो.", guide: "लावण्याची पद्धत पाहा (इंग्रजीत)", openPortal: "पोर्टल उघडा",
     explain: "किंवा फक्त पेज समजावा", explainSub: "फक्त एक ओळ, साइन-अप नाही. येणाऱ्यांना “हे पेज समजावा” असं बटण मिळतं.", sample: "नमुना अटींवर वापरून पाहा",
-    extension: "Chrome एक्स्टेन्शनने कोणत्याही साइटवर वापरा", download: "एक्स्टेन्शन डाउनलोड करा",
+    invite: "आधी “हो, समजलं” दाबून पाहा.",
+    extension: "Chrome एक्स्टेन्शन वापरून पाहा", download: "एक्स्टेन्शन डाउनलोड करा",
     steps: ["ते अनझिप करा.", "chrome://extensions उघडा आणि Developer mode चालू करा.", "“Load unpacked” दाबा आणि अनझिप केलेलं फोल्डर निवडा.", "अटी असलेलं कोणतंही पेज उघडा आणि Yaani चं बटण दाबा."],
     demos: { loan: "₹80,000 चं कर्ज, ज्यात फी आधीच कापली जाते", gym: "जिमचा प्लॅन, जो सोडायला पैसे लागतात", agreement: "तेच कर्ज, एका मोठ्या करारात" },
     foot: [

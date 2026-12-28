@@ -11,8 +11,9 @@ import { isMore, type ReadLang } from "@/lib/summary-view";
 const PEN_HEIGHT = 72;
 
 /** The first thing to do on the homepage: try to agree, and find that only understanding the terms opens the button. */
-export function OpeningCheck({ lang, onSolved, next }: {
+export function OpeningCheck({ lang, onSolved, next, invite }: {
   lang: ReadLang;
+  invite?: string;
   onSolved?: () => void;
   next?: { href: string; label: string };
 }) {
@@ -73,7 +74,8 @@ export function OpeningCheck({ lang, onSolved, next }: {
   }, [hasAgreed]);
 
   const [prefix, fee, suffix] = opening.clause.split(/(Rs\. [\d,]*\d)/);
-  const hint = hasAgreed ? t.signed : isOpen ? t.open : step.isPressed ? t.pressed : t.locked;
+  const prompt = invite && step === START ? invite : t.locked;
+  const hint = hasAgreed ? t.signed : isOpen ? t.open : step.isPressed ? t.pressed : prompt;
 
   return (
     <section className="opening" ref={root} aria-labelledby="guess-title">
