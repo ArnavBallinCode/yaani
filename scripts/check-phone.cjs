@@ -184,6 +184,11 @@ async function check(browser, width) {
   const strip = reviews.locator("ul");
   assert.equal(await strip.locator("li").count(), 4);
   assert.equal(await strip.evaluate(el => el.getAnimations().length), 0);
+  const avatars = await strip.locator("li img").evaluateAll(async images => {
+    await Promise.all(images.map(image => image.decode()));
+    return images.map(image => image.currentSrc);
+  });
+  assert.equal(new Set(avatars).size, 4);
   const heightBefore = (await reviews.boundingBox()).height;
   const summaries = new Set();
   for (let i = 0; i < 4; i++) {
