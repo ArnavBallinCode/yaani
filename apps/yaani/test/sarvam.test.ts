@@ -116,9 +116,43 @@ test("a busy or broken server is tried again, up to three times", async () => {
   const ok = fake(503, 429);
   expect(await ok.sarvam.judge(input)).toEqual({ yes: 0.5, no: 0.5, reason_match: 0.5 });
   expect(ok.sent).toHaveLength(3);
-  const bad = fake(500, 502, 503, 200);
+  const bad = fake(500, 502, 500, 200);
   await expect(bad.sarvam.judge(input)).rejects.toMatchObject({ code: "failed" });
   expect(bad.sent).toHaveLength(3);
+});
+
+/** A clock that only moves when Yaani waits. It keeps each wait, in milliseconds. */
+function clock(patienceMs?: number) {
+  const waits: number[] = [];
+  const now = () => waits.reduce((sum, ms) => sum + ms, 0);
+  return { waits, options: { key: "k", now, wait: async (ms: number) => { waits.push(ms); }, ...(patienceMs === undefined ? {} : { patienceMs }) } };
+}
+
+test("a busy Sarvam gets a longer wait each time, and then the answer comes", async () => {
+  const { sent, send } = fake(429, 503, 429, 429, 429);
+  const { waits, options } = clock();
+  expect(await createSarvam({ ...options, fetch: send }).judge(input)).toEqual({ yes: 0.5, no: 0.5, reason_match: 0.5 });
+  expect(sent).toHaveLength(6);
+  expect(waits).toEqual([1_000, 2_000, 4_000, 4_000, 4_000]);
+});
+
+test("one visit waits about 15 seconds for a busy Sarvam, and then says so", async () => {
+  const { sent, send } = fake(...Array<number>(20).fill(429));
+  const { waits, options } = clock();
+  const sarvam = createSarvam({ ...options, fetch: send });
+  await expect(sarvam.judge(input)).rejects.toMatchObject({ code: "busy" });
+  expect(waits).toEqual([1_000, 2_000, 4_000, 4_000, 4_000]);
+  // The visit's time is used up, so its next request is only tried again quickly.
+  await expect(sarvam.judge(input)).rejects.toMatchObject({ code: "busy" });
+  expect(waits.slice(5)).toEqual([300, 600]);
+  expect(sent).toHaveLength(9);
+});
+
+test("somebody who can carry on without Sarvam waits less", async () => {
+  const { send } = fake(...Array<number>(20).fill(429));
+  const { waits, options } = clock(3_000);
+  await expect(createSarvam({ ...options, fetch: send }).judge(input)).rejects.toMatchObject({ code: "busy" });
+  expect(waits).toEqual([1_000, 2_000]);
 });
 
 test.each([[403, "wrong_key"], [402, "no_credits"], [422, "failed"], [[429, "seat_budget_exhausted_error"], "busy"]] as const)("%j is not tried again", async (status, code) => {
@@ -134,6 +168,21 @@ test("an unreadable reply is asked for once more, then it is a failure and never
   const bad = fake(says('{"points":['), says(""), says("{}"));
   await expect(bad.sarvam.chat("s", "u")).rejects.toMatchObject({ code: "failed" });
   expect(bad.sent).toHaveLength(2);
+});
+
+/** What Sarvam 105B sent on 29 December for the made-up example on the Compare page, shortened. The list closes before "question". */
+const ONE_BRACKET_TOO_MANY = '{"questions":[{"said":"How much will I pay in all?"],"question":"How much will I pay in all?"}]}';
+
+test("Sarvam is told to send JSON, by either model, so that no bracket is out of place", async () => {
+  const says = (content: string): [number, string] => [200, JSON.stringify({ choices: [{ message: { content } }] })];
+  const { sent, sarvam } = fake(says("{}"), says("{}"));
+  await sarvam.chat("s", "u");
+  await sarvam.chat("s", "u", "gemma4");
+  expect(sent.map(({ body }) => JSON.parse(String(body)).response_format)).toEqual([{ type: "json_object" }, { type: "json_object" }]);
+  // We don't guess what a broken reply meant. It is asked for again.
+  const broken = fake(says(ONE_BRACKET_TOO_MANY), says('{"questions":[]}'));
+  expect(await broken.sarvam.chat("s", "u")).toEqual({ questions: [] });
+  expect(broken.sent).toHaveLength(2);
 });
 
 test("a reply that is only the text of its one field is used, and never for a reply with more fields", async () => {
