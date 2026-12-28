@@ -16,6 +16,22 @@
 
 [Watch the real widget in a fictional lender’s form (1:03)](https://yaani.angarkar.tech/film/embed). Skip to “Still locked” to see what happens after “Yes, I understood”. The local recording uses typed replies and selected Bulbul prompts. The last chapter shows server verification.
 
+## Can the reader handle a different agreement?
+
+On 28 December 2026 we ran [five short fictional checks](../scripts/check-agreements.mjs) against the public question endpoint. The four answers below included the expected figure and a matching source excerpt. All returned excerpts were literal substrings of the input. For the missing fee, the service returned `not_found` with no answer or citations.
+
+| Question | Expected evidence | Distractor |
+| --- | --- | --- |
+| When must the rental deposit be returned? | 21 days | Deposit and rent amounts |
+| How far ahead must I cancel renewal? | 7 days | A 14-day trial |
+| What is the illness waiting period? | 90 days | A 365-day policy |
+| What is deducted for processing? | ₹2,300 | ₹45,000 principal |
+| How much does cancellation cost? | No amount stated | ₹799 monthly price |
+
+Run `node scripts/check-agreements.mjs` to test the evaluator offline. Add `--live` to send the five English text questions to Yaani once, using provider credits. The script reports outcomes only. It stops on a service failure.
+
+This is a small developer smoke test. It checks the presence of the target figure and citation, not the meaning of every word. It does not test OCR, human understanding or general accuracy on unseen contracts.
+
 ## What we changed after watching someone use it
 
 In [a recorded session (0:59)](https://yaani.angarkar.tech/film/field), a first-time user asked questions in Hindi without coaching. After hearing scheduled payment dates he asked when he could cash out, paraphrased here in English. The clip ends as the reply starts. The team had permission to record and share the session.
