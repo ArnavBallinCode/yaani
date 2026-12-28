@@ -68,6 +68,9 @@ test.each([
   "हमें दोनों को मिलाकर 1000 जुर्माना भरना पड़ेगा।",
   "हमारी किस्तों के अलावा 1000 देने होंगे।",
   "ईएमआई से अलग 1000 और भरने होंगे।",
+  "Total 1000 pay karna hoga charges ke liye.",
+  "Total 1000 rs extra dena hoga charges mein.",
+  "1000 extra dena padega penalty ke taur par.",
 ])("understands the extra charge for two misses in %s", (text) => {
   expect(verdict("late", text)).toBe("correct");
   expect(verdict("late", text, "retry")).not.toBe("correct");
@@ -101,6 +104,8 @@ test.each([
   "किस्तों को मिलाकर 1000 देने होंगे।",
   "किस्त भरनी है। 1000 भरने होंगे।",
   "हर ईएमआई से अलग 1000 देने होंगे।",
+  "Har charge ke liye 1000 dena hoga.",
+  "1000 dena hoga ek charge ke liye.",
   "मुझे अपनी किस्तों के अलावा 1000 और नहीं भरने होंगे।",
 ])("does not infer a total from %s", (text) => {
   expect(verdict("late", text)).not.toBe("correct");

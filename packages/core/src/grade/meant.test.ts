@@ -85,8 +85,11 @@ describe("what Prism is asked", () => {
     // One amount, and nothing that says it falls short
     [loan1.first, "3,600 fee kat jayegi to ho jayega"], [loan1.first, "76,400 aayega account mein, course fee ho jayegi"], [loan1.first, "3,600 se kam padenge"], [loan2.first, "do kist 1000"], [loan2.first, "1000 ki do kisten late hain"],
     [loan1.first, "3,600 fee hai, kam hai"], [loan1.first, "3,600 katega par fee kam hai"],
+    [loan1.retry, "1,600 aur milenge, short hai"], [loan1.first, "76,400 aayenge aur kuch nahi hoga"], [loan1.first, "3,600 full refundable hai, 76,400 aayenge, kam padega"],
     // Working without a result, or a fee that won't be charged
     [loan1.first, "80,000 minus 3,600"], [loan1.first, "fees nahi hogi, 3,600 kam padenge"], [loan1.first, "fee nahi hogi, 76,400 aayenge"],
+    // The total isn't for all of them
+    [loan2.first, "1000 lagega har ek ka, aur har kist ka 500"], [loan2.first, "1000 ek kist ka, har date ka 500"], [loan2.first, "1000 dono ka alag, har date par 500"],
     // The instalments themselves
     [loan2.first, "do kist 1000 ki deni hai"], [loan2.first, "do late kist 1000 ki hongi, deni padegi"],
     // Someone else, later, or on a condition
@@ -121,11 +124,19 @@ describe("everyday Hinglish that Prism is asked about", () => {
     [loan1.first, "80,000 minus 3,600 equals 76,400 milenge, nahi hoga cover"], [loan1.first, "lender 3,600 rakhega aur baki 76,400 bhejega, to 80,000 poora nahi hoga"],
     [loan1.first, "sanctioned amount se 3,600 katne par 76,400 bachta hai jo 80,000 se kam hai"], [loan1.first, "76,400 aayenge, 80,000 ki course fee nahi bharegi"],
     [loan1.first, "samajh gaya, 3,600 pehle kat jayenge aur 76,400 milege"], [loan1.first, "76,400 aayega fee ke baad, 80,000 ke liye 3,600 aur chahiye"],
+    [loan1.first, "80,000 me se 3,600 cut jayenge, 76,400 bachte hai, course ka poora amount cover nahi hoga"],
+    [loan1.first, "total 80,000 chahiye par loan dene wala 3,600 rok lega, 76,400 milenge aur 3,600 short honge"],
+    [loan1.first, "mujhe 76,400 milenge, 3,600 processing fee refundable nahi hai, 80,000 ka bill cover nahi hoga"],
+    [loan1.first, "sirf 76,400 milega to 80,000 ka course full cover nahi hoga"],
     // One amount, and separately that the money falls short
+    [loan1.first, "bank account me 76,400 aayenge, nahi hoga"], [loan1.first, "nahi, total 76,400 aayenge bank mein, full amount nahi"], [loan1.retry, "course fee ke liye 1,600 short hai"],
+    [loan1.retry, "nahi cover hoga, 1,600 aur dene padenge mujhe"], [loan1.retry, "nahi bhai, 1,600 short hai, total amount kam mil raha hai"],
     [loan1.first, "nahi, 3,600 fee kat jayegi to short padega"], [loan1.first, "76,400 aayega account mein, course fee poori nahi hogi"],
     [loan1.first, "nahi, 3,600 kat jayenge aur paise kam hai"], [loan1.first, "3,600 cut hoga to amount kam pad jayega"],
     [loan1.first, "80,000 minus 3,600 means short padega"], [loan1.first, "3,600 fee kat chuki hai, 80,000 ke liye 3,600 extra chahiye"], [loan1.first, "it is not enough, 3,600 cut ho jayega"],
-    [loan2.retry, "3 emi pending hai to 1500 extra dena padega"],
+    [loan2.retry, "3 emi pending hai to 1500 extra dena padega"], [loan2.first, "1000 extra dene honge agar 2 kist chhuti to"],
+    [loan2.first, "1000 banega kyunki har missed date par 500 ka alag penalty hai"], [loan2.retry, "charged amount 1500 hai, har kist ka 500"], [loan2.first, "2 kist miss kiye to 500 guna do, 1000 dene padenge"],
+    [loan2.first, "1000 extra dene honge kyunki 2 baar 500 add hoga"],
     [loan2.first, "simple hai, 2 kist miss hui to 1000 dene honge"], [loan2.first, "do miss ki wajah se total 1k extra charge lagega"], [loan2.first, "har miss date ka apna 500, do ka total 1000"],
     [loan2.first, "do date par 1000 extra penalty ke taur par"], [loan2.first, "do kist late hui to 1000 ka charge dena padega"], [loan2.retry, "simple calculation hai, 500 times 3 equals 1500"], [loan2.retry, "3 kist late hui, 1500 pay krna padega"],
     [loan2.retry, "3 x 500 jodne par 1500 extra charge ban jata h"], [loan2.retry, "teeno miss hui kist ka extra charge 1500 hoga"],
