@@ -7,7 +7,7 @@ import { planText } from "./plan-text";
 import { clarifyPayout, exitIntent, surrenderTiming } from "./policy-exit";
 import { bonusOf, bonusRateIn, sayBonus, type Bonus } from "./policy-bonus";
 import { leavingRules, policyPlan, type Plan } from "./policy-plan";
-import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, SUM_TITLES, type PolicySums } from "./policy-sums";
+import { coverOnDeath, policySums, sayCover, sayGets, sayPays, saySums, IF_ALL_PAID, SUM_TITLES, type PolicySums } from "./policy-sums";
 import type { Sarvam } from "./sarvam";
 import { yearsIn } from "./spoken-time";
 import { line } from "./summary";
@@ -164,8 +164,8 @@ export async function fromSchedule(sarvam: Sarvam | null, text: string, question
   const rows = [...sums.pays.quotes, ...sums.gets.quotes];
   switch (wanted) {
     case "pays": return answer({ title: titles.pays, text: sayPays(sums, lang), quotes: sums.pays.quotes });
-    case "gets": return answer({ title: titles.gets, text: `${sayGets(sums, lang)}${more}`, quotes: sums.gets.quotes });
-    case "both": return answer({ title: titles.each, text: `${sayPays(sums, lang)} ${sayGets(sums, lang)}${more}`, quotes: rows });
+    case "gets": return answer({ title: titles.gets, text: `${IF_ALL_PAID[lang]} ${sayGets(sums, lang)}${more}`, quotes: sums.gets.quotes });
+    case "both": return answer({ title: titles.each, text: `${sayPays(sums, lang)} ${IF_ALL_PAID[lang]} ${sayGets(sums, lang)}${more}`, quotes: rows });
     case "gain": return answer({ title: titles.both, text: `${saySums(sums, lang)}${more}`, quotes: rows });
     case "month": return answer({ title: planText[lang].titles.month, text: sayMonth(sums, lang), quotes: sums.pays.quotes });
     case "death": {

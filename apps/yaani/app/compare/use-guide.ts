@@ -28,6 +28,7 @@ export interface Voice extends Pick<Reader, "now" | "speaking" | "voiceDown" | "
 }
 interface Source {
   lang: SummaryLang;
+  told: string;
   paper: string;
   items: readonly Item[];
   sums: Sums | null;
@@ -38,7 +39,7 @@ interface Source {
 }
 
 /** Whoever speaks on this page, it is one at a time: the voice that explains, the answer to a question, or the person. */
-export function useGuide({ lang, paper, items, sums, voice, start, onStart }: Source) {
+export function useGuide({ lang, told, paper, items, sums, voice, start, onStart }: Source) {
   const [isTyping, setTyping] = useState(false);
   /** Where the voice was when somebody stopped it. */
   const [held, setHeld] = useState<number | null>(null);
@@ -51,7 +52,7 @@ export function useGuide({ lang, paper, items, sums, voice, start, onStart }: So
   const recordingFor = useRef<"question" | "answer">("question");
   /** The lines being read when it was stopped, so that "why?" makes sense. */
   const leaning = useRef<readonly string[]>([]);
-  const ask = useAsk({ lang, errors: errorText[lang], path: ASK, extra: () => ({ text: paper, explaining: leaning.current, ...(start ? { start } : {}) }), sound: true, onAnswer: ({ start: said }) => { if (said) onStart(said); } });
+  const ask = useAsk({ lang, errors: errorText[lang], path: ASK, extra: () => ({ text: paper, told, explaining: leaning.current, ...(start ? { start } : {}) }), sound: true, onAnswer: ({ start: said }) => { if (said) onStart(said); } });
   const { setNotice } = ask;
 
   /** It has asked, and waits for the person. */

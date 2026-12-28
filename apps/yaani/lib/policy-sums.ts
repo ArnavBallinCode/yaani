@@ -122,6 +122,11 @@ export function sayGets({ gets: { each, years, total } }: PolicySums, lang: Summ
   return `${how} Bonuses are not counted.`;
 }
 
+/** Said before the sums, for somebody who has missed a payment and hasn't told us. */
+export const IF_ALL_PAID: Readonly<Record<SummaryLang, string>> = {
+  en: "If every payment is made:", hi: "अगर सारे पैसे समय पर भरे जाएँ, तो:", mr: "सगळे हप्ते वेळेवर भरले तर:",
+};
+
 /** What the family gets, and when. The bare row, "Sum Assured on Death", tells most people nothing. */
 export function sayCover({ amount }: Cover, lang: SummaryLang): string {
   if (lang === "hi") return `बीमा वाले व्यक्ति की मृत्यु होने पर परिवार को ${rupees(amount)} मिलेंगे। ये तभी, जब तब तक के सारे प्रीमियम भरे गए हों। बोनस इसमें नहीं जोड़ा है।`;
