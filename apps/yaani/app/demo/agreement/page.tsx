@@ -46,6 +46,7 @@ export default function AgreementPage() {
           <p>Will this loan cover a {money(loanFixture.facts.amount.value)} course bill? Check Section B or ask Yaani to read it aloud.</p>
           <div className="contract-files">
             <a href="/udaan-agreement.pdf" download>↓ Download agreement (PDF)</a>
+            <a href="/film/agreement">Watch the check (1:30)</a>
             <a href="/demo">Try the guided demo →</a>
           </div>
         </header>

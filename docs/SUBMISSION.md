@@ -6,7 +6,9 @@
 2. Guess the deposit. Follow the highlight to [Section B](https://yaani.angarkar.tech/demo/agreement#schedule). The ₹3,600 processing fee leaves ₹76,400 in the account.
 3. At the course question, try “Yes, I understood”. Then explain the shortfall using the amounts on screen. Apply the late fee to the next question. Even after both checks pass, you can leave without signing.
 
-[Watch the film (1:30)](https://yaani.angarkar.tech/film) · [Hear the six synthetic replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the compact loan form](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
+[Watch the full agreement and two real questions (1:30)](https://yaani.angarkar.tech/film/agreement) · [Hear the six synthetic replies (0:42)](https://yaani.angarkar.tech/film/voices) · [Try the compact loan form](https://yaani.angarkar.tech/demo/loan) · [Source code](https://github.com/ArnavBallinCode/yaani)
+
+At [0:36](https://yaani.angarkar.tech/yaani-agreement.mp4#t=36.44) the acknowledgement stays locked. The loan uses scripted typing and selected Bulbul audio. At [0:56](https://yaani.angarkar.tech/yaani-agreement.mp4#t=56) a Hindi speaker asks about a policy. The clarification was recorded separately on fictional terms. A different borrower asks about getting papers back at [1:13](https://yaani.angarkar.tech/yaani-agreement.mp4#t=72.68).
 
 ## What the check establishes
 

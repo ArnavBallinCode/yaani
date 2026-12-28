@@ -7,6 +7,14 @@ export const films = {
       [55.47, "Two offers"], [67.4, "Field test"], [77.18, "The fix"],
     ],
   },
+  agreement: {
+    href: "/film/agreement", name: "Agreement", duration: "1:30",
+    asset: "yaani-agreement", phoneCut: false, label: "Full loan agreement and two questions from real users",
+    chapters: [
+      [0, "The checkbox"], [12.2, "The fee"], [36.44, "Still locked"], [50.76, "The choice"],
+      [53.72, "Verification"], [56, "Policy question"], [65.78, "Clarification"], [72.68, "Original papers"],
+    ],
+  },
   short: {
     href: "/film/short", name: "Short cut", duration: "0:58",
     asset: "yaani-short", phoneCut: false, label: "The loan and the policy question in under a minute",
@@ -51,5 +59,5 @@ const translated = [
 ];
 
 export function captionsFor(id: Film) {
-  return id === "story" || id === "short" ? translated : [english];
+  return id === "story" || id === "agreement" || id === "short" ? translated : [english];
 }

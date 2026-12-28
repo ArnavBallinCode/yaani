@@ -7,7 +7,7 @@
 
 **Spot costly terms before you agree.** Yaani reads a loan, rental agreement, subscription or policy aloud in your language. Ask a question in your own words and check the exact lines behind the answer. If a date or amount depends on missing information, Yaani asks for it or tells you what it cannot verify.
 
-[**Open the full fictional loan agreement**](https://yaani.angarkar.tech/demo/agreement) · [**Watch the 90-second demo**](https://yaani.angarkar.tech/film) · [Check an agreement](https://yaani.angarkar.tech/read) · [Compare what you heard with the document](https://yaani.angarkar.tech/compare)
+[**Open the full fictional loan agreement**](https://yaani.angarkar.tech/demo/agreement) · [**Watch the agreement and two real questions (1:30)**](https://yaani.angarkar.tech/film/agreement) · [Check an agreement](https://yaani.angarkar.tech/read) · [Compare what you heard with the document](https://yaani.angarkar.tech/compare)
 
 [**Watch two people ask four loan questions (0:43)**](https://yaani.angarkar.tech/film/community) · [Community feedback and what changed](docs/COMMUNITY.md)
 

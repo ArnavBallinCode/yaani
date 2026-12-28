@@ -24,7 +24,7 @@ test.each(Object.values(films))("$name has a page, media, captions and ordered c
   }
 });
 
-test.each(["story", "short"] as const)("%s keeps the same timing and amounts in every language", id => {
+test.each(["story", "short", "agreement"] as const)("%s keeps the same timing and amounts in every language", id => {
   const tracks = captionsFor(id);
   expect(tracks.map(t => t.lang)).toEqual(["en", "hi", "mr"]);
   function cues(lang: string) {
@@ -38,7 +38,7 @@ test.each(["story", "short"] as const)("%s keeps the same timing and amounts in 
     });
   }
   const english = cues("en");
-  expect(english).toHaveLength(id === "story" ? 31 : 20);
+  expect(english).toHaveLength(id === "short" ? 20 : 31);
   for (const { lang } of tracks.slice(1)) expect(cues(lang)).toEqual(english);
 });
 
