@@ -13,6 +13,7 @@ import { LANGUAGE } from "./in-english-words";
 import { spend, spendOnPortal } from "./limits";
 import { isMoreCheck } from "./lines";
 import { misreads, READ_RIGHT } from "./misreads";
+import { fromOtherPaper } from "./other-paper";
 import { withRupees } from "./plain-money";
 import { forThisCustomer } from "./policy-promise";
 import { fromStopped } from "./policy-stopped";
@@ -181,10 +182,22 @@ function readEarlier(value: unknown, text: string): readonly Earlier[] {
   }));
 }
 
+/** A reply without an explanation is still a reply. Somebody who listens, or can't read, must hear it too. */
+export async function aloud(asked: Asked, lang: CheckLang): Promise<Asked> {
+  if (asked.line || asked.outcome === "answered" || asked.outcome === "clarify") return asked;
+  // The same words as on the screen: the first sentence, then the rest.
+  const [, first, rest] = /^(.+?[.।])\s+(.+)$/su.exec((await checkWords(lang)).ask[asked.outcome])!;
+  return { ...asked, say: line(lang, first!, rest!) };
+}
+
 /** A question asked beside a check. The words are used once and not kept. */
 export async function askInSession(deps: Deps, id: string, input: ({ question: unknown } | { audio: Blob }) & { earlier?: unknown }): Promise<Asked> {
+  const loaded = await load(deps, id);
+  return aloud(await askLoaded(deps, loaded, input), loaded.value.lang);
+}
+
+async function askLoaded(deps: Deps, { value: session, doc }: Awaited<ReturnType<typeof load>>, input: ({ question: unknown } | { audio: Blob }) & { earlier?: unknown }): Promise<Asked> {
   const { db, sarvam, now } = deps;
-  const { value: session, doc } = await load(deps, id);
   const budget = isSample(session.docId) ? spend : spendOnPortal;
   const context: Context = { explaining: session.status === "active" ? session.shown.quotes : [], earlier: readEarlier(input.earlier, doc.pub.terms) };
   let question: string;
@@ -243,6 +256,8 @@ async function answerIn(sarvam: Sarvam, text: string, question: string, context:
   // The sums below hold only if every payment is made, so they are not for somebody who has stopped.
   const stopped = fromStopped(text, original, before, lang, clock.today);
   if (stopped && stopped !== "paper") return stopped;
+  const other = fromOtherPaper(text, original, lang);
+  if (other) return other;
   const known = stopped ? null : (await fromSchedule(sarvam, text, question, lang, clock, original)) ?? (await fromLoan(sarvam, text, question, lang, clock));
   return known ?? explain(sarvam, question, await find(sarvam, text, question, context, lang), lang);
 }
@@ -279,7 +294,7 @@ export async function askPage(deps: Deps, input: Record<string, unknown>): Promi
   }
   const context: Context = { explaining: readExplaining(input.explaining, page), earlier: readEarlier(input.earlier, page) };
   try {
-    return await withinSummaries(deps, chunks(page).length * 2 + 8, (sarvam) => answerIn(sarvam, page, question, context, lang as SummaryLang, clock, question, [...told, ...context.earlier.map((next) => next.question)]));
+    return await aloud(await withinSummaries(deps, chunks(page).length * 2 + 8, (sarvam) => answerIn(sarvam, page, question, context, lang as SummaryLang, clock, question, [...told, ...context.earlier.map((next) => next.question)])), lang as SummaryLang);
   } catch (error) {
     if (!(error instanceof SarvamError)) throw error;
     console.error(error.message);

@@ -57,6 +57,8 @@ export interface Asked {
   /** The document's own words, up to three sentences. */
   readonly quotes: readonly string[];
   readonly line: SummaryLine | null;
+  /** What the voice says when there is no `line`. The screen shows the same words. */
+  readonly say?: SummaryLine;
   /**
    * `answered`: `line` explains the quotes. `line_only`: the explanation failed its checks, or could not be made.
    * `question_open`: a check question is waiting, so only the line is shown. `wait`: the line would give away the guess. `not_found`: the terms do not say.
