@@ -76,3 +76,13 @@ The automated check covers the browser’s input mode. On a physical phone, chec
 Ask a fluent Hindi speaker and a fluent Marathi speaker to review the prompts, captions, audio, retry explanations and labels independently. Have each explain in their own words who receives the money, which fee is deducted first and whether the late charge applies once or per missed date. Check amounts, negations and mixed-language replies. Flag any changed meaning before marking a translation reviewed.
 
 Record only the build, device model, OS/browser versions, language, connection, step, outcome (passed, failed or skipped), and a reproducible issue using fictional figures. Keep names, recordings, transcripts and private papers out of the log. Leave untested combinations marked pending.
+
+## Full agreement with microphone access denied
+
+On the same keyless local build as the embedded check, run the following with the driver and its WebKit browser installed.
+
+```sh
+NODE_PATH="$driver/node_modules" node scripts/check-agreement.cjs
+```
+
+The test blocks microphone capture and external requests. It checks the checkbox lock, typing fallback, the visible processing-fee clause after an acknowledgement, the late-payment clause, and the choice to leave before the fictional host verifies the result. It runs in Chrome at 1280 × 820 and WebKit at 320 × 650. Physical phones, native keyboards and microphone accuracy need separate trials.

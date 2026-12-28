@@ -15,6 +15,10 @@ import { useNarrator, useRecorder, type Track } from "./use-voice";
 const inOrder = (langs: readonly CheckLang[], picked: CheckLang | null) => [...new Set([picked, "hi", "mr", "en", ...langs] as const)].filter((lang) => lang !== null);
 const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
 
+const agreementMarks = (view: View | null) => ({
+  quotes: view?.quotes ?? [], understood: view?.understood ?? [], checkClause: view?.checkClause,
+});
+
 class Refused extends Error {
   constructor(readonly code: ErrorCode, readonly view?: View) {
     super(code);
@@ -98,7 +102,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
   // Runs before the first beat of the new step, so the old marks are gone by the time the pen sets off.
   useEffect(() => {
     pen.clear();
-    tell({ type: "quotes", step: view !== null, quotes: view?.quotes ?? [], understood: view?.understood ?? [] });
+    tell({ type: "quotes", step: view !== null, ...agreementMarks(view) });
   }, [tell, view, pen.clear]);
 
   const tracks = (v: View, aloud: boolean): Track[] =>
@@ -300,7 +304,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
     setAskingAt(null);
     isDrafting.current = false;
     pen.clear();
-    tell({ type: "quotes", quotes: view!.quotes, understood: view!.understood });
+    tell({ type: "quotes", ...agreementMarks(view) });
     heading.current?.focus({ preventScroll: true });
     player.carryOn();
   }
@@ -425,7 +429,7 @@ export function Widget({ sitekey, docId, company, isSample, questions, parent, i
                   aside.stop();
                   player.unlock();
                   pen.clear();
-                  tell({ type: "quotes", quotes: aside.asked?.quotes ?? view.quotes, understood: view.understood });
+                  tell({ type: "quotes", ...agreementMarks(view), quotes: aside.asked?.quotes ?? view.quotes });
                   void player.play(tracks(view, sound));
                 }}>{t.replay}</button>
               : <button onClick={() => player.pause(player.playing === "on")}>{player.playing === "on" ? t.pause : t.resume}</button>}
