@@ -5,6 +5,11 @@ import { hash } from "./tokens";
 
 const BASE = "https://api.sarvam.ai";
 const RETRY = new Set([429, 500, 502, 503]);
+/** Too many requests, or Sarvam's own servers are full. Its guide says to treat both the same way. */
+const BUSY = new Set([429, 503]);
+/** How long to wait before each new try, in ms. Sarvam lets requests through again bit by bit, about one a second, so a longer wait helps. */
+const BUSY_WAITS = [1_000, 2_000, 4_000, 4_000, 4_000];
+const SHORT_WAITS = [300, 600];
 
 /** `code` is for our own logs. It never holds what a person said. */
 export class SarvamError extends Error {
@@ -64,7 +69,10 @@ interface Options {
   readonly secondaryKey?: string | undefined;
   readonly fetch?: typeof fetch;
   readonly timeoutMs?: number;
+  /** How long one visit may spend waiting for a busy Sarvam. After that, each request is only tried again quickly. */
+  readonly patienceMs?: number | undefined;
   readonly wait?: (ms: number) => Promise<unknown>;
+  readonly now?: () => number;
 }
 
 /** A page takes one or two seconds. The person is waiting, so it gives up well before the server does. */
@@ -119,10 +127,11 @@ function objectIn(content: string, field?: string): Record<string, unknown> | nu
   }
 }
 
-export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs = 9_000, wait = sleep }: Options): Sarvam {
+export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs = 9_000, patienceMs = 15_000, wait = sleep, now = Date.now }: Options): Sarvam {
   // Each HTTP request gets a fresh client, so a top-up takes effect on the next request.
   let preferredKey = key?.trim();
   const backup = secondaryKey?.trim();
+  const patientUntil = now() + patienceMs;
 
   type Account = { key: string | undefined; once?: boolean };
   async function call(path: string, body: (() => FormData | string) | null, account: Account = { key: preferredKey }, timeout = timeoutMs): Promise<Record<string, unknown>> {
@@ -155,8 +164,9 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
         continue;
       }
       const outOfSeats = status === 429 && (await response.text()).includes("seat_budget_exhausted_error");
-      if (!RETRY.has(status) || outOfSeats || retries >= 2) throw new SarvamError(status === 429 ? "busy" : "failed", status);
-      await wait(300 * 2 ** retries);
+      const pause = (BUSY.has(status) && now() < patientUntil ? BUSY_WAITS : SHORT_WAITS)[retries];
+      if (!RETRY.has(status) || outOfSeats || pause === undefined) throw new SarvamError(status === 429 ? "busy" : "failed", status);
+      await wait(pause);
       retries++;
     }
   }
