@@ -39,7 +39,8 @@ export function Welcome({ lang, isChosen, place }: { lang: ReadLang; isChosen: b
   function pick(next: ReadLang) {
     saveLang(next);
     setPicked(next);
-    router.refresh();
+    // Refreshing an already translated homepage can interrupt a tap on the loan link.
+    if (!inline || next !== lang) router.refresh();
   }
   function close() {
     // Closed without picking: the page stays as it is, and doesn't ask again.
