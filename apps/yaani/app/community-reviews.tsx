@@ -8,28 +8,28 @@ import styles from "./community-reviews.module.css";
 // See docs/COMMUNITY.md for the original sources and follow-up requests.
 const reviews = [
   {
-    icon: "₹", source: "Darsh Yadav · X",
+    avatar: "shades", source: "Darsh Yadav · X",
     topic: { en: "The fee reveal", hi: "फ़ीस का पता चला", mr: "शुल्क समजलं" },
     en: "Guessing the deposit first made the highlighted fee easier to remember.",
     hi: "पहले खाते में आने वाली रकम का अंदाज़ा लगाने और फिर फ़ीस की लाइन देखने से लोन की शर्तें साफ़ हो गईं।",
     mr: "आधी खात्यात किती पैसे येतील याचा अंदाज घेतला. मग शुल्काची ओळ पाहिल्यावर कर्जाच्या अटी समजल्या.",
   },
   {
-    icon: "↻", source: "Discord",
+    avatar: "frames", source: "Discord",
     topic: { en: "Trying again", hi: "दोबारा कोशिश", mr: "पुन्हा प्रयत्न" },
     en: "A simple yes didn’t count. After a mistake, Yaani showed the exact line and asked again with a new amount.",
     hi: "सिर्फ़ हाँ कहने से काम नहीं चला। जवाब चूका तो Yaani ने सही लाइन दिखाई और नई रकम के साथ फिर पूछा।",
     mr: "फक्त हो म्हणून भागलं नाही. उत्तर चुकल्यावर Yaani ने नेमकी ओळ दाखवली आणि रक्कम बदलून पुन्हा विचारलं.",
   },
   {
-    icon: "?", source: "Discord",
+    avatar: "headphones", source: "Discord",
     topic: { en: "Follow-up questions", hi: "अगला सवाल", mr: "पुढचा प्रश्न" },
     en: "It was easy to ask a follow-up question and clear up a doubt right away.",
     hi: "जवाब सुनकर अगला सवाल पूछना और अपनी शंका दूर करना आसान था।",
     mr: "उत्तर ऐकून पुढचा प्रश्न विचारणं आणि लगेच शंका दूर करणं सोपं होतं.",
   },
   {
-    icon: "अ", source: "Discord",
+    avatar: "cap", source: "Discord",
     topic: { en: "Speaking back", hi: "अपनी भाषा में", mr: "आपल्या भाषेत" },
     en: "What stood out was having to explain the fee in your own language before you could agree.",
     hi: "ख़ास बात ये थी कि सहमति देने से पहले अपनी भाषा में फ़ीस समझानी पड़ी।",
@@ -142,7 +142,7 @@ export function CommunityReviews({ lang }: { lang: SummaryLang }) {
             <li key={review.en} aria-current={index === i || undefined} style={{ order: (i - index + reviews.length) % reviews.length }}>
               <p>{review[lang]}</p>
               <div className={styles.source}>
-                <span aria-hidden="true">{review.icon}</span>
+                <img src={`/reviews/${review.avatar}.svg`} width="46" height="46" alt="" />
                 <div><strong>{review.topic[lang]}</strong>{review.source}</div>
               </div>
             </li>
