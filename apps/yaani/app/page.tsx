@@ -136,12 +136,14 @@ export default async function Home() {
             </div>
             <p className="lead">{first.lead}</p>
             <div className={styles.actions}>
-              <a className="button" href="/read">{more ? menu.tools.read[0] : t.check} <Arrow /></a>
+              <a className="button" href="/demo/agreement" lang={below} dir="ltr">
+                {{ en: "Open the full loan agreement", hi: "लोन का पूरा समझौता खोलें", mr: "संपूर्ण कर्ज करार उघडा" }[below]} <Arrow />
+              </a>
+              <a href="/read">{more ? menu.tools.read[0] : t.check} <Arrow /></a>
               <a href={films.story.href} lang={below} dir="ltr">
                 <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" /><path fill="currentColor" d="M10 7.5v9l7-4.5z" /></svg>
                 {t.watch} <span>({films.story.duration})</span>
               </a>
-              {!more && <a href="/demo">{t.demo} <Arrow /></a>}
               <a className={styles.extension} href="/extension" lang={below} dir="ltr">
                 <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M15 4v16M2 9h13" /></svg>
                 {t.extension} <Arrow />
@@ -151,7 +153,7 @@ export default async function Home() {
             <div className={styles.sheet}>
               <div className={styles.caption}>
                 <strong>{more ? first.opening.clause : t.sampleLoan}</strong>
-                {more ? <a href={next.href}>{next.label} <Arrow /></a> : <a href="/demo/agreement">{{ en: "Full agreement", hi: "पूरा समझौता", mr: "पूर्ण करार" }[below]} <Arrow /></a>}
+                {more ? <a href={next.href}>{next.label} <Arrow /></a> : <a href="/demo">{t.demo} <Arrow /></a>}
               </div>
               <OpeningCheck lang={lang} next={next} invite={more ? undefined : t.invite} />
             </div>

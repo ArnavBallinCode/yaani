@@ -41,10 +41,13 @@ async function check(browser, width) {
   await page.goto(base);
   await page.locator(".lang-pick select:enabled").waitFor();
   await fits();
-  // The language choice must leave the example and all three links usable without scrolling.
+  // The language choice must leave the example and the primary and secondary links usable without scrolling.
   const hero = page.locator(".hero");
   await hero.getByRole("heading", { name: "Find hidden costs in agreements." }).waitFor();
   await hero.getByText("Loans · Rent · Insurance · Subscriptions").waitFor();
+  const agreement = hero.getByRole("link", { name: "Open the full loan agreement" });
+  assert.equal(await agreement.getAttribute("href"), "/demo/agreement");
+  assert.equal(await hero.locator("a.button").getAttribute("href"), "/demo/agreement");
   const read = hero.getByRole("link", { name: "Check my agreement" });
   assert.equal(await read.getAttribute("href"), "/read");
   const demo = hero.getByRole("link", { name: "Try the loan demo" });
@@ -58,7 +61,7 @@ async function check(browser, width) {
     const end = await button("I agree").evaluate(el => el.getBoundingClientRect().bottom);
     assert(end <= short, "The locked button ends at " + end + " on a screen " + width + " by " + short);
   }
-  for (const action of [read, demo, film, button("₹80,000"), button("₹76,400")]) {
+  for (const action of [agreement, read, demo, film, button("₹80,000"), button("₹76,400")]) {
     const reachable = await action.evaluate(el => {
       const box = el.getBoundingClientRect();
       return box.top >= 0 && box.bottom <= innerHeight && el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
@@ -73,7 +76,7 @@ async function check(browser, width) {
   await page.locator("main h1:focus").waitFor();
   await page.keyboard.press("Tab");
   // Focus goes where the eye goes next: into the sample on a phone, to the main button beside it on a wide screen.
-  assert.equal(await page.locator(":focus").getAttribute("href"), width < 900 ? "/demo/agreement" : "/read");
+  assert.equal(await page.locator(":focus").getAttribute("href"), width < 900 ? "/demo" : "/demo/agreement");
   const agree = page.locator(".opening-agree");
   assert(await agree.isDisabled());
   await page.locator("#agree-hint").filter({ hasText: /Try “Yes, I understood” first/ }).waitFor();
@@ -114,7 +117,7 @@ async function check(browser, width) {
 
   // Neither reading the terms nor ticking the familiar box can sign the loan.
   const contract = await context.newPage();
-  await contract.goto(base + await hero.getByRole("link", { name: "Full agreement" }).getAttribute("href"));
+  await contract.goto(base + await agreement.getAttribute("href"));
   await contract.locator(".seal button:enabled").waitFor();
   assert.equal(await contract.locator("a[download]").getAttribute("href"), "/udaan-agreement.pdf");
   assert(await contract.locator("button[type=submit]").isDisabled());

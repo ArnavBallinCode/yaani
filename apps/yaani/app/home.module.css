@@ -281,6 +281,7 @@
   .hero h1:lang(en) { font-size: clamp(48px, 9vw, 70px); max-width: none; }
   .home .hero :global(.lead) { margin-top: 18px; max-width: 26em; }
   .actions { margin-top: 21px; }
+  .home .actions :global(.button) { width: 100%; text-align: center; }
   .home .paths { grid-template-columns: 1fr; }
   .home .paths section { padding: 22px 0 12px; border-top: 1px solid var(--line); border-bottom: none; }
   .home .paths section:last-child { border-bottom: 1px solid var(--line); }
