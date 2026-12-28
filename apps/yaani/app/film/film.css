@@ -38,3 +38,14 @@
   .screening .chapters button { font-size: 16px; padding-inline: 9px; }
   .screening[data-phone-cut] .reel { margin-block: 12px; }
 }
+
+.screening .follow { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 32px; }
+.screening .follow h2 { font-size: clamp(28px, 3vw, 38px); margin-bottom: 20px; }
+.screening .follow > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.screening .follow article { background: var(--desk); border-radius: 12px; padding: 22px; }
+.screening .follow h3 { font-size: 24px; line-height: 1.14; }
+.screening .follow p { margin: 12px 0; font-size: 18px; line-height: 1.45; }
+.screening .follow a { display: flex; align-items: center; min-height: 44px; font-size: 18px; font-weight: 600; }
+@media (max-width: 900px) {
+  .screening .follow > div { grid-template-columns: 1fr; gap: 14px; }
+}
