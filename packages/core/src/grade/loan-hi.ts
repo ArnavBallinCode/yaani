@@ -62,7 +62,7 @@ const misses = `${group} (?:times|instalments)`;
 const pay = "(?:दूंगा|(?:देने|भरना|भरने|भरनी) (?:है|पडेंगे|होंगे))";
 const due = `(?:${pay}|लगेंगे|होंगे(?: है)?|हुए|हो जाएंगे)`;
 const apart = "(?:(?:अपनी|मेरे|हमारी) )?instalments (?:का अलावा|से अलग)";
-const total = ["total", "मिलाकर", "extra", "अलग से", "ऊपर से", "मुझे", "हमें"];
+const total = ["total", "मिलाकर", "extra", "अलग से", "ऊपर से", "मुझे", "हमें", `${penalty} (?:में|का (?:लिए|(?:taur|तौर) पर))`];
 
 export const late: Row[] = [
   ["loan", ["loan # का (?:था|है)"]],

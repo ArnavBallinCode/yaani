@@ -11,7 +11,10 @@ import current from "../app/benchmarks/current.json";
 type Prompt = { id: string; text: string; kind: string; lang: "en" | "hi" | "mr"; question: string };
 type Decision = { id: string; verdict: string };
 const rows = <T>(name: string): T[] => JSON.parse(readFileSync(new URL("../../../tests/audio-audit/" + name + ".json", import.meta.url), "utf8"));
-const offline = { ...createSarvam({ fetch: async () => { throw new Error("Offline replay"); } }), judge: async () => ({}) };
+const offline = {
+  ...createSarvam({ fetch: async () => { throw new Error("Offline replay"); } }),
+  judge: async () => ({}), meanings: async () => ({ roles: {}, doubts: {} }),
+};
 const heldBack = rows<Prompt>("unseen");
 const cases = [...rows<Prompt>("inputs"), ...rows<Prompt>("additional"), ...heldBack];
 

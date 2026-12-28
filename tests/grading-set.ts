@@ -1,7 +1,7 @@
 // The labelled answers, and what our code makes of each. The tests and the published results both start here.
 import { readFileSync } from "node:fs";
 import { vi } from "vitest";
-import { gymFixture, loanFixture, grade, type PrismResult } from "../packages/core/src/server";
+import { askMeaning, gymFixture, loanFixture, grade, type MeaningAsked, type Meant, type PrismResult } from "../packages/core/src/server";
 import type { CheckStep, Step, Verdict } from "../packages/core/src/types";
 import { EXAMINED } from "./examined";
 
@@ -34,13 +34,20 @@ function stepOf(name: string): CheckStep | undefined {
   return steps.find((s): s is CheckStep => s.kind === "check" && s.id === id);
 }
 
-export function gradeCase(c: Case, prism = c.prism) {
+/** Prism agreeing with everything: each amount is all that it could be, and nothing is in doubt. */
+export const agreeing = ({ amounts, roles, doubts }: MeaningAsked): Meant => ({
+  roles: Object.fromEntries(amounts.map(({ name }) => [name, Object.fromEntries(Object.keys(roles).map((role) => [role, 1]))])),
+  doubts: Object.fromEntries(Object.keys(doubts).map((doubt) => [doubt, 0])),
+});
+
+export function gradeCase(c: Case, prism = c.prism, meanings?: (asked: MeaningAsked) => Meant) {
   const step = stepOf(c.step);
   if (!step) throw new Error(`No step ${c.step}`);
   const version = c.version ?? "first";
   const check = step[version];
   const question = c.ask === "followUp" ? check.followUp : c.ask === "outage" ? check.prismOutage : check;
-  return grade({ ...c, prism, question, version, isFollowUp: c.ask === "followUp" });
+  const asked = meanings ? askMeaning(question, c.original, c.lang) : null;
+  return grade({ ...c, prism, meant: meanings && asked ? meanings(asked) : null, question, version, isFollowUp: c.ask === "followUp" });
 }
 
 export const results = cases.map((c) => ({ c, got: gradeCase(c) }));
@@ -50,6 +57,8 @@ export const missed = mustPass.filter(({ got }) => got.verdict !== "correct");
 
 /** Every label that helps a pass, whatever the answer says. */
 export const helpful = (c: Case): PrismResult => ({ reason_match: 0.99, [c.step.startsWith("loan") ? "no" : "yes"]: 0.99 });
+/** Graded as if Prism said everything that could help a pass. */
+export const gradeHelped = (c: Case) => gradeCase(c, helpful(c), agreeing);
 
 /** Right answers that pass today. Anything that spoils one of them must stop it. */
 export const passing = mustPass.filter(({ got }) => got.verdict === "correct");
@@ -59,5 +68,5 @@ export const withDenial = (denial: string): string[] =>
   passing.flatMap(({ c }) =>
     [...new Set([c.original, c.english ?? c.original])]
       .flatMap((text) => [", ", ". ", " "].flatMap((pause) => ["", ".", "।"].map((end) => `${text}${pause}${denial}${end}`)))
-      .filter((original) => gradeCase({ ...c, original, english: undefined }, helpful(c)).verdict === "correct"),
+      .filter((original) => gradeHelped({ ...c, original, english: undefined }).verdict === "correct"),
   );

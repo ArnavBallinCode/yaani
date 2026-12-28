@@ -1,6 +1,7 @@
 // Writes docs/EVIDENCE.md and the results in the README from the saved answers, so no published number is typed by hand.
-import { cases, gradeCase, helpful, missed, mustPass, results, type Case } from "./grading-set";
+import { cases, gradeCase, gradeHelped, missed, mustPass, results, type Case } from "./grading-set";
 import { EXAMINED } from "./examined";
+import { hinglishNow } from "./hinglish";
 import { moreAnswers, moreToday, type MoreAnswer } from "./more-check";
 import { rounds, today, type Round, type RoundAnswer } from "./rounds";
 import { spoken, spokenToday } from "./spoken";
@@ -21,7 +22,7 @@ const table = (head: readonly string[], rows: readonly (readonly string[])[]) =>
 const details = (title: string, body: string) => `<details>\n<summary>${title}</summary>\n\n${body}\n\n</details>`;
 
 const wrong = cases.filter(({ expect }) => expect !== "correct");
-const opened = (prismFor: (c: Case) => Case["prism"]) => wrong.filter((c) => gradeCase(c, prismFor(c)).verdict === "correct").length;
+const opened = (gradeIt: (c: Case) => ReturnType<typeof gradeCase>) => wrong.filter((c) => gradeIt(c).verdict === "correct").length;
 const passed = mustPass.length - missed.length;
 
 const isTrick = ({ kind }: RoundAnswer) => kind !== "understood";
@@ -65,12 +66,21 @@ const ours = inSet(moreToday, "ours").filter((answer) => !inEnglishLetters(answe
 const oursInEnglishLetters = inSet(moreToday, "ours").filter(inEnglishLetters);
 const oursAloud = ours.filter(({ voice }) => voice !== undefined);
 
+type Hinglish = (typeof hinglishNow)[number];
+const [hinglishRight, hinglishOthers] = [hinglishNow.filter(({ label }) => label === "right"), hinglishNow.filter(({ label }) => label === "not_right")];
+const inRound = (answers: readonly Hinglish[], ...some: readonly number[]) => answers.filter(({ round }) => some.includes(round));
+/** What happened with the code of 28 December, when the round was graded with the new code, and now. */
+const openedAt = (answers: readonly Hinglish[], when: "before" | "outcome" | "now") => answers.filter((answer) => answer[when] === "opens").length;
+const [fairRight, fairOthers] = [inRound(hinglishRight, 3, 4), inRound(hinglishOthers, 3, 4)];
+const askedInHinglish = inRound(hinglishRight, 4).filter(({ outcome }) => outcome !== "opens");
+
 /** The table in the README. */
 export const summary = table(["Check", "Result"], [
-  ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened(({ prism }) => prism), wrong.length)}** opened it`],
+  ["Answers that shouldn't open the button: wrong amounts, guesses, “yes, I understood”", `**${of(opened((c) => gradeCase(c)), wrong.length)}** opened it`],
   ["Right answers, in English, Hindi and Marathi", `${of(passed, mustPass.length)} opened it at once. The others are asked again, and none is told that it's wrong`],
   ["New answers that a Sarvam agent made up to trick it", `${of(slippedFirst.length, tricksIn(first).length)} tricks worked before our fixes, and **${of(slipped(laterTricks).length, laterTricks.length)}** after them`],
   ["New right answers from that agent, in words Yaani had never seen", `${rounds.slice(0, -1).map(openedIn).join(", then ")}, then **${openedIn(rounds.at(-1)!)}** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve`],
+  ["New answers in Hinglish, written by Sarvam models and graded once", `**${of(openedAt(fairOthers, "outcome"), fairOthers.length)}** wrong, unsure or empty ones opened it. **${of(openedAt(fairRight, "outcome"), fairRight.length)}** right ones opened it at once, up from ${openedAt(fairRight, "before")} with the code of the day before. The others are asked again`],
   ["New answers in eight more languages, written by a Sarvam model and graded once", `**${of(opens(newOnes.filter(isNotRight)), newOnes.filter(isNotRight).length)}** wrong, unsure or empty ones opened it. ${newRounds.slice(0, -1).map(({ answers }) => rightOpened(answers)).join(", then ")}, then **${rightOpened(lastNew)}** right ones opened it at once. After each round we taught Yaani wording it had missed`],
   ["Answers said aloud by computer voices and heard by Saaras", `${of(count(aloud, "opens"), aloud.length)} right ones opened it at once, then **${of(count(aloudToday, "opens"), aloudToday.length)}** after we taught Yaani the misheard words. **${of(count(tricksAloud, "opens"), tricksAloud.length)}** mistakes and empty answers did`],
 ]);
@@ -136,10 +146,10 @@ Most were written while building Yaani, many with an AI assistant's help, and th
 **The AI can't open the button by itself.** Sarvam Prism judges the meaning of an answer, and code must also find the right amounts in their right places. We graded the ${number(wrong.length)} answers that should fail four times:
 
 ${table(["What we pretended Prism said", "Opened the button"], [
-  ["What it really said, where we have it", number(opened(({ prism }) => prism))],
-  ["Nothing, because it was down", number(opened(() => undefined))],
-  ["“This matches the right reason”, every time", number(opened(() => ({ reason_match: 0.99 })))],
-  ["Everything that could help a pass, every time", number(opened(helpful))],
+  ["What it really said, where we have it", number(opened((c) => gradeCase(c)))],
+  ["Nothing, because it was down", number(opened((c) => gradeCase({ ...c, prism: undefined })))],
+  ["“This matches the right reason”, every time", number(opened((c) => gradeCase(c, { reason_match: 0.99 })))],
+  ["Everything that could help a pass, every time", number(opened(gradeHelped))],
 ])}
 
 ## Answers made up to trick us
@@ -159,6 +169,26 @@ ${later.map(laterRound).join("\n\n")}
 After each round we taught Yaani the ordinary sentences it had missed. Of the ${number(rounds.flatMap(meantRight).length)} answers that the agent meant as right, ${notRight.length} aren't: they stop before the answer, or call it something else. Yaani now opens the button for ${of(rounds.flatMap(meantRight).length - notRight.length - stillAsked.length, rounds.flatMap(meantRight).length - notRight.length)} of the rest. These answers taught it, so this isn't a fresh test.
 
 ${stillAsked.length === 0 ? "" : details(`The ${stillAsked.length} right answers it still asks about again`, quoted(stillAsked))}
+
+## Hinglish
+
+Many people in India type Hindi in English letters, or put both languages in one sentence: “Nahi bhai, only 76400 milega toh 3600 kam pad jayenge”. Code alone can't follow most of these, so Yaani used to ask for the amount again. Since 29 December 2026 two checks must agree about such an answer:
+
+1. **Code** knows every word, and the words beside each amount fit what the contract says it is. One of them must answer the question. “76,400 tak” (up to 76,400) and “3,600 wapas” (3,600 back) stop here.
+2. **Sarvam Prism** says what the person calls each amount, and whether they sound unsure. It is never told what is true.
+
+Sarvam models wrote ${number(hinglishNow.length)} answers to our questions in four rounds: right ones, mistakes, and ones that sound sure but prove nothing. [hinglish.jsonl](../tests/hinglish.jsonl) keeps every one. We built the two checks with rounds 1 and 2. Rounds 3 and 4 were new to Yaani, about the two loan questions, labelled by what they say, and then graded once:
+
+${table(["Round", "Should not open it", "Opened it anyway", "Should open it", "Opened it with the code of 28 December", "Opened it with the new code"], [3, 4].map((round) => {
+  const [right, others] = [inRound(hinglishRight, round), inRound(hinglishOthers, round)];
+  return [number(round), number(others.length), `**${number(openedAt(others, "outcome"))}**`, number(right.length), number(openedAt(right, "before")), `**${number(openedAt(right, "outcome"))}**`];
+}))}
+
+After round 3 we taught Yaani wording that it had missed. So round 4 is the fair test of today's code.
+
+${askedInHinglish.length === 0 ? "" : details(`The ${askedInHinglish.length} right answers it asked about again in round 4`, table(["Question", "Answer"], askedInHinglish.map(({ question, version, text }) => [`${QUESTIONS[question]!}${version === "retry" ? " (second try, with other figures)" : ""}`, `“${text}”`])))}
+
+We also graded all four rounds again with today's code and what Prism said then: ${of(openedAt(hinglishRight, "now"), hinglishRight.length)} right answers open it at once, and ${of(openedAt(hinglishOthers, "now"), hinglishOthers.length)} of the others do. Yaani was taught from most of them, so that isn't a fresh test. Then we pretended that Prism agreed with everything about those ${number(hinglishOthers.length)} others. Still none opened it.
 
 ## Said aloud
 
@@ -214,5 +244,5 @@ ${askedAgain(ours).length === 0 ? "" : details(`The ${askedAgain(ours).length} r
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
 - **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
-- **The labels.** One AI assistant wrote the labels of the ${number(rounds.flatMap(({ answers }) => answers).length)} agent answers, and of the ${number(newOnes.length)} new ones in eight more languages, by reading each one. No second reader has checked them.
+- **The labels.** One AI assistant wrote the labels of the ${number(rounds.flatMap(({ answers }) => answers).length)} agent answers, and of the ${number(newOnes.length)} new ones in eight more languages and ${number(hinglishNow.length)} in Hinglish, by reading each one. Two Sarvam models had labelled the Hinglish ones first. No other person has checked them.
 `.replace(/\n{3,}/g, "\n\n");

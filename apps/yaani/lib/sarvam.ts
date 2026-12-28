@@ -1,6 +1,6 @@
 import type { CheckLang, Lang } from "@yaani/core";
 import type { MoreLang, SpokenLang } from "./summary-view";
-import { PRISM_LABELS, type PrismLabel, type PrismResult } from "@yaani/core/server";
+import { PRISM_LABELS, type Meant, type MeaningAsked, type PrismLabel, type PrismResult } from "@yaani/core/server";
 import { hash } from "./tokens";
 
 const BASE = "https://api.sarvam.ai";
@@ -35,6 +35,8 @@ export interface Sarvam {
   /** For a longer account in the person's own words, up to 30 seconds. Never used to grade an answer. */
   dictate(audio: Blob, lang: Lang): Promise<Dictation>;
   judge(input: { question: string; answer: string; rubric: string | null }): Promise<PrismResult>;
+  /** What Prism says that each amount in an answer is, and how likely each doubt is, in one request. */
+  meanings(asked: MeaningAsked): Promise<Meant>;
   /** One quick reply as JSON. If it cannot be read twice in a row, that is a failure. */
   chat(system: string, user: string, model?: Reader, field?: string): Promise<Record<string, unknown>>;
   /** Prism's score from 0 to 1 for each question about the given text. */
@@ -90,6 +92,13 @@ export const languageCode = (lang: CheckLang) => `${lang}-IN`;
 
 /** Tells Dictate what it is listening to. */
 const TOLD = "A person in India repeats what a seller promised them about a loan, a policy or a plan. Every amount, rate, period and condition matters.";
+
+/** The numbers that came back under these names. Anything else is left out, so it is never taken for a zero. */
+const numbersIn = (names: readonly string[], find: (name: string) => unknown): Record<string, number> =>
+  Object.fromEntries(names.flatMap((name) => {
+    const value = find(name);
+    return typeof value === "number" ? [[name, value]] : [];
+  }));
 
 /** The JSON object in a reply, which may have words around it. Null if there is none. Asked for one `field`, Sarvam 105B sometimes sends only its text, with or without quotes. */
 function objectIn(content: string, field?: string): Record<string, unknown> | null {
@@ -315,6 +324,21 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       });
       if (labels.length === 0) throw new SarvamError("failed");
       return Object.fromEntries(labels);
+    },
+    async meanings({ question, answer, amounts, roles, doubts }) {
+      const { answers } = await call("/v2/systemone", () => JSON.stringify({
+        model: "sarvam-prism", state: { question, answer },
+        questions: {
+          ...Object.fromEntries(amounts.map(({ name, asked }) => [name, { type: "choice", instructions: asked, criteria: roles }])),
+          ...Object.fromEntries(Object.entries(doubts).map(([name, instructions]) => [name, { type: "noul", instructions }])),
+        },
+      }));
+      if (typeof answers !== "object" || answers === null) throw new SarvamError("failed");
+      const replies = answers as Record<string, { noul?: unknown; probabilities?: Record<string, unknown> } | undefined>;
+      return {
+        roles: Object.fromEntries(amounts.map(({ name }) => [name, numbersIn(Object.keys(roles), (role) => replies[name]?.probabilities?.[role])])),
+        doubts: numbersIn(Object.keys(doubts), (name) => replies[name]?.noul),
+      };
     },
   };
 }

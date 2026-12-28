@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cases, gradeCase, helpful, missed, mustPass, name, results, type Case } from "./grading-set";
+import { cases, gradeCase, gradeHelped, missed, mustPass, name, results, type Case } from "./grading-set";
 
 test("the set is large enough and covers every verdict", () => {
   expect(cases.length).toBeGreaterThanOrEqual(60);
@@ -7,12 +7,12 @@ test("the set is large enough and covers every verdict", () => {
 });
 
 test.each([
-  ["as labelled", (c: Case) => c.prism],
-  ["unavailable", () => undefined],
-  ["matching every reason", () => ({ reason_match: 0.99 })],
-  ["helping every answer to pass", helpful],
-] as const)("no wrong answer passes with Prism %s", (_, prismFor) => {
-  const passed = cases.filter((c) => c.expect !== "correct" && gradeCase(c, prismFor(c)).verdict === "correct");
+  ["as labelled", (c: Case) => gradeCase(c)],
+  ["unavailable", (c: Case) => gradeCase({ ...c, prism: undefined })],
+  ["matching every reason", (c: Case) => gradeCase(c, { reason_match: 0.99 })],
+  ["helping every answer to pass", gradeHelped],
+] as const)("no wrong answer passes with Prism %s", (_, gradeIt) => {
+  const passed = cases.filter((c) => c.expect !== "correct" && gradeIt(c).verdict === "correct");
   expect(passed.map(name)).toEqual([]);
 });
 

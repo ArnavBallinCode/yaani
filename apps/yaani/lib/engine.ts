@@ -2,7 +2,8 @@
 import type { AmountQuestion, CheckLang, CheckStep, CheckVersion, DocId, Lang, Pointer, Step, Verdict } from "@yaani/core";
 import { readAmounts } from "@yaani/core";
 import {
-  countVerdict, grade, NEW_POINT, readAsking, readGuess, resultHeadline, type CheckDoc, type GradeInput, type GradeResult, type PointCount, type PrismResult,
+  askMeaning, countVerdict, grade, isNotFollowed, NEW_POINT, readAsking, readGuess, resultHeadline,
+  type CheckDoc, type GradeInput, type GradeResult, type PointCount, type PrismResult,
 } from "@yaani/core/server";
 import cueFile from "../audio/cues.json";
 import { loanHints, soundsApproximate } from "./loan-hints";
@@ -61,6 +62,9 @@ export type Answer =
     }
   /** Said in a newer language, and only its digits can be read safely. That is enough for a guess, which is never graded. */
   | { readonly type: "unsure"; readonly said: string };
+
+/** Without `meanings`, an answer that code can't follow is asked for again. */
+type Prism = Pick<Sarvam, "judge"> & Partial<Pick<Sarvam, "meanings">>;
 
 const NOTHING: Shown = { verdict: null, feedback: [], prompt: null, quotes: [], readBack: null };
 export const stepOf = ({ fixture }: CheckDoc, { stepIndex }: Pick<Session, "stepIndex">): Step => fixture.steps[stepIndex]!;
@@ -178,14 +182,14 @@ function apply(doc: CheckDoc, session: Session, step: CheckStep, verdict: Verdic
 }
 
 /** Takes one answer. `callsAllowed` is false once the day's spending cap is reached. */
-export async function respond(doc: CheckDoc, session: Session, answer: Answer, sarvam: Pick<Sarvam, "judge">, callsAllowed: boolean, now: number): Promise<Session | "bad_request"> {
+export async function respond(doc: CheckDoc, session: Session, answer: Answer, sarvam: Prism, callsAllowed: boolean, now: number): Promise<Session | "bad_request"> {
   if (session.status !== "active") return "bad_request";
   const step = stepOf(doc, session);
   const next = await take(doc, { ...session, amountsOnly: session.amountsOnly || !callsAllowed }, step, answer, sarvam, now);
   return next === "bad_request" ? next : { ...next, turn: session.turn + 1 };
 }
 
-async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer, sarvam: Pick<Sarvam, "judge">, now: number): Promise<Session | "bad_request"> {
+async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer, sarvam: Prism, now: number): Promise<Session | "bad_request"> {
   if (step.kind === "reveal" || step.kind === "explain") return answer.type === "continue" ? advance(doc, session, now) : "bad_request";
   if (answer.type === "continue") return "bad_request";
 
@@ -210,7 +214,9 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   const question = questionOf(step, session);
   if (readAsking(answer.original, answer.lang, answer.english) === "repeat") return say(session, { prompt: question.question });
   const input = { question, version: session.version, isFollowUp: session.isFollowUp, original: answer.original, lang: answer.lang };
-  const { result, prismFailed } = await gradeSaid(doc, input, answer.english, session.amountsOnly ? null : sarvam);
+  // A newer language reaches code as Sarvam's English, and meanings haven't been tested on that.
+  const prism = isMoreCheck(session.lang) ? { judge: sarvam.judge } : sarvam;
+  const { result, prismFailed } = await gradeSaid(doc, input, answer.english, session.amountsOnly ? null : prism);
   if (prismFailed) session = { ...session, amountsOnly: true };
 
   // The parser recognises approximate amounts. Before the site can unlock, require
@@ -228,10 +234,16 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
   return apply(doc, session, step, result.verdict, result.reply, now);
 }
 
-/** Grades one answer the way every check does: code first, then Prism where the meaning matters. */
-export async function gradeSaid(doc: CheckDoc, input: Omit<GradeInput, "english" | "prism">, english: string | null, sarvam: Pick<Sarvam, "judge"> | null): Promise<{ result: GradeResult; prism: PrismResult | null; prismFailed: boolean }> {
+/** Grades one answer the way every check does: code first, then Prism where the meaning matters. At most one call. */
+export async function gradeSaid(doc: CheckDoc, input: Omit<GradeInput, "english" | "prism">, english: string | null, sarvam: Prism | null): Promise<{ result: GradeResult; prism: PrismResult | null; prismFailed: boolean }> {
   const { question, original, lang } = input;
   const result = gradeBoth(input, english);
+  // Code knows every amount but can't follow the words, so Prism says what each one is and code checks that.
+  const asked = sarvam?.meanings && isNotFollowed(result) ? askMeaning(question, original, lang) : null;
+  if (sarvam?.meanings && asked) {
+    const meant = await sarvam.meanings(asked).catch(() => null);
+    return { result: meant ? gradeBoth({ ...input, meant }, english) : result, prism: null, prismFailed: meant === null };
+  }
   if (!sarvam || !needsPrism(question, result)) return { result, prism: null, prismFailed: false };
   const prism = await sarvam.judge({ question: linesFor(doc, lang as Lang).script(question.question), answer: original, rubric: question.rubric }).catch(() => null);
   return prism ? { result: gradeBoth({ ...input, prism }, english), prism, prismFailed: false } : { result, prism: null, prismFailed: true };

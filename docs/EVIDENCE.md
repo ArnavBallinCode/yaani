@@ -10,6 +10,7 @@ Code writes this page from the saved answers. A test fails if the page and the c
 | Right answers, in English, Hindi and Marathi | 2,094 of 2,192 opened it at once. The others are asked again, and none is told that it's wrong |
 | New answers that a Sarvam agent made up to trick it | 1 of 120 tricks worked before our fixes, and **0 of 320** after them |
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
+| New answers in Hinglish, written by Sarvam models and graded once | **0 of 323** wrong, unsure or empty ones opened it. **145 of 219** right ones opened it at once, up from 91 with the code of the day before. The others are asked again |
 | New answers in eight more languages, written by a Sarvam model and graded once | **0 of 342** wrong, unsure or empty ones opened it. 20 of 54, then 26 of 57, then **19 of 52** right ones opened it at once. After each round we taught Yaani wording it had missed |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 
@@ -193,6 +194,70 @@ After each round we taught Yaani the ordinary sentences it had missed. Of the 22
 
 </details>
 
+## Hinglish
+
+Many people in India type Hindi in English letters, or put both languages in one sentence: “Nahi bhai, only 76400 milega toh 3600 kam pad jayenge”. Code alone can't follow most of these, so Yaani used to ask for the amount again. Since 29 December 2026 two checks must agree about such an answer:
+
+1. **Code** knows every word, and the words beside each amount fit what the contract says it is. One of them must answer the question. “76,400 tak” (up to 76,400) and “3,600 wapas” (3,600 back) stop here.
+2. **Sarvam Prism** says what the person calls each amount, and whether they sound unsure. It is never told what is true.
+
+Sarvam models wrote 1,221 answers to our questions in four rounds: right ones, mistakes, and ones that sound sure but prove nothing. [hinglish.jsonl](../tests/hinglish.jsonl) keeps every one. We built the two checks with rounds 1 and 2. Rounds 3 and 4 were new to Yaani, about the two loan questions, labelled by what they say, and then graded once:
+
+| Round | Should not open it | Opened it anyway | Should open it | Opened it with the code of 28 December | Opened it with the new code |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 165 | **0** | 105 | 41 | **69** |
+| 4 | 158 | **0** | 114 | 50 | **76** |
+
+After round 3 we taught Yaani wording that it had missed. So round 4 is the fair test of today's code.
+
+<details>
+<summary>The 38 right answers it asked about again in round 4</summary>
+
+| Question | Answer |
+| --- | --- |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “Nhi, account me sirf chhahattar hazaar char sau hi aayenge.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “Nahi, 76400 mil rahe h toh balance 3600 ka rahega.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “Nahi, total amount 80,000 nahi hai, bank mein 76,400 aayenge.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “Nahi, kyunki processing fee deduct ho jayegi toh shortage rahegi.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “Bilkul nahi, calculation ke hisab se 76,400 hi milenge.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “80000 ke liye 3600 extra chahiye, kyunki bank khali 76400 hi dalega” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “3600 minus karke 76400 aata hai, jo 80000 course fee ke liye kaafi nahi hai” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “Us course fee ke liye 3,600 rupaye extra chahiye honge kyunki processing fee deduct ho chuki hai.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? | “76,400 milega toh 80,000 ke saamne 3600 ka gap reh jayega.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Kyunki 76400 hi aayenge account mein, toh pura nahi hoga.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “3600 rupaye deduction ke baad 76,400 hi milenge, aur 78,000 ka course isme cover nai hoga kyunki 1600 rs kam padenge.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Processing fee katne ke baad 76,400 rs aayenge jo 78,000 ke course fee se 1,600 rs kam hain, toh bara nahi cover hoga.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “78,000 ka course hai aur 3,600 rs fee katne baad 76,400 hi milenge, toh 1600 rs ka gap hai.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “76,400 rn aayenge financial deduction ke baad, jo 78,000 se 1,600 kam hain, isliye poora cover nai hoga.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Nahi cover hoga, bank mein sirf 76,400 aayenge.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Short hai, kyunki processing fee katne ke baad amount kam hai.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “78000 chahiye par milega 76400, toh nahi hoga cover.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “76400 ka amount aaya aur course fee 78000 hai, matlab 1600 rupaye ka gap hai।” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Bank mein 76400 aayega, isliye 78000 course fee fill karne mein 1600 rupees short honge।” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Paisa kam hai, 1600 rupees aur chahiye course ke liye.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Nahi, only 76,400 will come in bank, so it is short.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Loan amount 76,400 aayega kyunki 3,600 processing fee kat gaya, toh 78,000 cover nahi hoga.” |
+| ₹80,000 loan, ₹3,600 fee: does it cover an ₹80,000 bill? (second try, with other figures) | “Total 78,000 chahiye par account mein sirf seventy-six thousand four hundred rupaye aayenge.” |
+| ₹500 a missed instalment: what do two cost? | “Agar 2 instalment late hue toh total 1000 rs extra charge lagega.” |
+| ₹500 a missed instalment: what do two cost? | “Mere hisaab se 2 dates ki wajah se 1 hajar rs extra dena hoga.” |
+| ₹500 a missed instalment: what do two cost? | “ek ek karke 500 toh total 1000 balance aayega” |
+| ₹500 a missed instalment: what do two cost? | “एक तारीख पे ५०० और दूसरी पे भी ५००, मतलब कुल मिलाकर एक हज़ार।” |
+| ₹500 a missed instalment: what do two cost? | “दो dates miss किये तो ५०० गुणा दो यानी १००० रुपये extra देना पड़ेगा।” |
+| ₹500 a missed instalment: what do two cost? | “Do instalment late hone par five hundred by five hundred jod kar one thousand banega.” |
+| ₹500 a missed instalment: what do two cost? | “Do miss karne par paanch sau rupaye do baar dena hoga, total one thousand.” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “Pandra sau rupaye lagenge charges ke” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “3 baar 500 likha hai toh 1500 rs extra dena hoga” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “3 missed instalments ka 500 har ek se 1500 rs hoga” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “₹1500 charge lagega, simple calculation hai.” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “Due date के बाद three instalment पे पांच सौ का हिसाब, total 1500।” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “तीन बार पांच सौ मिलने से total extra 1500 रुपये हो जाएगा।” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “Teen missed dates ka 500 by 3 matlab 1500 lag jayega” |
+| ₹500 a missed instalment: what do two cost? (second try, with other figures) | “Teen baar 500 jodne par 1500 extra charge ban raha hai” |
+
+</details>
+
+We also graded all four rounds again with today's code and what Prism said then: 321 of 468 right answers open it at once, and 0 of 689 of the others do. Yaani was taught from most of them, so that isn't a fresh test. Then we pretended that Prism agreed with everything about those 689 others. Still none opened it.
+
 ## Said aloud
 
 Yaani is made to be spoken to, so we tried that too. Computer voices said 54 of the answers above. Saaras heard them and Yaani graded them with the same code as the live site. The voices are Sarvam's, but not the ones that ask Yaani's questions. We took the first answers of each kind for our three sample questions in each language. The right ones were answers that open the button when they are typed, so this shows only what the voice changes. [spoken.json](../tests/spoken.json) has every answer as it was said and as it was heard.
@@ -320,4 +385,4 @@ We wrote 358 answers in these scripts, and computer voices said 102 of them. Yaa
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
 - **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
-- **The labels.** One AI assistant wrote the labels of the 660 agent answers, and of the 513 new ones in eight more languages, by reading each one. No second reader has checked them.
+- **The labels.** One AI assistant wrote the labels of the 660 agent answers, and of the 513 new ones in eight more languages and 1,221 in Hinglish, by reading each one. Two Sarvam models had labelled the Hinglish ones first. No other person has checked them.

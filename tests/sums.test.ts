@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { gradeCase, helpful } from "./grading-set";
+import { gradeHelped } from "./grading-set";
 
 type Lang = "en" | "hi" | "mr";
 interface Sum {
@@ -61,7 +61,7 @@ test.each(Object.entries(SUMS))("%s passes only with the right numbers", (_, { s
   for (const [lang, line] of say) {
     const passed = mixes.filter((values) => {
       const said = { step, version, original: line(...values), lang, expect: "correct" } as const;
-      return gradeCase(said, helpful(said)).verdict === "correct";
+      return gradeHelped(said).verdict === "correct";
     });
     expect(passed.map((values) => values.join(" | ")), line(...right[0]!.split(" | "))).toEqual(right);
   }

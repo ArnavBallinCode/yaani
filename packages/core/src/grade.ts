@@ -1,12 +1,14 @@
 // Combines the evidence for one answer. The rule numbers are the rows of the table in docs/SPEC.md, section 4.
 import type { AmountLang } from "./amounts";
 import { matches, readAnswer } from "./grade/judge";
+import { meantAmount, type Meant } from "./grade/meant";
 import { readPhrases } from "./grade/phrases";
 import { MAX_ANSWER_LENGTH, parseAnswer, type AnswerText } from "./grade/text";
 import type { AmountQuestion, CheckVersion, Topic, Verdict, YesNo } from "./types";
 
 export { readAsking } from "./grade/asking";
 export { readGuess } from "./grade/guess";
+export { askMeaning, type Meant, type MeaningAsked } from "./grade/meant";
 export { MAX_ANSWER_LENGTH };
 
 /** Everything the server asks Prism about one answer. `reason_match` is judged against the question's `rubric`. */
@@ -29,9 +31,11 @@ export interface GradeInput<K extends string = string> {
   /** Leave out when Prism was not asked or failed. */
   readonly prism?: PrismResult | null;
   readonly threshold?: number;
+  /** What Prism says that each amount is, asked with `askMeaning`. Used only when code can't follow the answer. */
+  readonly meant?: Meant | null;
 }
 
-export type Rule = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+export type Rule = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 
 export interface GradeResult<K extends string = string> {
   readonly verdict: Verdict;
@@ -47,7 +51,20 @@ export interface GradeResult<K extends string = string> {
 
 type Side = YesNo | "both" | null;
 
+/** Amounts were said, and code could not follow the words around them or heard a "yes" beside the right one. */
+const NOT_FOLLOWED: ReadonlySet<Rule> = new Set<Rule>([3, 10, 15]);
+
+export const isNotFollowed = ({ verdict, rule }: Pick<GradeResult, "verdict" | "rule">): boolean => verdict === "unclear" && NOT_FOLLOWED.has(rule);
+
 export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
+  const own = gradeByWords(input);
+  if (!input.meant || !isNotFollowed(own)) return own;
+  // Rule 16
+  const matchedAmount = meantAmount(input.question, input.original, input.lang, input.meant);
+  return matchedAmount === null ? own : { verdict: "correct", rule: 16, matchedAmount, reply: null };
+}
+
+function gradeByWords<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const { question, version, isFollowUp } = input;
   const give = (verdict: Verdict, rule: Rule, more: Partial<GradeResult<K>> = {}): GradeResult<K> => ({
     verdict, rule, matchedAmount: null, reply: null, ...more,

@@ -59,7 +59,7 @@ borrower: borrowers
 college: कॉलेज
 month: mahina महीना
 months: mahine mahino mahinon महीने महीनों महिने
-times: time baar बार दफा
+times: time baar बार दफा baari बारी
 miss: missed चूकने चुकने chookne chukne छूटने chhootne chhutne misses missing मिस skip skipped छूटी छूटीं छूटे चूकी चूकीं चूके चूक chhooti chhuti chooki
 half: आधा आधी आधे aadha aadhi aadhe adha adhi
 each: apiece every
@@ -69,13 +69,13 @@ each: apiece every
 में: mein
 से: se
 है: hai hain हैं
-होंगे: बैठेगा बैठेंगे बैठेगी baithega baithenge baithegi hoga hogi honge होगा होगी होंगी बनेंगे बनेगा बनेगी बनते बनता banenge banega bante
-पडेंगे: पडते पडता पडती padta padte padti padega padegi padenge parega parenge pdega पडेगा पडेगी
+होंगे: बैठेगा बैठेंगे बैठेगी baithega baithenge baithegi hoga hogi honge होगा होगी होंगी बनेंगे बनेगा बनेगी बनते बनता banenge banega bante hoge banta banti बनती
+पडेंगे: पडते पडता पडती padta padte padti padega padegi padenge parega parenge pdega पडेगा पडेगी padege padhega padhegi padhenge pdegi pdenge
 पड: pad
-जाएंगे: गईं जाते jata jati jate jaata jaati जाता जाती गया गई गए gaya gayi gaye jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे
-आएंगे: आए आते आता आती aata aati aate ata ati aayega aaega ayega aega aayegi ayegi aayenge aaenge ayenge aenge आएगा आएगी आयेगा आयेगी आयेंगे
-मिलेंगे: मिलते मिलता मिलती milta milti milte milega milegi milenge मिलेगा मिलेगी
-लगेंगे: लगा लगे लगी laga lage lagi लगते लगता लगती lagta lagti lagte lagega lagegi lagenge लगेगा लगेगी
+जाएंगे: गईं जाते jata jati jate jaata jaati जाता जाती गया गई गए gaya gayi gaye jayega jaega jaayega jayegi jaegi jaayegi jayenge jaenge jaayenge जाएगा जाएगी जायेगा जायेगी जायेंगे jayege jaege
+आएंगे: आए आते आता आती aata aati aate ata ati aayega aaega ayega aega aayegi ayegi aayenge aaenge ayenge aenge आएगा आएगी आयेगा आयेगी आयेंगे aaye aayege aaege
+मिलेंगे: मिलते मिलता मिलती milta milti milte milega milegi milenge मिलेगा मिलेगी milege
+लगेंगे: लगा लगे लगी laga lage lagi लगते लगता लगती lagta lagti lagte lagega lagegi lagenge लगेगा लगेगी lagege lgega lgenge
 देने: dena dene deni देना देनी चुकाने chukane chukaane
 दूंगा: दूंगी doonga dunga doongi dungi भरूंगा भरूंगी bharunga bharungi चुकाऊंगा चुकाऊंगी chukaunga chukaungi
 रख: rakh
@@ -104,7 +104,7 @@ shortage: शॉर्टेज शार्टेज
 bill: बिल bil
 transfer: ट्रांसफर ट्रान्सफर
 चुका: चुकी chuka chuki
-देंगे: dega denge degi देगा देगी
+देंगे: dega denge degi देगा देगी dege
 चले: chale chala chali चला चली
 होने: hone
 go: goes going
@@ -141,13 +141,13 @@ pay: pays paying
 मिलाने: मिलाना milana milane
 रह: reh rah
 रहे: rahe raha rahi रहा रही
-रहेंगे: rahega rahegi rahenge रहेगा रहेगी
+रहेंगे: rahega rahegi rahenge रहेगा रहेगी rahege
 पहुंचेंगे: pahunchenge pahunchega पहुंचेगा पहुंचते पहुंचता pahunchte
 काटेंगे: kaatenge katenga काटेगा
 मैंने: maine
-कटेंगे: कटते कटता कटती katta katti katte katega kategi katenge कटेगा कटेगी
+कटेंगे: कटते कटता कटती katta katti katte katega kategi katenge कटेगा कटेगी katege
 काट: kaat
-लेंगे: लेगी legi लेते lete leti leta लेती लेता lenge lega लेगा
+लेंगे: लेगी legi लेते lete leti leta लेती लेता lenge lega लेगा lege
 पैसे: paisa paise पैसा money रकम
 पूरे: सारा सारी सारे saara saari saare pura poora puri poori poore पूरा पूरी पुरी पुरा
 पहले: अपफ्रंट pehle pahle pehale phle
@@ -174,7 +174,7 @@ early: जल्दी jaldi
 जुटाने: जुटाना jutana jutane
 इंतजाम: intezaam intazaam intzaam intejaam
 होकर: होके hoke hokar
-चाहिए: chahiye chahie चाहिये
+चाहिए: chahiye chahie चाहिये chaiye chahye chaahiye
 काफी: kaafi kafi पर्याप्त
 दोनों: dono donon दोनो
 हुए: hue huye hua hui हुआ हुई हुईं huin
@@ -193,6 +193,7 @@ const SAME_WORD_IN_HINDI = `
 तो: to
 मैं: main mai
 पूरे: pure
+है: h
 `;
 
 /** Words that change nothing. Never add a word that could deny, limit, multiply or choose. */

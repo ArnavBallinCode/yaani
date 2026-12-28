@@ -42,7 +42,7 @@ function setup({ finds = [[fee, renew]], hindi = (title) => HINDI[title], picks 
   const sarvam: Sarvam = {
     pick: async () => ({}),
     transcribe: async () => ({ original: "", english: "" }), hear: async () => ({ text: "", code: null }),
-    judge: async () => ({}), read: async () => "", translate: async () => "",
+    judge: async () => ({}), meanings: async () => ({ roles: {}, doubts: {} }), read: async () => "", translate: async () => "",
     async chat(system, user) {
       if (down) throw new SarvamError("timeout");
       if (system.includes("nothing but the line")) return again ? { ...again } : {};
