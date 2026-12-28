@@ -211,6 +211,7 @@ describe("a spoken answer in a newer language", () => {
     const lines = loanIn("bn");
     const asked = await play(deps, await begin(deps), ...toCheck1, { audio: true });
     expect(asked).toMatchObject({ input: "confirm", prompt: { text: lines.readBack(4_600), clip: null } });
+    expect(asked.slips.map(({ start, end }) => asked.heard!.slice(start, end))).toEqual(["4,600"]);
     expect(await play(deps, asked, { action: "no" })).toMatchObject({ verdict: "unclear", points: [{ tries: 0 }, { tries: 0 }] });
   });
 });

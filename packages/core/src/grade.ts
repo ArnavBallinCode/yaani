@@ -42,6 +42,8 @@ export interface GradeResult<K extends string = string> {
   readonly rule: Rule;
   /** The accepted amount that was said, or null. */
   readonly matchedAmount: number | null;
+  /** The amount that makes the answer wrong, or null. It is null when a yes or a no is what's wrong. */
+  readonly wrongAmount: number | null;
   /**
    * The script for a known mistake or a near miss. "just_amount" is in `commonScripts`: an amount was said but not
    * understood. Null means the verdict's usual reply.
@@ -61,13 +63,13 @@ export function grade<K extends string>(input: GradeInput<K>): GradeResult<K> {
   if (!input.meant || !isNotFollowed(own)) return own;
   // Rule 16
   const matchedAmount = meantAmount(input.question, input.original, input.lang, input.meant);
-  return matchedAmount === null ? own : { verdict: "correct", rule: 16, matchedAmount, reply: null };
+  return matchedAmount === null ? own : { verdict: "correct", rule: 16, matchedAmount, wrongAmount: null, reply: null };
 }
 
 function gradeByWords<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const { question, version, isFollowUp } = input;
   const give = (verdict: Verdict, rule: Rule, more: Partial<GradeResult<K>> = {}): GradeResult<K> => ({
-    verdict, rule, matchedAmount: null, reply: null, ...more,
+    verdict, rule, matchedAmount: null, wrongAmount: null, reply: null, ...more,
   });
   const askAmount = { reply: "just_amount" } as const;
 
@@ -124,7 +126,7 @@ function gradeByWords<K extends string>(input: GradeInput<K>): GradeResult<K> {
     if (contradicts && hasAmount) return give("unclear", 15, askAmount);
     if (isAccepted) return give("correct", 7, { matchedAmount: answer });
     if (isNearMiss) return give("unclear", 8, { reply: question.nearMissReply });
-    if (isWrongAmount) return give("wrong", 9, { reply: mistake });
+    if (isWrongAmount) return give("wrong", 9, { reply: mistake, wrongAmount: answer });
     // A follow-up whose fixture has a rubric takes the reason as well: "How much, or how is it worked out?"
     if (!check && isFollowUp && question.rubric !== null && reasonMatches && !contradicts) return give("correct", 13);
     return give("unclear", 15, hasAmount ? askAmount : {});
@@ -135,7 +137,7 @@ function gradeByWords<K extends string>(input: GradeInput<K>): GradeResult<K> {
   const isWrong = side !== null && !isRight;
   const reply = isNearMiss ? question.nearMissReply : null;
   if (isAccepted) return isWrong ? give("unclear", 10, askAmount) : give("correct", 12, { matchedAmount: answer });
-  if (isWrongAmount) return give("wrong", 11, { reply: mistake });
+  if (isWrongAmount) return give("wrong", 11, { reply: mistake, wrongAmount: answer });
   if (side === "both") return give("unclear", 15, hasAmount ? askAmount : {});
   const isSure = bare || (understood && (!hasReason || readings.some(({ saysCovered }) => saysCovered)));
   if (isWrong) return isSure ? give("wrong", 11) : give("unclear", 15);

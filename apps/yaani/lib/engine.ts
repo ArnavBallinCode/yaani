@@ -10,6 +10,7 @@ import { loanHints, soundsApproximate } from "./loan-hints";
 import { effort } from "./effort.mjs";
 import { isMoreCheck, linesFor, money } from "./lines";
 import type { Sarvam } from "./sarvam";
+import { slipsIn } from "./slips";
 import type { Line, Result, View } from "./view";
 
 export interface Session {
@@ -47,6 +48,8 @@ interface Shown {
   readonly quotes: readonly string[];
   /** The amount read back, in rupees. */
   readonly readBack: number | null;
+  /** The amount that made an answer wrong, in rupees. A session from before this was added doesn't have it. */
+  readonly wrongAmount?: number | null;
 }
 
 export type Answer =
@@ -229,9 +232,10 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
 
   const amount = readAmounts(answer.original, answer.lang).filter(({ unit }) => unit === "INR" || unit === "none").at(-1)?.value ?? null;
   if (result.verdict === "wrong" && answer.spoken && amount !== null) {
-    return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount });
+    return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount, wrongAmount: result.wrongAmount });
   }
-  return apply(doc, session, step, result.verdict, result.reply, now);
+  const next = apply(doc, session, step, result.verdict, result.reply, now);
+  return result.verdict === "wrong" ? { ...next, shown: { ...next.shown, wrongAmount: result.wrongAmount } } : next;
 }
 
 /** Grades one answer the way every check does: code first, then Prism where the meaning matters. At most one call. */
@@ -290,6 +294,7 @@ export function viewOf(doc: CheckDoc, session: Session, heard: string | null = n
     id: session.id, docId, lang, turn: session.turn, status: session.status,
     step: { id: step.id, kind: step.kind, label: lines.step(step.id), index: session.stepIndex, total: steps.length },
     verdict: shown.verdict, heard,
+    slips: heard && (session.pending || shown.verdict === "wrong") ? slipsIn(heard, lang, shown.wrongAmount ?? null) : [],
     ...(shortfall && { shortfall: {
       course: hints.course, needed: money(topic.needed), deposit: hints.deposit, arrives: money(topic.arrives),
     } }),

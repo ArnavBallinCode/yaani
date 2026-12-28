@@ -20,6 +20,12 @@ export interface PenPoint {
   readonly note: string;
 }
 
+/** Where some words are in a longer text, for `slice`. */
+export interface Slip {
+  readonly start: number;
+  readonly end: number;
+}
+
 export interface Fact {
   readonly id: string;
   readonly label: string;
@@ -52,6 +58,8 @@ export interface View {
   readonly verdict: Verdict | null;
   /** What Yaani heard, or what was typed. Shown back once and not kept. */
   readonly heard: string | null;
+  /** The words in `heard` that don't match the terms. Strike them out only when `verdict` is "wrong". */
+  readonly slips: readonly Slip[];
   readonly feedback: readonly Line[];
   readonly prompt: Line | null;
   /** The exact lines of the terms behind this step. */
