@@ -198,11 +198,19 @@ The guess step is recorded, never graded or counted. Before any rule runs, Prism
 | 13 | **Situation step, first version only** (and the gym's first follow-up): understood, right yes/no or none, no amount that answers differently, code finds the reason in the words **and** Prism matches it | `correct` |
 | 14 | **Situation step:** right yes/no, or a reason code found, with no matching amount | `follow_up` |
 | 15 | Anything else, including any amount in an answer that is not understood | `unclear` |
+| 16 | **Both loan questions, in English, Hindi or Hinglish:** rule 3, 10 or 15 says `unclear`, but the words and Prism agree on what each amount is, as described below | `correct` |
 
 The reasons code looks for in rule 13:
 
 - **Loan 1:** a fee is cut first, or less than the full amount arrives. Interest or the instalment is not the reason.
 - **Gym:** half, or 50%, of the fees for the *remaining* months. "50% of the joining fee" and "half of one month" are not.
+
+**Rule 16, for Hinglish.** “Nahi bhai, only 76400 milega toh 3600 kam pad jayenge” is right, and code can't follow it as statements. It passes only when two checks agree, and neither can pass it alone:
+
+1. **The words.** Code knows every word from a fixed list, every amount is in the contract, and the words beside each amount fit its role there. At least one amount must answer the question by those words alone. A “yes” in front, “tak” (up to), “wapas” (back), another person, a condition or an unknown word stops it, and Prism isn't asked. One amount by itself also needs “it falls short” in its own words, or for the late charge the number of instalments and that it is to be paid.
+2. **Prism.** In one request it says what the person calls each amount (`choice`), and how likely each doubt is (`noul`): a guess, hearsay, a question, “it covers it”, “I get it back”. It is never told what is true. Every amount's true roles must reach 0.6, the answer 0.5, and every doubt must stay below its limit in `packages/core/src/grade/meant.ts`.
+
+In speech, the English of the same recording can still stop it, as in rule 2. If Prism fails, Yaani asks for the amount alone. Marathi and the eight newer languages don't use this rule yet.
 
 On a retry, only the retry's own amount matches. A reason, or ₹76,400 on loan check 1, gives `follow_up`, because Yaani has just said those aloud.
 
