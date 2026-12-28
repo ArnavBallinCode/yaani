@@ -14,6 +14,8 @@ export interface Fact {
 }
 export interface Offer {
   readonly borrowed: number | null;
+  readonly instalment: number | null;
+  readonly months: number | null;
   /** Null where the paper doesn't show it clearly. That is worth finding out too. */
   readonly facts: Readonly<Record<Ask, Fact | null>>;
 }
@@ -33,7 +35,7 @@ export function readOffer(text: string): Offer | null {
     received: received && !(borrowed && received.value > borrowed.value) ? { amount: received.value, lines: [received.line] } : null,
     total: months && instalment ? { amount: (inPaise(instalment.value) * months.value) / 100, months: months.value, sum: `${months.value} × ${money(instalment.value)}`, lines: unique([instalment.line, months.line]) } : null,
   };
-  return Object.values(facts).some(Boolean) ? { borrowed: borrowed?.value ?? null, facts } : null;
+  return Object.values(facts).some(Boolean) ? { borrowed: borrowed?.value ?? null, instalment: instalment?.value ?? null, months: months?.value ?? null, facts } : null;
 }
 
 export function ownGreeting(lang: SummaryLang, { borrowed }: Offer): string {
@@ -41,12 +43,12 @@ export function ownGreeting(lang: SummaryLang, { borrowed }: Offer): string {
   return borrowed === null ? t.greeting : t.greetingFor.replace("{amount}", money(borrowed));
 }
 
-/** What the agent says when it is asked about each cost. */
-export function ownReplies(lang: SummaryLang, { facts }: Offer): Readonly<Record<Ask, string>> {
+/** What the agent says when it is asked about each cost. Null when the paper doesn't show it, so there is nothing true to say. */
+export function ownReplies(lang: SummaryLang, { facts }: Offer): Readonly<Record<Ask, string | null>> {
   const t = ownOfferText[lang];
   const reply = (ask: Ask) => {
     const fact = facts[ask];
-    return fact ? t.answers[ask].replace("{amount}", money(fact.amount)).replace("{months}", String(fact.months)) : t.dodge;
+    return fact ? t.answers[ask].replace("{amount}", money(fact.amount)).replace("{months}", String(fact.months)) : null;
   };
   return { fee: reply("fee"), received: reply("received"), total: reply("total") };
 }

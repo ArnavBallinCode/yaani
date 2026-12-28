@@ -66,7 +66,7 @@ function Tour({ lang, demo, run, restart, children }: {
   const [solved, solve] = useState(false);
   const [pick, select] = useState("");
   const [question, edit] = useState("");
-  const [last, ask] = useState<{ line: string; turn: number }>();
+  const [last, ask] = useState<{ line: string; said: readonly string[]; reply: string }>();
   const t = journeyText(lang, demo);
   const current = t.steps[step]!;
   const call = practiceCallText[lang];
@@ -92,8 +92,11 @@ function Tour({ lang, demo, run, restart, children }: {
 
   const done = step === t.steps.length - 1;
   const advance = step === 0 ? solved : step === 2 ? !!pick : step === 3 ? !!last : !done;
-  const sources = agent.asks.filter(item => last && item.find([last.line]));
-  const send = (line: string) => ask({ line, turn: last ? last.turn + 1 : 0 });
+  const sources = agent.asks.filter(item => last && item.hear([last.line]).asked.length > 0);
+  function send(line: string) {
+    const said = last ? [...last.said, last.reply] : [];
+    ask({ line, said, reply: agent.reply(line, said) });
+  }
   const offers = useRef<HTMLDivElement>(null);
   function compareAgain() {
     select("");
@@ -198,7 +201,7 @@ function Tour({ lang, demo, run, restart, children }: {
           </form>
           {last && <div className="tour-reply" ref={feedback} tabIndex={-1} role="status">
             <p>{call.you} · {last.line}</p>
-            <strong>{call.lender} · {agent.reply(last.line, last.turn)}</strong>
+            <strong>{call.lender} · {last.reply}</strong>
             {sources.map(item => item.paper?.lines.map(text =>
               <Source key={text} label={item.id === "total" ? demo.sources.repayment.label : demo.sources.fee.label} text={text} />
             ))}

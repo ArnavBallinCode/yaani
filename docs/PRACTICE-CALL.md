@@ -1,6 +1,6 @@
 # Setting up the practice call
 
-The page is `/practice`. Without these steps, people practise by typing with a fixed script. With them, they can also talk to a voice agent that runs on Sarvam Voice Agents.
+The page is `/practice`. Without these steps, people practise by typing, and the agent follows our script. With them, they can also talk to a voice agent that runs on Sarvam Voice Agents.
 
 ## 1. Make the agent
 

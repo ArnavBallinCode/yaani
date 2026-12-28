@@ -7,7 +7,7 @@ export interface PracticeCallText {
   readonly closed: string; readonly recorded: string; readonly type: string; readonly typeSub: string;
   readonly you: string; readonly lender: string; readonly say: string; readonly send: string; readonly finish: string;
   readonly greeting: string; readonly pushes: readonly string[]; readonly answers: Readonly<Record<Ask, string>>;
-  readonly result: string; readonly count: string; readonly asked: string; readonly missed: string; readonly paper: string;
+  readonly result: string; readonly count: string; readonly asked: string; readonly parts: string; readonly near: string; readonly straight: string; readonly missed: string; readonly paper: string;
   readonly name: Readonly<Record<Ask, string>>; readonly try: Readonly<Record<Ask, string>>;
   readonly unsure: string; readonly again: string; readonly real: string; readonly noMic: string;
 }
@@ -26,7 +26,7 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     greeting: "Congratulations! Your ₹80,000 loan is approved. The offer ends today. Shall I go ahead?",
     pushes: ["Everyone takes this offer. Just say yes and I'll do the rest.", "Don't worry about the small print, it's all standard. Shall we start?", "I have other customers waiting. Is that a yes?"],
     answers: { fee: "Yes, there's a processing fee of ₹3,600. It's cut first and isn't refunded.", received: "₹76,400 will reach your bank account.", total: "You'd repay ₹94,644 in total, over 18 months." },
-    result: "What you asked", count: "{n} of 3 found", asked: "You asked:", missed: "I didn't hear you ask this. You could say:", paper: "What the paper says",
+    result: "What you asked", count: "{n} of 3 found", asked: "You asked:", parts: "You asked in parts:", near: "You came close:", straight: "An agent can answer that and still hide this. Ask it straight:", missed: "I didn't hear you ask this. You could say:", paper: "What the paper says",
     name: { fee: "What gets cut", received: "What reaches your bank", total: "What you repay in all" },
     try: { fee: "“Is any fee cut from the loan?”", received: "“How much will reach my bank account?”", total: "“How much will I repay in total?”" },
     unsure: "Yaani matches words, so it can miss a question you did ask.",
@@ -45,7 +45,7 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     greeting: "बधाई हो! आपका ₹80,000 का लोन मंज़ूर हो गया है। ऑफ़र आज ही ख़त्म हो रहा है। शुरू कर दूँ?",
     pushes: ["सब यही ऑफ़र ले रहे हैं। बस हाँ कह दीजिए, बाकी मैं कर दूँगा।", "छोटे अक्षरों की चिंता मत कीजिए, सब आम बातें हैं। शुरू करें?", "दूसरे ग्राहक इंतज़ार कर रहे हैं। तो हाँ समझूँ?"],
     answers: { fee: "जी, ₹3,600 की प्रोसेसिंग फ़ीस है। वह पहले ही कट जाती है और वापस नहीं मिलती।", received: "आपके खाते में ₹76,400 आएँगे।", total: "आपको 18 महीनों में कुल ₹94,644 चुकाने होंगे।" },
-    result: "आपने क्या पूछा", count: "3 में से {n} बातें निकलीं", asked: "आपने पूछा:", missed: "यह सवाल मुझे नहीं सुनाई दिया। आप ऐसे पूछ सकते हैं:", paper: "कागज़ में यह लिखा है",
+    result: "आपने क्या पूछा", count: "3 में से {n} बातें निकलीं", asked: "आपने पूछा:", parts: "आपने टुकड़ों में पूछा:", near: "आप क़रीब पहुँचे:", straight: "एजेंट इसका जवाब देकर भी यह बात छुपा सकता है। सीधे पूछिए:", missed: "यह सवाल मुझे नहीं सुनाई दिया। आप ऐसे पूछ सकते हैं:", paper: "कागज़ में यह लिखा है",
     name: { fee: "क्या कटेगा", received: "खाते में कितना आएगा", total: "कुल कितना चुकाना होगा" },
     try: { fee: "“क्या लोन में से कोई फ़ीस कटेगी?”", received: "“मेरे खाते में कितने पैसे आएँगे?”", total: "“मुझे कुल कितना चुकाना होगा?”" },
     unsure: "Yaani शब्द मिलाकर देखती है, इसलिए आपका पूछा हुआ कोई सवाल छूट भी सकता है।",
@@ -64,7 +64,7 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     greeting: "अभिनंदन! तुमचं ₹80,000 चं कर्ज मंजूर झालं आहे. ऑफर आजच संपतेय. सुरू करू का?",
     pushes: ["सगळे हीच ऑफर घेतात. फक्त हो म्हणा, बाकी मी करतो.", "बारीक अक्षरांची काळजी करू नका, सगळं नेहमीचंच आहे. सुरू करूया?", "दुसरे ग्राहक थांबले आहेत. मग हो समजू का?"],
     answers: { fee: "हो, ₹3,600 प्रोसेसिंग फी आहे. ती आधीच कापली जाते आणि परत मिळत नाही.", received: "तुमच्या खात्यात ₹76,400 येतील.", total: "तुम्हाला 18 महिन्यांत एकूण ₹94,644 फेडावे लागतील." },
-    result: "तुम्ही काय विचारलं", count: "3 पैकी {n} गोष्टी सापडल्या", asked: "तुम्ही विचारलं:", missed: "हा प्रश्न मला ऐकू आला नाही. तुम्ही असं विचारू शकता:", paper: "कागदात हे लिहिलं आहे",
+    result: "तुम्ही काय विचारलं", count: "3 पैकी {n} गोष्टी सापडल्या", asked: "तुम्ही विचारलं:", parts: "तुम्ही तुकड्यांत विचारलं:", near: "तुम्ही जवळ पोहोचलात:", straight: "एजंट याचं उत्तर देऊनही ही गोष्ट लपवू शकतो. थेट विचारा:", missed: "हा प्रश्न मला ऐकू आला नाही. तुम्ही असं विचारू शकता:", paper: "कागदात हे लिहिलं आहे",
     name: { fee: "काय कापलं जाईल", received: "खात्यात किती येईल", total: "एकूण किती फेडायचं" },
     try: { fee: "“कर्जातून काही फी कापणार का?”", received: "“माझ्या खात्यात किती पैसे येतील?”", total: "“मला एकूण किती पैसे फेडावे लागतील?”" },
     unsure: "Yaani शब्द जुळवून पाहते, त्यामुळे तुम्ही विचारलेला एखादा प्रश्न सुटूही शकतो.",
