@@ -132,7 +132,7 @@ export function header(theme, shape) {
     `<rect width="${L.w}" height="${L.h}" rx="22" fill="${c.desk}"/>`,
     `<path d="M${wx - 9} ${wy + ws * 0.36}l7-${ws * 1.18}h${t.width("yaani", name) + 14}l-7 ${ws * 1.18}z" fill="${MARKER}"/>${t.text("yaani", { x: wx, y: wy, ...name, fill: INK })}`,
     ...HEAD.map((line, i) => t.text(line, { x: L.head.x, y: L.head.y + i * L.head.step, size: L.head.size, weight: 700, track: -0.045, fill: c.text })),
-    t.text("Aloud, in हिन्दी, मराठी or English.", { x: fx, y: fy, size, weight: 450, fill: c.quiet }),
+    t.text("Aloud, in हिन्दी, मराठी, English and 8 more.", { x: fx, y: fy, size, weight: 450, fill: c.quiet }),
     `<rect x="${x}" y="${top}" width="${wide}" height="${high}" rx="12" fill="#fff" stroke="${c.edge}"/>`,
     ...marks.map(([a, b, y], i) => `<path class="m${i}" d="M${a.toFixed(1)} ${(y + 0.8).toFixed(1)}L${b.toFixed(1)} ${(y - 0.8).toFixed(1)}" pathLength="1" stroke-dasharray="1 2" fill="none" stroke="${MARKER}" stroke-width="${L.print * 1.12}"/>`),
     rows, talk(t, L, left + 130, mid, room - 130), agree(t, L, left, buttonY, room),
