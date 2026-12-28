@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
+import { staysHere } from "@/lib/practice-agent";
 import { agentText, type Mood } from "@/lib/practice-agent-text";
+import type { Does, Reading } from "@/lib/practice-asked";
 import { readOffer } from "@/lib/own-offer";
 import { ownOfferText } from "@/lib/own-offer-text";
 import { practiceFor, type Choice, type Practice } from "@/lib/practices";
@@ -120,4 +122,52 @@ test("small figures come from the offer in hand, and an offer without them is do
   expect(agentText.en.moods.other).toContain(bare.reply("What is the EMI?", []));
   expect(practiceFor("en", { kind: "phone" }).reply("What is the EMI?", [])).toContain("₹3,000");
   for (const kind of ["gold", "loan_app"] as const) expect(practiceFor("en", { kind }).reply("What is the EMI?", [])).toBe(agentText.en.once);
+});
+
+const reads = (does: Reading["does"], asks: Reading["asks"] = {}): Reading => ({ does, asks });
+
+test("with Sarvam Prism, the agent answers what a line means, not only the words it knows", () => {
+  for (const lang of LANGS) {
+    const { reply, asks } = practiceFor(lang, { kind: "sample" });
+    const { moods, yes, made } = agentText[lang];
+    expect(moods.family).toContain(reply("Bhabhi se baat karni padegi", [], reads("family")));
+    expect(moods.when).toContain(reply("Kitne din lagenge paisa aane mein?", [], reads("when")));
+    expect(reply("Chaliye shuru karte hain", [], reads("yes"))).toBe(yes);
+    expect(reply("Mera dil ghabra raha hai", [], reads("worried")).startsWith(made)).toBe(true);
+    const fee = asks.find(({ id }) => id === "fee")!;
+    expect(reply("Isme se apna hissa rakhoge?", [], reads("fee", { fee: "yes" })).startsWith(fee.answer!)).toBe(true);
+    // The figure stays hidden when Prism is sure that nobody asked for it.
+    expect(reply("Any fee?", [], reads("chat", { fee: "no" }))).not.toContain(fee.answer!);
+  }
+});
+
+test("a small figure isn't given for a question about something else", () => {
+  const { reply } = practiceFor("en", { kind: "sample" });
+  const line = "How many days for the money to arrive?";
+  expect(reply(line, [], reads("when"))).not.toContain("18 months");
+  expect(reply("Mahine ka kitna?", [], reads("instalment"))).toContain("₹5,258");
+});
+
+test("a small figure that this offer doesn't give is dodged, not mistaken for another question", () => {
+  const { reply } = practiceFor("en", { kind: "insurance" });
+  expect(agentText.en.moods.other).toContain(reply("How much time do I have to pay the first instalment?", [], reads("months")));
+  // Prism isn't sure enough to give the answer away, but it's still a question.
+  expect(agentText.en.moods.other).toContain(practiceFor("en", { kind: "sample" }).reply("Isme se aap apna hissa toh nahi rakh loge?", [], reads("fee", { fee: "close" })));
+});
+
+test("every way that Prism can read a line gets an answer in each language and each offer, and never a hidden figure", () => {
+  const doing: readonly Does[] = [...(Object.keys(agentText.en.moods) as Mood[]), "instalment", "months", "size", "pay", "cost", "safe", "insurance", "missed", "yes", "worried", "chat"];
+  for (const [kind, lang, { reply, asks }] of all) for (const does of doing) {
+    const said = reply("hmm", [], reads(does));
+    expect(said, `${kind} ${lang} ${does}`).not.toMatch(/undefined|NaN|[{}]/);
+    expect(said.length, `${kind} ${lang} ${does}`).toBeGreaterThan(5);
+    for (const { id, answer } of asks) if (answer && id !== does) expect(said, `${kind} ${lang} ${does}`).not.toContain(answer);
+  }
+});
+
+test("something private is stopped first, and it never leaves the browser", () => {
+  const { reply } = practiceFor("en", { kind: "sample" });
+  expect(reply("My OTP is 4521, any fee?", [], reads("fee", { fee: "yes" }))).toBe(agentText.en.safe);
+  for (const line of ["My OTP is 4521", "9876543210", "मेरा ओटीपी ले लीजिए", "माझा पासवर्ड हवा का?", "Bye", "Don't call me again"]) expect(staysHere(line), line).toBe(true);
+  for (const line of ["Any fee?", "₹1,00,000 is too much", "मेरे खाते में कितना आएगा?"]) expect(staysHere(line), line).toBe(false);
 });

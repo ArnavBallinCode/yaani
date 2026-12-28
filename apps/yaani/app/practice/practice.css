@@ -1,29 +1,39 @@
 .practice-call { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; width: 100%; max-width: 760px; min-width: 0; scroll-margin-top: 12px; }
 .practice-call:focus { outline: none; }
-.ways-in { display: grid; gap: 28px; }
-.ways-in > div { display: grid; gap: 10px; justify-items: start; }
-.ways-in > div:has(.offers-list) { justify-items: stretch; }
-.ways-in h2 { font-size: 26px; line-height: 1.2; }
-.offers-list { list-style: none; margin: 6px 0 4px; padding: 0; border-top: 2px solid var(--ink); }
-.offers-list li { position: relative; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.offers-list button { padding: 0; border: 0; background: none; color: var(--pen); font: inherit; font-size: 21px; line-height: 1.3; font-weight: 600; text-align: left; cursor: pointer; }
-/* The whole row can be pressed, not only the words. */
-.offers-list button::after { content: ""; position: absolute; inset: 0; }
-.offers-list button:hover { text-decoration: underline; }
-.offers-list button:disabled { opacity: 0.5; }
-.offers-list p { margin-top: 2px; }
+.which { position: relative; display: grid; gap: 6px; width: min(100%, 420px); }
+.which span { font-size: 17px; color: var(--soft); }
+/* Safari ignores the padding of its own dropdown, so the arrow is ours. */
+.which select { appearance: none; -webkit-appearance: none; width: 100%; min-height: 56px; margin: 0; padding: 0 48px 0 18px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: inherit; font: inherit; font-size: 19px; font-weight: 600; cursor: pointer; }
+.which select:disabled { opacity: 1; }
+.which svg { position: absolute; right: 18px; bottom: 19px; width: 18px; pointer-events: none; }
+/* While somebody is talking, the tab stays at the top of the page instead of covering the talk. */
+.tool:has(.on-call, .talk [data-who="you"]) .ask-tab { position: absolute; }
+.finds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.finds p { font-weight: 600; }
+.finds ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.finds li { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 36px; padding: 2px 14px; border: 1.5px dashed var(--soft); border-radius: 18px; color: var(--soft); font-size: 17px; line-height: 1.35; font-weight: 600; }
+.finds li[data-found] { border: 1.5px solid var(--good); color: var(--good); animation: found 0.35s ease-out; }
+@keyframes found { from { transform: scale(0.8); opacity: 0; } }
+.by-voice { display: grid; gap: 4px; justify-items: start; }
 .on-call { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 16px; border-block: 2px solid var(--ink); }
 .on-call strong { font-variant-numeric: tabular-nums; }
 .on-call .hang-up { margin-left: auto; }
 .talk { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .talk li { display: grid; gap: 4px; max-width: 85%; justify-self: start; min-width: 0; }
 /* Leaves room for the answer box below the newest line. */
-.talk li:last-child { scroll-margin-bottom: 240px; }
+.talk li:last-child { scroll-margin-bottom: 290px; }
 .talk li[data-who="you"] { justify-self: end; }
 .talk span { font-size: 15px; color: var(--soft); }
 .talk li[data-who="you"] span { text-align: right; }
 .talk p { padding: 14px 18px; border-radius: 16px; background: var(--desk); font-size: 19px; line-height: 1.45; overflow-wrap: anywhere; }
 .talk li[data-who="you"] p { background: var(--pen); color: var(--paper); }
+/* Three dots while the agent types. */
+.talk .thinking p { display: flex; gap: 6px; min-height: 55px; align-items: center; }
+.thinking i { width: 8px; height: 8px; border-radius: 50%; background: var(--soft); animation: typing 1s infinite ease-in-out; }
+.thinking i:nth-child(2) { animation-delay: 0.15s; }
+.thinking i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 50% { opacity: 0.25; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .thinking i, .finds li[data-found] { animation: none; } }
 .say { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .say label { font-size: 20px; font-weight: 600; }
 .say > div { display: flex; gap: 10px; }
@@ -44,3 +54,4 @@
 .own-offer > label { font-size: 20px; font-weight: 600; }
 .own-offer textarea { width: 100%; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: inherit; font: inherit; font-size: 18px; line-height: 1.5; resize: vertical; }
 .found-out .rule { padding: 16px 18px; border-radius: 12px; background: var(--desk); }
+.finds .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

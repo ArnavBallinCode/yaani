@@ -26,6 +26,7 @@ function setup({ hears = [], english, prism = {}, prismDown, voiceDown }: Setup 
   const judged: unknown[] = [];
   const sarvam: Sarvam = {
     pick: async () => ({}),
+    weigh: async () => ({ options: {}, doubts: {} }),
     async transcribe() {
       if (voiceDown) throw new SarvamError("no_credits", 402);
       const original = hears.shift() ?? "";

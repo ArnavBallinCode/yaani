@@ -2,7 +2,7 @@ import type { Ask } from "./practice-call";
 import type { SummaryLang } from "./summary-view";
 
 export interface OwnOfferText {
-  readonly open: string; readonly openSub: string; readonly paper: string; readonly start: string; readonly back: string;
+  readonly open: string; readonly paper: string; readonly start: string; readonly back: string;
   readonly tryExample: string; readonly example: string; readonly isExample: string;
   readonly found: string; readonly none: string; readonly made: string;
   readonly greeting: string; readonly greetingFor: string; readonly answers: Readonly<Record<Ask, string>>;
@@ -14,7 +14,7 @@ const EXAMPLE = "Loan amount: Rs. 50,000\nAmount credited: Rs. 46,900\nEMI: Rs. 
 
 export const ownOfferText: Record<SummaryLang, OwnOfferText> = {
   en: {
-    open: "Practise with your own loan offer", openSub: "Add the terms you were given. The agent uses your figures instead of ours.",
+    open: "Practise with your own loan offer",
     paper: "Paste the loan terms you were given", start: "Start practising", back: "Back",
     tryExample: "Use a made-up example", example: EXAMPLE, isExample: "This is a made-up loan.",
     found: "I found {n} of 3 costs in your paper. I'll show them after you practise.",
@@ -26,7 +26,7 @@ export const ownOfferText: Record<SummaryLang, OwnOfferText> = {
     count: "You asked about {n} of 3 costs", from: "From your paper", missing: "I couldn't find this in your paper. Ask the lender to give you the amount in writing before you agree.",
   },
   hi: {
-    open: "अपने लोन ऑफ़र के साथ अभ्यास कीजिए", openSub: "जो शर्तें आपको मिली हैं, उन्हें जोड़िए। एजेंट हमारे नहीं, आपके आँकड़े इस्तेमाल करेगा।",
+    open: "अपने लोन ऑफ़र के साथ अभ्यास कीजिए",
     paper: "लोन की जो शर्तें मिली हैं, यहाँ पेस्ट कीजिए", start: "अभ्यास शुरू कीजिए", back: "वापस",
     tryExample: "बनावटी उदाहरण लीजिए", example: EXAMPLE, isExample: "यह लोन बनावटी है।",
     found: "आपके कागज़ में 3 में से {n} बातें मिलीं। अभ्यास के बाद दिखाऊँगी।",
@@ -38,7 +38,7 @@ export const ownOfferText: Record<SummaryLang, OwnOfferText> = {
     count: "आपने 3 में से {n} बातें पूछीं", from: "आपके कागज़ से", missing: "यह आपके कागज़ में नहीं मिला। हाँ कहने से पहले यह रकम लिखकर माँगिए।",
   },
   mr: {
-    open: "तुमच्या कर्जाच्या ऑफरसोबत सराव करा", openSub: "तुम्हाला मिळालेल्या अटी जोडा. एजंट आमचे नाही, तुमचे आकडे वापरेल.",
+    open: "तुमच्या कर्जाच्या ऑफरसोबत सराव करा",
     paper: "कर्जाच्या ज्या अटी मिळाल्या त्या इथे पेस्ट करा", start: "सराव सुरू करा", back: "मागे",
     tryExample: "काल्पनिक उदाहरण घ्या", example: EXAMPLE, isExample: "हे कर्ज काल्पनिक आहे.",
     found: "तुमच्या कागदात 3 पैकी {n} गोष्टी सापडल्या. सरावानंतर दाखवते.",

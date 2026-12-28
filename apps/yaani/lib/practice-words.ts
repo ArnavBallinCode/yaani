@@ -48,6 +48,16 @@ export const YOU_EARN = words(
 );
 export const PAPERS = words("terms|conditions|details?|papers?|documents?|agreement|information|writing|copy|jankari|kagaz\\w*", "शर्त|जानकारी|डिटेल|कागज|दस्तावेज|अटी|माहिती|तपशील|कागद");
 
+/** "Do I have to give any papers?" isn't about paying. */
+export const GIVE_PAPERS = words(
+  "(?:give|submit|sign|bring|show|send) (?:\\w+ ){0,3}(?:papers?|documents?|signatures?|proofs?|photos?)|(?:kaga[zj]\\w*|kagad\\w*|documents?|papers?|proof|photos?|signature) (?:\\w+ ){0,2}(?:den[aei]|dya\\w*)",
+  "(?:कागज|दस्तावेज|डॉक्यूमेंट|कागद|फोटो)\\S* (?:\\S+ ){0,2}(?:देन|द्या)",
+);
+/** A bill comes too, but it brings no money. */
+export const BILL = words("bills?", `बिल${END}`);
+/** "What will happen to it?" isn't about how much. */
+export const WHAT_HAPPENS = words("what (?:will |would |does )?happens?|kya (?:hoga|hota|karoge|karenge|karega)|kay (?:hoil|honar|karal|karnar)", "क्या (?:होग|होता|करोग|करेंग|करेग)|काय (?:होई|होण|होत|करा|करण)");
+
 /** Money that goes from the person. */
 export const PAY = words(
   "(?<!you )(?:pay|pays|paying|paid)(?! me)|payments?|spend|deposit|how much (?:money |cash )?to (?:get|take|close|settle)|jama kar\\w*|de ?(?:kar|ke)|i(?:'ll)? (?:(?:have|need|got) to |must |should |will |would )?give|have to give|den[aei]|d(?:oo|u)ng[ai]|bharn[aei]|bhara(?:y|v)\\w*|dya(?:y|v)\\w*",
@@ -66,6 +76,8 @@ export const ASIDE = words("extra|additional(?:ly)?|other|separate(?:ly)?|beside
 
 export const FEE = words("fees?|feez|charges?|charged|charging|chargeable|commissions?|brokerage|shulk|processing (?:k[aei] )?(?:pais[ae]|cost|kitn\\w+|amount)|(?:pay|charge) for (?:the |any )?(?:paperwork|processing|documents?|file|form|service)|isk[ae] (?:alag )?pais[ae] le\\w*", `फी(?:स|ज)?${END}|शुल्क|चार्ज|कमीशन|कमिशन|प्रोसेसिंग(?: (?:का|के|की)|चे|साठी) (?:कितन|किती|पैस|पैश|खर्च)`);
 export const COST = words("costs?|expenses?|kharch\\w*", "खर्च");
+/** What the agent takes in all is a price, not a cut. */
+export const WILL_YOU_TAKE = words("how much (?:will|would|do) you take");
 /** A late fee is another question, and nobody is "in charge" of a cost. */
 export const NOT_THIS_FEE = words("(?:late|missed|overdue)(?: payment)? (?:fees?|charges?)|in charge|interest (?:rate )?(?:\\w+ ){0,2}charged?|interest charges|charg\\w* (?:me |any |how |much |the )*interest", "लेट फी(?:स)?|लेट पेमेंट (?:फी(?:स)?|चार्ज)");
 export const CUT = words(
@@ -86,7 +98,7 @@ export const CATCH = words("catch|trick|anything (?:else |more |that )?(?:i|we) 
 
 export const ALTOGETHER = words(
   "total|altogether|all together|in all|overall|(?:at|by|in|till) the (?:very )?end|by the time|end up|(?:end|ant) (?:mein|me|main|tak)|add(?:s|ed|ing)?(?: it| them| all| everything)* up|sum (?:of|total)|kul+|tot[ae]l|mila ?(?:kar|ke)|jod ?(?:kar|ke)|a+khir (?:mein|me|tak)|milun|eku+n|ekoon|ke badle|(?:whole|entire|full) loan|full (?:cost|repayment)|(?:by|till|until|with) the last (?:emi|install?ment|payment|month|day)|(?:when|once|after) (?:it's|it is|this is|i'm|i am) (?:all )?(?:done|over|finished)|khatam hone tak|(?:in|over|after) (?:\\d+|two|three|six|twelve|eighteen) (?:months?|years?|days?)|(?:\\d+|two|three|six|twelve|eighteen) (?:months?|years?|days?) later|(?:\\d+|do|teen|char|paanch|chh?eh?|barah|atharah) (?:mahin\\w*|din|days?|months?) (?:mein|me|baad|ke baad)",
-  `कुल${END}|टोटल|मिला ?(?:कर|के)|जोड़ ?(?:कर|के)|आखिर (?:में|तक)|अंत (?:में|तक)|(?:खत्म|पूरा) होने तक|के बदले|(?:आखिरी|आखरी) (?:किस्त|दिन) (?:तक|में)|एकूण|एकंदर|मिळून|मिळवून|धरून|शेवटी|शेवटपर्यंत|संपेपर्यंत|च्या बदल्यात|पूरा हिसाब|(?:\\d+|दो|तीन|चार|पांच|छह|छः|बारह|अठारह) (?:मही\\S*|दिन) (?:में|बाद|के बाद)|(?:\\d+|दोन|तीन|चार|पाच|सहा|बारा|अठरा) (?:महिन्यां|दिवसां)(?:त|नी|नंतर)`,
+  `कुल${END}|टोटल|मिला ?(?:कर|के)|जोड़ ?(?:कर|के)|आखिर (?:में|तक)|अंत (?:में|तक)|(?:खत्म|पूरा) होने तक|के बदले|(?:आखिरी|आखरी) (?:किस्त|दिन) (?:तक|में)|एकूण|एकंदर|मिळून|मिळवून|धरून|शेवटी|शेवटपर्यंत|संपेपर्यंत|च्या बदल्यात|(?:भरून|फेडून) झाल|पूरा हिसाब|(?:\\d+|दो|तीन|चार|पांच|छह|छः|बारह|अठारह) (?:मही\\S*|दिन) (?:में|बाद|के बाद)|(?:\\d+|दोन|तीन|चार|पाच|सहा|बारा|अठरा) (?:महिन्यां|दिवसां)(?:त|नी|नंतर)`,
 );
 export const TOTAL_FEE = words("total (?:\\w+ )?(?:fees?|charges?)|(?:kul|ekun) (?:fees?|charges?)", "(?:कुल|एकूण) (?:फी|शुल्क|चार्ज)");
 export const TOTAL_EACH_MONTH = words("total (?:per|a|every|each) month|total (?:monthly|emi|instal\\w*)|monthly total", "(?:हर महीने|महीने का|महिन्याला) (?:कुल|टोटल|एकूण)");
@@ -123,7 +135,7 @@ export const SAFE = words("safe|safety|surakshit", "सुरक्षित|स
 
 export const PRICE = words("price|prices|mrp|kimat|keemat|ki+mat|daam", "कीमत|दाम|किंमत|एमआरपी");
 export const CASH = words(
-  "cash|outright|pay (?:everything|it all|all of it|the full \\w+|the whole \\w+) (?:today|now|upfront)|in full|full payment|in one go|(?:all )?at once|one[- ]time|lump ?sum|without (?:the |any )?(?:emis?|instal\\w*|loan)|(?:just |simply )buy (?:it|this|the phone)|nakad|rokh|ek ?saath|ek ?baar me(?:in)?|ekdam|bina (?:emi|kist\\w*)|cheaper",
+  "cash|outright|(?:pay|give)(?: you)? (?:everything|it all|all(?: of it| (?:the |my )?(?:money|cash))|the full \\w+|the whole \\w+) (?:today|now|upfront)|in full|full payment|in one go|(?:all )?at once|one[- ]time|lump ?sum|without (?:the |any )?(?:emis?|instal\\w*|loan)|(?:just |simply )buy (?:it|this|the phone)|nakad|rokh|ek ?saath|ek ?baar me(?:in)?|ekdam|bina (?:emi|kist\\w*)|cheaper",
   "नकद|कैश|कॅश|रोख|एक ?साथ|एक बार में|एकरकमी|एकदम|बिना (?:किस्त|ईएमआई|emi)|स्वस्त|सस्त",
 );
 export const THING = words("(?:the |this |that )?(?:phone|mobile|handset)", "फोन|मोबाइल|मोबाईल");

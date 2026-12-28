@@ -3,7 +3,7 @@ import styles from "./feedback.module.css";
 
 export const metadata = {
   title: "Four loan questions from two people | Yaani",
-  description: "Hear two people ask Yaani about instalments, fees and missing paperwork. Read what other builders liked and where they got stuck.",
+  description: "Hear two people ask Yaani about instalments, fees and missing paperwork. Read what other builders liked, where they got stuck and what we changed.",
   alternates: { canonical: "/film/community" },
   openGraph: { images: ["/yaani-community.jpg"] },
 };
@@ -64,6 +64,29 @@ export default function CommunityFilm() {
               alt="Revised loan check with an estimate prompt and the ₹80,000 course fee and ₹76,400 deposit above the amount box." />
           </a>
           <figcaption>Our replay of the shortfall question on a fictional loan.</figcaption>
+        </figure>
+      </section>
+      <section className={styles.changes} id="practice" aria-labelledby="practice-title">
+        <div>
+          <h2 id="practice-title">And in the practice call</h2>
+          <p>A fifth builder tried the pushy loan agent and told us what it lacked.</p>
+          <blockquote>“your agent kept repeated the same pushy lines to which anyone will say no.”</blockquote>
+          <p>The agent now answers what you just said, and doesn’t use the same push twice in a call.</p>
+          <blockquote>“Need some intelligence to figure out what the user asked and how close all those questions were to your specific question.”</blockquote>
+          <p>Sarvam Prism now reads every line. On 540 new ones, Yaani heard 311 of the 327 questions about a hidden cost, up from 243. If a question only came close, the result says so and shows how to ask it straight.</p>
+          <blockquote>“make the user exp more intuitive by getting rid of few things or managing them better.”</blockquote>
+          <p>The page opens straight into the talk, with one list of offers and a count of what you’ve found.</p>
+          <div className="actions">
+            <a className="button" href="/practice">Try the practice call</a>
+            <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/EVIDENCE.md#the-practice-call">See how we tested it →</a>
+          </div>
+        </div>
+        <figure>
+          <a href="/community-practice.png">
+            <img src="/community-practice.png" width="652" height="2366" loading="lazy"
+              alt="The practice call. Asked “so what will I actually see in my bank?”, the made-up agent admits that ₹76,400 will arrive. Two of three hidden costs are found." />
+          </a>
+          <figcaption>Our replay with the made-up agent.</figcaption>
         </figure>
       </section>
       <p className="fine">These comments describe the loan demo. The <a href="/impact">two-round study</a> uses different offers. We don’t count comments, recordings or our own replays as study results.</p>

@@ -166,14 +166,14 @@ The table names twelve products and models. The event groups Mayura and Sarvam T
 |---|---|---|---|
 | **Saaras** | Turns your spoken answers and questions into text | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [service.ts](apps/yaani/lib/service.ts) |
 | **Bulbul** | Reads explanations, questions and summaries aloud | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [service.ts](apps/yaani/lib/service.ts) |
-| **Sarvam Prism** | Judges whether your own words show that you understood, whether an explanation matches its line, and whether an answer put into English still says the same | [Sample loan](https://yaani.angarkar.tech/demo/loan) | [engine.ts](apps/yaani/lib/engine.ts) |
+| **Sarvam Prism** | Judges whether your own words show that you understood, whether an explanation matches its line, and whether an answer put into English still says the same. In practice, it hears which hidden cost you asked about | [Sample loan](https://yaani.angarkar.tech/demo/loan) · [/practice](https://yaani.angarkar.tech/practice) | [engine.ts](apps/yaani/lib/engine.ts), [practice-read.ts](apps/yaani/lib/practice-read.ts) |
 | **Sarvam 105B** | Picks the lines that cost money, and answers "why?" from the terms. In eight languages, it puts your answer into English for our code to grade | [/read](https://yaani.angarkar.tech/read) | [summary.ts](apps/yaani/lib/summary.ts), [in-english.ts](apps/yaani/lib/in-english.ts) |
 | **Document AI** | Reads terms from a photo or a scan | [Try a fictional scan](https://yaani.angarkar.tech/read?sample=scan) · [What we checked](docs/READER-CHECK.md) | [paper.ts](apps/yaani/lib/paper.ts) |
 | **Dictate** | Tidies a longer spoken account of what the seller promised | [/compare](https://yaani.angarkar.tech/compare) | [compare.ts](apps/yaani/lib/compare.ts) |
 | **Token Factory** | Runs Gemma as a second reader before Yaani says that a promise isn't in the paper | [/compare](https://yaani.angarkar.tech/compare) | [compare.ts](apps/yaani/lib/compare.ts) |
 | **Mayura** | First choice for prose without digits in Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil and Telugu. Can supply a second translation of a numeric line. | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
 | **Sarvam Translate** | Translates into Assamese, Maithili and Urdu. Also handles amounts and other figures first in the eight languages above. | [/read](https://yaani.angarkar.tech/read) | [summary-more.ts](apps/yaani/lib/summary-more.ts) |
-| **Voice Agents** | Plays a pushy loan agent in a one-minute call. Our code decides which questions you asked | [/practice](https://yaani.angarkar.tech/practice) | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
+| **Voice Agents** | Plays a pushy loan agent in a one-minute call. Prism and our code work out which questions you asked | [/practice](https://yaani.angarkar.tech/practice) | [practice-service.ts](apps/yaani/lib/practice-service.ts) |
 | **Cowork** | One of its agents makes up answers to get past a question without understanding it, and Yaani grades them. Cowork also [drafted four typed offers](cowork/README.md) to practise on | [Portal](https://yaani.angarkar.tech/portal), “Try to trick it” | [examiner.ts](apps/yaani/lib/examiner.ts), [agents.ts](apps/yaani/lib/agents.ts) |
 | **Content Studio** | Dubbed the [English guide](https://yaani.angarkar.tech/guide-en.mp4) into Hindi. We [checked the amounts](dubbing/README.md) and used Bulbul to replace one Hindi line and the entire Marathi track | [Play the Hindi dub (40s)](https://yaani.angarkar.tech/guide-hi.mp4) | [dub-guide.mjs](scripts/dub-guide.mjs) |
 
@@ -249,7 +249,7 @@ Every company in these pictures is made up.
 
 | Practise with a pushy agent |
 |---|
-| ![Three phone screens: the list of offers, a gold loan practice, and its result with the RBI rule.](assets/screenshots/practice-offers.webp) |
+| ![Three phone screens. The agent offers an approved ₹80,000 loan while three costs stay hidden. Asked “so what will I actually see in my bank?”, it admits ₹76,400. The result shows two costs found, and one question that only came close, beside the line of the paper.](assets/screenshots/practice-offers.webp) |
 
 | Inside a long agreement, in Hindi | What a gym really costs |
 |---|---|
@@ -286,6 +286,7 @@ Every company in these pictures is made up.
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
 | New answers in Hinglish, written by Sarvam models and graded once | **0 of 323** wrong, unsure or empty ones opened it. **145 of 219** right ones opened it at once, up from 91 with the code of the day before. The others are asked again |
 | New answers in eight more languages, written by a Sarvam model and graded once | **0 of 342** wrong, unsure or empty ones opened it. 20 of 54, then 26 of 57, then **19 of 52** right ones opened it at once. After each round we taught Yaani wording it had missed |
+| New questions to the practice agent, written by Sarvam models and read once | **311 of 327** that ask about a hidden cost were heard, up from 243 without Prism. In **8 of 540** lines Yaani also counted a question that nobody asked, down from 23 |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 <!-- end of results -->
 

@@ -5,8 +5,8 @@ import type { SummaryLang } from "./summary-view";
 type NamedAsk = Exclude<Hidden, "fee" | "received" | "total">;
 
 export interface SituationText {
-  readonly pick: string; readonly personal: readonly [name: string, about: string];
-  readonly name: Readonly<Record<SituationId, readonly [name: string, about: string]>>;
+  readonly pick: string; readonly personal: string;
+  readonly name: Readonly<Record<SituationId, string>>;
   readonly ask: Readonly<Record<NamedAsk, readonly [name: string, example: string]>>;
   readonly example: Readonly<Record<"fee" | "received" | "total", string>>;
   readonly made: string; readonly drafted: string;
@@ -15,10 +15,10 @@ export interface SituationText {
 
 export const situationText: Record<SummaryLang, SituationText> = {
   en: {
-    pick: "Which offer is it?", personal: ["Personal loan", "The bank says it's already approved."],
+    pick: "Which offer is it?", personal: "Personal loan",
     name: {
-      loan_app: ["Loan app", "Money on your phone today."], gold: ["Gold loan", "Cash for your family's jewellery."],
-      phone: ["Phone on “no-cost” EMI", "Take it home now and pay monthly."], insurance: ["Loan with insurance", "Something extra comes with it."],
+      loan_app: "Loan app", gold: "Gold loan",
+      phone: "Phone on “no-cost” EMI", insurance: "Loan with insurance",
     },
     ask: {
       missed: ["If you miss a payment", "What happens if I miss a payment?"], returned: ["When your gold comes back", "When will I get my gold back?"],
@@ -34,10 +34,10 @@ export const situationText: Record<SummaryLang, SituationText> = {
     source: "Read the rule on RBI's site",
   },
   hi: {
-    pick: "ऑफ़र किस चीज़ का है?", personal: ["पर्सनल लोन", "बैंक कहता है कि मंज़ूरी मिल चुकी है।"],
+    pick: "ऑफ़र किस चीज़ का है?", personal: "पर्सनल लोन",
     name: {
-      loan_app: ["लोन ऐप", "पैसे आज ही फ़ोन पर।"], gold: ["गोल्ड लोन", "घर के गहनों पर नकद पैसे।"],
-      phone: ["“नो-कॉस्ट” किस्तों पर फ़ोन", "अभी घर ले जाइए, पैसे हर महीने दीजिए।"], insurance: ["इंश्योरेंस वाला लोन", "साथ में कुछ और भी जुड़ा है।"],
+      loan_app: "लोन ऐप", gold: "गोल्ड लोन",
+      phone: "“नो-कॉस्ट” किस्तों पर फ़ोन", insurance: "इंश्योरेंस वाला लोन",
     },
     ask: {
       missed: ["किस्त छूट जाए तो क्या होगा", "अगर किस्त छूट गई तो क्या होगा?"], returned: ["सोना कब वापस मिलेगा", "मेरा सोना कब वापस मिलेगा?"],
@@ -53,10 +53,10 @@ export const situationText: Record<SummaryLang, SituationText> = {
     source: "RBI की साइट पर नियम पढ़िए",
   },
   mr: {
-    pick: "ऑफर कशाची आहे?", personal: ["पर्सनल लोन", "बँक म्हणते की मंजुरी मिळाली आहे."],
+    pick: "ऑफर कशाची आहे?", personal: "पर्सनल लोन",
     name: {
-      loan_app: ["लोन अ‍ॅप", "पैसे आजच फोनवर."], gold: ["सोने तारण कर्ज", "घरच्या दागिन्यांवर रोख पैसे."],
-      phone: ["“नो-कॉस्ट” हप्त्यांवर फोन", "आत्ता घरी न्या, पैसे दर महिन्याला द्या."], insurance: ["विम्यासह कर्ज", "सोबत आणखी काहीतरी जोडलं आहे."],
+      loan_app: "लोन अ‍ॅप", gold: "सोने तारण कर्ज",
+      phone: "“नो-कॉस्ट” हप्त्यांवर फोन", insurance: "विम्यासह कर्ज",
     },
     ask: {
       missed: ["हप्ता चुकला तर काय होईल", "हप्ता चुकला तर काय होईल?"], returned: ["सोनं कधी परत मिळेल", "माझं सोनं कधी परत मिळेल?"],

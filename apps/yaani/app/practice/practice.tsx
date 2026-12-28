@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ownOfferText } from "@/lib/own-offer-text";
-import type { Heard } from "@/lib/practice-asked";
-import { practiceCallText, type PracticeCallText } from "@/lib/practice-call-text";
-import { practiceFor, type Choice, type Practice } from "@/lib/practices";
+import { staysHere } from "@/lib/practice-agent";
+import { practiceCallText } from "@/lib/practice-call-text";
+import { practiceFor, type Choice } from "@/lib/practices";
 import { savedLang, saveLang } from "@/lib/saved-lang";
 import { situationText } from "@/lib/situation-text";
 import { SITUATIONS } from "@/lib/situations";
@@ -12,33 +12,45 @@ import type { SummaryLang } from "@/lib/summary-view";
 import { useReady } from "@/lib/use-ready";
 import { ToolHeader } from "../tool";
 import { OwnOffer } from "./own-offer";
+import { Result } from "./result";
+import { Finds, Reply, Talk } from "./talk";
 import { useCall, type Said } from "./use-call";
+import { useReadings } from "./use-readings";
 
-const MAX_LINE = 300;
+const KINDS = ["sample", ...SITUATIONS, "own"] as const;
 
 export function PracticeCall() {
   const [lang, setLang] = useState<SummaryLang>("en");
-  const [mode, setMode] = useState<"choose" | "offer" | "typing" | "voice" | "result">("choose");
-  const [isOpen, setOpen] = useState<boolean | null>(null);
+  const [mode, setMode] = useState<"typing" | "offer" | "voice" | "result">("typing");
+  const [isOpen, setOpen] = useState(false);
+  /** Everything after the agent's greeting. */
   const [said, setSaid] = useState<readonly Said[]>([]);
+  const [isThinking, setThinking] = useState(false);
   const [paper, setPaper] = useState("");
   const [choice, setChoice] = useState<Choice>({ kind: "sample" });
   const isReady = useReady();
   const top = useRef<HTMLDivElement>(null);
-  const call = useCall((line) => setSaid((before) => [...before, line]));
+  const shown = useRef(mode);
+  const talk = useRef(0);
+  const { readings, isReading, read, forget } = useReadings();
+  const call = useCall((line) => {
+    setSaid((before) => [...before, line]);
+    if (line.who === "you") void read("sample", line.text);
+  });
   const t = practiceCallText[lang];
-  const own = ownOfferText[lang];
   const situation = situationText[lang];
   const practice = practiceFor(lang, choice);
+  const yours = said.filter(({ who }) => who === "you").map(({ text }) => text);
+  // The newest line counts once the agent has answered it.
+  const heard = practice.asks.map((ask) => ask.hear(isThinking ? yours.slice(0, -1) : yours, readings));
+  const found = heard.map(({ asked }) => asked.length > 0);
+  const isStarted = said.length > 0;
 
   useEffect(() => {
     setLang(savedLang());
   }, []);
   useEffect(() => {
-    if (mode !== "choose") {
-      setOpen(null);
-      return;
-    }
+    if (mode !== "typing") return;
     const controller = new AbortController();
     fetch("/api/v1/practice", { signal: controller.signal })
       .then((r) => r.ok ? r.json() : null)
@@ -49,150 +61,93 @@ export function PracticeCall() {
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     if (call.stage === "done") setMode("result");
-    if (call.problem) setMode("choose");
+    if (call.problem) setMode("typing");
   }, [call.stage, call.problem]);
   useEffect(() => {
-    if (mode !== "result") return;
+    if (shown.current === mode) return;
+    shown.current = mode;
     top.current?.focus({ preventScroll: true });
     top.current?.scrollIntoView({ block: "start" });
   }, [mode]);
 
-  function type(next: Choice) {
+  function begin(next: Choice) {
+    talk.current++;
     call.reset();
+    forget();
+    setThinking(false);
+    setSaid([]);
     setChoice(next);
-    setSaid([{ who: "lender", text: practiceFor(lang, next).greeting }]);
-    setMode("typing");
+  }
+  function pick(kind: Choice["kind"]) {
+    if (kind === "own") return setMode("offer");
+    begin({ kind });
   }
   function ring() {
-    setChoice({ kind: "sample" });
-    setSaid([]);
+    begin({ kind: "sample" });
     setMode("voice");
     void call.start(lang);
   }
-  function answer(text: string) {
-    const before = said.filter(({ who }) => who === "lender").map((line) => line.text);
-    setSaid([...said, { who: "you", text }, { who: "lender", text: practice.reply(text, before) }]);
+  async function answer(text: string) {
+    const mine = talk.current;
+    const before = [practice.greeting, ...said.filter(({ who }) => who === "lender").map((line) => line.text)];
+    const soFar: readonly Said[] = [...said, { who: "you", text }];
+    setSaid(soFar);
+    setThinking(true);
+    const reading = await read(choice.kind, text);
+    if (talk.current !== mine) return;
+    setThinking(false);
+    setSaid([...soFar, { who: "lender", text: practice.reply(text, before, reading) }]);
   }
 
   return (
     <div className="tool" lang={lang}>
-      <ToolHeader lang={lang} label={t.language} disabled={!isReady || mode === "typing" || mode === "voice"} onChoose={(next) => { setLang(next); saveLang(next); }} />
+      <ToolHeader lang={lang} label={t.language} disabled={!isReady || mode === "voice" || mode === "typing" && isStarted} onChoose={(next) => { setLang(next); saveLang(next); }} />
       <main className="site">
         <h1>{t.title}</h1>
-        <p className="lead">{t.lead}</p>
+        {mode !== "result" && <p className="lead">{t.lead}</p>}
         <div className="practice-call" ref={top} tabIndex={-1}>
-          {mode === "choose" && (
-            <section className="ways-in">
+          {mode === "typing" && (
+            <>
               {call.problem && <p className="note" role="alert">{call.problem === "mic" ? t.noMic : t.closed}</p>}
-              {isOpen ? (
-                <div>
-                  <button className="primary" disabled={!isReady} onClick={ring}>{t.call}</button>
+              {!isStarted && (
+                <label className="which">
+                  <span>{situation.pick}</span>
+                  <select value={choice.kind} disabled={!isReady} onChange={(event) => pick(event.target.value as Choice["kind"])}>
+                    {KINDS.map((kind) => <option key={kind} value={kind}>{kind === "sample" ? situation.personal : kind === "own" ? ownOfferText[lang].open : situation.name[kind]}</option>)}
+                  </select>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </label>
+              )}
+              <Talk said={[{ who: "lender", text: practice.greeting }, ...said]} isThinking={isThinking} t={t} />
+              <Finds practice={practice} found={found} t={t} />
+              <Reply t={t} isOver={said.at(-1)?.text === practice.bye} isWaiting={isThinking} isReady={isReady} isDone={found.every(Boolean)} canFinish={isStarted}
+                onSend={(text) => { void answer(text); }} onFinish={() => setMode("result")} />
+              {!isStarted && isOpen && (
+                <div className="by-voice">
+                  <button className="link" disabled={!isReady} onClick={ring}>{t.call}</button>
                   <p className="fine">{t.recorded}</p>
                 </div>
-              ) : isOpen === false && !call.problem && <p className="fine">{t.closed}</p>}
-              <div>
-                <h2>{t.type}</h2>
-                <p>{situation.pick}</p>
-                <ul className="offers-list">
-                  {(["sample", ...SITUATIONS] as const).map((kind) => {
-                    const [name, about] = kind === "sample" ? situation.personal : situation.name[kind];
-                    return <li key={kind}><button disabled={!isReady} onClick={() => type({ kind })}>{name}</button><p>{about}</p></li>;
-                  })}
-                  <li><button disabled={!isReady} onClick={() => { call.reset(); setMode("offer"); }}>{own.open}</button><p>{own.openSub}</p></li>
-                </ul>
-                <p className="fine">{t.typeSub}</p>
-              </div>
-            </section>
+              )}
+              <p className="fine">{t.reads}</p>
+            </>
           )}
-          {mode === "offer" && <OwnOffer lang={lang} paper={paper} onPaper={setPaper} onStart={(offer) => type({ kind: "own", offer })} onBack={() => setMode("choose")} />}
+          {mode === "offer" && <OwnOffer lang={lang} paper={paper} onPaper={setPaper} onStart={(offer) => { begin({ kind: "own", offer }); setMode("typing"); }} onBack={() => setMode("typing")} />}
           {mode === "voice" && (
-            <div className="on-call">
-              <p role="status">{call.stage === "on" ? t.lender : t.calling}</p>
-              <strong aria-hidden="true">{t.left.replace("{n}", String(call.left))}</strong>
-              <button className="primary hang-up" onClick={call.stop}>{t.hangUp}</button>
-            </div>
+            <>
+              <div className="on-call">
+                <p role="status">{call.stage === "on" ? t.lender : t.calling}</p>
+                <strong aria-hidden="true">{t.left.replace("{n}", String(call.left))}</strong>
+                <button className="primary hang-up" onClick={call.stop}>{t.hangUp}</button>
+              </div>
+              {/* Sarvam sends no text for the greeting, so the page would stay blank until somebody spoke. */}
+              {call.stage === "on" && !isStarted && <p className="cut-in">{t.cutIn}</p>}
+              <Talk said={said} t={t} />
+            </>
           )}
-          {/* Sarvam sends no text for the greeting, so the page would stay blank until somebody spoke. */}
-          {mode === "voice" && call.stage === "on" && said.length === 0 && <p className="cut-in">{t.cutIn}</p>}
-          {(mode === "voice" || mode === "typing") && <Talk said={said} t={t} />}
-          {mode === "typing" && <Reply t={t} isOver={said.at(-1)?.text === practice.bye} onSend={answer} onFinish={() => setMode("result")} />}
-          {mode === "result" && <Result said={said} lang={lang} practice={practice} onAgain={() => { call.reset(); setSaid([]); setMode(choice.kind === "own" ? "offer" : "choose"); }} />}
+          {mode === "result" && <Result lang={lang} practice={practice} heard={heard} judge={isReading || yours.length === 0 ? null : yours.every((line) => staysHere(line) || readings.has(line)) ? "prism" : "words"} onAgain={() => { begin(choice); setMode("typing"); }} />}
         </div>
-        <footer className="small">{(mode === "offer" ? [own.made] : mode === "typing" || mode === "result" ? practice.made : [t.made]).map((line) => <p key={line}>{line}</p>)}</footer>
+        <footer className="small">{(mode === "offer" ? [ownOfferText[lang].made] : mode === "result" ? practice.made : practice.made.slice(0, 1)).map((line) => <p key={line}>{line}</p>)}</footer>
       </main>
     </div>
-  );
-}
-
-function Talk({ said, t }: { said: readonly Said[]; t: PracticeCallText }) {
-  const last = useRef<HTMLLIElement>(null);
-  useEffect(() => { if (said.length > 1) last.current?.scrollIntoView({ block: "nearest" }); }, [said.length]);
-  return (
-    <ol className="talk" aria-live="polite">
-      {said.map(({ who, text }, i) => <li key={i} data-who={who} ref={i === said.length - 1 ? last : undefined}><span>{t[who]}</span><p>{text}</p></li>)}
-    </ol>
-  );
-}
-
-function Reply({ t, isOver, onSend, onFinish }: { t: PracticeCallText; isOver: boolean; onSend: (text: string) => void; onFinish: () => void }) {
-  const [text, setText] = useState("");
-  function send(event: FormEvent) {
-    event.preventDefault();
-    if (!text.trim()) return;
-    onSend(text.trim());
-    setText("");
-  }
-  // The agent has hung up, so there's nobody to answer.
-  if (isOver) return <button className="primary over" autoFocus onClick={onFinish}>{t.finish}</button>;
-  return (
-    <>
-      <form className="say" onSubmit={send}>
-        <label htmlFor="say">{t.say}</label>
-        <div>
-          <input id="say" autoFocus autoComplete="off" maxLength={MAX_LINE} value={text} onChange={(event) => setText(event.target.value)} />
-          <button className="primary">{t.send}</button>
-        </div>
-      </form>
-      <button className="link" onClick={onFinish}>{t.finish}</button>
-    </>
-  );
-}
-
-/** What the person said about one cost, in their own words, and how to ask outright when they didn't. */
-function Yours({ heard: { asked, near }, example, t }: { heard: Heard; example: string; t: PracticeCallText }) {
-  const quotes = (lines: readonly string[]) => lines.map((line) => <Fragment key={line}> <q>{line}</q></Fragment>);
-  if (asked.length > 0) return <p>{asked.length > 1 ? t.parts : t.asked}{quotes(asked)}</p>;
-  if (near.length === 0) return <p>{t.missed} “{example}”</p>;
-  return <><p className="near"><strong>{t.near}</strong>{quotes(near)}</p><p>{t.straight} “{example}”</p></>;
-}
-
-function Result({ said, lang, practice, onAgain }: { said: readonly Said[]; lang: SummaryLang; practice: Practice; onAgain: () => void }) {
-  const t = practiceCallText[lang];
-  const yours = said.filter(({ who }) => who === "you").map(({ text }) => text);
-  const asks = practice.asks.map((ask) => ({ ...ask, heard: ask.hear(yours) }));
-  return (
-    <section className="found-out">
-      <h2>{t.result}</h2>
-      <p className="lead">{practice.count.replace("{n}", String(asks.filter(({ heard }) => heard.asked.length > 0).length))}</p>
-      <ul>
-        {asks.map(({ id, name, example, heard, paper }) => (
-          <li key={id} data-asked={heard.asked.length > 0 || undefined}>
-            <h3>{name}</h3>
-            <Yours heard={heard} example={example} t={t} />
-            {paper ? (
-              <blockquote>
-                <span>{paper.from}</span>
-                {paper.amount && <strong>{paper.amount}</strong>}
-                {paper.lines.map((line) => <div key={line}><mark>{line.trim()}</mark></div>)}
-              </blockquote>
-            ) : <p className="not-shown">{ownOfferText[lang].missing}</p>}
-          </li>
-        ))}
-      </ul>
-      {practice.rule && <p className="rule">{practice.rule.text} <a href={practice.rule.href} target="_blank" rel="noreferrer">{situationText[lang].source}</a></p>}
-      <p className="fine">{t.unsure}</p>
-      <p><strong>{t.real}</strong></p>
-      <button className="primary" onClick={onAgain}>{t.again}</button>
-    </section>
   );
 }

@@ -25,7 +25,7 @@ NODE_PATH="$driver/node_modules" node scripts/check-phone.cjs 3000
 | --- | --- |
 | Home | The locked button was on the first screen, also at 360 × 640. An acknowledgement and a wrong guess kept Agree locked. A different loan appeared. Only the right amount opened the sample. |
 | Listen | Played A and B by keyboard. Starting B paused A. All three pairs revealed the saved results. When audio was blocked, the Marathi scripts and answers still worked. |
-| Practice | Simulated microphone denial offered typing. After disconnecting the loaded page, three typed questions produced three cited answers. With calls marked closed, typing was still available. |
+| Practice | Run again on 29 December 2026 with the new page. Simulated microphone denial offered typing. With no connection, our word lists alone found three typed questions out of three, each beside its line. With calls marked closed, the call link was gone and typing still worked. A simulated Prism reading was heard and answered. |
 | Compare | Chrome recorded synthetic audio. A simulated service error offered typing. The comparison button became usable after entering text. |
 | Cancel | The WhatsApp link contained the complete visible draft and source quote with no addressee. The test never opened WhatsApp. |
 
