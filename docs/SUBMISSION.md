@@ -4,6 +4,10 @@
 
 [See the short cut (0:58)](https://yaani.angarkar.tech/film/short) or [open the screenshots](https://yaani.angarkar.tech/film#screens). The main film has English, Hindi and Marathi captions. The [two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) show the upfront fee and the retry.
 
+[Open the full fictional agreement](https://yaani.angarkar.tech/demo/agreement) and tick the box. Signing stays locked until the two loan questions pass. The borrower can still decline.
+
+[Plain-text guide](https://yaani.angarkar.tech/llms.txt) · [Machine-readable results and limitations](https://yaani.angarkar.tech/evidence.json) · [Verification script](../scripts/check-discovery.py)
+
 ## Try it in one sitting
 
 1. [Start the walkthrough](https://yaani.angarkar.tech/demo) in English, Hindi or Marathi. Try “Yes, I understood”, then choose ₹80,000. Read the fee line and apply it to the next loan.
