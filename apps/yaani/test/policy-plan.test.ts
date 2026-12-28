@@ -89,6 +89,18 @@ test("works out the yearly growth that the figures come to", () => {
   const worth = (each: number, from: number) => Array.from({ length: 12 }, (_, i) => each / (1 + double) ** (from + i)).reduce((a, b) => a + b);
   expect(Math.abs(worth(1_00_000, 13) / worth(50_000, 0) - 1)).toBeLessThan(0.01);
 });
+test("a bonus that comes at the end makes the money grow faster", () => {
+  const plan = policyPlan(ONCE)!;
+  expect(growth(plan, 0)).toBe(growth(plan));
+  // 5,40,000 with a bonus of 3,64,500. Every payment, grown at this rate until the end, comes to about as much.
+  const rate = growth(plan, 3_64_500_00)!;
+  expect(rate).toBe(5.7);
+  const grown = Array.from({ length: 10 }, (_, i) => 50_000 * (1 + rate / 100) ** (15 - i)).reduce((a, b) => a + b);
+  expect(Math.abs(grown / 9_04_500 - 1)).toBeLessThan(0.01);
+  // Less comes back every year than went in, and the bonus makes up for it.
+  expect(growth(policyPlan(YEARLY)!, 20_994_00)).toBeNull();
+  expect(growth(policyPlan(YEARLY)!, 4_32_000_00)).toBeGreaterThan(2);
+});
 test("works out what comes back to somebody who leaves early, from the paper's own table", () => {
   const paper = `${YEARLY}\n${LEAVING}`;
   const [plan, rules] = [policyPlan(paper)!, leavingRules(paper)!];
