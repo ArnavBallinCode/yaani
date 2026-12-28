@@ -215,6 +215,23 @@ test("Prism's choice gives the odds of each option, and nothing that was not ask
   expect(await sarvam.pick({ question: "Q" }, "Which?", { a: "First" })).toEqual({});
 });
 
+test("one request asks Prism to choose, and to score some yes-or-no questions about the same text", async () => {
+  const { sent, sarvam } = fake([200, JSON.stringify({ answers: { which: { probabilities: { a: 0.7, c: 0.1 } }, fee: { noul: 0.9 }, total: { noul: "low" }, invented: { noul: 1 } } })], [200, "{}"]);
+  const ask = () => sarvam.weigh({ line: "L" }, { instructions: "Which?", options: { a: "First", b: "Second" } }, { fee: "Is it the fee?", total: "Is it the total?" });
+  // An odds that didn't come, or came as a word, is left out.
+  expect(await ask()).toEqual({ options: { a: 0.7 }, doubts: { fee: 0.9 } });
+  expect(JSON.parse(String(sent[0]!.body))).toEqual({
+    model: "sarvam-prism",
+    state: { line: "L" },
+    questions: {
+      which: { type: "choice", instructions: "Which?", criteria: { a: "First", b: "Second" } },
+      fee: { type: "noul", instructions: "Is it the fee?" },
+      total: { type: "noul", instructions: "Is it the total?" },
+    },
+  });
+  expect(await ask()).toEqual({ options: {}, doubts: {} });
+});
+
 test("one request asks Prism what each amount is and whether anything is in doubt", async () => {
   const asked = {
     question: "Q", answer: "A (₹3,600) kam padega", amounts: [{ name: "A", value: 3_600, asked: "What is A?" }],

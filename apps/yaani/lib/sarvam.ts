@@ -28,6 +28,9 @@ export interface Dictation {
 export const SECOND_READER = "gemma4";
 type Reader = "sarvam-105b-conversations" | typeof SECOND_READER;
 
+/** One question for Prism, with a description of each answer. */
+export interface PrismChoice<K extends string> { readonly instructions: string; readonly options: Readonly<Record<K, string>> }
+
 export interface Sarvam {
   transcribe(audio: Blob, lang: CheckLang): Promise<Transcripts>;
   /** Words in any Indian language, and Sarvam's code for the language, such as "ta-IN". The code is null if Sarvam isn't sure. */
@@ -43,6 +46,8 @@ export interface Sarvam {
   score<K extends string>(state: Record<string, string>, questions: Record<K, string>): Promise<Partial<Record<K, number>>>;
   /** Which of the options fits, as odds from 0 to 1 that add up to 1. Empty if Prism gives none. */
   pick<K extends string>(state: Record<string, string>, instructions: string, options: Readonly<Record<K, string>>): Promise<Partial<Record<K, number>>>;
+  /** The same as `pick`, with a score from 0 to 1 for some yes-or-no questions about the same text, all in one request. */
+  weigh<O extends string, D extends string>(state: Record<string, string>, choice: PrismChoice<O>, doubts: Readonly<Record<D, string>>): Promise<{ options: Partial<Record<O, number>>; doubts: Partial<Record<D, number>> }>;
   /** An English line in another language. Numbers stay in 0 to 9. */
   translate(text: string, lang: TranslationLang, model?: Translator): Promise<string>;
   /** A server-only fingerprint of the credential that passed the text check. */
@@ -200,12 +205,21 @@ export function createSarvam({ key, secondaryKey, fetch: send = fetch, timeoutMs
       return scores;
     },
     async pick(state, instructions, options) {
-      const names = Object.keys(options) as (keyof typeof options)[];
+      return (await this.weigh(state, { instructions, options }, {})).options;
+    },
+    async weigh<O extends string, D extends string>(state: Record<string, string>, { instructions, options }: PrismChoice<O>, doubts: Readonly<Record<D, string>>) {
       const { answers } = await call("/v2/systemone", () => JSON.stringify({
-        model: "sarvam-prism", state, questions: { which: { type: "choice", instructions, criteria: options } },
+        model: "sarvam-prism", state,
+        questions: {
+          which: { type: "choice", instructions, criteria: options },
+          ...Object.fromEntries(Object.entries(doubts).map(([name, asked]) => [name, { type: "noul", instructions: asked }])),
+        },
       }));
-      const odds = (answers as { which?: { probabilities?: Record<string, unknown> } } | undefined)?.which?.probabilities;
-      return Object.fromEntries(names.flatMap((name) => (typeof odds?.[name] === "number" ? [[name, odds[name]]] : []))) as Partial<Record<(typeof names)[number], number>>;
+      const replies = answers as Record<string, { noul?: unknown; probabilities?: Record<string, unknown> } | undefined> | undefined;
+      return {
+        options: numbersIn(Object.keys(options), (name) => replies?.which?.probabilities?.[name]) as Partial<Record<O, number>>,
+        doubts: numbersIn(Object.keys(doubts), (name) => replies?.[name]?.noul) as Partial<Record<D, number>>,
+      };
     },
     async translate(text, lang, model = translatorsFor(lang, text).first) {
       const { translated_text: said } = await call("/translate", () => JSON.stringify({

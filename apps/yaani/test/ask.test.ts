@@ -30,6 +30,7 @@ function setup({ says = reply, scores = {}, hindi, again, down, hears = "" }: Se
   const all = { relevant: 0.9, supported: 0.9, same: 0.9, about: 0.9, asksWhy: 0.1, givesReason: 0.1, ...scores };
   const sarvam: Sarvam = {
     pick: async () => ({}),
+    weigh: async () => ({ options: {}, doubts: {} }),
     transcribe: async () => ({ original: hears, english: hears }), hear: async () => ({ text: hears, code: null }),
     judge: async () => ({}), meanings: async () => ({ roles: {}, doubts: {} }), read: async () => "", translate: async () => "",
     async chat(system, user) {

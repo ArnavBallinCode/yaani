@@ -1,11 +1,24 @@
-// What somebody asked on a practice call. Code decides, never a model. A wrong "yes" would hide a cost, so a question that an
-// agent could dodge is only near, and the page says so.
+// What somebody asked on a practice call. Our word lists read every line, and so does Sarvam Prism when it can be reached.
+// A wrong "yes" would hide a cost, so a question that an agent could dodge is only near, and the page says so.
+import type { Mood } from "./practice-agent-text";
 import * as say from "./practice-words";
 
 /** What an offer may hide. */
 export type Hidden = "fee" | "received" | "total" | "missed" | "returned" | "price" | "premium" | "choice";
 /** Everything the page can tell apart in a line. */
 export type Topic = Hidden | "instalment" | "months" | "interest" | "pay" | "cost" | "size" | "earn" | "catch" | "safe" | "insurance";
+
+/** The one thing that a line mostly does. */
+export type Does = Topic | Mood | "yes" | "worried" | "chat";
+/** What Sarvam Prism makes of a line. A cost that it can't be sure of either way is left out. */
+export interface Reading {
+  readonly asks: Partial<Readonly<Record<Hidden, "yes" | "close" | "no">>>;
+  /** Null when nothing stands out. */
+  readonly does: Does | null;
+}
+/** By line, so that a line typed twice is read once. */
+export type Readings = ReadonlyMap<string, Reading>;
+const NONE: Readings = new Map();
 
 /** What counts as asking about one hidden cost. */
 export interface Rule {
@@ -56,7 +69,7 @@ function questionsIn(line: string): string[] {
 /** What a question says, before deciding what it asks. */
 function ideasIn(text: string) {
   const has = (...ideas: readonly RegExp[]) => ideas.some((idea) => idea.test(text));
-  const isMissed = has(say.MISSED);
+  const isMissed = has(say.MISSED) || has(say.GOLD) && has(say.WHAT_HAPPENS);
   const repays = has(say.REPAY);
   const pays = repays || has(say.PAY);
   return {
@@ -65,8 +78,8 @@ function ideasIn(text: string) {
     howMuch: has(say.HOW_MUCH) || has(say.WHAT_COMES) && has(say.ACCOUNT),
     isMonthly: has(say.MONTHLY, say.INSTALMENT) && !has(say.CASH),
     isSize: has(say.LOAN_SIZE) && !has(say.ACCOUNT, say.IN_HAND),
-    /** Money coming to the person, not papers or the agent's own share. */
-    gets: has(say.GET) && !pays && !has(say.PAPERS, say.YOU_EARN),
+    /** Money coming to the person, not papers, a bill or the agent's own share. */
+    gets: has(say.GET) && !pays && !has(say.PAPERS, say.BILL, say.YOU_EARN),
     inAll: has(say.ALTOGETHER) && !has(say.TOTAL_FEE, say.TOTAL_EACH_MONTH),
   };
 }
@@ -77,8 +90,11 @@ function isFee(text: string, { has, isQuestion, howMuch, isMonthly, inAll, pays,
   const isNamed = say.FEE.test(text.replace(new RegExp(say.NOT_THIS_FEE, "g"), ""));
   if (isNamed && (isQuestion || text.split(" ").length <= WORDS_IN_A_NAME) || has(say.FREE)) return true;
   if (isMonthly) return false;
+  // "How much will you take if I pay at once?" is about the price, and so is "Will it be less?"
+  if (has(say.CASH) && has(say.WILL_YOU_TAKE, say.LESS)) return false;
   if (has(say.CUT) && !has(say.CUT_THE_CALL, say.CUT_IT_OUT)) return true;
   if (has(say.COST) && !inAll && has(say.ANY, say.ASIDE, say.HIDDEN)) return true;
+  if (has(say.GIVE_PAPERS)) return false;
   const isFirst = has(say.FIRST) && !has(say.TELL_FIRST) && isQuestion && !repays && !inAll;
   return (pays || has(say.TAKES)) && (has(say.ANY, say.ASIDE) && !howMuch || isFirst);
 }
@@ -90,11 +106,12 @@ function isReceived(text: string, { has, isQuestion, howMuch, isMonthly, isSize,
 }
 
 function isTotal({ has, isQuestion, howMuch, isMonthly, isSize, gets, inAll, pays, repays }: Ideas): boolean {
+  if (!howMuch && has(say.HOW_LONG, say.WHAT_HAPPENS) || has(say.PRICE) && has(say.CASH)) return false;
   if (has(say.LOAN_COSTS) && !has(say.ANY) || has(say.WITH_INTEREST) && howMuch && !isMonthly) return true;
   if (inAll && (pays || has(say.COST, say.PRICE, say.INTEREST, say.INSTALMENT))) return true;
   if (inAll && isQuestion && !gets && !isSize && !has(say.FEE, say.PAPERS)) return true;
   if (!howMuch || !pays && !has(say.TAKES)) return false;
-  if (has(say.FREE_THE_GOLD) || has(say.GOLD) && has(say.BACK)) return true;
+  if (!has(say.FEE) && (has(say.FREE_THE_GOLD) || has(say.GOLD) && has(say.BACK))) return true;
   return !isMonthly && (repays || has(say.MORE) || has(say.FULL) && !has(say.CASH));
 }
 
@@ -137,12 +154,29 @@ export const topicsIn = (line: string): Topic[] => [...new Set(questionsIn(line)
 
 export const isAsked = ({ asked }: Rule, topics: readonly Topic[]): boolean => asked.some((topic) => topics.includes(topic));
 
+/** Everything that a line touches: what our word lists find in it, and what Prism does. */
+function touchedBy(line: string, reading?: Reading): readonly Does[] {
+  if (!reading) return topicsIn(line);
+  const sure = (Object.keys(reading.asks) as Hidden[]).filter((id) => reading.asks[id] === "yes");
+  return [...topicsIn(line), ...sure, ...(reading.does ? [reading.does] : [])];
+}
+
+/** A hidden cost, and what counts as asking about it in this offer. */
+export interface Hides { readonly id: Hidden; readonly rule: Rule }
+
+/** Prism decides when it is sure. When it isn't, or can't be reached, our word lists do. */
+export function asksFor({ id, rule }: Hides, line: string, reading?: Reading): boolean {
+  const verdict = reading?.asks[id];
+  return verdict === "yes" || verdict !== "no" && isAsked(rule, topicsIn(line));
+}
+
 /** What a whole call says about one cost. */
-export function hear(rule: Rule, lines: readonly string[]): Heard {
-  const said = lines.map((line) => ({ line, topics: topicsIn(line) }));
-  const direct = said.find(({ topics }) => isAsked(rule, topics));
-  if (direct) return { asked: [direct.line], near: [] };
+export function hear(cost: Hides, lines: readonly string[], readings: Readings = NONE): Heard {
+  const { id, rule } = cost;
+  const direct = lines.find((line) => asksFor(cost, line, readings.get(line)));
+  if (direct !== undefined) return { asked: [direct], near: [] };
+  const said = lines.map((line) => ({ line, isClose: readings.get(line)?.asks[id] === "close", topics: touchedBy(line, readings.get(line)) }));
   const parts = (rule.parts ?? []).map((part) => said.find(({ topics }) => topics.includes(part))?.line);
   if (parts.length > 0 && parts.every((line) => line !== undefined)) return { asked: [...new Set(parts)], near: [] };
-  return { asked: [], near: [...new Set(said.filter(({ topics }) => rule.near.some((topic) => topics.includes(topic))).map(({ line }) => line))] };
+  return { asked: [], near: [...new Set(said.filter(({ isClose, topics }) => isClose || rule.near.some((topic) => topics.includes(topic))).map(({ line }) => line))] };
 }

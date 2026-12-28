@@ -100,6 +100,8 @@ Use an API key from the workspace that owns this agent. If `SARVAM_VOICE_API_KEY
 
 ## What it can cost
 
+Sarvam Prism reads each line that people type or say, to tell which hidden cost they asked about. That costs about ₹0.003 a line. After 3,000 lines in a day (`YAANI_DAILY_PRACTICE_LINES`), about ₹10, our word lists judge alone. The rest of this section is about voice calls.
+
 Sarvam listed ₹3.50 a minute on 26 December 2026, with each call rounded up to a whole minute.
 
 | Limit | Default | Most it can cost |

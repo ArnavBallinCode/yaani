@@ -10,6 +10,8 @@ export interface PracticeCallText {
   readonly result: string; readonly count: string; readonly asked: string; readonly parts: string; readonly near: string; readonly straight: string; readonly missed: string; readonly paper: string;
   readonly name: Readonly<Record<Ask, string>>; readonly try: Readonly<Record<Ask, string>>;
   readonly unsure: string; readonly again: string; readonly real: string; readonly noMic: string;
+  /** Said on the practice page, where Sarvam Prism reads each line. The other pages use `typeSub` and `unsure`. */
+  readonly reads: string; readonly judged: string; readonly judgedAlone: string; readonly thinking: string; readonly hidden: string;
 }
 
 export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
@@ -31,6 +33,10 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     try: { fee: "“Is any fee cut from the loan?”", received: "“How much will reach my bank account?”", total: "“How much will I repay in total?”" },
     unsure: "Yaani matches words, so it can miss a question you did ask.",
     again: "Practise again", real: "On a real call, ask for the answers in writing before you agree.", noMic: "Yaani couldn't use your microphone. Allow it in the browser, or practise by typing.",
+    reads: "The agent follows a script. Sarvam Prism reads what you type and tells Yaani what you asked, so leave out names, numbers and passwords.",
+    judged: "Sarvam Prism and our own word lists judged your questions. Either can be wrong.",
+    judgedAlone: "Sarvam didn't answer in time, so only our own word lists judged some of your questions. They can miss one.",
+    thinking: "The agent is typing…", hidden: "Still hidden",
   },
   hi: {
     title: "लोन एजेंट से “रुकिए” कहने का अभ्यास कीजिए।",
@@ -50,6 +56,10 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     try: { fee: "“क्या लोन में से कोई फ़ीस कटेगी?”", received: "“मेरे खाते में कितने पैसे आएँगे?”", total: "“मुझे कुल कितना चुकाना होगा?”" },
     unsure: "Yaani शब्द मिलाकर देखती है, इसलिए आपका पूछा हुआ कोई सवाल छूट भी सकता है।",
     again: "फिर से अभ्यास कीजिए", real: "असली कॉल पर हाँ कहने से पहले जवाब लिखकर माँगिए।", noMic: "माइक नहीं चल पाया। ब्राउज़र में उसकी इजाज़त दीजिए, या लिखकर अभ्यास कीजिए।",
+    reads: "एजेंट तय लाइनें बोलता है। आपका लिखा Sarvam Prism पढ़ता है और Yaani को बताता है कि आपने क्या पूछा, इसलिए नाम, नंबर और पासवर्ड न लिखें।",
+    judged: "आपके सवाल Sarvam Prism और हमारी शब्द-सूची ने परखे। दोनों से ग़लती हो सकती है।",
+    judgedAlone: "Sarvam से समय पर जवाब नहीं आया, इसलिए आपके कुछ सवाल सिर्फ़ हमारी शब्द-सूची ने परखे। कोई सवाल छूट सकता है।",
+    thinking: "एजेंट लिख रहा है…", hidden: "अभी छुपा है",
   },
   mr: {
     title: "कर्ज एजंटला “थांबा” म्हणायचा सराव करा.",
@@ -69,5 +79,9 @@ export const practiceCallText: Record<SummaryLang, PracticeCallText> = {
     try: { fee: "“कर्जातून काही फी कापणार का?”", received: "“माझ्या खात्यात किती पैसे येतील?”", total: "“मला एकूण किती पैसे फेडावे लागतील?”" },
     unsure: "Yaani शब्द जुळवून पाहते, त्यामुळे तुम्ही विचारलेला एखादा प्रश्न सुटूही शकतो.",
     again: "पुन्हा सराव करा", real: "खऱ्या कॉलवर हो म्हणण्याआधी उत्तरं लेखी मागा.", noMic: "मायक्रोफोन वापरता आला नाही. ब्राउझरमध्ये परवानगी द्या, किंवा टाइप करून सराव करा.",
+    reads: "एजंट ठरलेल्या ओळी बोलतो. तुम्ही लिहिलेलं Sarvam Prism वाचतं आणि तुम्ही काय विचारलं ते Yaani ला सांगतं, म्हणून नाव, नंबर किंवा पासवर्ड लिहू नका.",
+    judged: "तुमचे प्रश्न Sarvam Prism आणि आमच्या शब्दयादीने तपासले. दोघांकडूनही चूक होऊ शकते.",
+    judgedAlone: "Sarvam कडून वेळेत उत्तर आलं नाही, म्हणून तुमचे काही प्रश्न फक्त आमच्या शब्दयादीने तपासले. एखादा प्रश्न सुटू शकतो.",
+    thinking: "एजंट टाइप करतोय…", hidden: "अजून लपलेलं",
   },
 };

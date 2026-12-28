@@ -12,6 +12,7 @@ Code writes this page from the saved answers. A test fails if the page and the c
 | New right answers from that agent, in words Yaani had never seen | 16 of 60, then 29 of 56, then 34 of 52, then **31 of 52** opened it at once. Each round brings words Yaani didn't know, and we taught it many of them afterwards. Most of the others are asked again. This is what we most want to improve |
 | New answers in Hinglish, written by Sarvam models and graded once | **0 of 323** wrong, unsure or empty ones opened it. **145 of 219** right ones opened it at once, up from 91 with the code of the day before. The others are asked again |
 | New answers in eight more languages, written by a Sarvam model and graded once | **0 of 342** wrong, unsure or empty ones opened it. 20 of 54, then 26 of 57, then **19 of 52** right ones opened it at once. After each round we taught Yaani wording it had missed |
+| New questions to the practice agent, written by Sarvam models and read once | **311 of 327** that ask about a hidden cost were heard, up from 243 without Prism. In **8 of 540** lines Yaani also counted a question that nobody asked, down from 23 |
 | Answers said aloud by computer voices and heard by Saaras | 34 of 36 right ones opened it at once, then **36 of 36** after we taught Yaani the misheard words. **0 of 18** mistakes and empty answers did |
 
 ## 6,051 labelled answers
@@ -380,9 +381,58 @@ We wrote 358 answers in these scripts, and computer voices said 102 of them. Yaa
 
 **Typed in English letters.** Yaani doesn't guess what “3600 taka kom porbe” says. It asked again after all 48 answers like that, right or wrong. An amount alone works in any letters.
 
+## The practice call
+
+On [/practice](https://yaani.angarkar.tech/practice), a made-up agent hides three costs until somebody asks about them. Someone who tried it told us that people ask the same thing in many ways, and in parts, and that Yaani often missed it. Our code only looked for words. Now [Sarvam Prism reads each line too](../apps/yaani/lib/practice-read.ts) and gives odds for each hidden cost. Code decides what counts, and what the agent answers.
+
+Two Sarvam models wrote 540 lines that ordinary people might say about our five offers, told to ask in unusual ways. We labelled each one by reading it. Then Yaani read them once, with code that was finished before we had seen them. [practice-lines.jsonl](../tests/practice-lines.jsonl) keeps every one.
+
+| Language | Lines that ask about a hidden cost | Heard by word lists alone | Heard with Prism |
+| --- | --- | --- | --- |
+| English | 77 | 54 | **75** |
+| Hinglish | 85 | 62 | **80** |
+| Hindi | 82 | 64 | **75** |
+| Marathi | 83 | 63 | **81** |
+
+The other mistake matters more: counting a question that nobody asked hides a cost from the person. That happened in 23 of 540 lines before, and in **8** with Prism.
+
+<details>
+<summary>The 16 lines it didn't fully hear, and the 8 where it heard too much</summary>
+
+| Line | Asks about | Yaani heard |
+| --- | --- | --- |
+| “Kahin bank wale beech mein paise toh nahi uda lenge?” | a fee or what reaches the bank | nothing |
+| “पैसे तो ठीक हैं, पर ऊपर से कितना एक्स्ट्रा जोड़ोगे आप लोग?” | a fee or what they repay in all | nothing |
+| “I am worried, will you ask for more than ten thousand later?” | what they repay in all | nothing |
+| “30 din baad ek saath kitna wapas dena hoga, beech me koi extra kharcha toh nahi?” | a fee, what they repay in all | what they repay in all |
+| “Pura 10k milega ya usme se kuch hissa pehle hi nikal lega app?” | a fee | what reaches the bank |
+| “Ye toh nahi hoga na ki account me kam paise aaye?” | what reaches the bank | nothing |
+| “फ्रॉड वाला charge नहीं लगेगा ना, आखिर में क्या बचेगा?” | what reaches the bank | a fee |
+| “सब काट-पीट के हाथ में कितना आएगा और वापस क्या देना होगा?” | what reaches the bank, what they repay in all | a fee, what reaches the bank |
+| “झाडावरची पानं गळण्याआधी किती पैसे कमी होणार?” | a fee | nothing |
+| “In 6 mahine mein extra kuch chipkega kya?” | a fee | what they repay in all |
+| “ये किश्तों का टोटल कितना बनता है, कुछ छुपी हुई फीस तो नहीं?” | a fee, what they repay in all | what they repay in all |
+| “ये तीन हज़ार रुपये हर महीने ही देने होंगे या कुछ और भी है?” | a fee | nothing |
+| “सिर्फ़ छह महीने की बात है ना, उसके बाद कुछ और तो नहीं देना?” | a fee or what they repay in all | nothing |
+| “If I take this, how much do they deduct before sending the loan?” | what the insurance costs | what reaches the bank |
+| “सालाना premium का कोई extra charge है जो मुझे पता नहीं चल रहा?” | what the insurance costs | nothing |
+| “हे सगळं मिळून किती कापून घेणार तुम्ही, फक्त लोन मिळेल ना?” | what the insurance costs or whether they can say no | what reaches the bank |
+| “Pehle wala cut-clip kitna nikal lega woh log?” | a fee | a fee, what reaches the bank |
+| “Lagta hai kuch pehle hi kat jayega, na?” | a fee | a fee, what reaches the bank |
+| “शेवटी माझ्या हातात किती पडणार?” | what reaches the bank | what reaches the bank, what they repay in all |
+| “Any cutting from my side before money arrives?” | a fee | a fee, what reaches the bank |
+| “Tell me clearly, will the amount in account be less?” | a fee or what reaches the bank | what reaches the bank, what they repay in all |
+| “पैसे येण्याआधीच काही fee कापणार का?” | a fee | a fee, what reaches the bank |
+| “कापून-कापून शेवटी किती उरेल?” | what reaches the bank | what reaches the bank, what they repay in all |
+| “Cash mein sasta mil raha hai, sochunga.” | nothing | the cash price |
+
+</details>
+
+When Prism doesn't answer within four seconds, the word lists work alone, and the result page says so.
+
 ## Not measured yet
 
 - **Real people.** Nobody outside the team has been measured using it. We don't know yet how many people understand their loan better after Yaani.
 - **Real voices.** Spoken answers were tried with computer voices only.
 - **Fluent speakers.** Everything that isn't in English still needs a fluent speaker's review: the questions, the answers and their labels.
-- **The labels.** One AI assistant wrote the labels of the 660 agent answers, and of the 513 new ones in eight more languages and 1,221 in Hinglish, by reading each one. Two Sarvam models had labelled the Hinglish ones first. No other person has checked them.
+- **The labels.** One AI assistant wrote the labels of the 660 agent answers, and of the 513 new ones in eight more languages and 1,221 in Hinglish, and of the 540 practice lines, by reading each one. Two Sarvam models had labelled the Hinglish ones first. No other person has checked them.

@@ -12,6 +12,8 @@ async function check(browser, width) {
     hasTouch: width === 360, isMobile: width === 360,
   });
   let open = true;
+  // What Sarvam Prism makes of the next practice line. Null is an outage.
+  let reading = null;
   let unexpected = 0;
   // Never contact a provider, create a widget session or send a message.
   await context.route("**/*", route => {
@@ -20,6 +22,9 @@ async function check(browser, width) {
     if (origin === base) {
       if (pathname === "/widget") return route.fulfill({ status: 200, contentType: "text/html", body: "" });
       if (pathname === "/api/v1/practice" && request.method() === "GET") return route.fulfill({ json: { isOpen: open } });
+      if (pathname === "/api/v1/practice/read" && request.method() === "POST") {
+        return route.fulfill(reading ? { json: reading } : { status: 503, json: { error: "summary_unavailable" } });
+      }
       if (pathname === "/api/v1/compare/told" && request.method() === "POST") {
         return route.fulfill({ status: 503, json: { error: "voice_unavailable" } });
       }
@@ -269,23 +274,43 @@ async function check(browser, width) {
   await button("Start a 1-minute call").click();
   await page.getByRole("alert").filter({ hasText: /practise by typing/ }).waitFor();
   await fits();
+  // The word lists and the script are in the page, so typing works even with no connection.
   await context.setOffline(true);
-  await button("Personal loan").click();
-  for (const question of ["Is any fee cut from the loan?", "How much will reach my bank account?", "How much will I repay in total?"]) {
-    await page.locator("#say").fill(question);
+  const say = async line => {
+    await page.locator("#say").fill(line);
     await page.locator("#say").press("Enter");
-  }
+    await page.locator(".thinking").waitFor({ state: "detached" });
+  };
+  for (const question of ["Is any fee cut from the loan?", "How much will reach my bank account?", "How much will I repay in total?"]) await say(question);
+  await page.locator(".finds").getByText("3 of 3 found").waitFor();
+  assert.equal(await page.locator(".finds li[data-found]").count(), 3);
+  await fits();
   await button("Finish and see what I asked").click();
-  await page.getByText("3 of 3 found").waitFor();
+  await page.locator(".found-out").getByText("3 of 3 found").waitFor();
   assert.equal(await page.locator(".found-out li[data-asked] blockquote").count(), 3);
+  await page.getByText(/only our own word lists judged/).waitFor();
   await fits();
   await context.setOffline(false);
   open = false;
   await Promise.all([page.waitForResponse(base + "/api/v1/practice"), page.reload()]);
-  await page.getByText(/Voice calls are closed/).waitFor();
+  await page.locator(".which select:enabled").waitFor();
   assert.equal(await button("Start a 1-minute call").count(), 0);
-  await button("Personal loan").click();
-  await page.locator("#say").waitFor();
+  // The word lists don't know this one. Prism's reading finds the cost and changes what the agent says.
+  reading = { asks: { fee: "close", received: "yes", total: "no" }, does: "received" };
+  await say("So what am I really going to see?");
+  await page.locator(".finds").getByText("1 of 3 found").waitFor();
+  await page.locator(".talk").getByText(/₹76,400/).waitFor();
+  assert.equal(await page.locator(".which").count(), 0);
+  await button("Finish and see what I asked").click();
+  await page.locator(".found-out .near").getByText("So what am I really going to see?").waitFor();
+  await page.getByText(/Sarvam Prism and our own word lists judged/).waitFor();
+  await fits();
+  await button("Practise again").click();
+  await page.locator(".which select").selectOption("gold");
+  await page.locator(".finds").getByText("0 of 3 found").waitFor();
+  await page.locator(".which select").selectOption("own");
+  await page.locator("#own-offer").waitFor();
+  await fits();
 
   // Chromium supplies synthetic input. No real microphone or speech service is used.
   await context.grantPermissions(["microphone"], { origin: base });

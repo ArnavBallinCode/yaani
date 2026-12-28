@@ -3,7 +3,7 @@ import { ownGreeting, ownReplies, money, type Offer } from "./own-offer";
 import { ownOfferText } from "./own-offer-text";
 import { agentReply, smallFacts, type Small } from "./practice-agent";
 import { agentText } from "./practice-agent-text";
-import { hear, MONTHLY, RULES, type Heard, type Hidden, type Rule } from "./practice-asked";
+import { hear, MONTHLY, RULES, type Heard, type Hidden, type Reading, type Readings, type Rule } from "./practice-asked";
 import { ASKS, SAMPLE_LINES, SAMPLE_SMALL } from "./practice-call";
 import { practiceCallText } from "./practice-call-text";
 import { situationText } from "./situation-text";
@@ -31,11 +31,11 @@ interface Frame {
 }
 export interface Practice extends Frame {
   /** What the agent says to a line, after everything it has said so far. */
-  readonly reply: (line: string, said: readonly string[]) => string;
+  readonly reply: (line: string, said: readonly string[], reading?: Reading) => string;
   /** The last thing it says. After this there's nobody to answer. */
   readonly bye: string;
   /** Each comes with the person's own lines that asked it, or that came near. */
-  readonly asks: readonly (Find & { readonly hear: (lines: readonly string[]) => Heard })[];
+  readonly asks: readonly (Find & { readonly hear: (lines: readonly string[], readings?: Readings) => Heard })[];
 }
 interface Plan extends Frame {
   readonly finds: readonly Find[];
@@ -100,11 +100,11 @@ export function practiceFor(lang: SummaryLang, choice: Choice): Practice {
   const ruleOf = (id: Hidden) => rules?.[id] ?? RULES[id];
   const agent = {
     lang, pushes, facts: smallFacts(lang, small),
-    answers: finds.flatMap(({ id, answer }) => answer === null ? [] : [{ rule: ruleOf(id), text: answer }]),
+    answers: finds.flatMap(({ id, answer }) => answer === null ? [] : [{ id, rule: ruleOf(id), text: answer }]),
   };
   return {
     ...frame, bye: agentText[lang].bye,
-    reply: (line, said) => agentReply(agent, line, said),
-    asks: finds.map((find) => ({ ...find, hear: (lines) => hear(ruleOf(find.id), lines) })),
+    reply: (line, said, reading) => agentReply(agent, line, said, reading),
+    asks: finds.map((find) => ({ ...find, hear: (lines, readings) => hear({ id: find.id, rule: ruleOf(find.id) }, lines, readings) })),
   };
 }

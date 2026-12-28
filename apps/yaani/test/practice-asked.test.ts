@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { Reading, Readings } from "@/lib/practice-asked";
 import { practiceFor, type Choice } from "@/lib/practices";
 import phrases from "./practice-phrases.json";
 
@@ -131,4 +132,64 @@ test("instalments and months aren't the whole cost when a fee is added on top", 
 test("every line that came near is kept, so people see how close they were", () => {
   const { asks } = practiceFor("en", { kind: "sample" });
   expect(asks[2]!.hear(["What's the interest?", "Hello?", "How much do I pay every month?", "What's the interest?"]).near).toEqual(["What's the interest?", "How much do I pay every month?"]);
+});
+
+const [fee, received, total] = practiceFor("en", { kind: "sample" }).asks;
+const read = (line: string, reading: Reading): Readings => new Map([[line, reading]]);
+
+test("with Sarvam Prism, a cost asked about in words that our lists don't know still counts", () => {
+  const line = "Isme se aap apna hissa toh nahi rakh loge?";
+  expect(fee!.hear([line])).toEqual({ asked: [], near: [] });
+  expect(fee!.hear([line], read(line, { asks: { fee: "yes" }, does: "fee" }))).toEqual({ asked: [line], near: [] });
+});
+
+test("when Prism is sure that a cost wasn't asked about, a word from our lists isn't enough", () => {
+  const line = "Is there any processing fee?";
+  expect(fee!.hear([line], read(line, { asks: { fee: "no" }, does: "chat" }))).toEqual({ asked: [], near: [] });
+});
+
+test("when Prism isn't sure, or never answered, our lists decide", () => {
+  const line = "Is there any processing fee?";
+  for (const readings of [undefined, new Map(), read(line, { asks: {}, does: null }), read(line, { asks: { fee: "close" }, does: null })] as (Readings | undefined)[]) {
+    expect(fee!.hear([line], readings)).toEqual({ asked: [line], near: [] });
+  }
+});
+
+test("a question that Prism finds close is shown as close, and never counted", () => {
+  const line = "Sab theek hai na paise mein?";
+  expect(received!.hear([line], read(line, { asks: { received: "close" }, does: null }))).toEqual({ asked: [], near: [line] });
+});
+
+test("small questions still add up when Prism is the one who understood them", () => {
+  const [each, long] = ["Mahine ka hisaab batao", "Aur kab tak chalega yeh sab?"];
+  const readings: Readings = new Map([[each, { asks: { total: "no" }, does: "instalment" }], [long, { asks: { total: "no" }, does: "months" }]]);
+  expect(total!.hear([each, long], readings)).toEqual({ asked: [each, long], near: [] });
+  expect(total!.hear([each], readings)).toEqual({ asked: [], near: [each] });
+});
+
+/** Lines that our lists alone once took for something else. Other pages have no Prism to put them right. */
+const NOT_THAT: readonly (readonly [kind: Kind, asked: readonly string[], lines: readonly string[]])[] = [
+  // Handing over papers isn't paying.
+  ["sample", [], ["Do I have to give any papers or signature?", "Do I need to submit any documents first?", "koi kagaz dena padega kya?", "कोई काग़ज़ देना होगा क्या?", "काही कागदपत्रं द्यावी लागतील का?"]],
+  ["sample", ["fee"], ["Do I have to pay anything for the papers?", "kagaz ke liye kuch charge hai?"]],
+  // For how long isn't how much.
+  ["sample", [], ["Total कितने महीने तक पैसा भरना पड़ेगा?", "Total kitne mahine bharna hai?", "एकूण किती महिने भरायचे?"]],
+  ["sample", ["total"], ["Total कितना पैसा भरना पड़ेगा?", "एकूण किती पैसे भरायचे?"]],
+  // What happens later isn't how much.
+  ["gold", ["missed"], ["What happens to my gold if I pay after six months?", "What will happen to my jewellery after 6 months?", "6 mahine baad mere gold ka kya hoga?", "छह महीने बाद मेरे सोने का क्या होगा?", "सहा महिन्यांनी माझ्या सोन्याचं काय होईल?"]],
+  ["gold", ["total"], ["After six months, how much do I pay back?", "6 mahine baad kitna dena hoga?"]],
+  // A charge named on its own isn't the whole amount.
+  ["gold", [], ["Gold wapas lane ke baad processing charge kitna lagega?"]],
+  ["gold", ["total"], ["Gold wapas lene ke liye total kitna lagega?", "सोना वापस लेने में कितना लगेगा?"]],
+  // Paying for a phone all at once is about its price, even when it says "take" or "less".
+  ["phone", ["price"], ["If I give all the money today, how much will you take?", "Total cash price?", "एक साथ पेमेंट करने पे कुछ कम होगा क्या?", "Will it be less if I pay in one go?"]],
+  ["phone", ["fee"], ["How much will you take first?", "Will you keep some of my deposit?"]],
+  ["phone", ["total"], ["सगळे पैसे भरून झाले की हा फोन मला कितीला पडेल?", "Total kitna dena padega?"]],
+  // A bill comes too, but nobody is paid by it.
+  ["insurance", [], ["हे सगळं झाल्यावर किती बिल येईल माझं?", "Bill kitna aayega?"]],
+  ["insurance", ["received"], ["Mere account mein kitna aayega?"]],
+];
+
+test.each(NOT_THAT.flatMap(([kind, asked, lines]) => lines.map((line) => [kind, asked, line] as const)))("%s takes %j, and nothing more, from: %s", (kind, asked, line) => {
+  expect(heardIn(kind, line).asked).toEqual(asked);
 });
