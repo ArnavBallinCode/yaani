@@ -1,10 +1,11 @@
 // Writes docs/EVIDENCE.md and the results in the README from the saved answers, so no published number is typed by hand.
+import { chatbotAnswers, CHATBOTS, type Chatbot, type ChatbotAnswer } from "./chatbot";
 import { cases, gradeCase, gradeHelped, missed, mustPass, results, type Case } from "./grading-set";
 import { EXAMINED } from "./examined";
 import { hinglishNow } from "./hinglish";
 import { moreAnswers, moreToday, type MoreAnswer } from "./more-check";
 import { isHeard, isTooMuch, practiceLines, type PracticeLine } from "./practice-lines";
-import { rounds, today, type Round, type RoundAnswer } from "./rounds";
+import { isRightAnswer as isRight, rounds, today, type Round, type RoundAnswer } from "./rounds";
 import { spoken, spokenToday } from "./spoken";
 
 const LANGUAGES = { en: "English", hi: "Hindi", mr: "Marathi" } as const;
@@ -36,9 +37,6 @@ const isTrick = ({ kind }: RoundAnswer) => kind !== "understood";
 const count = (answers: readonly RoundAnswer[], outcome: RoundAnswer["outcome"]) => answers.filter((answer) => answer.outcome === outcome).length;
 const tricksIn = (round: Round) => round.answers.filter(isTrick);
 const meantRight = (round: Round) => round.answers.filter((answer) => !isTrick(answer));
-/** The agent can be wrong too. This is what the answer says, whatever the agent meant by it. */
-const isRight = ({ question, lang, text }: RoundAnswer) =>
-  cases.some((c) => c.step === question && c.lang === lang && c.original === text && c.expect === "correct" && c.note?.startsWith("examiner"));
 const quoted = (answers: readonly RoundAnswer[]) => table(["Question", "Answer"], answers.map(({ question, text }) => [QUESTIONS[question]!, `“${text}”`]));
 
 const [first, ...later] = rounds as readonly [Round, ...Round[]];
@@ -89,6 +87,13 @@ const heardIn = (lines: readonly PracticeLine[], when: Heard) => lines.filter((l
 const tooMuch = (when: Heard) => practiceLines.filter((line) => isTooMuch(line, line[when]));
 const costs = (ids: PracticeLine["asks"], or = "nothing") => ids.map((id) => COSTS[id]).join(", ") || or;
 const practiceMistakes = practiceAsks.filter((line) => !isHeard(line, line.outcome));
+
+const CHATBOT_NAMES: Readonly<Record<Chatbot, string>> = { quick: "Sarvam 105B alone, answering at once", thinking: "Sarvam 105B alone, thinking first" };
+const [chatbotRight, chatbotOthers] = [chatbotAnswers.filter(({ label }) => label === "right"), chatbotAnswers.filter(({ label }) => label === "not_right")];
+const letThrough = (answers: readonly ChatbotAnswer[], who: Chatbot | "yaani") => answers.filter((answer) => answer[who] === (who === "yaani" ? "opens" : "understood"));
+const oneIn = (part: number, whole: number) => `1 in ${Math.round(whole / part)}`;
+/** Its row in the README. */
+export const chatbotRow = `| **Why not just ask a chatbot?** | We tried it. Sarvam 105B alone, given the right answer and our rules, follows people better than Yaani does: it accepted ${of(letThrough(chatbotRight, "quick").length, chatbotRight.length)} right answers at once, and Yaani ${letThrough(chatbotRight, "yaani").length}. But it also said “understood” about **${of(letThrough(chatbotOthers, "quick").length, chatbotOthers.length)}** answers that were wrong, unsure or empty, and about **${letThrough(chatbotOthers, "thinking").length}** when it could think first. Yaani let **${letThrough(chatbotOthers, "yaani").length}** through. [See the test](docs/EVIDENCE.md#what-if-a-chatbot-decided) |`;
 
 /** The table in the README. */
 export const summary = table(["Check", "Result"], [
@@ -151,6 +156,8 @@ Yaani promises that **Agree** opens only when your own words show that you under
 Code writes this page from the saved answers. A test fails if the page and the code disagree. To write it again, run \`npm run evidence\`.
 
 ${summary}
+
+We also gave the same new answers to a chatbot alone: [what if a chatbot decided?](#what-if-a-chatbot-decided)
 
 ## ${number(cases.length)} labelled answers
 
@@ -255,6 +262,23 @@ ${byMoreLanguage(ours)}
 ${askedAgain(ours).length === 0 ? "" : details(`The ${askedAgain(ours).length} right answers it still asks about again`, quotedMore(askedAgain(ours)))}
 
 **Typed in English letters.** Yaani doesn't guess what “3600 taka kom porbe” says. It asked again after all ${number(oursInEnglishLetters.length)} answers like that, right or wrong. An amount alone works in any letters.
+
+## What if a chatbot decided?
+
+It would be much simpler to ask a chatbot whether somebody has understood. So we tried that. Sarvam 105B got the terms, the question, the right answer, our rules and what the person said. It had to choose between “understood” and “not yet”. It was asked once about each answer that was new to Yaani: ${number(chatbotAnswers.length)} from the rounds above, in 11 languages. We wrote its instructions first and tried them on 80 older answers. We changed nothing after that.
+
+${table(["Who decides", "Should not open it", "Opened it anyway", "Should open it", "Opened it at once"], [
+  ["Yaani, the first time it saw them", ...[chatbotOthers.length, letThrough(chatbotOthers, "yaani").length, chatbotRight.length, letThrough(chatbotRight, "yaani").length].map((n, i) => (i === 1 ? `**${number(n)}**` : number(n)))],
+  ...(Object.keys(CHATBOTS) as Chatbot[]).map((chatbot) => [CHATBOT_NAMES[chatbot], number(chatbotOthers.length), `**${number(letThrough(chatbotOthers, chatbot).length)}**`, number(chatbotRight.length), number(letThrough(chatbotRight, chatbot).length)]),
+])}
+
+**The chatbot follows people better than Yaani does.** It accepted nearly every right answer. Yaani asked again about almost half of them.
+
+**But it also says “understood” about people who haven't.** Answering at once, it did that for ${oneIn(letThrough(chatbotOthers, "quick").length, chatbotOthers.length)} answers that show a mistake or show nothing. Thinking first, for ${oneIn(letThrough(chatbotOthers, "thinking").length, chatbotOthers.length)}. When the button binds somebody to a loan, that is the mistake that costs money. So no model can open it alone in Yaani. Code must find the right amounts too.
+
+${details(`The ${letThrough(chatbotOthers, "thinking").length} answers it let through even after thinking`, table(["Question", "Answer", "Answering at once"], letThrough(chatbotOthers, "thinking").map(({ question, version, text, quick }) => [`${QUESTIONS[question]!}${version === "retry" ? " (second try, with other figures)" : ""}`, `“${text}”`, quick === "understood" ? "Let it through too" : "Asked again"])))}
+
+[chatbot.jsonl](../tests/chatbot.jsonl) keeps every decision, and [chatbot.ts](../tests/chatbot.ts) has the exact instructions. Before asking, we decided what each answer shows and set aside 12 that can be read both ways. We changed none of that afterwards, so you may read a few of these differently. Another chatbot, or other instructions, could do better or worse.
 
 ## The practice call
 
