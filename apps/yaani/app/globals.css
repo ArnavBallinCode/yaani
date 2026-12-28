@@ -51,7 +51,7 @@ button.seat { padding: 0; border: 0; background: none; }
 
 .heard { font-size: 17px; color: var(--ink); overflow-wrap: anywhere; }
 .heard span { color: var(--soft); margin-right: 6px; }
-.heard s { text-decoration: line-through 2.5px var(--pen); text-decoration-skip-ink: none; }
+.heard s { text-decoration: line-through 2px var(--pen); }
 .reply { display: flex; gap: 10px; font-size: 19px; line-height: 1.45; padding-left: 14px; border-left: 3px solid var(--ink); }
 .reply[data-verdict="correct"] { border: 0; padding: 0; color: var(--good); font-weight: 600; align-items: center; }
 .tick { width: 24px; flex: none; }

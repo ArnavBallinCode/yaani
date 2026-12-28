@@ -153,7 +153,7 @@ describe("the loan flow", () => {
   test("a wrong answer is explained and asked again with other numbers, and a second one ends with a person", async () => {
     const { deps } = setup();
     let view = await play(deps, await begin(deps), ...toCheck1, "yes, it covers it");
-    expect(view).toMatchObject({ verdict: "wrong", quotes: [expect.stringContaining("Rs. 3,600")], heard: "yes, it covers it", slips: [{ start: 0, end: 17 }] });
+    expect(view).toMatchObject({ verdict: "wrong", quotes: [expect.stringContaining("Rs. 3,600")], heard: "yes, it covers it", slips: [{ start: 0, end: 3 }] });
     expect(view.prompt!.text).toContain("₹78,000");
     view = await play(deps, view, "yes");
     expect(view).toMatchObject({ status: "needs_help", input: "none", points: [{ status: "needs_help" }, { status: "open" }] });
@@ -169,6 +169,8 @@ describe("the loan flow", () => {
     const wrong = await play(deps, right, "It will be 700 extra");
     expect(wrong).toMatchObject({ verdict: "wrong", heard: "It will be 700 extra" });
     expect(wrong.slips.map(({ start: from, end }) => wrong.heard!.slice(from, end))).toEqual(["700"]);
+    // The privacy page says that a check doesn't keep what somebody typed.
+    expect(JSON.stringify(await deps.db.get(`sessions/${start.id}`))).not.toContain("700");
   });
 
   test("six answers that can't be read end with a person, and help is offered after three", async () => {

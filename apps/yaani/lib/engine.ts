@@ -48,8 +48,8 @@ interface Shown {
   readonly quotes: readonly string[];
   /** The amount read back, in rupees. */
   readonly readBack: number | null;
-  /** The amount that made an answer wrong, in rupees. A session from before this was added doesn't have it. */
-  readonly wrongAmount?: number | null;
+  /** The amount that made an answer wrong, in rupees. Only the reply to that answer needs it, so it's never saved. */
+  readonly wrongAmount?: number;
 }
 
 export type Answer =
@@ -232,11 +232,14 @@ async function take(doc: CheckDoc, session: Session, step: Step, answer: Answer,
 
   const amount = readAmounts(answer.original, answer.lang).filter(({ unit }) => unit === "INR" || unit === "none").at(-1)?.value ?? null;
   if (result.verdict === "wrong" && answer.spoken && amount !== null) {
-    return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount, wrongAmount: result.wrongAmount });
+    return say({ ...session, pending: { verdict: result.verdict, reply: result.reply } }, { readBack: amount, wrongAmount: result.wrongAmount ?? undefined });
   }
   const next = apply(doc, session, step, result.verdict, result.reply, now);
-  return result.verdict === "wrong" ? { ...next, shown: { ...next.shown, wrongAmount: result.wrongAmount } } : next;
+  return result.verdict === "wrong" ? { ...next, shown: { ...next.shown, wrongAmount: result.wrongAmount ?? undefined } } : next;
 }
+
+/** What is saved until the next turn. We promise not to keep what somebody says, and that includes the amount in it. */
+export const toSave = (session: Session): Session => ({ ...session, shown: { ...session.shown, wrongAmount: undefined } });
 
 /** Grades one answer the way every check does: code first, then Prism where the meaning matters. At most one call. */
 export async function gradeSaid(doc: CheckDoc, input: Omit<GradeInput, "english" | "prism">, english: string | null, sarvam: Prism | null): Promise<{ result: GradeResult; prism: PrismResult | null; prismFailed: boolean }> {

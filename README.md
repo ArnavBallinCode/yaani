@@ -112,7 +112,7 @@ Because hearing an explanation isn't the same as understanding it. Nurses and do
 
 1. **Hear it.** Yaani reads the costly line aloud, in your language.
 2. **Say it back.** It asks a real question, and you answer in your own words.
-3. **Not yet?** It goes back to the exact line, explains it another way and asks with new numbers.
+3. **Not yet?** It strikes out the words that were wrong, goes back to the exact line, explains it another way and asks with new numbers.
 4. **Agree opens.** The website's own server checks a one-time pass before it accepts anything.
 
 **The AI listens. Code decides.**

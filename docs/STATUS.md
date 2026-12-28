@@ -11,6 +11,7 @@ As of 28 December 2026. The short version is in the [README](../README.md).
 | One script tag for any site, with one-time passes checked by the site's server | Live |
 | Answers in Hinglish, such as “Nahi bhai, only 76400 milega toh 3600 kam pad jayenge” | Works for both loan questions, typed or spoken. Our code and Sarvam Prism must agree on what each amount is. We graded 567 new typed answers once each: no wrong one opened the button, and 145 of 219 right ones opened it at once, up from 91. [See them](EVIDENCE.md#hinglish). Spoken Hinglish hasn't been measured |
 | A small helper that marks the exact words while it explains, and goes back to them after a wrong answer | Live |
+| The words that made an answer wrong are struck out, such as “80,000” in “the full 80,000 will come” | Live in all 11 languages of the check. Code finds them, so no model is asked |
 | Developer portal: upload terms, approve questions, get a site key | Live. New lines in Hindi and Marathi need a fluent speaker's review |
 | “Try to trick it” in the portal: a Sarvam agent makes up 12 answers to get past a question, and Yaani grades them | Tried on our own questions with 660 real answers in four rounds, all [published with the failures](EVIDENCE.md). One trick got through before the fixes, and none after |
 | How customers did: for each published question, how many needed another try or a person. The homepage shows the same for the sample loan after 20 checks | Counts from the first finished check after this change. Tried on made-up checks only, so there are no real results yet |
