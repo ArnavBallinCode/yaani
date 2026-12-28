@@ -17,9 +17,30 @@ export default function Film() {
       </div>
       <p className="fine">
         The loan uses scripted replies. The <a href="/film/field">first-time user’s question</a> was recorded with permission.
-        We tested the new follow-up separately on a fictional policy.{" "}
-        <a href="/offers?sample=1">Compare the two offers</a>.
+        The recording ends during the reply. We tested the new follow-up separately on a fictional policy.
       </p>
+      <section className="follow" id="explore" aria-labelledby="explore-title">
+        <h2 id="explore-title">Put the demo to the test</h2>
+        <div>
+          <article>
+            <h3>Which loan costs less?</h3>
+            <p>Both offers put the same amount in the bank. Pick one, then check how many instalments you would pay.</p>
+            <a href="/offers?sample=1">Compare the two offers →</a>
+          </article>
+          <article>
+            <h3>Would you accept both replies?</h3>
+            <p>Hear two synthetic voices answer the same question. One mentions the right amount but sounds unsure.</p>
+            <a href="/listen">Make your call →</a>
+            <a href="/benchmarks#wording">See the test results</a>
+          </article>
+          <article>
+            <h3>What unlocks Agree?</h3>
+            <p>Trace a spoken answer through Sarvam, then see how a website checks the result before accepting it.</p>
+            <a href="/sarvam">Follow the speech example →</a>
+            <a href="/docs">Inspect the integration</a>
+          </article>
+        </div>
+      </section>
       <Screens title="A closer look at the examples" items={["fee", "offers", "meanings"]} />
     </Screening>
   );

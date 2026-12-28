@@ -5,17 +5,23 @@
   <img src="assets/readme/header-wide-light.svg" width="100%" alt="Yaani: the Agree button that opens only when you understand">
 </picture></a></h1>
 
-**Would you spot the ₹3,600 fee?** You borrow ₹80,000. One line in the agreement takes ₹3,600 first, so only ₹76,400 reaches your bank. It's easy to miss that line and tap **I agree**.
+**Spot costly terms before you agree.** Yaani reads a loan, rental agreement, subscription or policy aloud in your language. Ask a question in your own words and check the exact lines behind the answer. If a date or amount depends on missing information, Yaani asks for it or tells you what it cannot verify.
 
-**Yaani keeps that button locked until you understand.** It explains the terms that cost you money, aloud, in English or one of 10 Indian languages. Then it asks a real question, and you answer in your own words. "Yes, I understood" doesn't open it.
+[**Watch the 90-second demo**](https://yaani.angarkar.tech/film) · [Check an agreement](https://yaani.angarkar.tech/read) · [Compare what you heard with the document](https://yaani.angarkar.tech/compare)
+
+**Would an ₹80,000 loan cover an ₹80,000 course?** In our fictional example, a ₹3,600 fee comes out first. Only ₹76,400 reaches the bank. A website can [embed Yaani](https://yaani.angarkar.tech/docs) to ask the borrower to apply those terms before signing. A bare “yes” leaves Agree locked. Passing the questions still leaves the decision to the borrower.
 
 <a href="https://yaani.angarkar.tech"><img src="assets/readme/button-try.svg" height="46" alt="Try it live"></a>&nbsp; <a href="https://yaani.angarkar.tech/#guide"><img src="assets/readme/button-guide.svg" height="46" alt="See how it works (0:40)"></a>
 
-[Watch the film (1:30)](https://yaani.angarkar.tech/film) · [See the Hindi field test (0:59)](https://yaani.angarkar.tech/film/field) · [Watch the embedded form (1:03)](https://yaani.angarkar.tech/film/embed) · [Try the loan](https://yaani.angarkar.tech/demo/loan)
+## Try the checks behind the film
 
-[Try a loan step by step](https://yaani.angarkar.tech/demo) · [Challenge the grader](https://yaani.angarkar.tech/benchmarks) · [Three money lessons](https://yaani.angarkar.tech/learn)
+| Try it | What to look for |
+| --- | --- |
+| [Use the embedded loan](https://yaani.angarkar.tech/demo/loan) | Speak or type. See the fee line, then apply it to a bill. [Watch a scripted run](https://yaani.angarkar.tech/film/embed) if you prefer. |
+| [Compare two offers](https://yaani.angarkar.tech/offers?sample=1) | Check what lands in the bank and what each offer costs over its full term. |
+| [Hear two synthetic replies](https://yaani.angarkar.tech/listen) | Decide which answer is a guess. [Follow the Sarvam calls](https://yaani.angarkar.tech/sarvam) and [inspect the evaluation](https://yaani.angarkar.tech/benchmarks). |
 
-[**What did “cash out” mean?**](https://yaani.angarkar.tech/benchmarks#field) A first-time user asked in Hindi when he could break his policy. Try both interpretations on a fictional agreement and see which date the document can support.
+[**What did “cash out” mean?**](https://yaani.angarkar.tech/benchmarks#field) A [first-time user](https://yaani.angarkar.tech/film/field) asked in Hindi when he could break his policy. Try both interpretations on a fictional agreement and see which date the document can support.
 
 <a href="https://yaani.angarkar.tech/film/field#screens"><img src="apps/yaani/public/screens/field-payout.jpg" width="49%" alt="A close-up in the Hindi field recording shows the term and payout lines."></a>
 <a href="https://yaani.angarkar.tech/benchmarks#field"><img src="apps/yaani/public/screens/policy-choices.png" width="43%" alt="Separate fictional replay. Yaani asks about the first payout or closing early."></a>
