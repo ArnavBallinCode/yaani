@@ -1,0 +1,26 @@
+.changes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 246px);
+  gap: clamp(28px, 5vw, 68px);
+  margin-top: 40px;
+  padding-block: 36px;
+  border-block: 1px solid var(--line);
+}
+.changes h2 { font-size: clamp(28px, 3vw, 38px); }
+.changes p { max-width: 60ch; margin-top: 10px; }
+.changes blockquote {
+  margin-top: 30px;
+  padding-left: 16px;
+  border-left: 5px solid var(--marker);
+  font-size: clamp(21px, 2vw, 24px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.changes figure { width: min(100%, 246px); justify-self: center; align-self: center; }
+.changes figure a { display: block; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.changes img { display: block; width: 100%; height: auto; }
+.changes figcaption { margin-top: 10px; font-size: 16px; line-height: 1.35; color: var(--soft); }
+@media (max-width: 760px) {
+  .changes { grid-template-columns: 1fr; }
+}

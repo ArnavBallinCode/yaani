@@ -14,7 +14,7 @@ At [0:36](https://yaani.angarkar.tech/yaani-agreement.mp4#t=36.44) the acknowled
 
 The host can verify a one-use confirmation for the tested terms. Passing two scenarios does not establish that someone understood every clause. The [browser extension](https://yaani.angarkar.tech/extension) offers personal practice. Only a site that integrates the check can require it before signing.
 
-[Watch two people ask four loan questions (0:43)](https://yaani.angarkar.tech/film/community). At 0:32, listen for how Yaani handles a missing date for returning the original papers. [Community feedback and three fixes](COMMUNITY.md).
+[Watch two people ask four loan questions (0:43)](https://yaani.angarkar.tech/film/community). At 0:32, listen for how Yaani handles a missing date for returning the original papers. [See three comments beside the changes they prompted](https://yaani.angarkar.tech/film/community#changes). The [four reviewers](COMMUNITY.md) gave qualitative feedback on the demo. Their comments are separate from the voluntary study.
 
 [See the short cut (0:58)](https://yaani.angarkar.tech/film/short) or [open the screenshots](https://yaani.angarkar.tech/film#screens). The main film has English, Hindi and Marathi captions. The [two 15-second clips](https://yaani.angarkar.tech/film/embed#clips) show the upfront fee and the retry.
 

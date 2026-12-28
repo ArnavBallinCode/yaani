@@ -1,4 +1,5 @@
 import { Screening } from "../screening";
+import styles from "./feedback.module.css";
 
 export const metadata = {
   title: "Four loan questions from two people | Yaani",
@@ -20,39 +21,52 @@ export default function CommunityFilm() {
         <a className="button second" href="/film/field">Watch the Hindi policy test</a>
       </div>
       <section className="follow" id="feedback">
-        <h2>What other builders noticed</h2>
-        <p>We summarised feedback from a separate exchange on X and Discord.</p>
+        <h2>What stood out in the loan demo</h2>
+        <p>Four people gave feedback on X and Discord. One posted on both. We’ve left Discord names out of these excerpts.</p>
         <div>
           <article>
-            <h3>Guessing first made the fee stick</h3>
-            <p>One builder remembered seeing the expected deposit crossed out and the mascot highlighting the exact line that changed it.</p>
+            <h3>Seeing the fee</h3>
+            <p>Darsh Yadav highlighted the moment the expected deposit changed and Yaani pointed to the clause behind it.</p>
             <a href="https://x.com/_darsshh_/status/2137550647243469186">Read the public post →</a>
+            <a href="/community-post.png">Open the screenshot →</a>
           </article>
           <article>
-            <h3>“Yes” didn’t unlock Agree</h3>
-            <p>Reviewers noticed that Yaani pointed back to the terms after a mistake and used a different amount on the next try.</p>
+            <h3>Trying again</h3>
+            <p>“When I got a question wrong, it showed me the exact line in the terms, then asked again with a new amount.”</p>
+            <p>Another reviewer liked explaining the fee aloud in their own language.</p>
             <a href="/demo">Try the question →</a>
           </article>
           <article>
-            <h3>One question led to another</h3>
-            <p>People liked asking follow-ups and hearing the early closure charge explained for every hundred rupees still owed.</p>
-            <a href="/udaan-agreement.pdf">Read the fictional loan terms →</a>
+            <h3>Asking another question</h3>
+            <p>“The interactivity is nice and it’s very easy to ask follow ups and clear doubts”</p>
+            <a href="/demo/agreement">Ask about the agreement →</a>
           </article>
         </div>
       </section>
-      <aside className="bring">
-        <h2>Where people got stuck</h2>
-        <p>One person lost sight of the amounts when asked how much they’d be short. Another gave a rough range in Hinglish and kept hearing the same request for an exact number. Restarting also left them in typing mode.</p>
-        <p><strong>What changed in the loan demo</strong></p>
-        <ul>
-          <li>The course fee and deposit stay beside the shortfall question, even when the fee changes.</li>
-          <li>For estimates like “maybe shayad 4–5 hazaar”, the screen explains why the check needs one amount. The range alone keeps Agree locked.</li>
-          <li>Start again brings back the microphone button. You can still type. Recording waits for your tap.</li>
-        </ul>
-        <p><a href="/demo/loan">Try the revised loan check →</a></p>
-        <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/COMMUNITY.md">Read the field notes →</a>
-      </aside>
-      <p className="fine">These examples show how people asked questions. We didn’t measure completion rates, response speed or savings in these clips.</p>
+      <section className={styles.changes} id="changes" aria-labelledby="changes-title">
+        <div>
+          <h2 id="changes-title">Three things we changed</h2>
+          <p>Two of those reviewers told us where they got stuck.</p>
+          <blockquote>“When it asked "How much will be short?", the numbers I needed were gone.”</blockquote>
+          <p>On the shortfall question, the course fee and deposit now stay above the answer box. If you retry, the numbers update too.</p>
+          <blockquote>“it kept asking me to repeat the exact rupee number.”</blockquote>
+          <p>Yaani now acknowledges a range like “maybe shayad 4–5 hazaar” and explains on screen why it needs one figure. A guess still leaves Agree locked.</p>
+          <blockquote>“Also noticed "Start again" keeps text mode instead of resetting to the mic button.”</blockquote>
+          <p>Starting again restores the microphone button. Recording waits for a tap and typing is still available.</p>
+          <div className="actions">
+            <a className="button" href="/demo/loan">Try the revised check</a>
+            <a href="https://github.com/ArnavBallinCode/yaani/blob/main/docs/COMMUNITY.md">Read the field notes →</a>
+          </div>
+        </div>
+        <figure>
+          <a href="/community-shortfall.png">
+            <img src="/community-shortfall.png" width="652" height="1704" loading="lazy"
+              alt="Revised loan check with an estimate prompt and the ₹80,000 course fee and ₹76,400 deposit above the amount box." />
+          </a>
+          <figcaption>Our replay of the shortfall question on a fictional loan.</figcaption>
+        </figure>
+      </section>
+      <p className="fine">These comments describe the loan demo. The <a href="/impact">two-round study</a> uses different offers. We don’t count comments, recordings or our own replays as study results.</p>
     </Screening>
   );
 }

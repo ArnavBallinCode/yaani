@@ -75,3 +75,4 @@
   .change svg { width: 40px; }
   .change p { font-size: 17px; }
 }
+.reviews .change p a { display: inline-block; color: #b7ccff; font-weight: 600; }

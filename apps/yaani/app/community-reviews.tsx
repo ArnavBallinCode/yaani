@@ -164,7 +164,12 @@ export function CommunityReviews({ lang }: { lang: SummaryLang }) {
           </g>
           <path d="m53 12 3-7m3 10 7-3" />
         </svg>
-        <p><strong>{t.change}</strong> {t.fix}</p>
+        <p>
+          <strong>{t.change}</strong> {t.fix}{" "}
+          <a href="/film/community#changes" hrefLang="en">
+            {{ en: "See all three fixes", hi: "तीनों बदलाव देखें", mr: "तिन्ही बदल पाहा" }[lang]} →
+          </a>
+        </p>
       </div>
     </section>
   );
