@@ -178,12 +178,18 @@ async function check(browser, width) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(base + "/#reviews");
   const reviews = page.locator("#reviews");
-  const review = reviews.locator('[aria-hidden="false"] p');
+  const review = reviews.locator('li[aria-current] p');
   await button("Play reviews").waitFor();
   await fits();
+  const strip = reviews.locator("ul");
+  assert.equal(await strip.locator("li").count(), 4);
+  assert.equal(await strip.evaluate(el => el.getAnimations().length), 0);
   const heightBefore = (await reviews.boundingBox()).height;
   const summaries = new Set();
   for (let i = 0; i < 4; i++) {
+    const current = await review.boundingBox();
+    const bounds = await reviews.boundingBox();
+    assert(current.x >= bounds.x && current.x + current.width <= bounds.x + bounds.width);
     summaries.add(await review.innerText());
     await button("Next review").press("Enter");
     assert.equal((await reviews.boundingBox()).height, heightBefore);
@@ -197,6 +203,14 @@ async function check(browser, width) {
   await button("Pause reviews").press("Enter");
   await button("Play reviews").waitFor();
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await button("Pause reviews").waitFor();
+  await page.mouse.move(0, 0);
+  // Drive a real animation through the seam without waiting for a whole lap.
+  await strip.evaluate(el => el.getAnimations()[0].finish());
+  await review.filter({ hasText: [...summaries][0] }).waitFor();
+  await button("Pause reviews").click();
+  await button("Play reviews").waitFor();
+  assert.equal(await strip.evaluate(el => getComputedStyle(el).transform), "none");
 
   // Follow a bookmark on a new load, before the embedded check above it has mounted.
   await page.goto("about:blank");
