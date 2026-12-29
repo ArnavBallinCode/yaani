@@ -45,3 +45,14 @@ test("the picture a chat shows for a shared link is there, and light enough for 
   expect(pictures).toHaveLength(1);
   expect(statSync(new URL("../public" + String(pictures[0]), import.meta.url)).size).toBeLessThan(600_000);
 });
+
+test("the comparison is linked, reproducible and separate from the current regression suite", async () => {
+  const { results } = await report().json();
+  const saved = results.firstDecisions;
+  expect(saved.url).toBe(origin + "/benchmarks#comparison");
+  expect(await guide().text()).toContain("](" + saved.url + ")");
+  expect(saved.correctReplies + saved.insufficientReplies).toBe(1654);
+  expect(saved.limits).toContain("AI-generated");
+  expect(saved.data).toMatch(/\/tests\/chatbot.jsonl$/);
+  expect(saved.reproduction).toContain("tests/chatbot.test.ts");
+});

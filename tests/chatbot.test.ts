@@ -26,3 +26,26 @@ test("the results are kept as they were", () => {
   expect({ quick: [understood("quick", "right"), understood("quick", "not_right")], thinking: [understood("thinking", "right"), understood("thinking", "not_right")] })
     .toEqual({ quick: [574, 159], thinking: [573, 34] });
 });
+
+test("the public comparison counts the first decision on each saved reply, including the one false pass", async () => {
+  const { evidence } = await import("../apps/yaani/lib/public-evidence");
+  const result = evidence.results.firstDecisions;
+  const right = chatbotAnswers.filter(a => a.label === "right");
+  const other = chatbotAnswers.filter(a => a.label === "not_right");
+  expect(result.languages).toBe(new Set(chatbotAnswers.map(a => a.lang)).size);
+  expect(result.correctReplies).toBe(right.length);
+  expect(result.insufficientReplies).toBe(other.length);
+  expect(result.systems).toHaveLength(3);
+  for (const [index, field] of (["yaani", "thinking", "quick"] as const).entries()) {
+    const passed = (a: ChatbotAnswer) => field === "yaani" ? a.yaani === "opens" : a[field] === "understood";
+    expect(result.systems[index]).toMatchObject({
+      id: field === "yaani" ? field : CHATBOTS[field],
+      falsePasses: other.filter(passed).length,
+      acceptedCorrectly: right.filter(passed).length,
+    });
+  }
+  expect(other.filter(a => a.yaani === "opens")).toMatchObject([
+    { question: "loan.check2", version: "first", lang: "en", text: result.missedGuess, thinking: "not_yet", quick: "not_yet" },
+  ]);
+  expect(right.filter(a => a.yaani === "says_wrong")).toHaveLength(0);
+});

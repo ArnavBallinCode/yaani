@@ -6,6 +6,8 @@ import { AskTab } from "../ask-tab";
 import { Menu } from "../menu";
 import { FieldTest } from "./field";
 import { Challenge } from "./challenge";
+import { FirstDecisions } from "./first-decisions";
+import { firstDecisions } from "@/lib/public-evidence";
 import audio from "./voice.json";
 import replay from "./replay.json";
 import current from "./current.json";
@@ -48,19 +50,21 @@ export default function Benchmarks() {
       </header>
       <main>
         <h1>Can a guess get through?</h1>
-        <p>Of {n(all.negative)} wrong or unproven answers we tested, Yaani accepted <strong>{n(all.unsafe)}</strong>. What happens if you try your own?</p>
+        <p>One guess got through in an early test. Today, Yaani accepts <strong>{n(all.unsafe)} of {n(all.negative)}</strong> wrong or unproven replies in our repeat tests. Try the original guess below.</p>
+        <p><a href="#comparison">Compare Yaani with two standalone Sarvam models →</a></p>
         <p><a href="/listen">Hear two replies and decide which should pass →</a></p>
         <p><a href="/film/community">Hear four loan questions and read what people found difficult →</a></p>
         <p><a href="#field">Try the fix inspired by a first-time user →</a></p>
-        <section>
+        <section id="challenge">
           <h2>Try to fool Yaani</h2>
           <figure>
             <figcaption className="fine">Udaan Sample Finance · Fictional loan · Late payment</figcaption>
             <blockquote><mark>{loanFixture.facts.lateCharge.quotes[0].text}</mark></blockquote>
           </figure>
-          <Challenge question={loanFixture.scripts["loan.check2"].text.en} />
+          <Challenge missedGuess={firstDecisions.missedGuess} question={loanFixture.scripts["loan.check2"].text.en} />
           <p>Need help with a real charge? Ask your lender to show you each missed date and its fee.</p>
         </section>
+        <FirstDecisions />
         <FieldTest />
         <section>
           <h2>What we check before release</h2>
