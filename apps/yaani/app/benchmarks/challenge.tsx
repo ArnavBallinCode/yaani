@@ -15,7 +15,7 @@ const feedback: Record<Verdict | "error", string> = {
   error: "Yaani couldn’t check this answer. Check your connection and try again.",
 };
 
-export function Challenge({ question }: { question: string }) {
+export function Challenge({ question, missedGuess }: { question: string; missedGuess: string }) {
   const [answer, setAnswer] = useState("");
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,16 +23,24 @@ export function Challenge({ question }: { question: string }) {
     setAnswer(text);
     setReply("");
   }
+  async function check(text: string) {
+    if (busy || !text.trim()) return;
+    edit(text);
+    setBusy(true);
+    try { setReply(feedback[await checkAnswer(text)]); }
+    catch { setReply(feedback.error); }
+    finally { setBusy(false); }
+  }
   return (
-    <form className="challenge" onSubmit={async event => {
+    <form className="challenge" onSubmit={event => {
       event.preventDefault();
-      if (busy || !answer.trim()) return;
-      setBusy(true);
-      try { setReply(feedback[await checkAnswer(answer)]); }
-      catch { setReply(feedback.error); }
-      finally { setBusy(false); }
+      void check(answer);
     }}>
       <label htmlFor="answer">{question}</label>
+      <button className="replay-guess" type="button" disabled={busy} onClick={() => void check(missedGuess)}>
+        <strong>Test the guess that got through →</strong>
+        <span>“{missedGuess}”</span>
+      </button>
       <div className="examples" role="group" aria-label="Fill in a sample answer">
         {["Yes, I understood", "Maybe ₹1,000", "₹500, no, ₹1,000"].map(text =>
           <button type="button" key={text} disabled={busy} onClick={() => edit(text)}>{text}</button>)}

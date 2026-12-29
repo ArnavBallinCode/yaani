@@ -15,7 +15,26 @@ function counts(row: typeof typed.combined) {
   };
 }
 
-// Only aggregate public fixtures. This module never reads sessions or user documents.
+// Keep the raw evaluation set out of the app. tests/chatbot.test.ts checks
+// these totals and the one synthetic example against every saved decision.
+export const firstDecisions = {
+  url: origin + "/benchmarks#comparison",
+  methods: repo + "/blob/main/docs/EVIDENCE.md#what-if-a-chatbot-decided",
+  data: repo + "/blob/main/tests/chatbot.jsonl",
+  reproduction: "npm test -- tests/chatbot.test.ts",
+  limits: "AI-generated replies with AI-assisted labels. These are saved first decisions across development rounds. They do not measure human understanding or savings.",
+  languages: 11,
+  insufficientReplies: 1078,
+  correctReplies: 576,
+  systems: [
+    { id: "yaani", name: "Yaani", falsePasses: 1, acceptedCorrectly: 314 },
+    { id: "sarvam-105b", name: "Sarvam 105B", falsePasses: 34, acceptedCorrectly: 573 },
+    { id: "sarvam-105b-conversations", name: "105B Conversations", falsePasses: 159, acceptedCorrectly: 574 },
+  ],
+  missedGuess: "I guess the extra charge is around a thousand.",
+} as const;
+
+// Only published examples and counts. Never read sessions or user documents.
 export const evidence = {
   schemaVersion: 1, name: "Yaani", description, repository: repo, website: origin,
   readerLanguages: READ_LANGS.map(htmlLang),
@@ -35,6 +54,7 @@ export const evidence = {
   results: {
     source: origin + "/benchmarks",
     limits: "Scripted regression cases, not participant outcomes. Sets can overlap. Do not pool them or infer savings.",
+    firstDecisions,
     offlineTyped: counts(typed.combined),
     revisedWording: counts(typed.wording),
     originalAudio: audio.rows.filter(row => row.name !== "Typed").map(row => ({ condition: row.name, ...counts(row) })),

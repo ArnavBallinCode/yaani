@@ -20,6 +20,7 @@ ${sarvam.voice} ${sarvam.documents}
 ## Product and evidence
 
 ${pages.map(([path, title]) => `- [${title}](${origin + path})`).join("\n")}
+- [Yaani and two standalone Sarvam models](${results.firstDecisions.url}): ${results.firstDecisions.limits}
 - [Machine-readable evidence](${origin}/evidence.json): ${results.limits}
 - [Source and setup](${repo}): ${results.reproduction}
 `, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
