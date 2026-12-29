@@ -104,6 +104,19 @@ Term: 18 months
 
 ## Evidence and limits
 
+### Why check the numbers in code?
+
+We compared [1,654 saved replies in 11 languages](EVIDENCE.md#what-if-a-chatbot-decided). Each standalone model got the terms, question, correct answer and grading instructions. Yaani’s column records the first time it saw each reply across development rounds.
+
+| Which replies passed immediately? | Yaani | Sarvam 105B | Sarvam 105B Conversations |
+| --- | ---: | ---: | ---: |
+| Wrong or insufficient (1,078) | 1 | 34 | 159 |
+| Correct (576) | 314 | 573 | 574 |
+
+Yaani allowed fewer mistaken passes but asked for clarification on 262 correct replies. Those extra questions matter for a borrower trying to finish. The [saved decisions](../tests/chatbot.jsonl) concern individual AI-generated answers with AI-assisted labels. They cannot tell us how many people understood a whole agreement or how much money anyone saved.
+
+### Other checks
+
 The demo records a local production build. Work began before the event opened on 25 December. Commit history records the development timeline.
 
 On 25 December the production build passed typechecking and 1,128 automated tests. A live Sarvam test read four figures from a fictional scan. Synthetic speech made a round trip through Bulbul and Saaras in all three languages, with the amount parser recovering the three test figures. The comparison test identified a cancellation promise that conflicted with its source.
